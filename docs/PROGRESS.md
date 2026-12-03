@@ -1,9 +1,11 @@
 # PROGRESS
 
 ## Status
-FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Waiting for coding approval (READY message sent).
+FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Teach-back written (`docs/reference/teach-back.md`, D-146); waiting for the user's comparison. NO M0 until approved.
 
 ## Done
+- Teach-back `docs/reference/teach-back.md` with 18 internal screenshots in gitignored `.reference-shots/` (2026-12-03).
+- Newsletter limits approved (D-145).
 - Reference audit (D-132) done; gaps resolved D-135–D-144; 7-day fallbacks D-133; 16.4.6 feature check D-134 (2026-12-03).
 - Plan Part 6 approved (D-115, 2026-12-03); D-116–D-124 logged.
 - Plan Part 5 approved (D-114, 2026-12-03); D-106–D-113 logged. CLAUDE.md §14.6–14.7 + §20 bot/supply-chain rules added (confirmed D-115).
@@ -21,13 +23,13 @@ FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Refe
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Nothing in progress. M0 ready, awaiting coding approval.
+- Waiting: user compares the teach-back with the live site and answers its section 16 questions.
 
 ## Next
 - Milestone 0 (scaffold) → Milestone 1 (design tokens + all ui/ components, D-113).
 
 ## Open questions
-READY message confirmations (newsletter limits). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
+Teach-back §16 questions (cart drawer, quick add, ATC without size, login, checkout, order/tracking, account, search, mobile filters, header scroll). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
 
 ## Deferred to the full plan (§0.3)
 - ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals and `docs/AUDITS.md` (D-041), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).

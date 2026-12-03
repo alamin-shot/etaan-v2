@@ -148,3 +148,5 @@ Numbered log of approved decisions. Never re-ask what is logged here.
 | D-142 | 2026-12-03 | Scope: Instagram block, BNPL, store pickup/locator OUT for v1. robots.txt blocks filter/sort params but NEVER `?page=`. 404 shows a cached popular-products rail; content blocks get stable `anchorId`. | Audit Q8. |
 | D-143 | 2026-12-03 | `PAGESPEED_API_KEY` server-only env (in `.env.example`); re-run the 6 reference PSI measurements when set. | Audit Q8 / G-19. |
 | D-144 | 2026-12-03 | CLS rule: our pages must beat the reference (~0.85) and meet ≤ 0.1; every lazy element (images, rails, drawers' content, announcement bar, skeletons, quick-add picker trigger) reserves its space. | User rule. |
+| D-145 | 2026-12-03 | Newsletter limits: 5 per hour per IP, 1 per day per email (`POST /newsletter/subscribe`). | READY confirmation 1. |
+| D-146 | 2026-12-03 | M0 NOT started. First: teach-back `docs/reference/teach-back.md`. Screenshots of public reference pages allowed for internal reference only in `.reference-shots/` (gitignored, never committed/shipped/used as assets). Cart/checkout/order/account = not observed, all "inferred". | User instruction. |
