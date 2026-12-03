@@ -1,5 +1,7 @@
 # Teach-back: reference site behaviour (D-146)
 
+> **Round 2 (section 17, below) corrects and extends round 1.** Where they disagree, section 17 wins.
+
 What I understood from browsing the public pages of the reference store on 2026-12-03, at 1440×900 (desktop) and 390×844 (mobile).
 
 - **Purpose:** you compare this with the live site and correct me. Nothing here is code.
@@ -507,7 +509,7 @@ Everything about these pages is **inferred** from our approved plan (Parts 3 and
 
 ---
 
-## 14. Summary of confidence
+## 14. Summary of confidence (ROUND 1 — superseded by section 17)
 
 | Page | Confidence | Biggest gap |
 |---|---|---|
@@ -557,3 +559,170 @@ Everything about these pages is **inferred** from our approved plan (Parts 3 and
 10. **Header on home:** does it turn white after scrolling?
 
 Waiting for your comparison. Nothing else has been started (no M0, no code).
+
+
+---
+
+## 17. ROUND 2: re-observation, 2026-12-03
+
+- **Viewports:** desktop 1440×900, plus a real mobile context (390×844, `isMobile`, `hasTouch`, iPhone user agent, scale 2).
+- **Screenshots:** 76 in `.reference-shots/round-2/` (gitignored, D-146).
+- **Safety:** every `/cart` request was **aborted inside the browser**, so no request ever reached their cart.
+- **robots.txt respected:**
+  - no `/cart`, `/account`, `/checkout` or `/search` pages;
+  - no `sort_by` URL;
+  - no combined filters (only one single filter URL was loaded).
+
+### 17.1 Corrections to round 1 (I was wrong)
+
+| Round 1 said | Round 2 observed |
+|---|---|
+| A mobile product page has a **sticky bottom bar** | **Wrong.** The mobile product page has **no size row**. A full-width "ADD TO CART" sits under the info and is **not sticky** (it scrolls away). Tapping it slides up a **bottom sheet** (0.3 s): name, fit \| gender \| colour, price, a strip of 6 images, "Select Size" plus SIZE GUIDE, sizes (sold-out struck through). Tapping a size adds to cart (not done: blocked). (m13, m14, m15) |
+| Product page "+" rows are **accordions** | **Wrong.** Each "+" row opens a **right drawer** (same as the size guide, ≈55% wide on desktop). Esc or an overlay click closes it. Content: design code; fit + description; composition & care list; delivery and returns text. (d10, d11) |
+| Filters: tick boxes, then Apply | **Partly wrong.** Values are **text options in a 2-column grid**: no checkboxes, no visible counts; colour has a 12 px square swatch before the name. Opening a facet **hides the other facets** (drill-in; "–" plus a bigger bold title). Clicking a value **applies at once** (the URL becomes `?filter.p.product_type=POLOS` and the grid behind updates); Apply / Clear All stay visible. (c01–c09) |
+| The density toggle is unclear | **Desktop:** icon 1 = 2 large columns; icon 2 = 4 columns (**default**); icon 3 = **6 columns, image only** (flat-lay photos, no text). **Mobile:** 1 / 2 (default) / 4 image-only. The active icon has a bold outline. The choice is **NOT saved** (a reload goes back to the default). The URL does not change. (b03–b06, m06) |
+| Predictive search not seen | **Fully observed.** It is a third-party search widget; ours is built ourselves (see 17.6). |
+
+### 17.2 Header: before and after scrolling (a01–a03, m03, m04)
+
+- **Desktop home:** at the top, transparent over the hero.
+  - Scrolling **down**: the whole header **slides away**.
+  - Scrolling **up**: it comes back **white** (black icons), compact, **without** the audience-tab row.
+- **Mobile:** the same hide-on-scroll-down / show-on-scroll-up pattern. Height 83 px (with the tab row) at the top, **51 px** when it comes back (the tab row drops).
+- **Other pages:** always white; the same hide/show behaviour.
+- The marquee scrolls away with the page (not sticky).
+- **Our plan:** reserve the header height (CLS, D-144). The hide/show is a transform only, so it causes no layout shift.
+
+### 17.3 Home: card and section interactions (a04–a10)
+
+- **Card hover (desktop):**
+  - the image swaps to the **second photo** (a close-up);
+  - an "Add to Basket 👜" white bar appears at the bottom of the image.
+  - Clicking it turns the bar into a **"Select Size" panel inside the card** (sizes S M L XL in a row, over the bottom of the image). Clicking a size would add to cart (not done).
+- **Card swatch:**
+  - hover does **nothing**;
+  - a **click swaps the card image to that colour** and underlines the swatch;
+  - there is no navigation and the URL does not change.
+- **Card on mobile:** a small **"+" square** at the bottom-right of the image, instead of hover.
+  - Tap: a **bottom sheet** over a **blurred** page: name, fit \| gender, price, a strip of 5 images, "Select Size", sizes, ✕. (m09)
+- **Sale card:** old price struck through (gray), new price, and a "-50%" text label (c03 background).
+- **"Categories in Focus" tabs:**
+  - a click swaps **both** the big left image and the rail;
+  - active = bold + underline;
+  - the URL does not change.
+- **Hero:**
+  - muted, looping, autoplaying **video** slides with a poster image (`preload=metadata`);
+  - it moved to slide 2 about **9–10 s** after page load;
+  - the dots switch slides.
+  - Pause control: **none found**. Ours needs one (WCAG 2.2.2, pause for moving content longer than 5 s).
+- **Newsletter (a11–a15):**
+  - **empty** submit → the browser's own bubble "Please fill out this field.";
+  - **invalid** → "Please include an '@'…";
+  - the form is a full-page POST to `/contact`, then a reload showing the text **"Thanks for subscribing"** under the form;
+  - no loading spinner, no duplicate-email message.
+  - Ours: a client leaf with our own inline error text, a loading button and generic success (D-140, D-145). We do **not** use browser bubbles.
+- **Third-party "Hey Community" subscribe prompt** (bottom card on mobile): **out of scope**, we do not copy it.
+
+### 17.4 Menu (m02, f01)
+
+- **Mobile:** slides in with `transform 0.2s`; page scroll is **locked** (`body overflow:hidden`).
+  - Order: the header row stays (☰ becomes ✕) → MEN / WOMEN / JUNIORS tabs → a **row of 3 promo tiles** (image + caption) → large bold featured links → "SHOP BY CATEGORIES" + 16 links → red "SPECIAL PRICES" → collections → HELP links → Log in.
+- **Desktop:** the same 0.2 s transform.
+  - Link hover = text fades to **70% opacity** (no underline).
+  - Esc closes the menu.
+- Not captured: switching the audience tab **inside** the menu (the click timed out; the header tabs do the same job).
+
+### 17.5 Listing (b01–b06, c09, c10, m05–m07)
+
+- Sub-category tabs are **real links** with `?constraint=<slug>` (crawlable). On mobile the tab row scrolls sideways.
+- Breadcrumb + density icons + filter icon sit on **one row on mobile too**.
+- **Empty state:** "No products found" + "Use fewer filters or **remove all**" (link). (c10)
+- **Active filter chips:** **none** are shown on the listing (the filter is visible only in the drawer, in bold).
+  - Ours: show removable chips for clarity (proposal; see question A-1).
+- **Mobile filter drawer:** slides in from the right, about 87% wide, leaving a strip of the dimmed page visible; same drill-in facets; same sticky Apply / Clear All.
+- **Infinite scroll:** confirmed in round 1. Ours: Load more plus `?page=` (D-136).
+
+### 17.6 Search (e01–e04, m16–m19): observed
+
+- **Desktop:**
+  - clicking the field opens a **pill-shaped input (≈750 wide) centred in the header**, with ✕ beside it;
+  - under it, a **white panel ≈890 wide**, with the page dimmed behind.
+  - **Empty field:** POPULAR SUGGESTIONS (5, with a 🔍 icon each) │ PRODUCTS "Start typing…" │ "RECENTLY VIEWED PRODUCTS" row (image, name, gender, price).
+  - **Typing** (results after about 300–500 ms): the suggestions become completions with the **added words in bold** ("jeans **baggy**"); PRODUCTS = **3×2 grid** (image, name, gender, sale + struck price).
+  - The input gets a clear (ⓧ) button.
+  - Esc closes it. The URL never changes while typing.
+- **Mobile:** a **full-screen** modal with an input row (← back, 🔍 / ✕ clear), POPULAR SUGGESTIONS and "Start typing for instant search results".
+  - Typing shows suggestions plus a **vertical product list** (thumbnail left; name, gender, price + struck price right).
+  - **No results:** "Sorry, nothing found for **xqzvw**." + "Try some of our **bestsellers →**".
+- Not seen (blocked): the results page `/search`, and what Enter does.
+
+### 17.7 Product page (d01–d12)
+
+- **Size states (desktop):**
+  - default: text 400, black;
+  - **hover: no change**;
+  - **selected: weight 500 + a 2 px black underline**;
+  - **sold-out: 60% opacity + line-through**, still clickable, but **clicking does nothing** (the selection stays).
+  - There is no "notify me" link.
+- Selecting a size updates the URL to `?variant=<id>` (no page reload).
+- **Colour swatch click:** the colour name above the swatches changes; the gallery re-orders so that colour comes first; the URL changes to `?variant=`; the **size selection resets**.
+- **Gallery:** clicking an image opens a **lightbox**:
+  - dark overlay; a counter "9 / 15";
+  - toolbar: zoom (magnifies to fill the screen), slideshow ▶, fullscreen, thumbnails toggle, ✕;
+  - round ‹ › arrows; a thumbnail strip showing **all colours' images**;
+  - `#gallery-N` in the URL; arrow keys move; Esc closes.
+- **Mobile gallery:** full-width swipe slider (scroll-snap) with **dash indicators** at the bottom.
+- **Mobile info order:** name → price → BNPL (out of scope) → "fit \| gender \| colour" + swatches (right-aligned) → ADD TO CART → description.
+- Not seen (blocked): add-to-cart results and the error when no size is chosen (Task B).
+
+### 17.8 Size guide (d12, m20)
+
+- **Desktop:** a right drawer (55%). **Mobile:** a full-screen sheet with ✕ top-right.
+- Size **pills:** selected = black fill, white text. Clicking a pill **updates the table values** (S→M changes 61/34/27 to 63/37/29 cm).
+- **Not synced:** picking a size in the guide does **not** select it on the product page.
+- **Contents:** title, size pills, measurements table (CM \| INCH), a garment diagram with A–D markers, A–D "how to measure" text, and a note.
+- On mobile the guide is opened from the add-to-cart sheet's "SIZE GUIDE" link.
+
+### 17.9 Policy / FAQ: Shopping Guide (a16)
+
+- **One long page.** The icon tiles are **anchor links** (`#link-exchange-returns` etc.) that jump down the page and update the hash.
+- Q&A blocks are **always open**: a bold question, then the answer (no accordion).
+- **Ours:** the same, plus FAQ JSON-LD. We add a "back to top" link (proposal; question A-2).
+
+### 17.10 What still failed, and what I tried
+
+| Item | What I tried | Result |
+|---|---|---|
+| Menu opening animation frames | Screenshots at 0/120/250/500/900 ms | Every frame showed the end state (0.2 s is shorter than the screenshot delay). **Read from CSS instead:** `transform 0.2s`, slides from the left. |
+| Audience tab inside the open menu | Click via text, inside the drawer | Timed out (the element was not clickable by text). Not retried with coordinates; low value. |
+| Desktop link hover in the filter values | — | Not captured. |
+| Loading states (infinite-scroll spinner, filter re-render) | Scrolled to the bottom and applied one filter; screenshots taken about 1–3 s later | **Not captured.** By the time of each screenshot the new content was already in place, so I cannot say whether a loader exists. Ours uses the shared Loader/skeleton anyway (§6). |
+
+### 17.11 New confidence (supersedes section 14)
+
+| Page | R1 | **R2** | What is left / what would raise it |
+|---|---|---|---|
+| Shell, header and footer | 80% | **93%** | Footer accordions on mobile (the footer is plain links, so they don't exist). |
+| Home | 85% | **92%** | Card quick-add result (Task B). |
+| Menu | 75% | **90%** | The exact slide direction on desktop (read from CSS, not filmed). |
+| Listing | 70% | **93%** | — |
+| Filters and sort | 60% | **92%** | Multi-select behaviour (robots blocks combined filters; I did not test it). |
+| Search (suggestions) | 25% | **90%** | Results page and Enter (blocked, Task B). |
+| Product page | 65% | **91%** | No-size add-to-cart error and the add result (blocked, Task B). |
+| Size guide | 75% | **95%** | — |
+| Policy/FAQ | 60% | **93%** | — |
+| 404 | 90% | **92%** | — |
+| Cart drawer | 15% | 15% | **Blocked**: your walkthrough (Task B). |
+| Login/register | 10% | 10% | **Blocked**: Task B. |
+| Checkout/account/orders | 0–10% | same | **Blocked**: Task B. |
+
+**Every non-blocked page is now at 90% or higher.**
+
+### 17.12 Deliberate differences found in round 2 (proposals; you decide in question batch A)
+
+- **A-1:** Show active-filter chips on the listing (they show none).
+- **A-2:** A "back to top" link on long policy pages.
+- **A-3:** A hero pause button (they have none; WCAG 2.2.2).
+- **A-4:** A "notify me" link on sold-out sizes (they have none). Needs a backend endpoint.
+- **A-5:** Remember the density choice? They don't. We could keep it in the URL (`?view=`), in a store, or not at all.
+- **A-6:** Size guide → product sync? Picking a size in the guide could also select it on the page (they don't).

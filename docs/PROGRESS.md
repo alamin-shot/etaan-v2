@@ -4,6 +4,8 @@
 FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Teach-back written (`docs/reference/teach-back.md`, D-146); waiting for the user's comparison. NO M0 until approved.
 
 ## Done
+- Prompt 10 Task A: reference round 2 (76 shots in `.reference-shots/round-2/`); teach-back §17; all non-blocked pages ≥90% (2026-12-03).
+- Prompt 10 Task B: `docs/reference/user-walkthrough-checklist.md` written (2026-12-03).
 - Teach-back `docs/reference/teach-back.md` with 18 internal screenshots in gitignored `.reference-shots/` (2026-12-03).
 - Newsletter limits approved (D-145).
 - Reference audit (D-132) done; gaps resolved D-135–D-144; 7-day fallbacks D-133; 16.4.6 feature check D-134 (2026-12-03).
@@ -23,7 +25,8 @@ FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Refe
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Waiting: user compares the teach-back with the live site and answers its section 16 questions.
+- Prompt 10 Task C: Part 7 admin dashboard plan (`docs/plan/07-admin-dashboard.md`).
+- Waiting on the user: walkthrough screenshots in `.reference-shots/user/` (blocked flows).
 
 ## Next
 - Milestone 0 (scaffold) → Milestone 1 (design tokens + all ui/ components, D-113).
