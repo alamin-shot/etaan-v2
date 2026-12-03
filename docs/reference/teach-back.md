@@ -74,7 +74,7 @@ What I understood from browsing the public pages of the reference store on 2026-
   - hover opens NOTHING (shot 05);
   - a click switches the home page content and menu to that audience.
   - Whether the URL changes: NOT SEEN. In our plan it maps to `/c/<audience>` (D-135).
-- **Search:** inline field with an underline on desktop; an icon only on mobile (opens a modal, D-141).
+- **Search:** inline field with an underline on desktop; an icon only on mobile (opens a modal, D-140).
 - **Account icon:** goes to `/account` (blocked by robots.txt, not opened).
 - **Bag icon:** opens the cart drawer. INFERRED from the drawer markup in the page; not clicked.
 
@@ -101,7 +101,7 @@ What I understood from browsing the public pages of the reference store on 2026-
 - Newsletter states:
   - default and focus (underline) OBSERVED;
   - loading, success, error and duplicate email: NOT SEEN.
-  - Ours: D-140/D-145, generic success message, 5/h per IP, 1/day per email.
+  - Ours: D-139/D-145, generic success message, 5/h per IP, 1/day per email.
 
 **Confidence: 80%.**
 - NOT SEEN: the header style after scrolling on home, the marquee pause, the newsletter result states, the footer accordions on mobile.
@@ -172,7 +172,7 @@ What I understood from browsing the public pages of the reference store on 2026-
 4. Hover on a card, then "Add to basket": INFERRED to open the size picker or the drawer. Not clicked, because adding to cart is blocked by robots.txt. Ours: one shared lazy size picker, then the drawer opens (D-138).
 
 **Data flow:** all content is server-rendered (CMS sections).
-- Ours: `/content/home` sections, ISR (D-140).
+- Ours: `/content/home` sections, ISR (D-139).
 - Nothing changes the URL except clicking through to another page.
 
 **Confidence: 85%.**
@@ -230,7 +230,7 @@ What I understood from browsing the public pages of the reference store on 2026-
 3. A link click navigates and the menu closes.
 4. Esc and closing on outside click: NOT SEEN (ours: focus trap plus Esc, required for accessibility).
 
-**Data:** `/content/navigation` (D-140), static or ISR. The URL never changes while the menu is open.
+**Data:** `/content/navigation` (D-139), static or ISR. The URL never changes while the menu is open.
 
 **Confidence: 75%.**
 - NOT SEEN: animations, hover styles, the mobile paint, whether the open menu locks page scroll.
@@ -329,7 +329,7 @@ NOT captured. INFERRED:
 | Predictive dropdown (combobox `aria-owns="predictive-search-results"`) | Exists in the markup; typing showed NO visible dropdown (shot 14) |
 | Search results page `/search` | NOT OPENED (blocked by robots.txt) |
 
-**Wireframe (INFERRED, ours per D-141):**
+**Wireframe (INFERRED, ours per D-140):**
 
 ```
  desktop: field expands → dropdown panel under the header: suggestions │ products (4) │ "View all results"
@@ -428,7 +428,7 @@ NOT captured. INFERRED:
 - **Interaction:** a pill click updates the table values (INFERRED from the design; not clicked); ✕ closes.
   - Whether picking a size in the guide also selects the size on the product page: NOT SEEN.
 - **Mobile:** INFERRED as a full-screen sheet.
-- **Ours (D-141):** a modal or drawer plus an indexable `/size-guide` page.
+- **Ours (D-140):** a modal or drawer plus an indexable `/size-guide` page.
 - **Confidence: 75%.**
 
 ---
@@ -459,7 +459,7 @@ NOT captured. INFERRED:
 ## 10. Login / register (NOT OBSERVED: `/account` is blocked by robots.txt)
 
 - The mobile menu has a "Log in" link, and the footer has "Log In/Sign Up".
-- Everything else is INFERRED. Ours: D-086–D-095 and D-139 (phone OTP, email/password, Google, first/last name, terms checkbox, "Remember me").
+- Everything else is INFERRED. Ours: D-086–D-095 and D-141 (phone OTP, email/password, Google, first/last name, terms checkbox, "Remember me").
 
 ```
  centred card ≈440 wide: Title │ tabs Login | Register │ fields │ [black button] │ links
@@ -620,7 +620,7 @@ Waiting for your comparison. Nothing else has been started (no M0, no code).
   - **invalid** → "Please include an '@'…";
   - the form is a full-page POST to `/contact`, then a reload showing the text **"Thanks for subscribing"** under the form;
   - no loading spinner, no duplicate-email message.
-  - Ours: a client leaf with our own inline error text, a loading button and generic success (D-140, D-145). We do **not** use browser bubbles.
+  - Ours: a client leaf with our own inline error text, a loading button and generic success (D-139, D-145). We do **not** use browser bubbles.
 - **Third-party "Hey Community" subscribe prompt** (bottom card on mobile): **out of scope**, we do not copy it.
 
 ### 17.4 Menu (m02, f01)
@@ -726,3 +726,4 @@ Waiting for your comparison. Nothing else has been started (no M0, no code).
 - **A-4:** A "notify me" link on sold-out sizes (they have none). Needs a backend endpoint.
 - **A-5:** Remember the density choice? They don't. We could keep it in the URL (`?view=`), in a store, or not at all.
 - **A-6:** Size guide → product sync? Picking a size in the guide could also select it on the page (they don't).
+- **A-7 (touches an approved decision):** D-140 says the other product-page info is shown as **accordions**. Round 2 showed the reference uses **right drawers** (the same component as the size guide). Keep D-140 (accordions), or switch to drawers?
