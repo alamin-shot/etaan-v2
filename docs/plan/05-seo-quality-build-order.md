@@ -124,17 +124,18 @@ Lab runs use LHCI. Field data comes later.
 
 ## 6. Build order (milestones; each = small batches, approve → code → checklist → docs)
 
-0. **Scaffold.** `create-next-app` 16.5 with the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels, `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
+0. **Scaffold.** Hand-written scaffold (no `create-next-app`, D-127) with next 16.4.6 (D-133) and the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels (storefront `app/[locale]` root layout + admin `app/admin` root layout, D-147), `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
 1. **Design tokens and `ui/` primitives.** Includes the Loader, skeletons, the components README, and `docs/AUDITS.md` (empty).
 2. **Layout shell.** Header, footer, mega menu, i18n (`/en`, `/bn`, dictionaries), fonts, metadata helper, robots, sitemap and `llms.txt` stubs.
 3. **Data layer.** Resolver, mock router and store, catalog mocks and images, HTTP layer, services with `'use cache'` (D-011 approval of the wrapping pattern first, D-069 Vercel check).
 4. **Catalog pages.** Home, category (with filters in a Suspense hole), product detail, search, size guide, content pages, plus JSON-LD. **Audit each page.**
 5. **Auth and session.** Cookies, the proxy, the DAL, the refresh bucket and cross-tab sync, the SessionWatcher, every sign-in form, the OTP flow, rate limits, CSP and headers, and the 401/403 pages.
 6. **Cart and wishlist.** Drawer, cart page, merge on login, coupons.
-7. **Checkout and payments.** Get sandbox accounts first (D-098). Steps, reservation, pricing engine, fake provider, order pages, gift-card purchase, test checklist (§18.16).
-8. **Account.** Orders, tracking, returns, addresses, loyalty, balance, and linking sign-in methods.
-9. **Analytics, consent and RUM.** Includes the with/without cost check.
-10. **Hardening.** Full E2E, LHCI budgets in CI, knip, accessibility pass, security review, and the human pre-launch review (§18.17).
+7. **Admin dashboard (D-161, Part 7 §15).** A1 host routing + shell + staff auth/2FA/RBAC/audit + overview; A2 catalog, content, media, inventory + cache tags; A3 orders, returns, customers, promotions, COD (against seeded mock orders); A4 reports, newsletter, settings, security.
+8. **Checkout and payments.** Get sandbox accounts first (D-098). Steps, reservation, pricing engine, fake provider, order pages, gift-card purchase, test checklist (§18.16).
+9. **Account.** Orders, tracking, returns, addresses, loyalty, balance, and linking sign-in methods.
+10. **Analytics, consent and RUM.** Includes the with/without cost check.
+11. **Hardening.** Full E2E, LHCI budgets in CI, knip, accessibility pass, security review, and the human pre-launch review (§18.17).
 
 Tests are written alongside each milestone, not at the end. Pure logic is test-first: pricing, transitions, params and the bucket.
 

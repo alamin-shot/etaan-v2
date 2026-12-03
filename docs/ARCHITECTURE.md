@@ -46,3 +46,6 @@ User-initiated logout → same route, but persisted drafts are CLEARED.
 
 ## Rendering strategy per route
 Not started.
+
+## Admin (Part 7)
+Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.

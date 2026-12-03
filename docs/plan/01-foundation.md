@@ -379,3 +379,5 @@ Resolved by D-066 (i18n A + native), D-067 (server-read filters in Suspense hole
   - fixed-height announcement bar and header;
   - skeletons the same size as the content;
   - drawer and modal content are portals, so they don't shift the page.
+
+> **Prompt 11 (D-147):** a second root layout `src/app/admin/` (admin host only, via `proxy.ts` rewrite). See Part 7 §16.1.

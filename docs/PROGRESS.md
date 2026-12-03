@@ -4,6 +4,8 @@
 FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Teach-back written (`docs/reference/teach-back.md`, D-146); waiting for the user's comparison. NO M0 until approved.
 
 ## Done
+- Prompt 12: D-170 back-in-stock alerts (storefront + admin Inventory view, contracts), D-171 IP allowlist env-only (2026-12-03).
+- Prompt 11: Part 7 answers logged (D-147, D-152, D-153 rewritten; D-155–D-169; D-066 and D-140 amended); plan 07 §16; plan 05 milestones (admin = M7). Not committed (user: no add/commit/push) (2026-12-03).
 - Prompt 10 Task C: Part 7 admin plan written (`docs/plan/07-admin-dashboard.md`); D-148–D-151, D-154 logged; D-147, D-152, D-153 HELD (conflicts) (2026-12-03).
 - Prompt 10 Task A: reference round 2 (76 shots in `.reference-shots/round-2/`); teach-back §17; all non-blocked pages ≥90% (2026-12-03).
 - Prompt 10 Task B: `docs/reference/user-walkthrough-checklist.md` written (2026-12-03).
@@ -29,11 +31,11 @@ FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Refe
 - Waiting on the user: walkthrough screenshots in `.reference-shots/user/` (blocked flows).
 
 ## Next
-- Milestone 0 (scaffold) → Milestone 1 (design tokens + all ui/ components, D-113).
+- Milestone 0 (scaffold, incl. admin root layout) → Milestone 1 (design tokens + all ui/ components, D-113).
 
 ## Open questions
-- Part 7 batches G (G-1–G-8), S (G-9–G-12), P (P-1–P-6); teach-back §17.12 A-1–A-7.
-- Before M0: every page ≥ 90% (blocked ones via user screenshots), Part 7 approved, M0 file list updated for admin, then READY again.
+- Checked at A1: `__Host-` cookies on `admin.localhost`; theme via proxy param.
+- Before M0: user walkthrough screenshots, M0 file list with admin, then READY again.
 Teach-back §16 questions (cart drawer, quick add, ATC without size, login, checkout, order/tracking, account, search, mobile filters, header scroll). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
 
 ## Deferred to the full plan (§0.3)

@@ -49,3 +49,6 @@ Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-
 - `useAddToCart` opens the drawer on success (D-138).
 - `useFilters` gains `fit`, `productType` and `season`.
 - `useProductListing` supports sorts `best_selling` and `name_asc`.
+
+## Admin (Part 7)
+Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.

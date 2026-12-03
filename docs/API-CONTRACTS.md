@@ -166,3 +166,12 @@ Delivery: email only (SMS later). Payment flow: Part 4.
 - **`GET /catalog/size-guides`** (P, cached): the list for the indexable `/size-guide` page (D-140).
 - **Content blocks** get a stable `anchorId` (D-142).
 - **404 rail:** reuses `GET /catalog/products?sort=best_selling&pageSize=8` (cached). No new endpoint.
+
+## Admin (Part 7)
+Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
+
+## Back-in-stock (D-170) — mock: pending
+- `POST /api/stock-alerts` — body `{ skuId: string, email?: string }` (email required for guests, ignored when logged in; Zod). Rate limit per D-047 (IP + email + global), BotID Basic, origin check. Response `202 { ok: true }` always on valid input (no enumeration; duplicates are silent). Errors: `400` validation, `429` rate limit (standard error shape).
+- `GET /api/stock-alerts/me` — logged-in user's active alerts `{ items: { skuId, createdAt }[] }` (so the button shows "We'll notify you"). `401` when logged out.
+- `DELETE /api/stock-alerts/:skuId` — logged-in user cancels. `204`.
+- Admin: `GET /api/admin/inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).

@@ -241,3 +241,7 @@ D-116 `next experimental-analyze` · D-117 BotID Deep on login/OTP send/place-or
 ## Audit change (D-139)
 
 `POST /newsletter/subscribe` uses BotID Basic and the same generic 204 response. Rate limits are **proposed**: 5 per hour per IP and 1 per day per email. To confirm in the READY message.
+
+> **Admin (D-147, D-152):** staff login uses the same rate limits and BotID; security limits are deploy-only, never admin-editable. `/api/revalidate` is HMAC-signed and rate-limited (D-153).
+
+> **Back-in-stock (D-170):** `POST /api/stock-alerts` is rate-limited per D-047 (IP + email + global) with BotID Basic for guests; generic 202 response.

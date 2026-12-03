@@ -263,3 +263,5 @@ Source (D-094): https://github.com/danielmiessler/SecLists/blob/master/LICENSE (
 - The server checks `acceptTerms === true`, otherwise it returns `422 TERMS_NOT_ACCEPTED`.
 - The backend stores `acceptedTermsAt`.
 - OTP-created accounts (D-091) collect the first and last name later in the account area, where terms are accepted at first sign-in.
+
+> **Staff sessions (D-162):** separate `__Host-adm_*` cookies on the admin host; 15 min access, 8 h max, 30 min idle. See Part 7 §16.7.

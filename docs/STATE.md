@@ -76,3 +76,6 @@ None. Checkout drafts are server-side, keyed to the cart session cookie and link
   - `sort` adds `best_selling` and `name_asc`;
   - `page` is now set by **Load more** with `router.replace` (no history spam), and stays crawlable as `<a href="?page=n">` (D-136).
 - robots: filter and sort params are disallowed, and `page` is never disallowed (D-142).
+
+## Admin (Part 7)
+Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.

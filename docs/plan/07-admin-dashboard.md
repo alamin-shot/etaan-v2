@@ -640,3 +640,77 @@ The alternative is all admin work after M10: simpler, but the shop launches with
 - A-5: remember the density choice;
 - A-6: size guide → product page sync;
 - A-7: keep D-140 accordions, or use drawers like the reference.
+
+---
+
+## 16. Approved answers (Prompt 11, 2026-12-03)
+
+All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritten), D-155–D-169. §0 conflicts are resolved; §15 is replaced by D-161 (admin = milestone 7, before payments).
+
+### 16.1 Host routing (D-147), verified in next 16.4.6 docs
+- Admin pages live under a real segment `src/app/admin/...` with **its own root layout** (multiple root layouts are supported; the storefront root layout stays `app/[locale]/layout.tsx`).
+- `proxy.ts` checks the host:
+  - admin host → rewrite `/:path*` to `/admin/:path*`; allow only admin pages, `/api/admin/*`, `/api/revalidate` and static assets; everything else 404. So storefront pages (with GA4) never load on the admin origin.
+  - shop host → `/admin/*` and `/api/admin/*` return 404.
+  - admin-host `/robots.txt` → rewritten to an admin route that returns `Disallow: /`; `X-Robots-Tag: noindex, nofollow` on every admin response; admin is not in the sitemap.
+- Stricter admin CSP (headers with `has: [{ type: 'host' }]`, verified): no third-party origins at all, `frame-ancestors 'none'`.
+- Cookies: `__Host-adm_at` / `__Host-adm_rt`, httpOnly, Secure, SameSite=Strict, host-only (no `Domain`), so they never reach the shop host. **[U]** Whether the browser accepts `__Host-`/Secure cookies on `http://admin.localhost` is checked at A1; fallback: env-driven names in dev (as Part 3 `cookies.ts`).
+- English only, no locale prefix (D-066 amended).
+
+### 16.2 Local development (verified)
+- `http://admin.localhost:3000`: the dev server already allows `localhost` and its subdomains, so no `allowedDevOrigins` entry is needed. Modern browsers resolve `*.localhost` to 127.0.0.1 without a hosts-file edit.
+- Host names come from env: `SHOP_HOST`, `ADMIN_HOST` (server-only, validated in `src/config/env.ts`).
+
+### 16.3 Vercel domain setup (verified, Vercel docs)
+1. Project → Settings → Domains → add `admin.<domain>` (or `vercel domains add`).
+2. At the DNS provider: a **CNAME** for `admin` pointing to the project-unique target Vercel shows.
+3. A `_vercel` TXT record only if Vercel asks (domain used by another account).
+4. Preview deployments: admin tested on a preview subdomain set in env per environment.
+
+### 16.4 Dark mode without flash (D-156)
+- Theme saved per staff user (backend) and mirrored in a non-sensitive `adm_theme` cookie.
+- `proxy.ts` reads the cookie and rewrites to a `[theme]` param of the admin root layout, which sets `<html data-theme>` on the server: no inline script, no `cookies()` outside Suspense. **[U]** Verify at A1; fallback: one hash-allowed inline script in the CSP.
+- Both themes' tokens checked for contrast (Accessibility ≥ 90).
+
+### 16.5 Command palette (D-155)
+- ⌘K / Ctrl+K opens a modal combobox: search orders, products, customers and admin pages; arrow keys, Enter, Esc; results filtered by role (D-149). Calls `GET /api/admin/search?q=` (debounced, rate-limited). Custom-built (D-008).
+
+### 16.6 Refunds, roles, 2FA (D-157, D-158, D-159, D-167)
+- Refund above the commerce setting (default ৳10,000) → status `awaiting_second_approval`; a different Owner/Admin must approve; both steps audit-logged.
+- 7 fixed roles only.
+- 10 one-time recovery codes shown once at 2FA setup (backend stores hashes). Owner can reset a staff member's 2FA (audit-logged). Owner recovery = manual backend process.
+- IP allowlist: optional, off by default.
+- Mock 2FA: `MOCK_TOTP_CODE` server-only env.
+
+### 16.7 Staff sessions (D-162)
+- Access token 15 min (silent refresh, bucket as §12); absolute max 8 h; idle logout at 30 min with a warning dialog at 28 min ("Stay signed in" button); no "Remember me". Idle timer synced across tabs (BroadcastChannel).
+
+### 16.8 Settings split (D-152)
+- Editable: commerce settings only (list in D-152). Security limits: read-only view, deploy-only change.
+
+### 16.9 Cache refresh (D-153)
+- Admin route handlers call `revalidateTag(tag, { expire: 0 })` for price/stock/status and `revalidateTag(tag, 'max')` for content. Backend changes → `POST /api/revalidate` with an HMAC signature (server-only secret `REVALIDATE_SECRET`), timestamp checked (5 min window), rate-limited.
+
+### 16.10 Packages (7-day picks on 2026-12-03; re-check before install)
+| Package | Version | Use |
+|---|---|---|
+| `@tanstack/react-table` | 9.3.1 | tables (D-163) |
+| `d3-scale` / `d3-shape` | 4.0.3 / 3.2.1 | charts (D-164) |
+| `@types/d3-scale` / `@types/d3-shape` | 4.0.9 / 3.2.0 | dev types |
+| `@atlaskit/pragmatic-drag-and-drop` | 4.0.0 | reorder (D-166) |
+| `@atlaskit/pragmatic-drag-and-drop-hitbox` | 3.0.0 | drop edges |
+| `@atlaskit/pragmatic-drag-and-drop-react-accessibility` | 3.2.5 | optional; keyboard buttons are ours anyway |
+| `@tiptap/react`, `@tiptap/pm`, `@tiptap/core`, `@tiptap/extension-document`, `-paragraph`, `-text`, `-heading`, `-bold`, `-italic`, `-link`, `-list` | 3.35.0 | rich text (D-165) |
+
+**Tiptap note:** individual extensions instead of `@tiptap/starter-kit`, because starter-kit adds code, strike, underline, blockquote, code block and horizontal rule, which the restricted schema forbids. Storefront renderer: our own server component mapping the JSON nodes to elements; unknown nodes dropped; links checked (http/https/relative only).
+
+### 16.11 Media (D-168)
+- Contract: `POST /api/admin/media/upload-target` → upload → `POST /api/admin/media/confirm`. Mock writes to `.mock-store/media/` (gitignored). Provider chosen later.
+
+### 16.12 Still open
+- `__Host-` cookies on `admin.localhost` and the theme-param approach: checked at A1.
+- Where the IP allowlist lives (admin setting vs env) when someone turns it on.
+
+## 17. Prompt 12 additions (2026-12-03)
+- **D-170:** Inventory gets a **"Back-in-stock requests"** view: per SKU the number of people waiting and the oldest request, sortable, to help restocking (built in A2). Contract in `API-CONTRACTS.md`.
+- **D-171:** the IP allowlist is the server-only env `ADMIN_IP_ALLOWLIST` (empty = off), checked in `proxy.ts` for the admin host; never shown as editable in the admin. Closes §16.12 item 2.
