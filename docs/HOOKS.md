@@ -36,3 +36,16 @@ Location `src/app/_hooks/<domain>/`. Return types in `src/app/_types/hooks/`.
 Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
 `use-delayed-flag`, `use-rehydrate-persisted`, `use-abortable`, `use-click-outside`, `use-escape-key`.
 
+## Audit changes (D-136, D-138, D-140) — APPROVED
+
+| Hook | Composes | Returns | Called by |
+|---|---|---|---|
+| `useQuickAdd` | `ui` store (`quickAdd` target), `use-cart-mutations`, availability service | `open(productSlug)`, `close()`, `target`, `sizes`, `select(size)`, `status` | `QuickAddTrigger` (tiny client leaf per card) + ONE lazy `QuickAddSizePicker` |
+| `useLoadMore` | `use-listing-params`, catalog/search client service, `use-abortable` | `items`, `loadMore()`, `hasMore`, `status` (updates `?page=` via replace) | `ListingLoadMore` |
+| `useCartRecommendations` | cart service `get-cart-recommendations` | `items`, `status` (fetches only when the drawer is open) | `CartDrawerRecommendations` |
+| `useSearchModal` | `ui` store, `useSearchBar` | `open`, `setOpen` (mobile) | `SearchModal`, header search button |
+| `useNewsletter` | RHF + Zod + `subscribe` service + BotID | form API, `status` | `NewsletterForm` |
+
+- `useAddToCart` opens the drawer on success (D-138).
+- `useFilters` gains `fit`, `productType` and `season`.
+- `useProductListing` supports sorts `best_selling` and `name_asc`.

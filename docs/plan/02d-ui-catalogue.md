@@ -57,3 +57,21 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 | consent-banner/ConsentBanner | `bar` | Part 5 |
 | json-ld/JsonLd | — | `data` (safe serialization, ask per §14.4 — Part 5) |
 | money/Money | — | `amount, locale` (wrapper over PriceTag formatting for plain text) |
+
+## Audit additions (D-136–D-142) — APPROVED
+
+| Component | Folder | Variants / props | Notes |
+|---|---|---|---|
+| AnnouncementBar | `shared/announcement-bar` | `messages[]`, `href?` | server component; CSS marquee, paused by `prefers-reduced-motion`; **fixed height** (D-139, D-144) |
+| CategoryChips | `shared/category-chips` | `items[{ label, href, active }]` | crawlable links, horizontal scroll on mobile |
+| QuickAddTrigger | `shared/product-card/quick-add` | `productSlug` | tiny client leaf on each card |
+| QuickAddSizePicker | `shared/quick-add-picker` | — (reads `useQuickAdd`) | ONE instance in layout, `next/dynamic` on first open; Popover on desktop, Drawer bottom on mobile (D-138) |
+| LoadMore | `shared/load-more` | `hasMore, loading, onLoad, nextHref` | renders `<a href="?page=n">` progressively enhanced into a button (D-136) |
+| SearchModal | `shared/search-modal` | — | mobile only; desktop uses inline `SearchBar` (D-140) |
+| NewsletterForm | `shared/newsletter` | `variant: footer` | RHF + Zod; BotID Basic |
+| ProductRail / TabbedRail | `shared/product-rail` | `title, items, viewAllHref` / `tabs` | home and landing section types (D-139) |
+| PromoBanner / HeroBanner | `shared/banner` | `desktopImage, mobileImage, alt, href, priority?` | one `<picture>`-style art direction via `next/image` `getImageProps` **(unverified API, check at M4)** |
+
+- `ProductCard` shows `fitLabel` (D-137).
+- `Pagination` stays, for crawlable links.
+- PDP: `SizeGuideModal` (Modal + size-guide table, shared with the `/size-guide` page table component).

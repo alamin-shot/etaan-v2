@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Current: reference-site audit.
+FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Waiting for coding approval (READY message sent).
 
 ## Done
+- Reference audit (D-132) done; gaps resolved D-135–D-144; 7-day fallbacks D-133; 16.4.6 feature check D-134 (2026-12-03).
 - Plan Part 6 approved (D-115, 2026-12-03); D-116–D-124 logged.
 - Plan Part 5 approved (D-114, 2026-12-03); D-106–D-113 logged. CLAUDE.md §14.6–14.7 + §20 bot/supply-chain rules added (confirmed D-115).
 - Plan Part 4 approved (D-105, 2026-12-03); D-097–D-104 logged (backend owns payments).
@@ -20,14 +21,13 @@ FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Curr
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Reference-site audit (D-132) → `docs/reference/`.
-- M0 on hold: 7-day rule (D-131) makes 11 pinned versions too new (incl. next 16.5.0 → proposed 16.4.6); proposal pending user approval.
+- Nothing in progress. M0 ready, awaiting coding approval.
 
 ## Next
 - Milestone 0 (scaffold) → Milestone 1 (design tokens + all ui/ components, D-113).
 
 ## Open questions
-M0 confirmations (install group B, prettier 3.10.2, manual scaffold). Later: alert email transport (milestone 5).
+READY message confirmations (newsletter limits). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
 
 ## Deferred to the full plan (§0.3)
 - ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals and `docs/AUDITS.md` (D-041), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).

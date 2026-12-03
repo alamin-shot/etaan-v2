@@ -120,3 +120,5 @@ Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
 | POST | `/gift-cards/check` **RL** | `{ code }` | `{ balance, expiresAt }` |
 
 Gift-card purchase endpoints (D-080): `GET /gift-cards/products` (denominations ৳500/1,000/2,000/5,000, D-054) and `POST /gift-cards/orders` — request/response fields pending Q C (delivery channel, recipient, checkout path).
+
+See `docs/API-CONTRACTS.md` → "Audit changes (D-135–D-142)": overrides this draft.

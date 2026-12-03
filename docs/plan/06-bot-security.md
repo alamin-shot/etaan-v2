@@ -237,3 +237,7 @@ D-116 `next experimental-analyze` · D-117 BotID Deep on login/OTP send/place-or
 6. **Login progressive delay:** 0, 0, 1, 2, 4, 8 s (cap 8 s): OK?
 7. **Coupon/gift-card lockout:** 1 hour after 10 failures within an hour: OK?
 8. **Alerts:** who receives them, and where (email address(es), Slack, Telegram or another chat)? Keep Vercel "pause production" off?
+
+## Audit change (D-139)
+
+`POST /newsletter/subscribe` uses BotID Basic and the same generic 204 response. Rate limits are **proposed**: 5 per hour per IP and 1 per day per email. To confirm in the READY message.

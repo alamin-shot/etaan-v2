@@ -91,3 +91,5 @@ Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-
 | `/reset-password`, `/verify-email` | `token` | string | — | — |
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).
+
+See `docs/STATE.md` and `docs/HOOKS.md` → "Audit changes" (D-136–D-140): these override §1–§3 above.

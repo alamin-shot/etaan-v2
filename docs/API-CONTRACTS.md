@@ -133,3 +133,36 @@ Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
 | GET | `/gift-cards/orders/{id}` | G (order token cookie) | — | `{ status, deliveredAt?, recipientEmailMasked }` | NOT_FOUND |
 
 Delivery: email only (SMS later). Payment flow: Part 4.
+
+## Audit changes (D-135–D-142) — APPROVED, override rows above where they differ
+
+- **Catalog facets** (`/catalog/categories/{path}` and `/search`): `facets = { size[], colour[], price{min,max}, fit[], productType[], season[] }`. Each value is `{ code, label, count }` (D-137).
+- **`GET /catalog/products` and `/search`:**
+  - new query params: `fit[]`, `productType[]`, `season[]`;
+  - `sort` adds `best_selling` and `name_asc`.
+- **`ProductCard`** adds `fitLabel?` (for example `{ en, bn }`).
+- **`ProductDetail`** adds:
+  - `modelInfo? { sizeWorn, heightCm }`
+  - `season?`
+  - `fit?`
+- **`GET /content/navigation`** (P, cached) returns `{ audiences[{ id: men|women|juniors, label, href (/c/<id>), groups[] (Juniors age groups), columns[{ title, links[] }], saleLinks[], collectionTiles[{ title, image, href }] }], announcement: { messages[], href? } }` (D-139).
+- **`GET /content/home`:** `sections[]` is a union, keyed by `type`:
+  - `heroBanner { desktopImage, mobileImage, alt, href }`
+  - `tileGrid { title, tiles[] }`
+  - `tabbedRail { title, tabs[{ label, productIds[] | query }] }`
+  - `productRail { title, query, viewAllHref }`
+  - `promoBanner { desktopImage, mobileImage, href }`
+- **Audience landing (D-135):** `GET /catalog/categories/{men|women|juniors}` adds an optional `content.sections[]`, using the same union as home.
+- **`GET /cart/recommendations`** (G, not cached, ≤ 12 `ProductCard`): called only after the drawer opens (D-138).
+- **`POST /newsletter/subscribe`** **RL**, BotID Basic:
+  - request `{ email, locale }`, response 204;
+  - the backend sends double opt-in;
+  - the response is the same whether or not the email exists (no enumeration).
+- **`POST /auth/register`:**
+  - request becomes `{ firstName, lastName, email?, phone?, password, acceptTerms: true }`;
+  - `acceptTerms` must be `true`, otherwise `422 TERMS_NOT_ACCEPTED`;
+  - the server stores `acceptedTermsAt`;
+  - `User` gets `firstName` and `lastName` (`name` is derived) (D-141).
+- **`GET /catalog/size-guides`** (P, cached): the list for the indexable `/size-guide` page (D-140).
+- **Content blocks** get a stable `anchorId` (D-142).
+- **404 rail:** reuses `GET /catalog/products?sort=best_selling&pageSize=8` (cached). No new endpoint.

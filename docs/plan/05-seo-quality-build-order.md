@@ -152,3 +152,14 @@ D-106 JSON-LD `dangerouslySetInnerHTML` (own typed data, `<` escaped) · D-107 G
 6. **CI:** where should lint, tests and LHCI run: GitHub Actions (is the repo on GitHub?), or only on Vercel builds?
 7. **COD limit with balance (from D-102):** does the ৳20,000 COD maximum apply to the **amount due on delivery** or to the **order total**?
 8. **Build order:** is the §6 milestone order OK, or should anything move earlier (e.g. auth before catalog)?
+
+## Audit changes (D-140, D-142–D-144)
+
+- **`robots.ts`:**
+  - `Disallow` for filter and sort params: `/*?*sort=*`, `/*?*size=*`, `/*?*colour=*`, `/*?*price=*`, `/*?*inStock=*`, `/*?*fit=*`, `/*?*productType=*`, `/*?*season=*`;
+  - **never** `page`;
+  - canonical rules (D-043) unchanged.
+  - Wildcard support differs by crawler, so it is verified with Google's robots tester at M4 (**unverified**).
+- **`/[locale]/size-guide`:** indexable, in the sitemap, with `FAQPage` JSON-LD only if real FAQ content exists.
+- **PSI:** `PAGESPEED_API_KEY` (server-only, in `.env.example`) is used by an audit script (`scripts/psi.ts`, dev only). The 6 reference runs are re-done when the key is set (D-143). Results go in `docs/reference/performance.md` and `docs/AUDITS.md`.
+- **CLS gate (D-144):** LHCI asserts CLS ≤ 0.1 on every audited route. Playwright adds a layout-shift check on home, listing (after Load more), PDP (after quick add), and cart drawer open.

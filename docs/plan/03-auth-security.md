@@ -256,3 +256,10 @@ Options:
 | D-095 | OTP-phone account never auto-linked to Google; link from account area. |
 
 Source (D-094): https://github.com/danielmiessler/SecLists/blob/master/LICENSE (MIT) · https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/10k-most-common.txt (10,000 entries). Licence notice kept next to the file (`common-passwords.LICENSE`).
+
+## Audit change (D-141)
+
+- The register form and schema use `firstName` and `lastName`, plus a required "I accept the terms" `CheckboxField`.
+- The server checks `acceptTerms === true`, otherwise it returns `422 TERMS_NOT_ACCEPTED`.
+- The backend stores `acceptedTermsAt`.
+- OTP-created accounts (D-091) collect the first and last name later in the account area, where terms are accepted at first sign-in.

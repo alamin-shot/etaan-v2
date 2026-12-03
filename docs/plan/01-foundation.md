@@ -355,3 +355,27 @@ Resolved by D-066 (i18n A + native), D-067 (server-read filters in Suspense hole
 6. **Default language** when `/` is visited without a matching `Accept-Language`: `en` or `bn`?
 7. **Vercel plan tier** (Hobby vs Pro) — affects image optimization limits (5K/month on Hobby).
 8. **Fonts**: which Latin family, and which Bengali family (Noto Sans Bengali / Hind Siliguri / Anek Bangla / other)?
+
+## Changes after approval (D-133–D-144)
+
+- **Versions (D-133, 7-day rule D-131):**
+  - `next` and `eslint-config-next` **16.4.6**. Every feature planned here exists in 16.4.6 (D-134).
+  - other fallbacks are listed in D-133;
+  - `prettier` 3.10.1 (D-130);
+  - ESLint 9.39.5 is an exception (D-129).
+- **Routes:**
+  - audience landing pages are the existing `/[locale]/c/<men|women|juniors>` (D-135);
+  - **new** `/[locale]/size-guide`: SSG, indexable, JSON-LD. Budget: LCP is the first table, no images, client JS ≈ 0 (D-140).
+- **"use client" additions:**
+  - `QuickAddTrigger`: button that sets `ui.quickAdd`;
+  - `QuickAddSizePicker`: ONE instance, loaded with `next/dynamic` on first open;
+  - `ListingLoadMore`;
+  - `CartDrawerRecommendations`;
+  - `SearchModal` (mobile);
+  - `NewsletterForm`;
+  - the announcement bar stays a server component (CSS marquee).
+- **CLS (D-144):** every lazy element reserves its space:
+  - fixed aspect ratios;
+  - fixed-height announcement bar and header;
+  - skeletons the same size as the content;
+  - drawer and modal content are portals, so they don't shift the page.

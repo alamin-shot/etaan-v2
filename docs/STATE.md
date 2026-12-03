@@ -63,3 +63,16 @@ Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).
 
 ## Persisted drafts
 None. Checkout drafts are server-side, keyed to the cart session cookie and linked to the user on login (D-075, D-082). `persist` is reserved for future non-personal drafts.
+
+## Audit changes (D-136–D-140) — APPROVED
+
+- `ui` store adds:
+  - `quickAdd: { productSlug } | null` (one shared picker, D-138);
+  - `searchModalOpen` (mobile, D-140).
+
+  It is still module-level and holds no user data.
+- URL params, listing and search:
+  - `fit`, `productType`, `season` (comma lists of known codes; replace; page → 1);
+  - `sort` adds `best_selling` and `name_asc`;
+  - `page` is now set by **Load more** with `router.replace` (no history spam), and stays crawlable as `<a href="?page=n">` (D-136).
+- robots: filter and sort params are disallowed, and `page` is never disallowed (D-142).
