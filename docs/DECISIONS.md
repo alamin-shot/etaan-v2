@@ -129,6 +129,10 @@ Numbered log of approved decisions. Never re-ask what is logged here.
 | D-123 | 2026-12-03 | Alerts to the user's email for now (Slack/Telegram later); Vercel "pause production on budget" OFF; rely on alerts + firewall. | Part 6 Q8. |
 | D-124 | 2026-12-03 | Every unverified item stays marked and is verified at its related milestone. | User instruction. |
 | D-125 | 2026-12-03 | Group B packages approved: server-only 0.0.1, @types/react 19.3.3, @types/react-dom 19.3.0, @types/node 26.6.11, clsx 2.1.1, tailwind-merge 3.7.3, prettier-plugin-tailwindcss 0.8.1, @formatjs/intl-localematcher 0.10.3, negotiator 1.1.0, @types/negotiator 0.6.5, schema-dts 2.1.0. | M0 confirmation 1. |
-| D-126 | 2026-12-03 | prettier 3.10.2 (patch over 3.10.1). | M0 confirmation 2. |
+| D-126 | 2026-12-03 | prettier 3.10.2 (patch over 3.10.1). | M0 confirmation 2. Superseded by D-130. |
 | D-127 | 2026-12-03 | Hand-written scaffold; no create-next-app. | M0 confirmation 3. |
 | D-128 | 2026-12-03 | Install all approved packages in M0. Git initialised; first commit = CLAUDE.md + docs/ only. §14.7 package review before install; stop if anything is unusual. | M0 confirmation 4. |
+| D-129 | 2026-12-03 | EXCEPTION to §16.1: ESLint 9.39.5 kept although EOL/deprecated (dev-only, never shipped), because eslint-plugin-react 7.37.5, eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y 6.10.2 (inside eslint-config-next) cap peer eslint at ^9. Watch list: check at every milestone; tell the user when all support ESLint 10. | User choice, option A. |
+| D-130 | 2026-12-03 | prettier 3.10.1 (not 3.10.2, published hours earlier). Supersedes D-126. | User choice. |
+| D-131 | 2026-12-03 | PERMANENT 7-DAY RULE: never install a package version published < 7 days ago, unless a user-approved security fix. Added to CLAUDE.md §14.7 and §16.1. | User rule. |
+| D-132 | 2026-12-03 | Order change: NO CODE until the user re-approves coding. Before M0: reference-site audit (outfitters.com.pk) into `docs/reference/`, structure/behaviour only (D-004 limits). Audit changes to approved decisions need approval. | User instruction. |

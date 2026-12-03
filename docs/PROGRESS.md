@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-FULL PLAN APPROVED (Parts 1–6, D-115). Waiting for go-ahead on Milestone 0 (scaffold).
+FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Current: reference-site audit.
 
 ## Done
 - Plan Part 6 approved (D-115, 2026-12-03); D-116–D-124 logged.
@@ -20,7 +20,8 @@ FULL PLAN APPROVED (Parts 1–6, D-115). Waiting for go-ahead on Milestone 0 (sc
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Nothing in progress. Next: Milestone 0 scaffold (on approval of install list).
+- Reference-site audit (D-132) → `docs/reference/`.
+- M0 on hold: 7-day rule (D-131) makes 11 pinned versions too new (incl. next 16.5.0 → proposed 16.4.6); proposal pending user approval.
 
 ## Next
 - Milestone 0 (scaffold) → Milestone 1 (design tokens + all ui/ components, D-113).
@@ -32,6 +33,8 @@ M0 confirmations (install group B, prettier 3.10.2, manual scaffold). Later: ale
 - ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals and `docs/AUDITS.md` (D-041), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).
 
 ## Watch list
+- ESLint 10 (D-129): at every milestone check eslint-config-next + eslint-plugin-react/-import/-jsx-a11y peer ranges; tell user when all allow ESLint 10.
+- 7-day rule (D-131): re-check every pinned version before install.
 - Notify when `typescript-eslint` supports TypeScript 7 and ESLint plugins (react, import, jsx-a11y) support ESLint 10 (D-009).
 - ~~Zustand `persist` hydration check~~ done in Part 2c (skipHydration + rehydrate after mount).
 - Vercel: exact Node minor can differ between build and function runtime; confirm `engines` `>=26.14.0` is satisfied on Vercel at first deploy (D-027).

@@ -201,7 +201,7 @@ Goal: the user never loses their place or data while navigating, refreshing, goi
 4. Set security headers in `next.config` (CSP, X-Frame-Options, Referrer-Policy, etc.). Sanitize rendered user content. No `dangerouslySetInnerHTML` without sanitizing and without asking me.
 5. Never log sensitive data. No `console.log` left in code.
 6. BOT DEFENSE (D-115): robots.txt is not security. Never trust a User-Agent alone: "good" crawlers are trusted only when verified (platform verified-bot list, published IP ranges, or reverse + forward DNS). Every state-changing or costly endpoint (login, register, OTP send/verify, password reset, coupon/gift-card checks, cart holds, checkout, place-order, payment) has server-side rate limits by IP + identity (session/phone/account) + a global cap where costs apply, plus generic errors (no enumeration). A bot challenge is used ONLY on login, register, OTP send, and checkout, never on public/indexable pages. Stock holds and flash-sale quantities are capped per session, IP, and account. OTP: Bangladesh numbers only, daily budget with alert. Public pages are served from cache so attacks hit the cache, not functions.
-7. SUPPLY CHAIN (D-115): `package-lock.json` committed; CI installs with `npm ci`; `npm audit` and dependency updates (Dependabot) run in CI; every new package is reviewed (maintainers, downloads, last publish, install scripts) before approval; no install scripts from unknown packages.
+7. SUPPLY CHAIN (D-115): `package-lock.json` committed; CI installs with `npm ci`; `npm audit` and dependency updates (Dependabot) run in CI; every new package is reviewed (maintainers, downloads, last publish, install scripts) before approval; no install scripts from unknown packages. 7-DAY RULE (D-131): never install a package version published less than 7 days ago, unless it is a security fix the user approves; Dependabot uses a 7-day cooldown.
 
 ## 15. LATEST FEATURES & CODE QUALITY
 
@@ -215,7 +215,7 @@ Goal: the user never loses their place or data while navigating, refreshing, goi
 
 Goal: the shortest, cleanest, most maintainable code with the best output, by using modern, well-maintained packages instead of hand-writing what a good package already does.
 
-1. Always use the latest stable version that is compatible with the rest of the stack (D-009). No beta, canary, RC, deprecated, or unmaintained packages, and none with known security problems.
+1. Always use the latest stable version that is compatible with the rest of the stack (D-009). No beta, canary, RC, deprecated, or unmaintained packages, and none with known security problems. "Latest" means the newest version published at least 7 days ago (D-131); a newer one only as a user-approved security fix. Logged exceptions only (D-129: ESLint 9.39.5, dev-only).
 2. Verify a package and version are current and compatible with my installed Next.js, React, and TypeScript before suggesting it. If you cannot verify, say so. Never invent a package name, version, or API.
 3. Before hand-writing something complex (dates, class merging, validation, animations, tables, drag and drop, debouncing, etc.), ask: does a small, popular, maintained, tree-shakeable, TypeScript-first package do this in fewer lines? If yes, propose it.
 4. PROPOSE BEFORE INSTALLING: one line each for what it does, why it beats hand-written code, bundle-size impact, and whether it works in Server Components or only in client leaves. Wait for approval.
