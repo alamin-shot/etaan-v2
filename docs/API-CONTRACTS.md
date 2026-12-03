@@ -1,0 +1,135 @@
+# API CONTRACTS
+
+Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** (no code yet) for all.
+
+Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/app/_types/api/<domain>.ts`.
+Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
+Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` is sent — **proposed: `locale` query param on catalog/content reads** (D-066 passes locale to cached reads).
+
+## Conventions
+
+- Success: `200/201` → `{ data, meta? }`. No-content actions → `204`.
+- Pagination (page-based): request `?page=1&pageSize=24` (max 48); `meta.pagination = { page, pageSize, total, totalPages }`.
+- Error: `{ error: { status, code, message, fieldErrors?: { [field]: code[] }, requestId } }`.
+  `message` is a safe default text; the UI shows translated text by `code` (D-066 dictionaries).
+- Standard codes: `VALIDATION_FAILED` 422, `UNAUTHENTICATED` 401, `TOKEN_EXPIRED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404,
+  `CONFLICT` 409, `OUT_OF_STOCK` 409, `PRICE_CHANGED` 409, `RESERVATION_EXPIRED` 410, `RATE_LIMITED` 429, `INTERNAL` 500, `UNAVAILABLE` 503.
+- Auth: httpOnly cookies only (§12.1); no tokens in bodies the browser can read (§11.9). Auth column: P = public, U = signed-in user, G = guest or user.
+- State-changing requests: same-origin + origin check (Part 3); payment/order creation carries `Idempotency-Key` header (§18.8).
+- Rate-limited (D-047): marked **RL**.
+
+## Catalog (P, cacheable — Part 1 §4)
+
+| Method | Path | Request | Response `data` | Errors |
+|---|---|---|---|---|
+| GET | `/catalog/categories` | `locale` | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
+| GET | `/catalog/categories/{path...}` | `locale` | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
+| GET | `/catalog/products` | `locale, category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock` | `ProductCard[]` + pagination | VALIDATION_FAILED |
+| GET | `/catalog/products/{slug}` | `locale` | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
+| GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
+| GET | `/catalog/products/{slug}/related` | `locale` | `ProductCard[]` (max 12) | NOT_FOUND |
+| GET | `/catalog/size-guides/{id}` | `locale` | `{ title, unit, columns[], rows[][], howToMeasure }` (D-033) | NOT_FOUND |
+| GET | `/search` | `locale, q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
+| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤5], categories[≤5] }` | — |
+
+`ProductCard = { id, slug, name, image, price, compareAtPrice?, badges[], colours[{ code, swatch }], availability }`.
+
+## Content & promotions (P)
+
+| Method | Path | Request | Response `data` |
+|---|---|---|---|
+| GET | `/content/home` | `locale` | `{ hero[], featuredCategories[], sections[] }` |
+| GET | `/content/pages/{slug}` | `locale` | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
+| GET | `/promotions/flash-sales/active` | `locale` | `[{ id, title, startsAt, endsAt, productIds[] }]` |
+| GET | `/time` | — | `{ now: ISO string }` server time for countdowns (D-034) |
+| GET | `/delivery/zones` | `locale` | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
+
+## Cart (G, never cached)
+
+| Method | Path | Request | Response `data` | Errors |
+|---|---|---|---|---|
+| GET | `/cart` | — | `Cart` | — |
+| POST | `/cart/items` | `{ skuId, qty }` | `Cart` | OUT_OF_STOCK, NOT_FOUND, VALIDATION_FAILED |
+| PATCH | `/cart/items/{lineId}` | `{ qty }` | `Cart` | OUT_OF_STOCK, NOT_FOUND |
+| DELETE | `/cart/items/{lineId}` | — | `Cart` | NOT_FOUND |
+| POST | `/cart/coupon` **RL** | `{ code }` | `Cart` | VALIDATION_FAILED (`COUPON_INVALID`, `COUPON_EXCLUDES_SALE`, `COUPON_MIN_NOT_MET`) |
+| DELETE | `/cart/coupon` | — | `Cart` | — |
+| POST | `/cart/merge` | — (guest session → user, on login) | `Cart` + `warnings[{ code: QTY_REDUCED, lineId, requested, applied }]` (D-076) | UNAUTHENTICATED |
+
+`Cart = { id, lines[{ lineId, skuId, product, colour, size, qty, unitPrice, lineTotal, stockStatus, priceChanged? }], coupon?, pricing: PricingBreakdown, warnings[] }`.
+`PricingBreakdown` = items subtotal → coupon discount → (points, delivery, gift card only in checkout) → total (D-051; full engine in Part 4).
+
+## Wishlist (G or U — guests allowed, server-side, D-077)
+
+| Method | Path | Request | Response `data` |
+|---|---|---|---|
+| GET | `/wishlist` | — | `{ items[{ productId, addedAt, product: ProductCard }] }` |
+| POST | `/wishlist/items` | `{ productId }` | same |
+| DELETE | `/wishlist/items/{productId}` | — | same |
+| POST | `/wishlist/merge` | — (on login) | same |
+
+## Auth (details and flows in Part 3)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/auth/login` **RL** | `{ email, password }` → sets cookies, `data: { user }` |
+| POST | `/auth/register` **RL** | `{ name, email?, phone?, password }` |
+| POST | `/auth/logout` | `{ reason: user\|expired }` (D-020: drafts kept when `expired`) → 204 |
+| POST | `/auth/refresh` | cookie only → 204 / 401 |
+| GET | `/auth/me` | `data: { user \| null, session: { expiresAt } }` |
+| POST | `/auth/otp/send` **RL** | `{ phone, purpose: login\|cod\|verify }` → `{ resendAfter }` |
+| POST | `/auth/otp/verify` **RL** | `{ phone, code, purpose }` |
+| POST | `/auth/password/forgot` **RL** | `{ email }` → always 204 (no enumeration, §12.13) |
+| POST | `/auth/password/reset` **RL** | `{ token, password }` |
+
+**Password policy (D-092, D-094) — backend MUST enforce the same:** length 8–128, no forced symbols, reject passwords in the common-password list (SecLists `10k-most-common.txt`, case-insensitive) on register, reset and change → `422 VALIDATION_FAILED` with `fieldErrors.password = ["PASSWORD_TOO_COMMON"]`. OTP: code invalidated after 5 wrong attempts → `OTP_INVALIDATED` (D-090). Refresh TTL 30 d with remember-me, else session cookie (D-088).
+
+| POST | `/auth/email/verify` · `/auth/email/resend` **RL** | `{ token }` · — |
+| GET | `/auth/oauth/{google\|facebook}/start` · `/callback` | redirect flow through BFF (D-032) |
+
+## Checkout (G; reservation D-050; steps D-035)
+
+| Method | Path | Request | Response `data` | Errors |
+|---|---|---|---|---|
+| POST | `/checkout/sessions` | — (from current cart) | `{ checkoutId, expiresAt, steps }` reserves stock 15 min | OUT_OF_STOCK, CONFLICT (empty cart) |
+| GET | `/checkout/{id}` | — | `CheckoutSession` (address, delivery, loyalty, giftCards, pricing, expiresAt) | NOT_FOUND, RESERVATION_EXPIRED |
+| PUT | `/checkout/{id}/address` | `Address = { name, phone, divisionCode, districtCode, area, street }` (+ contact email for guests); server derives zone (D-081); stored server-side only (D-075) | `CheckoutSession` | VALIDATION_FAILED |
+| GET | `/checkout/{id}/delivery` | — | `{ zone (derived from district, D-081), fee, etaDays }` | VALIDATION_FAILED (no address yet) |
+| PUT | `/checkout/{id}/loyalty` | `{ points }` (D-052, D-058) | `CheckoutSession` | `POINTS_INSUFFICIENT`, `POINTS_LIMIT` |
+| POST/DELETE | `/checkout/{id}/gift-cards` **RL** | `{ code }` / `{ code }` | `CheckoutSession` | `GIFT_CARD_INVALID`, `GIFT_CARD_EXPIRED` |
+| PUT | `/checkout/{id}/payment-method` | `{ method: sslcommerz\|bkash\|nagad\|cod }` | `CheckoutSession` | `COD_LIMIT` (D-049), `COD_OTP_REQUIRED` |
+| POST | `/checkout/{id}/place-order` **RL** | header `Idempotency-Key` | `{ orderId, next: { type: redirect\|cod_confirmed, url? } }` | PRICE_CHANGED, OUT_OF_STOCK, RESERVATION_EXPIRED |
+
+Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
+
+## Orders, tracking, returns
+
+| Method | Path | Auth | Request | Response `data` |
+|---|---|---|---|---|
+| GET | `/orders` | U | `page, pageSize` | `OrderSummary[]` + pagination |
+| GET | `/orders/{id}` | U / G (order token cookie) | — | `Order` (lines, pricing, payment, status, timeline) |
+| POST | `/orders/track` **RL** | P | `{ orderNumber, phoneOrEmail }` | `{ status, timeline[] }` (D-032 guest tracking) |
+| GET | `/returns` | U | `page` | `ReturnRequest[]` |
+| POST | `/returns` | U | `{ orderId, items[{ lineId, qty, reason }], resolution: refund\|exchange\|store_credit, refundAccount?: { method: bkash\|nagad, number } }` (D-053) | `ReturnRequest` |
+| GET | `/returns/{id}` | U | — | `ReturnRequest` (incl. refund split D-064) |
+
+## Account (U)
+
+| Method | Path | Request | Response `data` |
+|---|---|---|---|
+| GET/PATCH | `/account/profile` | `{ name, email?, phone? }` | `User` |
+| GET/POST | `/account/addresses` | `Address` | `Address[]` |
+| PATCH/DELETE | `/account/addresses/{id}` | `Address` | `Address[]` |
+| GET | `/account/loyalty` | `page` | `{ balance, usable, pending, expiringSoon[], history[] }` (D-052, D-063) |
+| GET | `/account/balance` | — | `{ total, entries[{ source: gift_card\|store_credit, amount, expiresAt }] }` (D-060) |
+| POST | `/gift-cards/check` **RL** | `{ code }` | `{ balance, expiresAt }` |
+
+## Gift cards (D-054, D-080, D-084)
+
+| Method | Path | Auth | Request | Response `data` | Errors |
+|---|---|---|---|---|---|
+| GET | `/gift-cards/products` | P | `locale` | `[{ denomination }]` ৳500 / 1,000 / 2,000 / 5,000 | — |
+| POST | `/gift-cards/orders` **RL** | G | header `Idempotency-Key`; `{ denomination, buyer: { name, email }, recipient?: { name, email, message (≤ 200 chars) }, paymentMethod: sslcommerz\|bkash\|nagad }` — no coupon, no points, no gift card, no COD, no shipping | `{ orderId, next: { type: redirect, url } }` | VALIDATION_FAILED, `PAYMENT_METHOD_NOT_ALLOWED` |
+| GET | `/gift-cards/orders/{id}` | G (order token cookie) | — | `{ status, deliveredAt?, recipientEmailMasked }` | NOT_FOUND |
+
+Delivery: email only (SMS later). Payment flow: Part 4.
