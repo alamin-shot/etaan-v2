@@ -47,5 +47,8 @@ User-initiated logout → same route, but persisted drafts are CLEARED.
 ## Rendering strategy per route
 Not started.
 
+## Two root layouts (M0)
+`src/app/[locale]/layout.tsx` (storefront) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`. Unmatched URLs currently get Next's default 404 page (status 404); our own global 404 needs `global-not-found` (experimental, asked).
+
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.

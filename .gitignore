@@ -1,2 +1,23 @@
 .reference-shots/
 .playwright-mcp/
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# env files (only .env.example is committed)
+.env*
+!.env.example
+
+# mock data store (D-015)
+.mock-store/
+
+# test output
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
