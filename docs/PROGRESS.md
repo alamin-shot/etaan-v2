@@ -4,6 +4,7 @@
 FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Reference audit done and resolved (D-133–D-144); plan files updated. Teach-back written (`docs/reference/teach-back.md`, D-146); waiting for the user's comparison. NO M0 until approved.
 
 ## Done
+- Walkthrough (19 shots) described in teach-back §18; §16 answered; new scores (all reachable ≥ 90%); D-172–D-174; M0 file list `docs/plan/08-m0-file-list.md` (2026-12-03).
 - Prompt 12: D-170 back-in-stock alerts (storefront + admin Inventory view, contracts), D-171 IP allowlist env-only (2026-12-03).
 - Prompt 11: Part 7 answers logged (D-147, D-152, D-153 rewritten; D-155–D-169; D-066 and D-140 amended); plan 07 §16; plan 05 milestones (admin = M7). Not committed (user: no add/commit/push) (2026-12-03).
 - Prompt 10 Task C: Part 7 admin plan written (`docs/plan/07-admin-dashboard.md`); D-148–D-151, D-154 logged; D-147, D-152, D-153 HELD (conflicts) (2026-12-03).
@@ -28,14 +29,14 @@ FULL PLAN APPROVED (Parts 1–6, D-115). NO CODE until re-approved (D-132). Refe
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Waiting on the user: walkthrough screenshots in `.reference-shots/user/` (blocked flows).
+- Waiting on the user: approval of the M0 file list (READY sent) and Q-1 (quick add: toast only or drawer, D-138).
 
 ## Next
 - Milestone 0 (scaffold, incl. admin root layout) → Milestone 1 (design tokens + all ui/ components, D-113).
 
 ## Open questions
 - Checked at A1: `__Host-` cookies on `admin.localhost`; theme via proxy param.
-- Before M0: user walkthrough screenshots, M0 file list with admin, then READY again.
+- Q-1: card quick add → toast only (reference) or drawer (D-138)?
 Teach-back §16 questions (cart drawer, quick add, ATC without size, login, checkout, order/tracking, account, search, mobile filters, header scroll). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
 
 ## Deferred to the full plan (§0.3)

@@ -727,3 +727,70 @@ Waiting for your comparison. Nothing else has been started (no M0, no code).
 - **A-5:** Remember the density choice? They don't. We could keep it in the URL (`?view=`), in a store, or not at all.
 - **A-6:** Size guide → product sync? Picking a size in the guide could also select it on the page (they don't).
 - **A-7 (touches an approved decision):** D-140 says the other product-page info is shown as **accordions**. Round 2 showed the reference uses **right drawers** (the same component as the size guide). Keep D-140 (accordions), or switch to drawers?
+
+---
+
+## 18. ROUND 3: the user's walkthrough (19 screenshots in `.reference-shots/user/`, 2026-12-03)
+
+Files are named by timestamp; the order below is the file order. Desktop only (mobile: we design our own, D-173).
+
+### 18.1 What each screenshot shows
+| # | File (…_image.png) | What it shows |
+|---|---|---|
+| u01 | 1796299248343 | `/products` "Collections" index: 3-column grid of square tiles, label + → arrow under each, page title top-left. |
+| u02 | 1796299313866 | PDP before choosing: name, fit line, price, BNPL line, colour swatch, sizes as plain letters, SIZE GUIDE link, full-width black ADD TO CART with a bag icon, description, three "+" rows. |
+| u03 | 1796299348863 | PDP, ATC with no size: red small text **"*Please Select The Size"** under the sizes. No shake, button stays enabled, nothing else changes. |
+| u04 | 1796299363116 | Size guide as a **right drawer (~55% width)**: size pills (selected = filled black circle), CM/INCH measurement table, garment diagram with A–D letters and how-to-measure text, footnote; ✕ top right, page dimmed. |
+| u05 | 1796299392899 | "Product details & composition" drawer: design code, fit + description, bulleted composition & care. |
+| u06 | 1796299400470 | "Deliveries & returns" drawer: delivery fee and times, exchange rules, link to the full policy. |
+| u07 | 1796299409791 | After ATC: small **toast top-right** (thumbnail, ✓ "Item added to your cart"); selected size underlined; bag icon shows a count. |
+| u08 | 1796299418434 | Then the **cart drawer** (~22% width, right): "ADDED TO YOUR BASKET", item row (image, name, colour / size / season, "1x", price, trash icon), Total, BNPL line, delivery-time note, black **Check out**, outlined **VIEW SHOPPING BASKET**, "YOU MAY ALSO LIKE" 3-column product grid. **No quantity stepper, no free-shipping bar, no note or coupon field.** |
+| u09 | 1796299435323 | `/cart` page: table (product / quantity / total); row with image, name, price, colour, size, season; **– 1 + stepper** + trash; subtotal, BNPL, "Taxes, discounts and shipping calculated at checkout", Check out + Continue shopping; "YOU MAY ALSO LIKE" row. |
+| u10 | 1796299461171 | Hosted **one-page checkout**: left column Contact (email, "email me with news" ticked), Delivery (country select, first/last name, address, city, postal optional, phone, "save info"), Shipping method (radio cards: COD flat fee vs prepaid free), Payment (card fields, BNPL, card, COD; radio list), big **Pay now**. Right column: summary (item with qty badge, gift-card field + Apply, subtotal, shipping, total). |
+| u11 | 1796299487404 | Empty `/cart`: "Your cart is empty", Continue shopping, "Have an account? Log in to check out faster", YOU MAY ALSO LIKE. |
+| u12 | 1796299493491 | Recommendations row cards, then newsletter block ("BE THE FIRST TO KNOW", underline email field, SIGN ME UP!), then the black footer. |
+| u13 | 1796299516419 | `/account/login`: left big store photo, right "SIGN IN", "Not a member yet? ▸ Create Account", underline Email + Password, "Forgot your password?", outlined grey SIGN IN. **No social login, no OTP, no remember-me.** |
+| u14 | 1796299530818 | Create account on the **same URL** (form swap): first name, last name, phone, email, password, terms checkbox with links, outlined CREATE. |
+| u15 | 1796299546737 | Reset password (`#recover`, same page): heading, one line of help, Email, black Submit, Cancel link. |
+| u16 | 1796299575886 | After reset submit: back on sign-in with a bordered success line **"We've sent you an email with a link to update your password."** (Generic: it doesn't say whether the email exists, but a single made-up email can't prove that.) |
+| u17 | 1796299633814 | Search overlay over a dimmed page: pill input with clear ✕ and search icon, close ✕; panel with POPULAR SUGGESTIONS (5 lines with icons) and PRODUCTS (3 × 2 grid: image, name, audience, sale + struck price). |
+| u18 | 1796299664461 | Card quick add: a bar "Add to Basket" at the image bottom turns into **"Select Size"** with size letters over the image. |
+| u19 | 1796299675808 | After picking a size on a card: **toast only** (same top-right toast), bag count updates, **no drawer**. |
+
+### 18.2 Answers to section 16
+1. **Cart drawer:** opens after PDP add (toast first, then drawer). Only "1x" and a trash icon (no stepper; the stepper is on `/cart`). No free-shipping bar and no note field; "You may also like" grid. Bottom: Check out + View shopping basket. Opening from the bag icon was not captured.
+2. **Card quick add:** the size row appears on the image; picking a size → toast only (u18, u19). **Our choice is asked (question Q-1 below).**
+3. **No size on PDP:** inline red text "Please select the size"; button stays enabled. Selected size = underlined letter. Sold-out look not captured.
+4. **Login/register:** one URL, forms swap (sign in / create / recover). Email + password only. Redirect after login not captured. Ours stays as approved (Part 3: phone OTP + email, D-086–D-095).
+5. **Checkout:** hosted one-page; guest allowed (email field + "Sign in" link). Shipping and payment as radio cards; gift card field in the summary. **Ours: copy the visual style only; flow stays multi-step (D-035, D-172).**
+6. **Order success / tracking:** not captured (not reachable without ordering). Ours = our own design from the approved plan.
+7. **Account:** not captured. Ours = Part 3/4 plan.
+8. **Search:** overlay = u17. Results page after Enter not captured → **designed from the listing page style (D-174).**
+9. **Mobile listing/filters:** not captured → our own mobile design (D-173).
+10. **Header on home after scroll:** covered in round 2 (§17.2).
+
+### 18.3 Style notes to reuse (structure only, our tokens)
+- Underline-only text fields (login, register, newsletter); black primary and outlined secondary buttons, full width in drawers.
+- Right drawers share one shell (size guide, details, delivery, cart) at different widths.
+- Toast: top-right, thumbnail + check + one line.
+- Checkout radio cards with price on the right; summary column with a quantity badge on the thumbnail.
+- Inline field errors in small red text right under the control.
+
+### 18.4 New confidence (supersedes 17.11 for these pages)
+| Page | R2 | **R3** | Note |
+|---|---|---|---|
+| Product page (incl. no-size error, add result) | 91% | **96%** | Sold-out size look not captured. |
+| Cart drawer | 15% | **92%** | Opening from the bag icon not captured. |
+| Cart page + empty cart | 0% | **95%** | — |
+| Login / register / reset | 10% | **92%** | Field errors not captured; our method mix is our own (Part 3). |
+| Checkout (visual) | 0% | **90%** | Visual style only; our steps are our own (D-172). |
+| Search (overlay) | 90% | **93%** | Results page = ours, from listing (D-174). |
+| Card quick add | — | **95%** | Behaviour choice pending (Q-1). |
+| Order success, tracking, account | 0% | n/a | Not reachable; our own design from the approved plan. |
+| Mobile (all pages) | — | n/a | Our own design (D-173). |
+
+All reachable pages are at ≥ 90%.
+
+### 18.5 Still unclear
+- **Q-1 (asked):** quick add from a card: toast only (like the reference) or open the drawer (D-138 says drawer)?
+- Not captured, designed by us: sold-out size style, the bag-icon open, login field errors, the order success and tracking pages, the search results page.
