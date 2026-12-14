@@ -4,7 +4,7 @@ Approved with Plan Part 2 (D-085). Status: none built yet.
 
 ## Super hooks (§10A, D-002, D-003)
 
-Location `src/app/_hooks/<domain>/`. Return types in `src/app/_types/hooks/`.
+Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 
 | Super hook | Composes (one file each) | Returns (summary) | Called by (client leaf) |
 |---|---|---|---|
@@ -20,21 +20,42 @@ Location `src/app/_hooks/<domain>/`. Return types in `src/app/_types/hooks/`.
 | `useFilters` | `use-listing-params`, `use-debounced-value` | `active, toggle(), setPrice(), clearAll()` (page → 1) | `FilterPanel`, `MobileFilterSheet`, `ActiveFilterChips` |
 | `useProductDetail` | `use-variant-params`, `use-availability`, `use-add-to-cart` | `selectedColour, selectedSize, sku, availability, selectColour(), selectSize(), addToCart(), canAdd` | `VariantPicker`, `PurchaseActions` |
 | `useGallery` | `use-carousel-index` | `index, next(), prev(), goTo()` | `Gallery` |
-| `useSearchBar` | `use-debounced-value`, `use-suggest` (abortable) | `query, setQuery, suggestions, submit()` | `SearchBar` |
-| `useSearchResults` | `use-listing-params` | `params, setSort(), goToPage()` | search page leaves |
+| `useSearchBar`, `useSearchResults` | — | replaced in M4 by the search hooks below (D-221) | — |
 | `useCheckout` | `use-checkout-store`, `use-checkout-step-param`, `use-reservation-timer`, `use-idempotency-key` | `session, step, goToStep(), expiresIn, placeOrder(), paymentStatus` | checkout step leaves |
 | `useCheckoutAddress` / `Delivery` / `Payment` | RHF + Zod schema, `use-district-options` (division → district, D-081), server checkout session | form API + `submit()` | each step form |
 | `useGiftCardPurchase` | RHF + Zod, gift-card services (D-080) | form API, denominations | `/gift-cards` leaves |
 | `useOrderTracking` | `track-order` service | `track(), result, status` | tracking form |
 | `useAccountOrders` · `useReturns` · `useAddresses` · `useLoyalty` · `useProfile` | services + params | lists, mutations, states | account leaves |
-| `useLocaleSwitch` | `use-pathname`, `use-search-params` | `otherLocaleHref` | `LocaleSwitcher` |
-| `useMegaMenu` · `useMobileNav` | `ui` selectors, `use-focus-trap` | open state + handlers | header leaves |
+| `useLocaleOptions` (built M2) | `usePathname`, `useParams`, `useHydrated`; query from `useSearchQuery` (inside `<Suspense>`) | `LocaleOption[]` (`locale, name, href, current`) | `LocaleLinksWithQuery` |
+| `useSiteMenu` (built M2, D-208; replaces `useMegaMenu` · `useMobileNav`) | `ui` selectors via `useUiStore` + `useShallow` | `open, audience, openMenu, closeMenu, toggleMenu, selectAudience(id)` | `MenuButton`, `MenuPanel`, `HeaderScroll` |
+| `useCloseOnLinkClick` (M2) | document click listener while open | — | `MenuPanel` |
+| `useHideOnScroll` (M2, `hooks/common`) | scroll + rAF, local visual state | `hidden, reveal()` | `HeaderScroll` |
+| `useHydrated` (M2, `hooks/common`) | `useSyncExternalStore` | `boolean` | `useLocaleOptions` |
+| `useFormField` (M2, `hooks/form`) | `useFormContext` | `field` (register), `error` | `shared/form/TextField` |
+| `useNewsletterForm(messages, locale)` (M2, connected M3) | RHF + `zodResolver(createNewsletterSchema)` + `subscribeToNewsletter` service | `{ form, onSubmit, status: idle|success|rate_limited|failed, submitting }`; success clears the field with `setValue` (not `reset`, which drops the success state) | `NewsletterForm` |
+| `useErrorMessages` (M2, `hooks/i18n`) | `useParams` + errors dictionaries | `locale, t` | `error.tsx`, `global-error.tsx` |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
 | Auth forms: `useLoginForm`, `useRegisterForm`, `useOtp`, `usePasswordReset`, `useEmailVerification` | RHF + Zod + services | form API, cooldowns | auth page leaves (Part 3 details) |
 
-Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
+Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
 `use-delayed-flag`, `use-rehydrate-persisted`, `use-abortable`, `use-click-outside`, `use-escape-key`.
+
+**Built in M1 (2026-12-05):**
+- `use-disclosure` → `{ open, onOpen, onClose, onToggle }`; demos, Dropdown, Select.
+- `use-dialog-element(open, onClose)` → `<dialog>` ref: showModal, animated close, scroll lock, Esc/backdrop close, focus return (D-190); Modal, Drawer.
+- `use-anchored-popover({ open, onClose, anchorRef, placement, matchWidth })` → floating ref: native `popover="manual"` or fallback, positioning, Esc + outside click (D-191, D-199); Popover.
+- `use-menu()` → menu-button state, refs, key handlers; Dropdown. `use-listbox(onChoose)` → listbox state, refs, key handlers; Select.
+- `use-tooltip()` → `{ id, open, wrapperProps }` (hover/focus, Esc); Tooltip.
+- `use-tabs-keyboard(onChange)` → `{ listRef, onKeyDown }` (arrows/Home/End, automatic activation); Tabs.
+- `use-range-fill` → CSS vars for the filled track (D-201); Slider, RangeSlider. `use-carousel({ count, loop, onIndexChange })` → index, refs, prev/next, keys (scroll-snap); Carousel.
+- `use-calendar(options)` → `{ focused, month, gridRef, onKeyDown, showMonth, pick }` (date-grid keys, min/max); Calendar.
+- `use-tab-indicator(value)` → ref for the sliding underline; `use-slide-direction(index)` → `"next" | "prev" | undefined`; `use-auto-height(key)` → container ref keeping `--panel-h` (D-206); Tabs, TabLinks, TabLinksPanel.
+- `use-sheet-drag(dialogRef, side, onClose)` → swipe-to-close on the bottom sheet (D-207); Drawer.
+- `use-anchored-popover` now closes with an animation (`data-closing`, then hide) in both modes (D-206).
+- `src/hooks/theme/use-theme()` → `{ theme, isDark, toggle }`: syncs from `<html data-theme>` after mount, saves to localStorage, follows other tabs (`storage` event) (D-182); ThemeToggle.
+- `src/hooks/store/use-ui-store(selector)` → the only way to read the `ui` store (§10.3).
+- Planned `use-focus-trap`, `use-click-outside`, `use-escape-key` are **not needed**: native `<dialog>` traps focus, and the popover hook handles outside click and Esc.
 
 ## Audit changes (D-136, D-138, D-140) — APPROVED
 
@@ -43,12 +64,44 @@ Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-
 | `useQuickAdd` | `ui` store (`quickAdd` target), `use-cart-mutations`, availability service | `open(productSlug)`, `close()`, `target`, `sizes`, `select(size)`, `status` | `QuickAddTrigger` (tiny client leaf per card) + ONE lazy `QuickAddSizePicker` |
 | `useLoadMore` | `use-listing-params`, catalog/search client service, `use-abortable` | `items`, `loadMore()`, `hasMore`, `status` (updates `?page=` via replace) | `ListingLoadMore` |
 | `useCartRecommendations` | cart service `get-cart-recommendations` | `items`, `status` (fetches only when the drawer is open) | `CartDrawerRecommendations` |
-| `useSearchModal` | `ui` store, `useSearchBar` | `open`, `setOpen` (mobile) | `SearchModal`, header search button |
 | `useNewsletter` | RHF + Zod + `subscribe` service + BotID | form API, `status` | `NewsletterForm` |
 
 - `useAddToCart` opens the drawer on success (D-138).
 - `useFilters` gains `fit`, `productType` and `season`.
 - `useProductListing` supports sorts `best_selling` and `name_asc`.
+
+## Built in M4 (D-218)
+| Hook | Composes | Returns | Used by |
+|---|---|---|---|
+| `useListingParams(defaultSort)` | `useSearchParams` → `paramsFromSearch` | `{ params, query? }` | navigation, filters, density |
+| `useListingNavigation(defaultSort)` | `useRouter`, `useTransition` | `update` (page → 1), `setView` (keeps page), `clearAll`, `pending` | filters, density |
+| `useFilters(defaultSort)` (super) | params + navigation + `Disclosure` | `FiltersApi`: drawer, openFacet, toggle, setSort, setInStock, activeCount | `FilterDrawer` |
+| `usePriceRange` | `useDebouncedCallback` (500 ms) | `PriceRangeApi` | `PriceFacet` |
+| `useLoadMore(options)` (super) | listing store + `listProducts` service | `LoadMoreApi`: shown, total, status, loadMore | `LoadMore` |
+| `useAddedCards` | listing store selector | appended cards | `ListingGrid` |
+| `useListingStore(selector)` | context store | selected slice | listing hooks |
+| `useSelectedTab` | local visual state | `[tab, setTab]` | `RailTabs` |
+| `useDebouncedCallback` (common) | timer ref | debounced function | `usePriceRange` |
+
+### Product page and flash sale (D-219, D-220)
+| Hook | Composes | Returns | Used by |
+|---|---|---|---|
+| `useProductDetail(data)` (super) | `useVariantParams` + `variantState` | selection, selectColour, selectSize, priced, stock, isColourSoldOut, isSizeSoldOut | `SelectedPurchase` |
+| `useVariantParams(options)` | `useSearchParams`, `history.replaceState` | selection, selectColour (clears size), selectSize | gallery, `useProductDetail` |
+| `useProductDrawer(id)` | `ui` store `productDrawer` | open, onOpen, onClose; closes on leaving the page | `DrawerTrigger`, `InfoDrawer` |
+| `useCountdown(endsAt)` | `fetchServerTime`, 1 s timer | ms left by server time, null until known | `FlashSaleCountdown` |
+
+### Size guide, lightbox and search (D-221)
+| Hook | Composes | Returns | Used by |
+|---|---|---|---|
+| `useSelectedSize` | local visual state | the chosen size and its setter | `SizeMeasurements` |
+| `useOpenLightbox` | local visual state | which photo is open, open/close | `ProductGalleryView` |
+| `useLightboxTrack` | scroll position, keyboard, `lib/dom/photo-*` | track ref, current photo, zoom, next/previous | `Lightbox` |
+| `useSearchLauncher` | `search` store | open state and handler; loads the dialog on first use | `SearchLauncher` |
+| `useSearchDialog` (super) | `useSearchForm`, `useSuggestions`, `search` store | form, onSubmit, onText, onClear, suggestions, open, onClose | `SearchDialog` |
+| `useSearchForm` | react-hook-form + Zod, router | form, submit to `/search?q=` | dialog, `SearchPageForm` |
+| `useSuggestions` | debounce + abort, suggest service, `search` store | asks for suggestions; an older answer never replaces a newer one | `useSearchDialog` |
+| `useSearchStore(selector)` | module store | selected slice | search hooks |
 
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.

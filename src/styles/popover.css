@@ -1,0 +1,45 @@
+/* Popovers (D-191, D-199): hidden until the hook sets data-open, in native and fallback mode.
+   Open: @starting-style fades and slides in from the side it opens on (Chrome 117+, Safari 17.5+,
+   Firefox 129+; older browsers open instantly). Close: the hook sets data-closing, waits for this
+   transition, then hides it, so closing animates with and without the popover API (D-206).
+   Support checked on caniuse (MDN BCD) 2026-12-05: transition-behavior Chrome 117+, Safari 17.4+,
+   Firefox 129+ partial (no display transition; the data-closing wait covers it). */
+.ui-popover {
+  --pop-from: translateY(-0.25rem) scale(0.98);
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  left: var(--pop-x, 0);
+  top: var(--pop-y, 0);
+  min-width: var(--pop-min-w, auto);
+  z-index: var(--z-dropdown);
+  opacity: 0;
+  transform: var(--pop-from);
+  transform-origin: top;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
+}
+
+.ui-popover[data-side="top"] {
+  --pop-from: translateY(0.25rem) scale(0.98);
+  transform-origin: bottom;
+}
+
+.ui-popover[data-open]:not([data-closing]) {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .ui-popover[data-open]:not([data-closing]) {
+    opacity: 0;
+    transform: var(--pop-from);
+  }
+}
+
+.ui-popover:not([data-open]) {
+  display: none;
+}

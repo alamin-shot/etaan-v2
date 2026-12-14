@@ -1,0 +1,69 @@
+/* Small uppercase label style; Bengali has no capitals, so it is turned off there. */
+@utility caps {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+
+  &:lang(bn) {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+}
+
+@utility px-gutter {
+  padding-inline: 1rem;
+
+  @variant md {
+    padding-inline: 1.5rem;
+  }
+
+  @variant xl {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility py-section {
+  padding-block: 3rem;
+
+  @variant lg {
+    padding-block: 5rem;
+  }
+}
+
+/* Same rhythm as py-section, for the space between and after stacked page sections. */
+@utility gap-section {
+  row-gap: 3rem;
+
+  @variant lg {
+    row-gap: 5rem;
+  }
+}
+
+@utility pb-section {
+  padding-bottom: 3rem;
+
+  @variant lg {
+    padding-bottom: 5rem;
+  }
+}
+
+/* Scrolls sideways by swipe/keyboard but never shows a scrollbar (tab rows). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A block below the first screen: in the HTML and found by search, but laid out only when it comes
+   near the screen (D-222). Until then it counts as about one section high. */
+@utility defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 30rem;
+}
+
+/* The same for one product card in a grid (its 4:5 photo plus the text under it). */
+@utility defer-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20rem;
+}

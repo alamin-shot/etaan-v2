@@ -1,6 +1,6 @@
 # PLAN — PART 2a: API CONTRACTS
 
-Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/app/_types/api/<domain>.ts`.
+Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/types/api/<domain>.ts`.
 Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
 Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` is sent — **proposed: `locale` query param on catalog/content reads** (D-066 passes locale to cached reads).
 
@@ -26,9 +26,9 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 | GET | `/catalog/products/{slug}` | `locale` | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/related` | `locale` | `ProductCard[]` (max 12) | NOT_FOUND |
-| GET | `/catalog/size-guides/{id}` | `locale` | `{ title, unit, columns[], rows[][], howToMeasure }` (D-033) | NOT_FOUND |
+| GET | `/catalog/size-guides/{id}` | `locale` | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
 | GET | `/search` | `locale, q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
-| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤5], categories[≤5] }` | — |
+| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
 
 `ProductCard = { id, slug, name, image, price, compareAtPrice?, badges[], colours[{ code, swatch }], availability }`.
 

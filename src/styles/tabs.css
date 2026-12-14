@@ -1,0 +1,48 @@
+/* Tab motion (D-206). Reduced motion: base.css sets every transition/animation to 0 ms. */
+
+/* Sliding underline. Before the first placement each tab shows its own border. */
+.ui-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: var(--tab-w, 0);
+  transform: translateX(var(--tab-x, 0));
+  background: var(--color-fg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ui-tablist[data-indicator] .ui-tab-indicator {
+  opacity: 1;
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    width var(--duration-slow) var(--ease-out);
+}
+
+.ui-tablist[data-indicator] > :not(.ui-tab-indicator) {
+  border-bottom-color: transparent;
+}
+
+/* Panels: height follows the shown panel; the panel slides in with a fade from the change side. */
+.ui-tab-panels {
+  --slide-from: 1.5rem;
+  height: var(--panel-h, auto);
+  overflow: hidden;
+  transition: height var(--duration-slow) var(--ease-out);
+}
+
+.ui-tab-panels[data-direction="prev"] {
+  --slide-from: -1.5rem;
+}
+
+.ui-tab-panels[data-direction] > .ui-tab-panel[data-active] {
+  animation: tab-panel-in var(--duration-slow) var(--ease-out);
+}
+
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-from));
+  }
+}

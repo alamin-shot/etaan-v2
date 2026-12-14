@@ -30,6 +30,8 @@ Sources are linked inline. Anything not checked against an official source is ma
 
 `src/lib/pricing/` holds pure functions, one per file, all integer poisha. The **backend** owns the real calculation. Our mock mirrors it, and the BFF never trusts client numbers.
 
+**Rounding (D-202):** every amount the engine outputs (line totals, discounts, points, delivery, grand total) is rounded **once, on the server**, to whole Taka (a multiple of 100 poisha), after all discounts. Rounding mode: **always down** (D-204): the customer is never charged more than the exact amount; refunds are rounded down too, so a refund never exceeds what was paid (and never more than the amount captured for that order). Helper: `src/lib/pricing/round-down-to-taka.ts` (tested); the mock engine (M3) and refund code (A3/M8) must use it. The client and `PriceTag` never round; `PriceTag` warns in development if it receives paisa. The mock engine follows the same rule.
+
 ```
 items (flash price if active) → subtotal
   → coupon (one; skip sale lines if excludesSale)        → afterCoupon
@@ -109,7 +111,7 @@ paid|delivered ──dispute─▶ disputed ──won─▶ (previous) ; ──l
 - **Mock (§18.15).** `src/mocks/handlers/payments/` holds a fake provider with the **same function signatures**: `createSession`, `verify`, `refund`.
   - A dev-only page `/api/mock-pay/{sessionId}` offers buttons: success, fail, cancel, timeout, duplicate IPN, and IPN-before-return.
   - It never runs on Vercel (D-062).
-- **Provider adapters.** `src/lib/payments/providers/{sslcommerz,bkash,nagad,cod,fake}/` each implement `PaymentProvider` (types in `_types/payments/`).
+- **Provider adapters.** `src/lib/payments/providers/{sslcommerz,bkash,nagad,cod,fake}/` each implement `PaymentProvider` (types in `src/types/payments/`).
   - The resolver picks fake or real by env, so a provider is swapped through config only.
   - In the real setup this logic lives in the **backend**. Our BFF only proxies return and webhook URLs if the backend asks (Q1).
 
@@ -148,7 +150,7 @@ paid|delivered ──dispute─▶ disputed ──won─▶ (previous) ; ──l
 | paid but page never returned | same as above (webhook is the truth) |
 | reservation expired before pay | "Some items were released. Please review your cart." |
 
-## 9. Files (≤100 lines each; types in `_types/payments/`, `_types/orders/`, `_types/pricing/`)
+## 9. Files (≤100 lines each; types in `src/types/payments/`, `src/types/orders/`, `src/types/pricing/`)
 
 - **Route handlers:**
   - `src/app/api/checkout/[id]/place-order/route.ts` (dedicated: RL, origin, Zod, idempotency)

@@ -8,7 +8,7 @@ Not started (comes with the approved plan).
 ```
 Stateless UI component (props only)
    ↑ props (one level)
-Client leaf → Super hook              src/app/_hooks/<domain>/
+Client leaf → Super hook              src/hooks/<domain>/
    ↓ calls
 Service (one per domain)              src/services/<domain>/
    ↓ axios
@@ -22,7 +22,7 @@ Data Source Resolver (server-only, the ONLY mock/real decision)
    └─ MOCK_BACKEND=false → real backend via BACKEND_API_URL
 ```
 
-- Contracts (shapes, status codes, errors, pagination) defined once in `src/app/_types/api/`; mock and real obey them.
+- Contracts (shapes, status codes, errors, pagination) defined once in `src/types/api/`; mock and real obey them.
 - Build fails if `MOCK_BACKEND=true` in production.
 
 ## Session total-failure flow (D-020)
@@ -47,8 +47,23 @@ User-initiated logout → same route, but persisted drafts are CLEARED.
 ## Rendering strategy per route
 Not started.
 
+### As built in M4 (D-218)
+- `/[locale]` home: fully static (cached content sections; first section's image is the LCP, eager + high priority).
+- `/[locale]/c/[...slug]`: `generateStaticParams` for every category × 2 locales (75 paths). Audience = static landing. Group/leaf = static header + toolbar shell; the grid is a `<Suspense>` dynamic hole reading `searchParams` (partial prerender, D-067). Unknown slug → real 404 from the proxy (D-219).
+
+- `/[locale]/p/[slug]`: static for every product × 2 locales (240); price + stock cached ~1 min; colour/size read in the browser (D-220).
+- `/[locale]/search`: static shell with the field; results are a `<Suspense>` hole, uncached, `noindex` (D-221).
+- `/[locale]/[page]` (about, contact, faq, shipping, returns-policy, privacy, terms) and `/[locale]/size-guide`: static, cached content (D-221).
+- `/sitemap.xml`, `/sitemaps/sitemap/<id>.xml`, `/llms.txt`: built from the cached reads, so their tags (`product-index`, `category-index`, `page:<slug>`) refresh them; no separate `sitemap`/`llms` tag is used.
+- Unknown `/c/*` and `/p/*`: the proxy answers with a real 404 before rendering (D-219), replacing the soft 404 above.
+
 ## Two root layouts (M0)
-`src/app/[locale]/layout.tsx` (storefront) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`. Unmatched URLs currently get Next's default 404 page (status 404); our own global 404 needs `global-not-found` (experimental, asked).
+`src/app/[locale]/layout.tsx` (storefront) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`. Unknown URLs hit `[locale]/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
 
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
+
+## Data flow as built (M3)
+Server: Server Component → `services/*/…-cached` (`'use cache'` + `cacheTag` + `cacheLife`) → `callDataSource(request, schema)` → `fetchEnvelope` → `resolveDataSource` → mock router | real axios client.
+Browser: client leaf → super hook → service → `clientRequest` (retry idempotent only, AbortController, Zod) → `/api` route handler → same server path.
+Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.

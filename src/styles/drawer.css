@@ -1,0 +1,29 @@
+/* Drawer-only rules (bottom sheet swipe, site menu). Base dialog look and motion: overlays.css. */
+
+/* Swipe-to-close (D-207): the sheet follows the finger through `translate` (separate from the
+   open/close `transform` animation) and springs back when let go. Reduced motion: instant (base.css). */
+.ui-dialog[data-side="bottom"],
+.ui-dialog[data-side="auto"] {
+  translate: 0 var(--drag-y, 0);
+  transition: translate var(--duration-slow) var(--ease-spring);
+}
+
+.ui-dialog[data-dragging] {
+  transition: none;
+}
+
+/* Site menu (D-209): slides from the left on phones, down from the top from md; 200 ms. */
+.ui-dialog[data-side="nav"] {
+  --dialog-from: translateX(-100%);
+  --dialog-from-opacity: 1;
+}
+
+.ui-dialog[data-side="nav"][open] {
+  animation-duration: var(--duration-base);
+}
+
+@media (width >= 48rem) {
+  .ui-dialog[data-side="nav"] {
+    --dialog-from: translateY(-100%);
+  }
+}

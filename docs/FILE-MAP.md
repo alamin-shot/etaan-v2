@@ -1,20 +1,21 @@
 # FILE-MAP
 
-Milestone 0 (2026-12-03). Empty folders hold a `.gitkeep` until their milestone.
+Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once they hold a real file (D-179); the planned tree is in `docs/plan/01-foundation.md` §1.
 
 ## Root
-- `package.json` — exact pinned versions (D-133), scripts (dev, build, start, lint, typecheck, format), `engines` (D-065).
+- `package.json` — exact pinned versions (D-133), scripts (dev, build, start, lint, typecheck, format, test, test:e2e), `overrides` playwright-core 1.65.1 (D-195), `engines` (D-065).
 - `package-lock.json` — committed lockfile (§14.7).
 - `.nvmrc` — `26`.
-- `.gitignore` — build output, env files (except `.env.example`), `.mock-store/`, test output, reference shots.
+- `.gitignore` — build output, env files (except `.env.example`), `.mock-store/`, test output, reference shots, `AGENTS.md`.
+- `.gitattributes` — `* text=auto eol=lf` (M0-5).
 - `.env.example` — every variable, empty, one comment each.
 - `tsconfig.json` — strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `@/*` alias.
-- `next.config.ts` — validates env, Cache Components, typedRoutes, Tailwind Turbopack loader, headers (storefront + admin host).
-- `eslint.config.mjs` — next core-web-vitals + TS + full jsx-a11y recommended; no-console, consistent type imports, import order.
+- `next.config.ts` — validates env, Cache Components + Partial Prefetching, typedRoutes, Tailwind Turbopack loader, headers (storefront + admin host).
+- `eslint.config.mjs` — next core-web-vitals + TS + full jsx-a11y recommended; no-console, consistent type imports, import order, `no-restricted-imports` (`@/app/*` and `../*` banned).
 - `prettier.config.mjs`, `.prettierignore` — Prettier defaults + Tailwind class sorting; docs excluded.
 
 ## src/
-- `proxy.ts` — M0: host split (admin host → `/admin/*`; `/admin` on shop host → 404); `/` → `/en`.
+- `proxy.ts` — host split (admin host → `/admin/*`; `/admin` on shop host → 404); `/` → `/en` or `/bn` by `Accept-Language` (M2); unknown paths and production `/<locale>/dev/*` → real 404 with our page in the HTML (fetches `/<lang>/page-not-found`, D-210).
 
 ## src/config/
 - `env-schema.ts` — Zod schema for server env + production rules; no `server-only` so `next.config.ts` can use it.
@@ -28,20 +29,147 @@ Milestone 0 (2026-12-03). Empty folders hold a `.gitkeep` until their milestone.
 
 ## src/constants/
 - `locales.ts` — `LOCALES`, `DEFAULT_LOCALE`.
+- `theme/themes.ts`, `theme/theme-script.ts` — theme names, default, storage key; the fixed no-flash script (D-186).
+- `ui/variants.ts` — every `as const` variant list; `ui/icon-shapes.ts` — the 24 icon paths (D-196, D-203).
+- `errors/error-copy.ts` — English error/404/loading text until the M2 dictionaries.
+- `dev-ui/` — preview route segment, preview copy (`preview-copy-*`, `preview-more-*`, en + bn), token list.
 
 ## src/lib/
 - `i18n/is-locale.ts` — locale type guard.
+- `cn.ts` — clsx + tailwind-merge. `money/` — `formatMoney`, `warnIfPaisa` (D-197, D-202). `pricing/round-down-to-taka.ts` — server rounding, always down, refunds too (D-204).
+- `a11y/` — `fieldIds`, `describedBy`, `moveFocus`. `dom/` — scroll lock, wait for animations, popover support, floating placement.
+- `ui/` — `isIconName`, `pageRange`, `pageRangeCompact`. `date/` — ISO date maths (UTC), `todayInDhaka`, week start, month grid, `formatIsoDate`.
+- `dom/close-floating.ts`, `dom/place-tab-indicator.ts` (D-206), `dom/sheet-drag.ts` (swipe-to-close, D-207). `text/` — `fill` ({n} templates), `formatNumber` (locale digits). `theme/apply-theme.ts` — set `data-theme` + save; read it back.
 
 ## src/app/
-- `global-error.tsx` — client error boundary with its own html/body.
+- `global-error.tsx` — client error boundary with its own html/body; imports globals.css.
 - `[locale]/layout.tsx` — storefront root layout (lang, metadata, globals.css, static params en/bn).
 - `[locale]/page.tsx` — placeholder home (replaced in M4).
-- `[locale]/loading.tsx`, `[locale]/not-found.tsx`, `[locale]/error.tsx` — minimal versions (shared Loader/error view in M1).
+- `[locale]/loading.tsx` (Loader fullscreen), `[locale]/not-found.tsx`, `[locale]/error.tsx`, `global-error.tsx` — shared ErrorView (M1).
 - `admin/layout.tsx` — admin root layout (English, noindex).
-- `admin/page.tsx`, `admin/not-found.tsx` — placeholders (replaced in A1).
-- `_types/components/error-boundary.ts` — `ErrorBoundaryProps`.
-- `_types/i18n/locale.ts` — `Locale`.
+- `admin/page.tsx` — placeholder (A1); `admin/not-found.tsx` — shared ErrorView.
+- `[locale]/dev/ui/page.tsx` — dev-only UI preview (404 in production via proxy + page check, noindex, D-193).
+- `[locale]/[...rest]/page.tsx` — catch-all → `notFound()` (our 404 for unknown storefront URLs).
+- `admin/[...rest]/page.tsx` — catch-all → `notFound()` (admin 404).
+
+## src/types/
+- `components/error-boundary.ts` — `ErrorBoundaryProps`.
+- `i18n/locale.ts` — `Locale`. `theme/theme.ts` — `Theme`. `store/ui.ts` — ui store state/actions.
+- `components/ui/*.ts` — prop types per ui component; `components/shared/` — ThemeToggle, skeletons, ErrorView; `components/pages/dev-ui.ts`; `hooks/overlay.ts`.
 
 ## src/styles/
-- `globals.css` — Tailwind import + partials.
-- `tokens.css` — empty `@theme` (M1).
+- `globals.css` — imports Tailwind + the partials below.
+- `tokens.css` — light tokens in `@theme` (colours, type scale, radius, shadows, containers, easing) + plain vars (durations, z-index, Bengali line-height scale) (D-189).
+- `tokens-dark.css` — `[data-theme="dark"]` overrides (D-182, D-188).
+- `base.css` — `dark` custom variant, page colours, focus ring, reduced motion.
+- `utilities.css` — `caps` (off for Bengali), `px-gutter`, `py-section`, `scrollbar-none` (D-205).
+- `animations.css` — loader dot + skeleton pulse keyframes.
+- `overlays.css` — scroll lock, `<dialog>` open/close animations per side, popover base + hidden state.
+- `range.css` — slider track fill and thumbs. `accordion.css` — `<details>` open/close animation with fallbacks (D-205). `popover.css` — popover position + open/close motion; `tabs.css` — sliding underline, panel slide + height (D-206).
+
+## src/components/
+- `shared/theme-script/` — `ThemeScript`: fixed no-flash inline script in both root layouts (D-185, D-186).
+- `shared/loader/` — `Loader` (fullscreen / section / inline), the only loader (§6).
+- `ui/visually-hidden/`, `ui/skeleton/`, `ui/badge/`, `ui/card/` — batch 1 primitives.
+- `ui/button/` — `Button` (+ `ButtonLink`, `NativeButton`, `ButtonContent`, `button-classes.ts`, `is-link-props.ts`).
+- `ui/icon-button/` — `IconButton` (reuses Button classes).
+- `ui/icon/` — `Icon` (own SVG set, D-196); `ui/price-tag/` — `PriceTag` (D-197).
+- `ui/field/` — `FieldShell` + `control-classes.ts`; `ui/input/`, `ui/textarea/` — text controls.
+- `ui/choice/` — shared row/text for `ui/checkbox/`, `ui/radio/` (Radio, RadioGroup), `ui/switch/`.
+- `ui/swatch/` — `Swatch` (+ `SwatchColour`, SVG fill); `ui/quantity-stepper/` — `QuantityStepper`.
+- `ui/dialog/` — `DialogHeader`; `ui/modal/`, `ui/drawer/` — native `<dialog>` (D-190).
+- `ui/popover/`, `ui/tooltip/`, `ui/dropdown/` (+ `DropdownItemView`), `ui/select/` (+ `SelectOptions`; trigger is `ui/field/FieldTrigger`).
+- `ui/tabs/` (`Tabs` client, `TabLinks` server, `TabIndicator`, `TabsPanels`, `TabLinksPanel`), `ui/accordion/` (native `<details>`), `ui/pagination/` (+ `PageStep`, `PageNumbers`), `ui/rating/` (`RatingDisplay`, `RatingInput`, `Star`).
+- `ui/slider/` (`Slider`, `RangeSlider`), `ui/carousel/`, `ui/calendar/` (+ `CalendarGrid`), `ui/date-picker/`.
+- `shared/theme-toggle/` — `ThemeToggle` (icon | row, D-187). `shared/skeleton/` — product card/grid/detail, cart, list skeletons. `shared/error-view/` — `ErrorView` (page | section).
+- `pages/dev-ui/` — preview shell, section (light | dark panels), row, `preview-sections.tsx` + `preview-sections-more.tsx` (section lists), `preview-labels.ts` (label functions from {n} templates), `sections/` (server previews), `demos/` (client demo leaves) (D-193).
+- `README.md` — ui/shared catalogue.
+
+## src/hooks/common/ (M1)
+- `use-disclosure.ts`, `use-dialog-element.ts`, `use-anchored-popover.ts`, `use-menu.ts`, `use-listbox.ts`, `use-tooltip.ts`, `use-tabs-keyboard.ts`, `use-range-fill.ts`, `use-carousel.ts`, `use-calendar.ts`, `use-tab-indicator.ts`, `use-slide-direction.ts`, `use-auto-height.ts`, `use-sheet-drag.ts` — see HOOKS.md.
+- `src/hooks/theme/use-theme.ts`, `src/hooks/store/use-ui-store.ts`.
+
+## src/store/ (M1)
+- `ui/ui-store.ts` (module-level, devtools in dev only), `ui/ui-selectors.ts`.
+
+## Tests (root `tests/`, D-198)
+- `vitest.config.mts`, `tests/setup/vitest.setup.ts` — Vitest + jsdom + jest-dom.
+- `tests/unit/theme/` — contrast (both themes, reads the CSS files) and theme-script tests.
+- `tests/unit/ui/` — Button, IconButton, Loader, Skeleton, PriceTag, text fields, choices, QuantityStepper, Modal, Select, Dropdown, Tooltip, Tabs, Accordion, Pagination, Rating, Slider, Calendar, DatePicker, ThemeToggle, ErrorView; `tests/unit/lib/` — formatMoney, pageRange, fill; `tests/unit/pricing/`, `tests/unit/date/`.
+- `tests/helpers/` — contrast ratio, token reader.
+- `playwright.config.ts` (`PLAYWRIGHT_PORT` to reuse a running dev server), `tests/e2e/dev-ui-a11y.spec.ts` — axe WCAG 2.2 AA per preview section, en + bn; `tests/e2e/overlays.spec.ts` — Modal/Drawer/Select/Dropdown/Popover in a real browser, native and fallback popover; `tests/e2e/theme.spec.ts` — theme persists, applied before paint, follows other tabs; `tests/e2e/tabs-accordion.spec.ts` — tab rows without scrollbar/vertical overflow (en/bn, 360 and 1280 px), accordion 300 ms and reduced motion (D-205); `motion.spec.ts` — tab slide, URL tabs, popover close, reduced motion; `drawer.spec.ts` — auto drawer at 360/1280 px, no shift (D-206); `sheet-swipe.spec.ts` — swipe-to-close with touch emulation; `mobile-width.spec.ts` — no sideways overflow at 360 px, compact pagination (D-207).
+
+## M2 (2026-12-05, D-208–D-211)
+- `src/messages/{en,bn}/{common,errors,header,menu,footer,seo}.json` — dictionaries (same keys, unit test). `src/types/i18n/messages.ts`, `locale.ts` (+ `LocalePath`).
+- `src/lib/i18n/` — `message-loaders.ts`, `get-dictionary.ts` (server), `get-locale.ts` (root params), `negotiate-locale.ts`, `is-locale.ts`, `switch-locale-path.ts`.
+- `src/lib/routing/` — `match-route-pattern.ts`, `classify-path.ts`; `src/config/routes/route-patterns.ts` — every storefront route pattern (404 check).
+- `src/config/fonts/fonts.ts` — Inter + Noto Sans Bengali (`next/font`, Bengali not preloaded). `src/lib/seo/build-metadata.ts`, `build-llms-txt.ts`; `src/config/seo/robots-rules.ts`.
+- `src/app/icon.svg` — placeholder icon (D-212).
+- `src/app/robots.ts`, `sitemaps/sitemap.ts`, `sitemap.xml/route.ts`, `llms.txt/route.ts`; `[locale]/page-not-found/page.tsx` (static 404 the proxy serves); `[locale]/layout.tsx` — skip link, header, `<main id="main">`, footer.
+- Data slice: `src/types/api/{result,content}.ts`, `src/types/data-source/request.ts`, `src/types/mocks/{handler,navigation}.ts`; `src/lib/http/{create-http-client,server-public-http,normalize-error}.ts`; `src/lib/data-source/{resolve-data-source,call-data-source}.ts` (the only mock switch); `src/mocks/{router.ts,helpers/{respond,localize}.ts,handlers/content/get-navigation.ts,data/content/{navigation-men,navigation-women,navigation-juniors,announcement}.ts}`; `src/services/content/get-navigation-cached.ts`; `src/constants/catalog/audiences.ts`, `src/lib/catalog/is-audience.ts`.
+- Components: `layout/{skip-link,announcement-bar,header,menu,footer}/`; `shared/{nav-link,locale-switcher,form,not-found-view}/`; `ui/icon-button/` (+ `IconButtonGlyph`, `icon-button-classes.ts`, `is-icon-link-props.ts`); `ui/drawer` `nav` side; `ui/dialog/DialogHeader` `closePosition`.
+- Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages,use-locale-options,use-search-query}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
+- `src/validations/newsletter-schema.ts`; `src/types/forms/newsletter.ts`; `src/types/components/{layout/{navigation,footer},shared/{form,locale-switcher}}.ts`; `src/types/hooks/navigation.ts`.
+- `src/lib/date/get-current-year-cached.ts` (footer year); `src/constants/locale-names.ts`.
+- Styles: `marquee.css`, `drawer.css` (split from `overlays.css`).
+- ESLint: `no-restricted-imports` blocks `@/mocks` except in the resolver and `src/mocks/**`.
+- Tests: `tests/unit/i18n/`, `tests/unit/lib/route-patterns.test.ts`, `tests/unit/seo/build-metadata.test.ts`, `tests/unit/data/{mock-navigation,normalize-error}.test.ts`; e2e `i18n-404`, `shell-menu`, `shell-header`, `shell-a11y`, `seo-files`.
+
+## M3 data layer (2026-12-06, D-213, D-214)
+- `src/validations/api/` — contract Zod schemas (common, query helpers, catalog/, search/, content/, newsletter, revalidate); types in `src/types/api/` are `z.infer` of these.
+- `src/lib/data-source/` — `fetch-envelope`, `call-data-source(-with-meta)` (Zod check; mismatch → INTERNAL, logged as paths/codes only), `resolve-data-source` (only mock switch).
+- `src/lib/cache/` — `cache-tags` (§9 names), `settle-cache-life`.
+- `src/lib/http/` — client instance, request interceptor, retry policy, `client-request`, `to-result`.
+- `src/lib/api-proxy/` — public-read allowlist + forwarding helpers for `src/app/api/[...path]/route.ts`.
+- `src/lib/api-handlers/` — newsletter subscribe, revalidate tags. `src/lib/security/` — origin, HMAC signature, hashing. `src/lib/rate-limit/` — Upstash / no-op limiters, client IP.
+- `src/services/{catalog,content,search,newsletter}/` — cached server reads + client calls.
+- `src/mocks/` — router, routes, helpers/, data/catalog (120 products, categories, size guides, flash sale), data/content, handlers/.
+- `src/app/api/{[...path],newsletter/subscribe,revalidate}/route.ts`.
+- `scripts/generate-mock-images.mjs` + `scripts/mock-images/svg.mjs` → `public/mock/{products,banners}/`.
+- Tests: `tests/unit/{data,mocks,security}/`, `tests/helpers/{mock-router,contract}.ts`, `tests/e2e/{api-proxy,newsletter,revalidate}.spec.ts`.
+
+## M3 review + M4 batch 0 (2026-12-06, D-215, D-216)
+- `src/instrumentation-client.ts` — starts the invisible BotID check for `BOT_PROTECTED_ROUTES`.
+- `src/config/security/bot-protected-routes.ts` — routes BotID protects (newsletter, Basic).
+- `src/lib/security/bot-check.ts` — `isBotRequest(level)`: BotID verdict on Vercel, always false elsewhere.
+- `src/types/security/bot-check.ts` — `BotProtectedRoute`, `BotCheckLevel`.
+- `tests/unit/security/newsletter-handler.test.ts` — bot 403, global cap 429, repeat email 204.
+- `tests/helpers/animations.ts` — `animationsSettled(locator)` for e2e instead of fixed sleeps.
+- `playwright.config.ts` — `prod` project (fresh build, port 3100) + `dev` projects (UI preview specs, `@dev-only` tests).
+- `vitest.config.mts` — `fsModuleCache: false` (overlapping runs).
+- `docs/plan/13-m4-catalog-pages.md` — M4 plan (waiting for approval).
+
+## M4 batches 1–6 (2026-12-06, D-217, D-218)
+- `src/constants/catalog/`: `listing.ts` (facet keys, views, default sorts, page cap), `listing-grid.ts` (grid classes, image sizes, debounce), `product-sorts.ts` (+ `CATEGORY_SORTS`).
+- `src/lib/params/listing/`: read-param, parse-code-list, parse-price-range, parse-listing-params, serialize-listing-params, to-product-query, restored-pages, listing-url, params-from-search.
+- `src/lib/seo/json-ld/`: absolute-url, breadcrumb-list, item-list, website, serialize-json-ld.
+- `src/lib/catalog/`: product-card-labels, listing-labels, rail-query, category-paths, category-breadcrumbs.
+- `src/components/shared/`: `json-ld/JsonLd`, `breadcrumbs/Breadcrumbs`, `product-card/` (ProductCard, Media, Badges), `product-rail/` (ProductRail, RailCarousel C), `content-sections/` (ContentSections, hero-banner/, TileGrid, TabbedRail, RailTabs C, ProductRailSection), `listing/` (ListingToolbar, DensityToggle C, filter-drawer/ C parts, ListingResults, ListingResultsView, ListingGrid C, LoadMore C, PageLinks, EmptyResults), `skeleton/ProductCardSkeleton` (4:5).
+- `src/components/layout/menu/MenuCollectionTiles.tsx`.
+- `src/components/pages/home/HomeContentView.tsx`; `src/components/pages/category/` (CategoryView, CategoryPageView, LandingView, sections/CategoryHeader, sections/SubCategoryTabs).
+- `src/app/[locale]/c/[...slug]/page.tsx`; `src/app/[locale]/page.tsx` (home view).
+- `src/store/listing/` (create-listing-store, listing-selectors); `src/store/provider/` (listing-store-context, ListingStoreProvider C).
+- `src/hooks/listing/` (use-listing-params, use-listing-navigation, use-filters, use-price-range, use-load-more, use-added-cards); `src/hooks/store/use-listing-store.ts`; `src/hooks/common/` (use-selected-tab, use-debounced-callback).
+- `src/services/catalog/list-products.ts` (client, `/api`).
+- `src/types/`: params/listing, seo/json-ld, routes/category, store/listing(+provider), hooks/listing, components/shared/{product-card, content-sections, listing, listing-filters, listing-results}, components/pages/{home, category}.
+- `src/messages/{en,bn}/catalog.json`; `src/styles/tokens.css` (on-image, image-scrim), `utilities.css` (gap-section, pb-section).
+- Tests: unit `params/listing-params`, `seo/json-ld`, `catalog/product-card`; e2e `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`. `vitest.config.mts`: lower-case drive guard.
+
+## M4 review + batches 7–8 (2026-12-07, D-219, D-220)
+- Real 404: `src/lib/proxy/{is-missing-item,not-found-response}.ts`, `src/lib/api-handlers/catalog-exists.ts`, `src/app/api/catalog-exists/[kind]/[...path]/route.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
+- Cache: `src/lib/cache/settle-cache-life.ts` (NOT_FOUND kept), `is-immediate-tag.ts`.
+- Flash sale: `src/components/pages/home/sections/flash-sale/` (FlashSaleStrip, FlashSaleCountdown C, CountdownUnit), `src/hooks/flash-sale/use-countdown.ts`, `src/services/content/fetch-server-time.ts`, `src/lib/date/{split-duration,format-date-time}.ts`, `src/lib/text/{format-two-digits,slide-label}.ts`.
+- Product page: `src/app/[locale]/p/[slug]/page.tsx`; `src/components/pages/product/`: ProductView, `gallery/` (C), `purchase/` (C: PurchasePanel, SelectedPurchase, view, ColourPicker, SizePicker), `drawers/` (DrawerTrigger C, InfoDrawer C, InfoRow), `info/` (server: DeliveryInfo, InfoList), `sections/` (PurchaseSection, InfoRows, ProductDescription, RelatedProducts).
+- Shared: `src/components/shared/size-guide/` (see the next section). Hooks: `src/hooks/product/`. Params: `src/lib/params/product/`. Logic: `src/lib/catalog/{variant-state,default-detail,product-breadcrumbs,is-hex-colour}.ts`, `src/lib/seo/json-ld/product.ts`. Constants: `catalog/product-drawers.ts`. Messages: `product.json`.
+- Types: `types/{params,hooks,components/pages}/product.ts`, `types/components/shared/size-guide.ts`.
+- Tests: unit `catalog/variant-state`, `date/flash-sale-time`; e2e `created-items`, `flash-sale`, `product-page`, `layout-shift`; `tests/stubs/stub-backend.mjs`, `tests/helpers/revalidate.ts`.
+
+## M4 review 2 + batches 9–10 (2026-12-07, D-221)
+- Size guide: `src/components/shared/size-guide/` (SizeGuidePanel, SizeMeasurements C, MeasurementTable, GarmentDiagram); `src/hooks/size-guide/use-selected-size.ts`; `src/constants/catalog/{size-guide,size-diagrams}.ts`; `src/lib/catalog/{cm-to-inch,measure-letter}.ts`; `src/types/catalog/size-guide.ts`, `types/hooks/size-guide.ts`; mock `data/catalog/size-guides/{index,measurements,size-tables}.ts`, `helpers/size-guide-id.ts`.
+- Size guide page: `src/app/[locale]/size-guide/page.tsx`, `src/components/pages/size-guide/SizeGuideView.tsx`, `src/services/catalog/get-all-size-guides.ts`.
+- Lightbox: `src/components/ui/lightbox/` (Lightbox C, LightboxSlides, LightboxArrows); `src/hooks/common/{use-open-lightbox,use-lightbox-track}.ts`; `src/lib/dom/{zoom-math,photo-zoom,photo-gestures,photo-touch}.ts`; `src/styles/lightbox.css`; `src/types/components/ui/lightbox.ts`, `types/dom/zoom.ts`; `pages/product/gallery/GalleryPhoto.tsx`.
+- Search: `src/app/[locale]/search/page.tsx`; `src/components/pages/search/` (SearchView, sections/SearchResults); `src/components/features/search/` (SearchLauncher C, SearchDialog C, SearchField C, SearchPageForm C, SearchSuggestions, SuggestedCategories, SuggestedProducts); `src/hooks/search/`, `src/hooks/store/use-search-store.ts`, `src/store/search/`; `src/lib/params/search/{parse-search-text,search-url}.ts`; `src/lib/catalog/merge-pages.ts`; `src/lib/api-proxy/too-many-requests.ts`; `src/services/search/search-page.ts`; `src/validations/search-form-schema.ts`; `src/constants/search/search.ts`; `search` types in `types/{forms,store,hooks}` and `types/components/{features,pages}`; `messages/*/search.json`.
+- Content pages: `src/app/[locale]/[page]/page.tsx`; `src/components/pages/content/` (ContentView, sections/ContentBlocks, sections/FaqSection); `src/components/shared/simple-page/` (SimplePage, JumpLinks); `src/constants/content/content-pages.ts`; `src/lib/content/is-content-page.ts`; `src/lib/date/format-long-date.ts`; `src/lib/seo/json-ld/faq-page.ts`; `types/components/pages/content.ts`, `types/components/shared/simple-page.ts`; `messages/*/content.json`.
+- Sitemap and llms.txt: `src/services/seo/{get-sitemap,list-sitemap-ids,list-llms-links}.ts`; `src/lib/seo/sitemap/{sitemap-entries,sitemap-index-xml}.ts`; `src/constants/seo/sitemap.ts`; `types/routes/sitemap.ts`, `types/seo/llms.ts`.
+- Loaded on first use: `src/lib/form/lazy-resolver.ts`, `src/lib/catalog/load-listing-page.ts`; `src/lib/dom/page-loaded.ts` (flash-sale clock waits for the page).
+- Tests: unit `lib/zoom-math`, `params/search-params`, `seo/sitemap`; e2e `lightbox`, `lightbox-touch`, `search`, `content-pages`.

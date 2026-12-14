@@ -36,20 +36,6 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
 └── src/
     ├── proxy.ts                   # locale redirect, auth gate, SSR token refresh (§12.9)
     ├── app/
-    │   ├── _hooks/                # ALL hooks (D-003, D-013)
-    │   │   ├── common/            # use-debounced-value.ts, use-focus-trap.ts, use-media-query.ts, use-server-time.ts …
-    │   │   ├── store/             # context store hooks (D-019): use-auth-store.ts, use-cart-store.ts …
-    │   │   ├── auth/              # use-auth.ts (super) + sub-hooks
-    │   │   ├── session/           # use-session-watcher.ts …
-    │   │   ├── product-listing/   # use-product-listing.ts (super), use-listing-params.ts, use-filters.ts, use-sort.ts, use-paginated-products.ts
-    │   │   ├── product-detail/    # use-product-detail.ts (super), use-variant-selection.ts, use-add-to-cart.ts
-    │   │   ├── cart/  wishlist/  checkout/  search/  account/  analytics/  consent/  locale/
-    │   ├── _types/                # ALL types (D-007, D-013)
-    │   │   ├── api/               # contracts per domain: catalog.ts, cart.ts, auth.ts, orders.ts, payments.ts, errors.ts, pagination.ts
-    │   │   ├── store/             # <domain>.ts (state, actions, selectors) (§8.4)
-    │   │   ├── hooks/             # super-hook return types
-    │   │   ├── components/        # prop types per component group
-    │   │   ├── http/  i18n/  forms/  money/  seo/  config/
     │   ├── api/                   # route handlers (BFF, §11.2) — outside [locale]
     │   │   ├── [...path]/route.ts # generic catch-all proxy
     │   │   ├── auth/{login,logout,refresh,register,otp,oauth}/…/route.ts
@@ -72,6 +58,20 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
     │       ├── (account)/account/{page.tsx,orders,orders/[orderId],returns,addresses,wishlist,loyalty,profile}/…
     │       ├── (auth)/{login,register,otp,forgot-password,reset-password,verify-email}/page.tsx
     │       └── (content)/{faq,size-guide,shipping,returns-policy,privacy,terms,about,contact}/page.tsx
+    ├── hooks/                     # ALL hooks (D-178)
+    │   ├── common/            # use-debounced-value.ts, use-focus-trap.ts, use-media-query.ts, use-server-time.ts …
+    │   ├── store/             # context store hooks (D-019): use-auth-store.ts, use-cart-store.ts …
+    │   ├── auth/              # use-auth.ts (super) + sub-hooks
+    │   ├── session/           # use-session-watcher.ts …
+    │   ├── product-listing/   # use-product-listing.ts (super), use-listing-params.ts, use-filters.ts, use-sort.ts, use-paginated-products.ts
+    │   ├── product-detail/    # use-product-detail.ts (super), use-variant-selection.ts, use-add-to-cart.ts
+    │   ├── cart/  wishlist/  checkout/  search/  account/  analytics/  consent/  locale/
+    ├── types/                     # ALL types (D-178)
+    │   ├── api/               # contracts per domain: catalog.ts, cart.ts, auth.ts, orders.ts, payments.ts, errors.ts, pagination.ts
+    │   ├── store/             # <domain>.ts (state, actions, selectors) (§8.4)
+    │   ├── hooks/             # super-hook return types
+    │   ├── components/        # prop types per component group
+    │   ├── http/  i18n/  forms/  money/  seo/  config/
     ├── components/
     │   ├── README.md              # created at milestone 1 (§1A.7)
     │   ├── ui/                    # Button/ Input/ Select/ Checkbox/ Radio/ Switch/ Modal/ Drawer/ Tabs/ Accordion/
@@ -276,7 +276,7 @@ Page leaves:
 - Auth: login/register/OTP/forgot/reset forms.
 - `shared/product-card/ProductCardActions.tsx` — wishlist toggle on cards (card itself stays server).
 
-Interactive `ui/` primitives (client because they handle focus/keyboard; still stateless — state via props and `_hooks/common`):
+Interactive `ui/` primitives (client because they handle focus/keyboard; still stateless — state via props and `src/hooks/common`):
 `Modal`, `Drawer`, `Dropdown`, `Select`, `Tabs`, `Accordion`, `Tooltip`, `Calendar`, `DatePicker`, `Slider`, `Carousel`,
 `QuantityStepper`, `Rating` (input mode). Static primitives (`Button` as link/submit, `Badge`, `Card`, `PriceTag`, `Icon`,
 `Loader`, `Skeleton`) stay server-compatible.

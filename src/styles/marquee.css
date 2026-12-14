@@ -1,0 +1,25 @@
+/* Announcement bar marquee (G-05): two copies of the messages slide left forever; moving by half the
+   track lands exactly on the second copy, so the loop has no jump. Pauses on hover and focus;
+   reduced motion keeps it still (the first messages stay readable). Fixed height: no layout shift. */
+.ui-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+.ui-marquee:hover .ui-marquee-track,
+.ui-marquee:focus-within .ui-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-marquee-track {
+    animation: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

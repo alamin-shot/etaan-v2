@@ -1,9 +1,18 @@
 # PROGRESS
 
 ## Status
-MILESTONE 0 DONE (2026-12-03). Stopped; waiting for the user before M1. Reference audit done and resolved (D-133–D-144); plan files updated. Teach-back written (`docs/reference/teach-back.md`, D-146); waiting for the user's comparison. NO M0 until approved.
+Mobile performance work (before M5) IN PROGRESS, waiting for the user's decision (M4-Q11 to Q13 below). Fixes so far are listed under "Mobile performance" in the session report; D-222 is logged once the approach is approved.
 
 ## Done
+- **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
+- **M4 review items + batches 7–8** (2026-12-07, D-219, D-220): real 404 for unknown categories/products; NOT_FOUND caching + creation tags + real-cache test; flash-sale strip; flaky e2e fixed; product page; footer jump fixed. Unit 217/217, e2e 3× 143/143. **Waiting for user review before batch 9.**
+- **M4 batches 1–6** (2026-12-06, D-217, D-218): listing params + JSON-LD + Breadcrumbs; ProductCard, ProductRail, menu collection tiles; home (content sections, hero, rails); category page (landing, header, sub-category tabs, `generateStaticParams`); listing hole (grid from `searchParams`, filter drawer with sort, price slider, in-stock switch, density toggle, empty state); Load more (`listing` store, restore of `?page` up to 5, crawlable page links). E2E: `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`.
+- **M4 batch 0** (2026-12-06, D-216): flaky tests fixed; unit 3× 195/195, e2e 3× 107/107. Plus D-215: newsletter BotID Basic + 500/day cap, §14.6 amended, `sharp` pinned.
+- **M3** (2026-12-06): batches 1–10 per `docs/plan/12-m3-data-layer.md`; D-213, D-214.
+- **M2** (2026-12-05): D-208–D-211; batches 1–8 per `docs/plan/11-m2-layout-shell.md`; first Lighthouse rows.
+- M1 review fixes (D-205, D-206, 2026-12-05): accordion animation; tab row scrollbars; tab slide; popover/tooltip open+close motion; drawer `auto` (sheet on mobile, right on desktop); scroll lock without gutter. Approved by the user. D-207: swipe-to-close; compact mobile pagination; preview grid fix. 107 unit + 77 e2e tests pass.
+- **M1** (2026-12-05): D-181–D-204; icons calendar C / eye C (D-203); rounding always down incl. refunds, `round-down-to-taka` + tests (D-204); batches 5–6 (Tabs/TabLinks, Accordion, Pagination, Rating, Slider/RangeSlider, Carousel, Calendar, DatePicker); ThemeToggle + `ui` store + `useTheme`; skeletons; ErrorView; preview + tests.
+- Pre-M1 fixes (D-177–D-180): no-git rule in CLAUDE.md §0.10; hooks/types moved to `src/hooks/` and `src/types/`; `.gitkeep` removed; partialPrefetching on; catch-all 404s; AGENTS.md ignored; `.gitattributes` (2026-12-03).
 - **M0 scaffold** (D-175, D-176): packages installed after a 7-day re-check; npm ci, typecheck, lint, build and dev on both hosts pass (2026-12-03).
 - Q-1 answered (D-138 amended); uncaptured items designed (teach-back §18.6).
 - Walkthrough (19 shots) described in teach-back §18; §16 answered; new scores (all reachable ≥ 90%); D-172–D-174; M0 file list `docs/plan/08-m0-file-list.md` (2026-12-03).
@@ -31,23 +40,29 @@ MILESTONE 0 DONE (2026-12-03). Stopped; waiting for the user before M1. Referenc
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- Waiting on the user: M0 review; questions M0-1 to M0-4.
+- User review of M4.
 
 ## Next
-- Milestone 1 (design tokens + all ui/ components, D-113).
+- After approval: M5 (plan 05 §6).
 
 ## Open questions
-- Checked at A1: `__Host-` cookies on `admin.localhost`; theme via proxy param.
-- M0-1: enable `partialPrefetching` (docs recommend `true` for new Cache Components apps)?
-- M0-2: enable experimental `globalNotFound` for our own 404 on unmatched URLs?
-- M0-3: `AGENTS.md` (written by `next dev`): commit, gitignore, or leave?
-- M0-4: local Node is 26.12.1 but `engines` needs >=26.14.0 (npm only warns).
+- M4-Q11: local Lighthouse (HTTP/1.1 `next start`) runs into a framework floor (React + Next ≈ 120 KB gz, about 3.2–3.5 s simulated LCP). Measure the CI gate behind a local HTTP/2 server like production, or keep HTTP/1.1?
+- M4-Q12: replace full tailwind-merge in client code with a smaller config (−9 KB), or keep it?
+- M4-Q13: if 90 is still out of reach on home (/en, /bn), what CI threshold for those routes?
+- M4-Q8: mobile performance: fix before M5, or after measuring on a Vercel preview?
+- M4-Q9: new Bangla strings (size guide, lightbox, search, content pages, "All sale", announcement) waiting for approval.
+- M4-Q10: Open Graph images for home and category pages (plan 05) were not in the M4 plan and need the brand (D-030): when?
+- M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
+- Checked at A1: `__Host-` cookies on `admin.localhost`.
+- User to update local Node to ≥ 26.14.0 (D-180).
 Teach-back §16 questions (cart drawer, quick add, ATC without size, login, checkout, order/tracking, account, search, mobile filters, header scroll). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
 
 ## Deferred to the full plan (§0.3)
-- ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals and `docs/AUDITS.md` (D-041), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).
+- ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals (D-041; `docs/AUDITS.md` created in M1), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).
 
 ## Watch list
+- `@lhci/cli` → `glob` moderate advisory (GHSA-c6wh-w8c3-cv3g), dev-only, accepted (D-200): re-check `npm audit` at every milestone.
+- `overrides` playwright-core 1.65.1 (D-195): remove once @axe-core/playwright and @playwright/test align on a version ≥ 7 days old.
 - ESLint 10 (D-129): at every milestone check eslint-config-next + eslint-plugin-react/-import/-jsx-a11y peer ranges; tell user when all allow ESLint 10.
 - 7-day rule (D-131): re-check every pinned version before install.
 - Notify when `typescript-eslint` supports TypeScript 7 and ESLint plugins (react, import, jsx-a11y) support ESLint 10 (D-009).

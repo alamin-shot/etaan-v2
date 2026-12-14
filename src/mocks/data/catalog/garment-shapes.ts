@@ -1,0 +1,64 @@
+// Flat garment outlines (SVG, viewBox 0 0 400 500) for generated placeholder photos (D-213).
+// No imports: scripts/generate-mock-images.mjs reads this file directly with Node.
+// `body` is the outline; `front`/`back` are detail strokes drawn on top.
+
+const SHIRT =
+  "M150 60 L200 82 L250 60 L322 92 L372 252 L332 268 L300 172 L300 440 L100 440 L100 172 L68 268 L28 252 L78 92 Z";
+const TEE =
+  "M152 70 Q200 102 248 70 L330 102 L372 182 L312 208 L296 176 L296 440 L104 440 L104 176 L88 208 L28 182 L70 102 Z";
+const LEGS = "M118 50 L282 50 L302 470 L216 470 L200 172 L184 470 L98 470 Z";
+
+export const GARMENT_SHAPES: Record<
+  string,
+  { body: string; front: string; back: string }
+> = {
+  shirt: {
+    body: SHIRT,
+    front:
+      "M200 82 L200 440 M150 60 L200 110 L250 60 M200 150 h0 M200 220 h0 M200 290 h0 M200 360 h0",
+    back: "M100 140 Q200 160 300 140",
+  },
+  "t-shirt": {
+    body: TEE,
+    front: "M152 70 Q200 118 248 70",
+    back: "M152 70 Q200 88 248 70",
+  },
+  polo: {
+    body: TEE,
+    front: "M152 70 L200 96 L248 70 M200 96 L200 180 M200 125 h0 M200 155 h0",
+    back: "M152 70 Q200 86 248 70",
+  },
+  panjabi: {
+    body: "M155 55 L200 70 L245 55 L318 88 L370 270 L330 284 L300 180 L306 480 L94 480 L100 180 L70 284 L30 270 L82 88 Z",
+    front:
+      "M200 70 L200 250 M180 55 L180 75 L220 75 L220 55 M200 120 h0 M200 165 h0 M200 210 h0 M100 400 L100 480 M300 400 L300 480",
+    back: "M180 55 L180 75 L220 75 L220 55 M100 400 L100 480 M300 400 L300 480",
+  },
+  top: {
+    body: "M160 70 Q200 96 240 70 L292 86 L304 152 L284 162 L292 402 L108 402 L116 162 L96 152 L108 86 Z",
+    front: "M160 70 Q200 120 240 70 M116 200 Q200 214 284 200",
+    back: "M160 70 Q200 90 240 70",
+  },
+  kurti: {
+    body: "M160 60 Q200 92 240 60 L300 86 L342 232 L306 244 L284 162 L322 472 L78 472 L116 162 L94 244 L58 232 L100 86 Z",
+    front:
+      "M160 60 Q200 92 240 60 M200 80 L200 160 M110 420 L120 472 M290 420 L280 472",
+    back: "M160 60 Q200 78 240 60 M110 420 L120 472 M290 420 L280 472",
+  },
+  dress: {
+    body: "M165 60 Q200 86 235 60 L272 76 L266 182 L332 472 L68 472 L134 182 L128 76 Z",
+    front: "M165 60 Q200 108 235 60 M134 182 Q200 196 266 182",
+    back: "M165 60 Q200 80 235 60 M200 70 L200 182",
+  },
+  trousers: {
+    body: LEGS,
+    front: "M118 80 L282 80 M200 80 L200 172 M140 80 L150 130 M260 80 L250 130",
+    back: "M118 80 L282 80 M140 110 L180 110 M220 110 L260 110",
+  },
+  jeans: {
+    body: LEGS,
+    front:
+      "M118 80 L282 80 M200 80 L200 160 M126 90 Q150 120 168 90 M232 90 Q250 120 274 90",
+    back: "M118 80 L282 80 M135 110 L175 110 L172 150 L138 150 Z M225 110 L265 110 L262 150 L228 150 Z",
+  },
+};

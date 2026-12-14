@@ -1,7 +1,7 @@
 # PLAN — PART 2d: SHARED UI CATALOGUE (§1A, D-008)
 
-Custom-built, accessible, token-based; no UI kits (D-008). Prop types in `src/app/_types/components/`. Each is a folder
-with `index.ts`. Interactive ones get state through props + `_hooks/common` (stateless, §10A). This list becomes the
+Custom-built, accessible, token-based; no UI kits (D-008). Prop types in `src/types/components/`. Each is a folder
+with `index.ts`. Interactive ones get state through props + `src/hooks/common` (stateless, §10A). This list becomes the
 first `src/components/README.md` at milestone 1.
 
 Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (merged with clsx + tailwind-merge if approved, Part 1).
@@ -21,7 +21,7 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 | PriceTag | `default`, `sale`, `large` | `price, compareAtPrice?, locale` | formats poisha via `lib/money` (D-029) |
 | Icon | — | `name, size, label?` | SVG components |
 | Modal | `center`, `fullscreen-mobile` | `open, onClose, title, children, footer` | focus trap, Esc, aria-modal |
-| Drawer | `left`, `right`, `bottom` | same as Modal | cart drawer, mobile nav, filter sheet |
+| Drawer | `auto`, `left`, `right`, `bottom`, `nav` (D-206, D-209) | same as Modal + `side`, `closePosition` | cart drawer, site menu (`nav`), filter sheet |
 | Tabs | `underline`, `pills` | `items, value, onChange` | URL-driven where view state (§13.1) |
 | Accordion | `single`, `multiple` | `items, openIds, onToggle` | FAQ, product details |
 | Tooltip | `default` | `content, side` | hover/focus; visual micro-state allowed (§10.5) |
@@ -75,3 +75,18 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 - `ProductCard` shows `fitLabel` (D-137).
 - `Pagination` stays, for crawlable links.
 - PDP: `SizeGuideModal` (Modal + size-guide table, shared with the `/size-guide` page table component).
+
+## Site menu and header (D-208, M2) — replaces the hover mega menu
+
+The walkthrough (teach-back §3, §17.4) has **no hover menu**: everything is behind ☰. `reference/header-mega-menu.md`
+is kept for reference only. Built in M2 under `components/layout/`:
+
+| Piece | Where | Notes |
+|---|---|---|
+| AnnouncementBar | `layout/announcement-bar` | CSS marquee (`styles/marquee.css`), fixed height, not sticky, still with reduced motion |
+| SiteHeader | `layout/header` | sticky row: MenuButton (C), Logo, AudienceNav (md+), SearchLink, account/bag IconButton links, ThemeToggle (md+); HeaderScroll (C) hides on scroll down |
+| SiteMenu / MenuPanel (C) | `layout/menu` | Drawer `nav` + Tabs per audience (links server-rendered); help links; phones: Dark theme row + LocaleSwitcher |
+| SiteFooter | `layout/footer` | NewsletterForm (C, not connected until M3), two link columns, LocaleSwitcher, copyright |
+| NavLink | `shared/nav-link` | text link, hover 70% opacity |
+| LocaleSwitcher | `shared/locale-switcher` | one variant (links); same page + query in the other language |
+| Form / TextField (C) | `shared/form` | react-hook-form wrapper + text field (§1A.6) |

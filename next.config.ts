@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withBotId } from "botid/next/config";
 import { hostnameOf } from "./src/config/hosts";
 import { parseServerEnv } from "./src/config/env-schema";
 import { adminHeaders } from "./src/config/next/admin-headers";
@@ -10,6 +11,7 @@ const env = parseServerEnv(process.env);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
   images,
@@ -30,4 +32,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withBotId adds same-origin rewrites for the invisible BotID check (D-117, D-215).
+export default withBotId(nextConfig);

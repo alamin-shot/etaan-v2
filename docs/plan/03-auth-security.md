@@ -168,7 +168,7 @@ Options:
 - **B.** Nonce CSP. Strongest protection, but every page is rendered per request. That costs speed, ISR and the CWV budget.
 - **C.** Next's **experimental** SRI hash-based CSP. It keeps static pages, but it is experimental. §15/§16 prefer stable features.
 
-## 7. File list (new in Part 3; all ≤100 lines, types in `_types/auth/`, `_types/security/`)
+## 7. File list (new in Part 3; all ≤100 lines, types in `src/types/auth/`, `src/types/security/`)
 
 - **Route handlers.** `src/app/api/auth/` contains:
   - `login/route.ts`

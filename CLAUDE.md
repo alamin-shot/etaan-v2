@@ -13,13 +13,14 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 7. Do not touch files I did not ask about. Do not rename or restructure anything outside the current task. Do not install any package without proposing it first (Section 16); once I approve a package in the plan, you may use it freely.
 8. ZERO ASSUMPTIONS (SERIOUS, STRICT RULE). If anything is unclear, missing, ambiguous, or has more than one reasonable answer, STOP and ask me. Never guess, never "assume for now", never pick a default and continue, never fill gaps with your own preference. This covers scope, design, naming, versions, packages, APIs, config, data shapes, business rules, and copy text. Never invent an API, a package, a version, or a config option. If you made an assumption by mistake, say so immediately and undo it. Questions go in ONE batch (maximum 8), then you wait.
 9. I am still learning some areas (especially payments and security). For any high-risk topic, explain the risk in simple language BEFORE the code, and tell me what I must test.
+10. NO GIT OPERATIONS (PERMANENT, D-177). Never run `git add`, `git commit`, `git push`, or any other git command that changes the repository (no branch, merge, rebase, reset, stash, or tag). The user does all git work manually. When a task is done, end the reply with a suggested commit message the user can use.
 
 ## 1. ARCHITECTURE & FILE SYSTEM
 
 1. Top-tier, scalable architecture. No messy or flat folders. Every file has exactly one obvious home.
 2. Next.js App Router ONLY. No Pages Router, ever.
 3. Use a `src/` directory with this structure (extend only with my approval):
-    - `src/app/` — routes (page, layout, loading, error, not-found, route handlers in `src/app/api/`, route groups such as `(public)`, `(auth)`, `(dashboard)`) PLUS exactly two private (underscore) folders: `src/app/_hooks/` and `src/app/_types/`. The underscore keeps them out of routing and stops Next.js from treating files like `error.ts` or `loading.ts` inside them as special files.
+    - `src/app/` — routes (page, layout, loading, error, not-found, route handlers in `src/app/api/`, route groups such as `(public)`, `(auth)`, `(dashboard)`). ROUTES ONLY: no hooks, types, or other non-route code inside `src/app/`.
     - `src/middleware.ts` (or `proxy.ts`, per my installed Next.js version) at the `src/` root.
     - `src/components/` with sub-folders:
         - `ui/` — primitives: Button, Input, Select, Textarea, Checkbox, Badge, Modal, Card base, etc. One folder per component, each with its own `index.ts`.
@@ -27,12 +28,12 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
         - `shared/` — reusable composed pieces used by 2+ pages: Loader, Toast, Skeletons, `form/` (generic Form wrapper and reusable field components), DataTable, EmptyState, SectionHeader, and similar.
         - `pages/<page-name>/` — components owned by ONE page only, with nested sub-folders (Section 1A).
         - `features/<feature-name>/` — domain logic and UI shared by several pages (for example auth, cart, booking).
-    - `src/app/_hooks/` — ALL hooks, with no exceptions: generic hooks in `src/app/_hooks/common/`, super hooks and their sub-hooks in `src/app/_hooks/<domain>/` (e.g. `_hooks/cart/`, `_hooks/product-listing/`). One hook per file. NEVER write a hook inside `src/components/` or inside a component file.
+    - `src/hooks/` — ALL hooks, with no exceptions: generic hooks in `src/hooks/common/`, super hooks and their sub-hooks in `src/hooks/<domain>/` (e.g. `hooks/cart/`, `hooks/product-listing/`), store-reading hooks in `src/hooks/store/`. One hook per file. NEVER write a hook inside `src/components/` or inside a component file.
     - `docs/` (project root) — the project memory files (Section 22).
     - `src/store/` — Zustand stores, one folder per domain (`store/<domain>/`) with the store file, a separate selectors file, and (only if needed for SSR) a store factory; plus `provider/` for per-request store providers.
     - `src/services/` — all API calls, split per domain.
     - `src/lib/` — utilities, one function per file where practical. HTTP code lives in `src/lib/http/`.
-    - `src/app/_types/` — ALL TypeScript types, organized by domain (Section 8). Not a single type line anywhere else.
+    - `src/types/` — ALL TypeScript types, organized by domain (Section 8); API contracts in `src/types/api/`. Not a single type line anywhere else.
     - `src/validations/` — form schemas (Section 7).
     - `src/config/` — env access, site config, route constants, split config pieces such as security headers.
     - `src/constants/` — static values and `as const` objects.
@@ -54,7 +55,7 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 3. `page.tsx` and `layout.tsx` only COMPOSE: imports, data fetching, and rendering section components. No raw markup blocks, no logic, no styling beyond layout wrappers.
 4. REUSE ALWAYS: anything used MORE THAN ONCE (even twice, even a small button, icon wrapper, badge, price tag, date picker, calendar) becomes ONE reusable file/folder in `ui/` or `shared/`, and every usage imports it. Never repeat markup, logic, or class lists. Check `src/components/README.md` first.
 4b. CUSTOM UI ONLY: every UI component (Button, Input, Select, Checkbox, Radio, Switch, Modal, Drawer, Tabs, Accordion, Tooltip, Dropdown, Calendar, DatePicker, Slider, Carousel, Pagination, Rating, Quantity stepper, etc.) is custom-built by us in a modern, polished, accessible design using our design tokens. No prebuilt UI kits or styled component libraries (no MUI, Chakra, Ant, prebuilt shadcn components, or third-party date-picker UI). Non-visual helper packages (e.g. date math, class merging, focus trapping) still follow Section 16 and need my approval.
-4c. REUSE FIRST: before creating any component, check `ui/`, `shared/`, `features/`, and `pages/` for an existing one. Reuse it, or extend it with a prop or variant (and update its types in `src/app/_types/`). If the extension could affect other pages, ask me first.
+4c. REUSE FIRST: before creating any component, check `ui/`, `shared/`, `features/`, and `pages/` for an existing one. Reuse it, or extend it with a prop or variant (and update its types in `src/types/`). If the extension could affect other pages, ask me first.
 5. NEVER create a page-specific Button, Input, Select, Card, Modal, Badge, or form shell. Differences between pages are handled through props and variants of the shared component.
 6. FORMS: one generic `Form` wrapper plus reusable field components (TextField, SelectField, TextareaField, CheckboxField, etc.) in `shared/form/`, wired to react-hook-form. A page form only composes these fields with its own Zod schema and submit handler. The submit button is the shared Button with a loading state.
 7. Keep a short `src/components/README.md` listing every `ui/` and `shared/` component with its purpose and props. Read it before building anything, and update it whenever you add or change a shared component.
@@ -109,7 +110,7 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 ## 7. FORMS
 
 1. ALL forms use `react-hook-form`. No manual `useState` form handling.
-2. Use a Zod resolver. Schemas live in `src/validations/`, one per form; form types are inferred in `src/app/_types/`.
+2. Use a Zod resolver. Schemas live in `src/validations/`, one per form; form types are inferred in `src/types/`.
 3. Split each form: form component, field components, schema, submit handler (service call), and types in separate files.
 4. Validate again on the server (route handler or server action). Never trust only client validation.
 5. Server Actions may be used only as a submit transport (called from the react-hook-form handler) and only if I approve it in the plan.
@@ -118,9 +119,9 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 ## 8. TYPESCRIPT (STRICT)
 
 1. Entire project in TypeScript with `strict: true`. No `any`. Avoid `as` assertions and `@ts-ignore`; ask me first if unavoidable.
-2. NO type, interface, or enum DECLARATIONS inside code files (components, hooks, services, stores, utils). All types live in `src/app/_types/`, organized by domain, and are IMPORTED with `import type`. Instead of enums, use `as const` objects in `src/constants/` and derive union types in `src/app/_types/`.
-3. Code files only import and reference types; they never define them. Not a single type line in a component: no inline prop types like `({ title }: { title: string })`, no `type`/`interface` above a component. Import prop types from `src/app/_types/`.
-4. Prop types, API types, store state and action types, form types, axios config extensions, and payment types ALL follow this rule. Store types (state, actions, selectors) live in `src/app/_types/store/<domain>.ts`, using `import type`.
+2. NO type, interface, or enum DECLARATIONS inside code files (components, hooks, services, stores, utils). All types live in `src/types/`, organized by domain, and are IMPORTED with `import type`. Instead of enums, use `as const` objects in `src/constants/` and derive union types in `src/types/`.
+3. Code files only import and reference types; they never define them. Not a single type line in a component: no inline prop types like `({ title }: { title: string })`, no `type`/`interface` above a component. Import prop types from `src/types/`.
+4. Prop types, API types, store state and action types, form types, axios config extensions, and payment types ALL follow this rule. Store types (state, actions, selectors) live in `src/types/store/<domain>.ts`, using `import type`.
 
 ## 9. STYLING
 
@@ -132,21 +133,21 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 
 1. Zustand is the single source of truth for ALL client state, with ONE exception: shareable view state (search, filters, sort, page, tab, selected item, wizard step) lives in the URL (Section 13). Never duplicate the same data in the URL and a store.
 2. No scattered `useState` for shared or app-level state. Context API is never used to hold state values; a context may ONLY carry a Zustand store instance created by a per-request store provider (§10.7).
-3. ZERO props drilling. Data needed deeper comes from the store via super hooks. Components never import a store directly; only hooks in `src/app/_hooks/` do.
+3. ZERO props drilling. Data needed deeper comes from the store via super hooks. Components never import a store directly; only hooks in `src/hooks/` do.
 4. One store per domain in `src/store/<domain>/`, with selectors in a separate file. Always read with selectors (`useStore(selector)`, with `useShallow` for multiple values), never subscribe to the whole store. Actions live inside the store; no business logic in components.
 5. Local `useState` is allowed ONLY for purely visual single-component state (e.g. tooltip hover). If unsure, use a store.
 6. Server-fetched data is fetched in Server Components. Put it into a store only when client components must read or mutate it. Never duplicate the same data in both.
-7. SSR safety: a store that is initialized from server data or could leak between users must use a per-request store factory plus a context provider (no module-level singleton on the server). Purely client-only UI stores may be module-level only if they never hold user data and never render differently on the server; state the choice per store in the plan. Store providers live in `src/store/provider/` as thin client components that accept only `children`. EXPLICIT EXCEPTION: the ONLY React hook allowed inside a provider is the one used to create the store once per mount (as in the official Zustand Next.js guide). Every custom hook that reads a store from context (e.g. `useAuthStore(selector)`) lives in `src/app/_hooks/store/`, one per file, and throws a clear error when used outside its provider.
+7. SSR safety: a store that is initialized from server data or could leak between users must use a per-request store factory plus a context provider (no module-level singleton on the server). Purely client-only UI stores may be module-level only if they never hold user data and never render differently on the server; state the choice per store in the plan. Store providers live in `src/store/provider/` as thin client components that accept only `children`. EXPLICIT EXCEPTION: the ONLY React hook allowed inside a provider is the one used to create the store once per mount (as in the official Zustand Next.js guide). Every custom hook that reads a store from context (e.g. `useAuthStore(selector)`) lives in `src/hooks/store/`, one per file, and throws a clear error when used outside its provider.
 7b. Middleware: `devtools` in development only; `persist` only for non-sensitive drafts (Section 13, item 6), with a version number and migration. Outside React (e.g. axios interceptors, the refresh bucket) use `getState()`/`setState()` only through small functions in the store's folder.
 8. NEVER store tokens, passwords, or card data in any store.
 9. Stores to plan: `auth` (user profile and status only), `session` (active | refreshing | expired), `ui` (toasts, modals), plus one per feature.
 
 ## 10A. STATELESS COMPONENTS + SUPER HOOKS
 
-0. Location: every super hook and sub-hook lives in `src/app/_hooks/<domain>/` (Section 1). Never inside `src/components/`.
+0. Location: every super hook and sub-hook lives in `src/hooks/<domain>/` (Section 1). Never inside `src/components/`.
 1. UI components are stateless: they receive data and callbacks through props and only render. No `useState`, `useEffect`, store access, service calls, or URL reading inside them (except purely visual micro-state allowed by Section 10, item 5).
 2. Super hooks own all client state and logic: store selectors and actions, URL params, service calls, derived values, handlers, loading/error state, debouncing, optimistic updates. Examples: `useProductListing`, `useProductDetail`, `useCart`, `useWishlist`, `useCheckout`, `useAuth`, `useSearch`.
-3. A super hook only COMPOSES smaller single-purpose hooks (one per file) and returns one typed object. Its return type lives in `src/app/_types/`.
+3. A super hook only COMPOSES smaller single-purpose hooks (one per file) and returns one typed object. Its return type lives in `src/types/`.
 4. The smallest client leaf that needs the data calls the super hook and passes props ONE level down to stateless children. This one level is allowed and is NOT props drilling. If data must go deeper, the deeper leaf calls the hook itself.
 5. Server Components fetch on the server. Super hooks exist only for client interactivity and never make a page or layout a client component.
 
@@ -156,9 +157,9 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 2. The browser NEVER calls the real backend directly. The client-side axios instance uses a same-origin base path (`/api`). Next.js route handlers in `src/app/api/` forward requests to the real backend using a SERVER-ONLY env variable (e.g. `BACKEND_API_URL`). Use one generic catch-all proxy handler plus dedicated handlers for login, refresh, logout, and webhooks. Server-side axios uses the same server-only URL.
 3. When the real backend arrives, I only set the URL (and keys) in `.env` and everything works. No refactoring.
 4. Structure `src/lib/http/`, each in its own small file: client factory (base URL, timeout, JSON headers), client-side instance, server-side instance, request interceptor, response interceptor, error normalizer (one standard error shape for the whole app), and the refresh-bucket files (Section 12).
-5. All axios typings (request config extensions, response/error shapes) live in `src/app/_types/`. Use generics for typed responses. Support request cancellation (AbortController).
+5. All axios typings (request config extensions, response/error shapes) live in `src/types/`. Use generics for typed responses. Support request cancellation (AbortController).
 6. Axios in Server Components does not automatically use Next's fetch cache. Before building server-side data fetching, tell me how you will keep SSG/ISR caching working for my installed versions (for example the axios fetch adapter, or the framework's caching APIs wrapped around axios calls) and get my approval.
-7. Until the backend exists, use mock data behind ONE server-only env flag: `MOCK_BACKEND=true|false` (never `NEXT_PUBLIC_`). The browser always calls `/api` and never knows whether data is mock or real. The mock/real decision happens in EXACTLY ONE place: a server-only data source resolver used by route handlers and server-side services. No `if (mock)` anywhere else. All mock code lives only in `src/mocks/<domain>/`, split into data, handlers, and helpers (fake latency, pagination, errors, token expiry). Mocks return the exact same shapes, status codes, error format, and pagination as the API contracts in `src/app/_types/api/`. Deleting `src/mocks/` plus the resolver's mock branch must break nothing. The build MUST fail if `MOCK_BACKEND=true` in a production deployment (`VERCEL_ENV=production`).
+7. Until the backend exists, use mock data behind ONE server-only env flag: `MOCK_BACKEND=true|false` (never `NEXT_PUBLIC_`). The browser always calls `/api` and never knows whether data is mock or real. The mock/real decision happens in EXACTLY ONE place: a server-only data source resolver used by route handlers and server-side services. No `if (mock)` anywhere else. All mock code lives only in `src/mocks/<domain>/`, split into data, handlers, and helpers (fake latency, pagination, errors, token expiry). Mocks return the exact same shapes, status codes, error format, and pagination as the API contracts in `src/types/api/`. Deleting `src/mocks/` plus the resolver's mock branch must break nothing. The build MUST fail if `MOCK_BACKEND=true` in a production deployment (`VERCEL_ENV=production`).
 8. Provide `.env.example` with every variable (empty values, one comment each) and validate env variables at startup in `src/config/env.ts`. Never commit real `.env` files.
 9. The login handler receives tokens from the backend and sets them as httpOnly cookies itself (or forwards the backend's cookies). Tokens are never returned to browser JavaScript.
 10. Server fetches for SSG/ISR routes are PUBLIC: never attach user cookies or tokens to them, so cached pages stay static and never leak private data.
@@ -170,7 +171,7 @@ Goal: when a token expires, the user is NEVER kicked out and is NEVER told anyth
 1. Tokens live in `httpOnly`, `secure`, `sameSite` cookies. Browser JS never touches them. Refresh happens through the same-origin refresh route handler (Section 11).
 2. SINGLE-FLIGHT REFRESH: only ONE refresh call may run at a time, no matter how many requests fail together (one shared refresh promise plus an `isRefreshing` flag).
 3. THE BUCKET: any request that fails because of an expired token while a refresh is running is NOT failed. It goes into a bucket (a queue of pending requests). When the refresh succeeds, flush the bucket in the original order and replay each request. If the refresh fails, reject everything in the bucket and trigger the logout flow ONCE.
-4. Replay each request at most once (a retried flag defined in `src/app/_types/`) to prevent infinite loops. Never put login, register, refresh, or logout requests in the bucket. Add a maximum wait time for bucket items so nothing hangs forever, and remove cancelled requests from the bucket.
+4. Replay each request at most once (a retried flag defined in `src/types/`) to prevent infinite loops. Never put login, register, refresh, or logout requests in the bucket. Add a maximum wait time for bucket items so nothing hangs forever, and remove cancelled requests from the bucket.
 5. SILENT UX: while refreshing, set `session` status to `refreshing` and show the global Loader as an overlay ONLY if the refresh takes longer than about 400ms (no flicker for fast refreshes). The overlay shows NO text and NO error. Pages and forms stay mounted underneath, so no user input or scroll position is lost. Never show a toast on a successful refresh.
 6. RETRY POLICY: network errors or 5xx → retry a few times with exponential backoff. Invalid or expired refresh token (401/403) → do NOT retry, fail immediately.
 7. TOTAL FAILURE: only when the session truly cannot be recovered: show ONE really sweet, friendly, non-technical toast, reset all stores and clear cookies through the logout route, and redirect to login with `returnTo` containing the full previous path and params. Dedupe so the toast and redirect fire only once. The toast may only promise things that are actually true (say "your work is saved" only if drafts are really persisted per Section 13).
@@ -186,7 +187,7 @@ Goal: when a token expires, the user is NEVER kicked out and is NEVER told anyth
 Goal: the user never loses their place or data while navigating, refreshing, going back, or sharing a link.
 
 1. View state lives in the URL, not in memory: search text, filters, sort, pagination, active tab, selected item, wizard step, checkout/order id. Use dynamic segments (`[id]`, `[slug]`) for entities and search params for view state.
-2. One central params util per feature parses and validates params into typed values (types in `src/app/_types/`) with safe defaults. Never read raw params ad hoc in components.
+2. One central params util per feature parses and validates params into typed values (types in `src/types/`) with safe defaults. Never read raw params ad hoc in components.
 3. For dynamic (SSR) routes, server pages read `searchParams` (async in recent Next.js) so the first render is already correct. For SSG/ISR routes, do NOT read `searchParams` on the server; read params in a small client leaf using `useSearchParams` wrapped in `<Suspense>`. EXCEPTION (Cache Components, D-067): a route with a static shell may read `searchParams` on the server ONLY inside a dynamic hole wrapped in `<Suspense>` (e.g. the listing/search product grid), so shared filter links render correctly on first paint without layout shift; the rest of the page stays static. State the choice per route in the plan.
 4. Use `router.replace` for filter/sort/search changes (no history spam) and `router.push` for real navigation. Preserve existing params when navigating, debounce text inputs, and reset page to 1 when filters change.
 5. Back/forward and refresh must restore the exact same view. Shared layouts keep persistent UI mounted across navigation. Use parallel/intercepting routes for modals where they fit.
@@ -200,7 +201,7 @@ Goal: the user never loses their place or data while navigating, refreshing, goi
 3. Prefer calling the backend from the server (Server Components, route handlers) so the client never sees backend details.
 4. Set security headers in `next.config` (CSP, X-Frame-Options, Referrer-Policy, etc.). Sanitize rendered user content. No `dangerouslySetInnerHTML` without sanitizing and without asking me.
 5. Never log sensitive data. No `console.log` left in code.
-6. BOT DEFENSE (D-115): robots.txt is not security. Never trust a User-Agent alone: "good" crawlers are trusted only when verified (platform verified-bot list, published IP ranges, or reverse + forward DNS). Every state-changing or costly endpoint (login, register, OTP send/verify, password reset, coupon/gift-card checks, cart holds, checkout, place-order, payment) has server-side rate limits by IP + identity (session/phone/account) + a global cap where costs apply, plus generic errors (no enumeration). A bot challenge is used ONLY on login, register, OTP send, and checkout, never on public/indexable pages. Stock holds and flash-sale quantities are capped per session, IP, and account. OTP: Bangladesh numbers only, daily budget with alert. Public pages are served from cache so attacks hit the cache, not functions.
+6. BOT DEFENSE (D-115): robots.txt is not security. Never trust a User-Agent alone: "good" crawlers are trusted only when verified (platform verified-bot list, published IP ranges, or reverse + forward DNS). Every state-changing or costly endpoint (login, register, OTP send/verify, password reset, coupon/gift-card checks, cart holds, checkout, place-order, payment) has server-side rate limits by IP + identity (session/phone/account) + a global cap where costs apply, plus generic errors (no enumeration). Invisible bot checks (BotID) are allowed on login, register, OTP send, checkout, and email-sending forms (newsletter, back-in-stock alerts) (D-215). A visible challenge is used ONLY on login, register, OTP send, and checkout. Neither runs on public/indexable page loads. Stock holds and flash-sale quantities are capped per session, IP, and account. OTP: Bangladesh numbers only, daily budget with alert. Public pages are served from cache so attacks hit the cache, not functions.
 7. SUPPLY CHAIN (D-115): `package-lock.json` committed; CI installs with `npm ci`; `npm audit` and dependency updates (Dependabot) run in CI; every new package is reviewed (maintainers, downloads, last publish, install scripts) before approval; no install scripts from unknown packages. 7-DAY RULE (D-131): never install a package version published less than 7 days ago, unless it is a security fix the user approves; Dependabot uses a 7-day cooldown.
 
 ## 15. LATEST FEATURES & CODE QUALITY
@@ -267,8 +268,8 @@ Verify, and fix before sending:
 - [ ]  Page components live in components/pages/<page>/ with nested sub-folders; page.tsx only composes
 - [ ]  Existing ui/shared components reused; no duplicate Button/Input/Card/Form; "Reused / New" list stated
 - [ ]  No unnecessary "use client"; none in page/layout; client leaves minimal (error.tsx wrappers are the allowed exception)
-- [ ]  No type/interface/enum declared in code files; all in src/app/_types; zero inline types in components
-- [ ]  All hooks in src/app/_hooks; no hook inside src/components
+- [ ]  No type/interface/enum declared in code files; all in src/types; zero inline types in components
+- [ ]  All hooks in src/hooks; no hook inside src/components
 - [ ]  Anything used 2+ times is a reusable file; all UI components custom-built (no UI kits)
 - [ ]  No `any`, no inline styles, no raw `<img>`
 - [ ]  Forms use react-hook-form + Zod schema in validations + shared field components
@@ -277,7 +278,7 @@ Verify, and fix before sending:
 - [ ]  Token refresh uses single-flight + bucket + cross-tab lock, silent UX, one honest toast only on total failure
 - [ ]  View state is in URL params; SSG/ISR routes do not read searchParams on the server; drafts persist (non-sensitive only)
 - [ ]  No secrets exposed, server-only code protected
-- [ ]  Bot defenses in place for touched endpoints: rate limits (IP + identity + global), challenge only on login/register/OTP/checkout, no UA-only trust, holds/OTP capped; new packages reviewed (§14.6–14.7)
+- [ ]  Bot defenses in place for touched endpoints: rate limits (IP + identity + global), visible challenge only on login/register/OTP/checkout, invisible checks also on email-sending forms, no UA-only trust, holds/OTP capped; new packages reviewed (§14.6–14.7)
 - [ ]  Payments: server-calculated amounts, webhook is source of truth, idempotency present, no card data touched
 - [ ]  Rendering strategy matches the approved plan
 - [ ]  SEO 100 on every indexable page (exempt noindex list in §3.7), Lighthouse green, CWV budgets met

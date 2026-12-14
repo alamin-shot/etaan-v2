@@ -1,0 +1,18 @@
+{
+  "title": "Search",
+  "field": "Search products",
+  "submit": "Search",
+  "clear": "Clear text",
+  "prompt": "Type at least 2 letters to see suggestions.",
+  "tooShort": "Type at least 2 letters.",
+  "categories": "Categories",
+  "products": "Products",
+  "suggestionCount": "{count} suggestions",
+  "noSuggestions": "No suggestions for “{query}”.",
+  "failed": "Suggestions aren't available right now. You can still search.",
+  "allResults": "See all results",
+  "start": "What are you looking for?",
+  "resultsFor": "Results for “{query}”",
+  "nothingTitle": "Nothing found for “{query}”",
+  "nothingText": "Check the spelling or try a more general word."
+}

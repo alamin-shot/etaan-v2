@@ -1,6 +1,6 @@
 # PLAN — PART 2b: MOCK LAYER · HTTP LAYER · SERVICES
 
-All files are planned, not created. Every file ≤ 100 lines (§2.1). Types in `src/app/_types/` (D-007).
+All files are planned, not created. Every file ≤ 100 lines (§2.1). Types in `src/types/` (D-007).
 
 ## 1. Data source resolver (D-001) — the ONLY mock/real switch
 

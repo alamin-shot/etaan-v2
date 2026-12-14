@@ -21,3 +21,6 @@ coverage/
 playwright-report/
 test-results/
 .lighthouseci/
+
+# written by next dev (M0-3)
+AGENTS.md

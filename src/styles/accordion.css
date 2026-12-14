@@ -1,0 +1,42 @@
+/* Accordion open/close animation on native <details> (M1 review).
+   Support (caniuse / MDN BCD, checked 2026-12-05):
+   - ::details-content: Chrome/Edge 131+, Safari + iOS 18.4+, Firefox 143+, Samsung 29+.
+   - interpolate-size: Chrome/Edge 129+, Samsung 28+; not Safari or Firefox yet.
+   Without ::details-content these rules are ignored and the accordion opens instantly.
+   Without interpolate-size the height snaps and only the opacity fades. */
+.ui-accordion {
+  interpolate-size: allow-keywords;
+}
+
+.ui-accordion::details-content {
+  opacity: 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    content-visibility var(--duration-slow) allow-discrete;
+}
+
+.ui-accordion[open]::details-content {
+  opacity: 1;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .ui-accordion::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--duration-slow) var(--ease-out),
+      opacity var(--duration-slow) var(--ease-out),
+      content-visibility var(--duration-slow) allow-discrete;
+  }
+
+  .ui-accordion[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* The global reduced-motion rule (base.css) does not reach this pseudo-element. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-accordion::details-content {
+    transition: none;
+  }
+}

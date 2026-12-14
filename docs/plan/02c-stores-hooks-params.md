@@ -3,13 +3,13 @@
 ## 1. Zustand stores (§10, D-016–D-020)
 
 Each store: `src/store/<domain>/{create-<domain>-store.ts, <domain>-selectors.ts, <domain>-outside.ts?}`; types in
-`src/app/_types/store/<domain>.ts`; context hooks in `src/app/_hooks/store/use-<domain>-store.ts` (D-019).
+`src/types/store/<domain>.ts`; context hooks in `src/hooks/store/use-<domain>-store.ts` (D-019).
 `devtools` only when `NODE_ENV=development` (§10.7b).
 
 | Store | Kind (reason) | State | Actions | Selectors | persist |
 |---|---|---|---|---|---|
 | `session` | module-level (no user data, read by refresh bucket, D-020) | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
-| `ui` | module-level (no user data) | `toasts[]`, `cartDrawerOpen`, `mobileNavOpen`, `filterSheetOpen`, `megaMenuOpenId` | `pushToast`, `dismissToast`, `open/close*` | per field | no |
+| `ui` | module-level (no user data) | `toasts[]`, `cartDrawerOpen`, `filterSheetOpen`, `menuOpen`, `menuAudience` (D-208: replaces `mobileNavOpen`, `megaMenuOpenId`) | `pushToast`, `dismissToast`, `open/close*` | per field | no |
 | `auth` | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
 | `cart` | per-request (user data) | `cart` (server snapshot), `status: idle\|loading\|error`, `pendingLineIds[]` | `setCart`, `setPending`, `setError` | `selectLineCount`, `selectLines`, `selectPricing` | no (server is truth) |
 | `wishlist` | per-request (user data) | `productIds[]`, `status` | `setItems`, `toggleOptimistic`, `rollback` | `selectHas(id)`, `selectCount` | no |
@@ -34,14 +34,14 @@ Source: Zustand "Persisting store data" (https://zustand.docs.pmnd.rs/reference/
 
 Plan (applies only to future NON-personal drafts; checkout drafts are server-side, D-075):
 1. Draft store slice uses `persist` with `skipHydration: true`, `version: 1`, `migrate`, `partialize` (draft fields only), `sessionStorage`.
-2. `src/app/_hooks/common/use-rehydrate-persisted.ts` calls `rehydrate()` in an effect after mount and exposes `isHydrated`.
+2. `src/hooks/common/use-rehydrate-persisted.ts` calls `rehydrate()` in an effect after mount and exposes `isHydrated`.
 3. Until hydrated, draft-driven UI renders the same neutral state as the server (empty form defaults) → identical HTML on
    both sides, even when the component is part of a prerendered static shell (Cache Components).
 4. Forced expiry keeps drafts; user logout clears them (D-020, §12.8, §13.6).
 
 ## 2. Super hooks (§10A, D-002, D-003) → `docs/HOOKS.md` on approval
 
-Location `src/app/_hooks/<domain>/`. Return types in `src/app/_types/hooks/`.
+Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 
 | Super hook | Composes (one file each) | Returns (summary) | Called by (client leaf) |
 |---|---|---|---|
@@ -65,15 +65,15 @@ Location `src/app/_hooks/<domain>/`. Return types in `src/app/_types/hooks/`.
 | `useOrderTracking` | `track-order` service | `track(), result, status` | tracking form |
 | `useAccountOrders` · `useReturns` · `useAddresses` · `useLoyalty` · `useProfile` | services + params | lists, mutations, states | account leaves |
 | `useLocaleSwitch` | `use-pathname`, `use-search-params` | `otherLocaleHref` | `LocaleSwitcher` |
-| `useMegaMenu` · `useMobileNav` | `ui` selectors, `use-focus-trap` | open state + handlers | header leaves |
+| `useSiteMenu` (D-208; replaces `useMegaMenu` · `useMobileNav`) | `ui` selectors; focus/Esc from native `<dialog>` | open state, audience, handlers | header + menu leaves |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
 | Auth forms: `useLoginForm`, `useRegisterForm`, `useOtp`, `usePasswordReset`, `useEmailVerification` | RHF + Zod + services | form API, cooldowns | auth page leaves (Part 3 details) |
 
-Generic hooks (`_hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
+Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
 `use-delayed-flag`, `use-rehydrate-persisted`, `use-abortable`, `use-click-outside`, `use-escape-key`.
 
-## 3. URL-params map (§13; parsers in `src/lib/params/<feature>/`, types in `_types`)
+## 3. URL-params map (§13; parsers in `src/lib/params/<feature>/`, types in `src/types`)
 
 | Route | Param | Parser / validation | Default | Change via |
 |---|---|---|---|---|

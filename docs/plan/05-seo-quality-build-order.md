@@ -100,9 +100,9 @@ Package versions were checked with `npm view` on 2026-12-03. Anything not checke
 
 **Lint rules with no new packages (ESLint core)**
 - `max-lines: [error, { max: 100 }]` enforces §2.1 automatically. `.txt` data lists aren't linted.
-- `no-restricted-imports` covers `@/mocks` outside the resolver, and stores outside `_hooks` (§10.3).
+- `no-restricted-imports` covers `@/mocks` outside the resolver, and stores outside `src/hooks` (§10.3).
 - `no-console`.
-- `no-restricted-syntax` covers inline `type`/`interface` outside `_types` (§8.2).
+- `no-restricted-syntax` covers inline `type`/`interface` outside `src/types` (§8.2).
 
 **Structured data and sitemap checks.** Done in Playwright tests that parse the JSON-LD and validate the required fields, plus a manual Google Rich Results Test at milestones. No extra package.
 
@@ -127,6 +127,7 @@ Lab runs use LHCI. Field data comes later.
 0. **Scaffold.** Hand-written scaffold (no `create-next-app`, D-127) with next 16.4.6 (D-133) and the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels (storefront `app/[locale]` root layout + admin `app/admin` root layout, D-147), `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
 1. **Design tokens and `ui/` primitives.** Includes the Loader, skeletons, the components README, and `docs/AUDITS.md` (empty).
 2. **Layout shell.** Header, footer, mega menu, i18n (`/en`, `/bn`, dictionaries), fonts, metadata helper, robots, sitemap and `llms.txt` stubs.
+   - **M2 checklist (D-181):** `proxy.ts` returns a true 404 status for storefront URLs matching no known route (no soft 404s); verify `/en/nope` → 404 with our page.
 3. **Data layer.** Resolver, mock router and store, catalog mocks and images, HTTP layer, services with `'use cache'` (D-011 approval of the wrapping pattern first, D-069 Vercel check).
 4. **Catalog pages.** Home, category (with filters in a Suspense hole), product detail, search, size guide, content pages, plus JSON-LD. **Audit each page.**
 5. **Auth and session.** Cookies, the proxy, the DAL, the refresh bucket and cross-tab sync, the SessionWatcher, every sign-in form, the OTP flow, rate limits, CSP and headers, and the 401/403 pages.

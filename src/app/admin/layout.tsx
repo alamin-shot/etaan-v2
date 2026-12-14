@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ThemeScript } from "@/components/shared/theme-script";
+import { DEFAULT_THEME } from "@/constants/theme/themes";
 
 import "@/styles/globals.css";
 
@@ -10,7 +12,11 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <html lang="en">
+    // Same no-flash theme script as the storefront (D-185).
+    <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>{children}</body>
     </html>
   );

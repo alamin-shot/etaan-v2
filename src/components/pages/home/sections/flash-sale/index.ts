@@ -1,0 +1,1 @@
+export { FlashSaleStrip } from "./FlashSaleStrip";

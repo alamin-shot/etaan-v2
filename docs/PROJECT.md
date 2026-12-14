@@ -45,12 +45,12 @@ Amounts shown in ৳; stored as integers in poisha (D-029).
 ## Confirmed answers
 - Mock env flag name: `MOCK_BACKEND` (server-only) — D-001.
 - One-level props from the super-hook leaf is allowed — D-002.
-- Hooks location `src/app/_hooks/`, types location `src/app/_types/` — D-003, D-007.
+- Hooks location `src/hooks/`, types location `src/types/` — D-003, D-007.
 - App Router only — D-005. Latest stable version of every package — D-006.
 - Versions approved (TS 6.0.3, ESLint 9.39.5, rest as table) — D-009. Turbopack — D-010. Cache Components — D-011.
 - Client state: Zustand 5.1.0 — D-016, D-017. Store providers/hooks — D-018, D-019. Session-failure flow — D-020.
 - Node 26 LTS — D-012. npm — D-061 (replaces D-024). TS flags — D-023. Mock mode local/persistent-disk only — D-025.
-- Private folders `_hooks` / `_types`; CLAUDE.md wins over the brief — D-013, D-014. Mock session store — D-015.
+- Hooks in `src/hooks/`, types in `src/types/` (API contracts in `src/types/api/`); `src/app/` holds routes only — D-178 (supersedes D-003, D-007, D-013, D-014, D-019, D-022 paths). CLAUDE.md wins over the brief — D-014. Mock session store — D-015.
 
 ## Approved versions (D-009)
 Redux Toolkit and react-redux removed (D-016). Zustand approved (D-017).

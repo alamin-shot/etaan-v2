@@ -1,17 +1,17 @@
 # STATE
 
-Approved with Plan Part 2 (D-085). Client state: Zustand (D-016). Status: none built yet.
+Approved with Plan Part 2 (D-085). Client state: Zustand (D-016). Status: `ui` store built (M1 theme, M2 menu). URL params: none new in M2 (the menu never changes the URL).
 
 ## 1. Zustand stores (§10, D-016–D-020)
 
 Each store: `src/store/<domain>/{create-<domain>-store.ts, <domain>-selectors.ts, <domain>-outside.ts?}`; types in
-`src/app/_types/store/<domain>.ts`; context hooks in `src/app/_hooks/store/use-<domain>-store.ts` (D-019).
+`src/types/store/<domain>.ts`; context hooks in `src/hooks/store/use-<domain>-store.ts` (D-019).
 `devtools` only when `NODE_ENV=development` (§10.7b).
 
 | Store | Kind (reason) | State | Actions | Selectors | persist |
 |---|---|---|---|---|---|
 | `session` | module-level (no user data, read by refresh bucket, D-020) | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
-| `ui` | module-level (no user data) | `toasts[]`, `cartDrawerOpen`, `mobileNavOpen`, `filterSheetOpen`, `megaMenuOpenId` | `pushToast`, `dismissToast`, `open/close*` | per field | no |
+| `ui` | module-level (no user data) | **Built: `theme: light\|dark`** (M1, synced from `<html>` after mount, D-182); **`menuOpen`, `menuAudience: men\|women\|juniors`** (M2, D-208: the ☰ menu replaces `megaMenuOpenId` and `mobileNavOpen`); later: `toasts[]`, `cartDrawerOpen`, `filterSheetOpen` | `setTheme`, `openMenu`, `closeMenu`, `setMenuAudience` (built); `pushToast`, `dismissToast`, `open/close*` | `selectTheme`, `selectSetTheme`, `selectMenuOpen`, `selectMenuAudience`, `selectMenuActions` (use with `useShallow`) | no |
 | `auth` | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
 | `cart` | per-request (user data) | `cart` (server snapshot), `status: idle\|loading\|error`, `pendingLineIds[]` | `setCart`, `setPending`, `setError` | `selectLineCount`, `selectLines`, `selectPricing` | no (server is truth) |
 | `wishlist` | per-request (user data) | `productIds[]`, `status` | `setItems`, `toggleOptimistic`, `rollback` | `selectHas(id)`, `selectCount` | no |
@@ -36,13 +36,13 @@ Source: Zustand "Persisting store data" (https://zustand.docs.pmnd.rs/reference/
 
 Plan (applies only to future NON-personal drafts; checkout drafts are server-side, D-075):
 1. Draft store slice uses `persist` with `skipHydration: true`, `version: 1`, `migrate`, `partialize` (draft fields only), `sessionStorage`.
-2. `src/app/_hooks/common/use-rehydrate-persisted.ts` calls `rehydrate()` in an effect after mount and exposes `isHydrated`.
+2. `src/hooks/common/use-rehydrate-persisted.ts` calls `rehydrate()` in an effect after mount and exposes `isHydrated`.
 3. Until hydrated, draft-driven UI renders the same neutral state as the server (empty form defaults) → identical HTML on
    both sides, even when the component is part of a prerendered static shell (Cache Components).
 4. Forced expiry keeps drafts; user logout clears them (D-020, §12.8, §13.6).
 
 
-## 3. URL-params map (§13; parsers in `src/lib/params/<feature>/`, types in `_types`)
+## 3. URL-params map (§13; parsers in `src/lib/params/<feature>/`, types in `src/types`)
 
 | Route | Param | Parser / validation | Default | Change via |
 |---|---|---|---|---|
@@ -61,6 +61,15 @@ Plan (applies only to future NON-personal drafts; checkout drafts are server-sid
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).
 
+## M4 as built (D-218)
+- Store `listing` (`src/store/listing/`): per-request factory + `ListingStoreProvider` around the grid only, keyed by the serialized params (a filter change makes a fresh store). State: initialCount, added cards, lastPage, totalPages, total, status. Not persisted, no user data; devtools in development.
+- URL: `view=large|compact` (default omitted), `price=min-max` (taka), `inStock=1`, comma lists for facets, `sort` (default omitted: `newest` on categories, `relevance` on search), `page` (restores pages 1–n, capped at 5).
+- Filter/sort/density changes: `router.replace` (no scroll). Load more: `history.replaceState` (no re-render). Both start from the live `location.search`.
+
+- `ui` store: `productDrawer` (`size-guide` \| `details` \| `delivery` \| null), one panel at a time (D-220).
+- Store `search` (`src/store/search/`): module-level, client-only: dialog open, suggestions and their status. No user data, not persisted (D-221).
+- Product URL: `colour` (default = first colour), `size` (default none); unknown values fall back; other params are kept.
+
 ## Persisted drafts
 None. Checkout drafts are server-side, keyed to the cart session cookie and linked to the user on login (D-075, D-082). `persist` is reserved for future non-personal drafts.
 
@@ -68,7 +77,7 @@ None. Checkout drafts are server-side, keyed to the cart session cookie and link
 
 - `ui` store adds:
   - `quickAdd: { productSlug } | null` (one shared picker, D-138);
-  - `searchModalOpen` (mobile, D-140).
+  - ~~`searchModalOpen`~~: became the `search` store (D-221).
 
   It is still module-level and holds no user data.
 - URL params, listing and search:
@@ -79,3 +88,5 @@ None. Checkout drafts are server-side, keyed to the cart session cookie and link
 
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
+
+- M3: no new stores. Newsletter outcome stays in react-hook-form state (one form only).

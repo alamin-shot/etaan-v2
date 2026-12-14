@@ -253,7 +253,7 @@ Every list:
 | 14 | **Audit log and security** | searchable log (who, action, entity, before → after diff, IP, time), failed staff logins, rate-limit/bot alert summary (Part 6 alerts) | actor, module, action, entity id, date | export (Owner) | `GET audit-log`, `GET security/staff-logins`, `GET security/alerts` | `useAuditLog`, `useSecuritySummary` |
 | 15 | **Reports** | sales by day/category/product, returns rate, COD vs online, export CSV | range, category, channel | export | `GET reports/{kind}?from&to&groupBy` | `useReport` |
 
-**Shared admin hooks** (`src/app/_hooks/admin/common/`):
+**Shared admin hooks** (`src/hooks/admin/common/`):
 - `useAdminSession` (staff, permissions, idle timer);
 - `usePermission(code)` (UI hint);
 - `useListParams` (URL params per list);
@@ -419,8 +419,8 @@ Codes: V view, C create, E edit, D delete, X export, A approve. **—** = no acc
 | `src/config/business/otp-limits.ts` | **Unchanged**, security group |
 | `src/mocks/settings/{data.ts, handlers.ts}` | **New**: seeded from the files above, persisted in `.mock-store/settings.json` |
 | `src/services/settings/{get-settings.ts, update-settings.ts}` | **New** |
-| `src/app/_types/api/settings.ts` | **New**: contracts |
-| `src/app/_types/admin/settings.ts` | **New** |
+| `src/types/api/settings.ts` | **New**: contracts |
+| `src/types/admin/settings.ts` | **New** |
 | Mock pricing engine + delivery-fee + COD-check functions (Part 4 file list) | Read settings via the resolver, not config |
 | Storefront free-shipping message, checkout delivery-fee hint, COD eligibility leaf | Read from the settings service |
 | ESLint `no-restricted-imports` rule | Blocks `@/config/business/*` outside `src/mocks/` (except `otp-limits.ts`) |
@@ -444,6 +444,7 @@ Codes: V view, C create, E edit, D delete, X export, A approve. **—** = no acc
 |---|---|---|
 | Product detail | `product:{id}` · `product-slug:{slug}` | product edit/publish/archive, variant price/stock, media alt, size-guide link |
 | Listing / category pages | `category:{id}` · `listing` | product create/publish/archive/category change, category edit/reorder, flash sale start/end |
+| **Which items exist** (real 404 check, sitemap; D-219) | `product-index` · `category-index` | product/category create, publish, archive, delete, slug change |
 | Facet counts | `facets:{categoryId}` | product publish/archive/attribute change |
 | Price + stock (60 s cache, D-068) | `price:{productId}` · `stock:{productId}` | price edit, flash sale, stock adjust, order placed/cancelled (backend → `/api/revalidate`) |
 | Navigation / menu | `nav` | navigation editor, category rename/reorder |
@@ -454,6 +455,17 @@ Codes: V view, C create, E edit, D delete, X export, A approve. **—** = no acc
 | Size guides | `size-guide:{id}` · `size-guide-page` | size-guide editor |
 | Settings shown on the shop | `settings:{section}` | settings save |
 | Sitemap / llms.txt | `sitemap` · `llms` | product/category/page publish, archive, slug change |
+
+**Creating something (D-219).** "Not found" answers are cached like successes, so a create MUST invalidate the new item's own tag, or the old 404 hides it. Send these with `immediate: true`:
+
+| Created | Tags |
+|---|---|
+| Product | `product-index` · `product-slug:{slug}` · `listing` · `category:{path}` and `facets:{path}` of its categories · `sitemap` · `llms` |
+| Category | `category-index` · `category:{path}` · `listing` · `nav` · `sitemap` · `llms` |
+| Content page | `page:{slug}` · `sitemap` · `llms` |
+| Size guide | `size-guide:{id}` · `size-guide-page` |
+
+`/api/revalidate` always treats `product-index`, `category-index`, `product-slug:`, `category:`, `page:` and `size-guide:` as immediate, like price and stock. Admin route handlers must use the same rule (`lib/cache/is-immediate-tag.ts`).
 
 **Search index:** whoever owns search (backend) is told by the backend itself. Not our job.
 
@@ -530,7 +542,7 @@ Checked with `npm view` on 2026-12-03. "7-day OK" = the newest version published
 ```
 src/
 ├── app/
-│   ├── (admin)/                         # host admin.<domain> via rewrite (option B)
+│   ├── admin/                           # own root layout; admin host rewritten here by proxy.ts (D-147)
 │   │   ├── layout.tsx                   # AdminShell, no analytics, noindex metadata
 │   │   ├── login/ … invite/[token]/ … setup-2fa/
 │   │   ├── page.tsx                     # overview
@@ -542,10 +554,10 @@ src/
 │   │   └── loading.tsx · error.tsx · not-found.tsx
 │   ├── api/admin/…                      # one handler file per endpoint group (§5), all call assertPermission
 │   ├── api/admin/auth/{login,verify-2fa,refresh,logout}/route.ts
-│   ├── api/revalidate/route.ts          # HMAC-signed, backend → tag invalidation (§9)
-│   ├── _hooks/admin/{common,overview,products,categories,inventory,orders,returns,customers,
-│   │                promotions,content,media,newsletter,settings,staff,audit,reports}/
-│   └── _types/admin/… · _types/api/admin/…
+│   └── api/revalidate/route.ts          # HMAC-signed, backend → tag invalidation (§9)
+├── hooks/admin/{common,overview,products,categories,inventory,orders,returns,customers,
+│            promotions,content,media,newsletter,settings,staff,audit,reports}/
+├── types/admin/… · types/api/admin/…
 ├── components/
 │   ├── layout/admin/ (AdminShell, Sidebar, Topbar)
 │   ├── shared/admin/ (DataTable, FilterBar, BulkActionBar, StatCard, charts/, FileUploader,
@@ -668,8 +680,8 @@ All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritte
 4. Preview deployments: admin tested on a preview subdomain set in env per environment.
 
 ### 16.4 Dark mode without flash (D-156)
-- Theme saved per staff user (backend) and mirrored in a non-sensitive `adm_theme` cookie.
-- `proxy.ts` reads the cookie and rewrites to a `[theme]` param of the admin root layout, which sets `<html data-theme>` on the server: no inline script, no `cookies()` outside Suspense. **[U]** Verify at A1; fallback: one hash-allowed inline script in the CSP.
+- Theme saved per staff user (backend) and mirrored in `localStorage` (D-185).
+- Same inline theme script as the storefront (D-185): `localStorage` + `data-theme` on `<html>` before paint; the proxy param approach is dropped.
 - Both themes' tokens checked for contrast (Accessibility ≥ 90).
 
 ### 16.5 Command palette (D-155)

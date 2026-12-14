@@ -1,0 +1,82 @@
+/* Native <dialog> (Modal, Drawer, D-190). Open and close are both animated; reduced motion skips it (base.css). */
+html[data-scroll-locked] {
+  overflow: hidden;
+  padding-right: var(--scrollbar-w, 0);
+}
+
+.ui-dialog {
+  --dialog-from: translateY(0.5rem) scale(0.98);
+  --dialog-from-opacity: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.ui-dialog[data-side="right"] {
+  --dialog-from: translateX(100%);
+  --dialog-from-opacity: 1;
+}
+
+.ui-dialog[data-side="left"] {
+  --dialog-from: translateX(-100%);
+  --dialog-from-opacity: 1;
+}
+
+.ui-dialog[data-side="bottom"],
+.ui-dialog[data-side="auto"] {
+  --dialog-from: translateY(100%);
+  --dialog-from-opacity: 1;
+}
+
+@media (width >= 48rem) {
+  .ui-dialog[data-side="auto"] {
+    --dialog-from: translateX(100%);
+  }
+}
+
+.ui-dialog::backdrop {
+  background: var(--color-overlay, rgb(0 0 0 / 0.5));
+}
+
+.ui-dialog[open] {
+  animation: dialog-in var(--duration-slow, 300ms) var(--ease-out);
+}
+
+.ui-dialog[open]::backdrop {
+  animation: backdrop-in var(--duration-slow, 300ms) var(--ease-out);
+}
+
+.ui-dialog[data-closing] {
+  animation: dialog-out var(--duration-base, 200ms) var(--ease-in) forwards;
+}
+
+.ui-dialog[data-closing]::backdrop {
+  animation: backdrop-out var(--duration-base, 200ms) var(--ease-in) forwards;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: var(--dialog-from-opacity);
+    transform: var(--dialog-from);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: var(--dialog-from-opacity);
+    transform: var(--dialog-from);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}

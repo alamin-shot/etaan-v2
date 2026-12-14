@@ -1,8 +1,8 @@
 # API CONTRACTS
 
-Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** (no code yet) for all.
+Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** for all, except **`GET /content/navigation` — done (M2, D-208)**: `src/mocks/handlers/content/get-navigation.ts`, requires `?locale=en|bn` (else 422 `VALIDATION_FAILED`); `collectionTiles` empty until mock images exist (D-079).
 
-Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/app/_types/api/<domain>.ts`.
+Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/types/api/<domain>.ts`.
 Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
 Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` is sent — **proposed: `locale` query param on catalog/content reads** (D-066 passes locale to cached reads).
 
@@ -24,13 +24,14 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 |---|---|---|---|---|
 | GET | `/catalog/categories` | `locale` | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
 | GET | `/catalog/categories/{path...}` | `locale` | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
-| GET | `/catalog/products` | `locale, category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock` | `ProductCard[]` + pagination | VALIDATION_FAILED |
+| GET | `/catalog/products` | `locale, category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock, flashSale? (sale id, D-219)` | `ProductCard[]` + pagination | VALIDATION_FAILED · also called from the browser through `/api` by Load more (`services/catalog/list-products.ts`, M4, done) |
+| GET | `/catalog/product-index` | — (server only, not on `/api`) | `[{ slug, updatedAt }]` every published product (D-219; mock done) | — |
 | GET | `/catalog/products/{slug}` | `locale` | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/related` | `locale` | `ProductCard[]` (max 12) | NOT_FOUND |
-| GET | `/catalog/size-guides/{id}` | `locale` | `{ title, unit, columns[], rows[][], howToMeasure }` (D-033) | NOT_FOUND |
+| GET | `/catalog/size-guides/{id}` | `locale` | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
 | GET | `/search` | `locale, q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
-| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤5], categories[≤5] }` | — |
+| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
 
 `ProductCard = { id, slug, name, image, price, compareAtPrice?, badges[], colours[{ code, swatch }], availability }`.
 
@@ -40,9 +41,11 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 |---|---|---|---|
 | GET | `/content/home` | `locale` | `{ hero[], featuredCategories[], sections[] }` |
 | GET | `/content/pages/{slug}` | `locale` | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
-| GET | `/promotions/flash-sales/active` | `locale` | `[{ id, title, startsAt, endsAt, productIds[] }]` |
+| GET | `/promotions/flash-sales/active` | `locale` | `[{ id, title, startsAt, endsAt, productIds[], href }]` (`href` = sale collection, D-219) |
 | GET | `/time` | — | `{ now: ISO string }` server time for countdowns (D-034) |
 | GET | `/delivery/zones` | `locale` | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
+
+Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` → 204 exists, 404 missing, 503 unknown; used by `proxy.ts` (D-219).
 
 ## Cart (G, never cached)
 
@@ -145,7 +148,7 @@ Delivery: email only (SMS later). Payment flow: Part 4.
   - `modelInfo? { sizeWorn, heightCm }`
   - `season?`
   - `fit?`
-- **`GET /content/navigation`** (P, cached) returns `{ audiences[{ id: men|women|juniors, label, href (/c/<id>), groups[] (Juniors age groups), columns[{ title, links[] }], saleLinks[], collectionTiles[{ title, image, href }] }], announcement: { messages[], href? } }` (D-139).
+- **`GET /content/navigation`** (P, cached; mock done M2; hrefs are locale-less paths like `/c/men/shirts`, the UI adds `/en`/`/bn`) returns `{ audiences[{ id: men|women|juniors, label, href (/c/<id>), groups[] (Juniors age groups), columns[{ title, links[] }], saleLinks[], collectionTiles[{ title, image, href }] }], announcement: { messages[], href? } }` (D-139).
 - **`GET /content/home`:** `sections[]` is a union, keyed by `type`:
   - `heroBanner { desktopImage, mobileImage, alt, href }`
   - `tileGrid { title, tiles[] }`
@@ -164,6 +167,8 @@ Delivery: email only (SMS later). Payment flow: Part 4.
   - the server stores `acceptedTermsAt`;
   - `User` gets `firstName` and `lastName` (`name` is derived) (D-141).
 - **`GET /catalog/size-guides`** (P, cached): the list for the indexable `/size-guide` page (D-140).
+- **`/search` + `/search/suggest`:** our proxy allows 60 requests/min per IP for both together (429 + `Retry-After`, D-221).
+- **Shop-wide collections (D-221):** a collection without a parent (`sale`) covers every audience and is a top-level entry of `GET /catalog/categories`, after the audiences.
 - **Content blocks** get a stable `anchorId` (D-142).
 - **404 rail:** reuses `GET /catalog/products?sort=best_selling&pageSize=8` (cached). No new endpoint.
 
@@ -175,3 +180,10 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `GET /api/stock-alerts/me` — logged-in user's active alerts `{ items: { skuId, createdAt }[] }` (so the button shows "We'll notify you"). `401` when logged out.
 - `DELETE /api/stock-alerts/:skuId` — logged-in user cancels. `204`.
 - Admin: `GET /api/admin/inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).
+
+## M3 status (2026-12-06, D-214)
+- Every read endpoint above has a done mock, checked against the Zod contract schemas in unit tests. Mock store (writes) is M5.
+- Query arrays are repeated keys (`?size=M&size=L`). Unknown `category` on `GET /catalog/products` → 404 NOT_FOUND.
+- Real backend responses are validated with the same schemas; a mismatch → 500 INTERNAL, logged without data.
+- Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
+- `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.

@@ -1,0 +1,20 @@
+/* Full-screen photo view (D-221). Zoom and position are CSS variables set by photo-zoom.ts. */
+.lightbox-photo {
+  transform: translate(var(--zoom-x, 0), var(--zoom-y, 0)) scale(var(--zoom, 1));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.lightbox-photo[data-instant] {
+  transition: none;
+}
+
+/* Our own pinch replaces the browser's page zoom; one finger still swipes between photos. */
+.lightbox-track {
+  touch-action: pan-x;
+  scroll-behavior: smooth;
+}
+
+.lightbox-track[data-zoomed] {
+  overflow: hidden;
+  touch-action: none;
+}

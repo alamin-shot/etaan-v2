@@ -1,15 +1,18 @@
 "use client";
 
-import type { ErrorBoundaryProps } from "@/app/_types/components/error-boundary";
+import { ErrorView } from "@/components/shared/error-view";
+import { Button } from "@/components/ui/button";
+import { useErrorMessages } from "@/hooks/i18n/use-error-messages";
+import type { ErrorBoundaryProps } from "@/types/components/error-boundary";
 
-// Thin wrapper (§4.6); the shared error view replaces this markup in milestone 1.
+// Thin wrapper (§4.6) around the shared ErrorView.
 export default function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const { t } = useErrorMessages();
   return (
-    <main>
-      <h1>Something went wrong</h1>
-      <button type="button" onClick={() => retry()}>
-        Try again
-      </button>
-    </main>
+    <ErrorView
+      title={t.errorTitle}
+      description={t.errorText}
+      action={<Button onClick={() => retry()}>{t.retry}</Button>}
+    />
   );
 }

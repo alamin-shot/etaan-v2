@@ -39,11 +39,10 @@ milestone 7.
 | `admin/layout.tsx` | admin root layout: own `<html lang="en">`, noindex metadata, no analytics |
 | `admin/page.tsx` | minimal "Admin" heading (replaced in A1) |
 | `admin/not-found.tsx` | admin 404 |
-| `_hooks/.gitkeep`, `_types/.gitkeep` | private folders (D-013) |
+| `[locale]/[...rest]/page.tsx`, `admin/[...rest]/page.tsx` | catch-alls calling `notFound()` so unknown URLs show our own 404 (M0-2) |
 
-## 4. Other folders (empty with `.gitkeep` until their milestone)
-`src/components/{ui,layout,shared,features,pages,admin}/`, `src/store/provider/`, `src/services/`, `src/lib/`,
-`src/validations/`, `src/constants/`, `src/mocks/`, `src/messages/{en,bn}/`.
+## 4. Other folders
+Not created in advance (D-179): a folder is created only with its first real file. Planned structure: `docs/plan/01-foundation.md` §1 and `FILE-MAP.md`. Hooks go in `src/hooks/`, types in `src/types/` (D-178).
 
 ## 5. Styles
 | File | Purpose |

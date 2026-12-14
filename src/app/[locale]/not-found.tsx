@@ -1,8 +1,5 @@
-// Replaced by the shared error view in milestone 1.
+import { NotFoundView } from "@/components/shared/not-found-view";
+
 export default function NotFound() {
-  return (
-    <main>
-      <h1>Page not found</h1>
-    </main>
-  );
+  return <NotFoundView />;
 }

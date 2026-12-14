@@ -1,0 +1,62 @@
+/* Slider (native range inputs). The filled part comes from --from/--to (0–100), set by use-range-fill. */
+.ui-range-track {
+  position: relative;
+  height: 2.75rem;
+  background: linear-gradient(var(--color-border), var(--color-border)) center /
+    100% 2px no-repeat;
+}
+
+.ui-range-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--from, 0) * 1%);
+  right: calc(100% - var(--to, 0) * 1%);
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--color-fg);
+}
+
+.ui-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ui-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-fg);
+  background: var(--color-bg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ui-range::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-fg);
+  border-radius: 0;
+  background: var(--color-bg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ui-range:focus-visible {
+  outline: none;
+}
+
+.ui-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ui-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

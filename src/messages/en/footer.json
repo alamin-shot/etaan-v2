@@ -1,0 +1,23 @@
+{
+  "help": "Help",
+  "company": "Company",
+  "faq": "FAQ",
+  "shipping": "Shipping and delivery",
+  "returns": "Exchanges and returns",
+  "sizeGuide": "Size guide",
+  "contact": "Contact us",
+  "about": "About us",
+  "privacy": "Privacy policy",
+  "terms": "Terms and conditions",
+  "login": "Log in or sign up",
+  "language": "Language",
+  "copyright": "© {year} {brand}. All rights reserved.",
+  "newsletterTitle": "Be the first to know",
+  "newsletterText": "New arrivals, offers and stories, straight to your inbox.",
+  "emailLabel": "Email address",
+  "subscribe": "Sign up",
+  "invalidEmail": "Enter a valid email address.",
+  "newsletterSuccess": "Thanks! You're on the list.",
+  "newsletterRateLimited": "Too many tries. Please try again later.",
+  "newsletterFailed": "Something went wrong. Please try again."
+}
