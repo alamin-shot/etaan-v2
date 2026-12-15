@@ -52,6 +52,7 @@ export async function issueTokens(
       expiresAt: tokens.refreshExpiresAt,
       remember: input.remember,
       usedAt: null,
+      rotatedTo: null,
     },
     REFRESH_TTL_S,
   );

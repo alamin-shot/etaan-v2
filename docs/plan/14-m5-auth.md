@@ -226,3 +226,100 @@ phone check for that order, not an account sign-in.
 - Batch 5 builds the phone-first login page (above) instead of the tabbed layout.
 - Batch 9 adds e2e: guest can reach checkout with no sign-in step; prompt dismissed stays hidden after reload; no
   layout shift when a prompt appears (CLS 0 in the test).
+
+## 13. Batch 5 copy — FOR APPROVAL (D-237: strings first, then code)
+
+Approved earlier (§12, D-232) and reused as is: login heading, mobile number label + hint, Send code, code label,
+Continue, Resend, Change number, Other ways to sign in, the expiry message (now a login notice, D-236).
+`{…}` are placeholders filled by the page.
+
+### Login page (`/login`)
+| Key | English | Bangla |
+|---|---|---|
+| Page title (tab) | Sign in | সাইন ইন |
+| Phone prefix (visible) | +880 | +৮৮০ |
+| Phone format error | Enter a Bangladesh mobile number, like 01712345678. | বাংলাদেশের একটি মোবাইল নম্বর লিখুন, যেমন 01712345678। |
+| Code format error | Enter the 6-digit code. | ৬ সংখ্যার কোডটি লিখুন। |
+| Wrong code | That code isn't right. Check it and try again. | কোডটি সঠিক নয়। আবার দেখে নিয়ে চেষ্টা করুন। |
+| Too many wrong codes | Too many wrong tries. Send a new code. | অনেকবার ভুল হয়েছে। নতুন কোড পাঠান। |
+| Keep me signed in | Keep me signed in | সাইন ইন করে রাখুন |
+| Email label | Email | ইমেইল |
+| Password label | Password | পাসওয়ার্ড |
+| Show / hide password (button labels) | Show password / Hide password | পাসওয়ার্ড দেখান / পাসওয়ার্ড লুকান |
+| Sign-in button | Sign in | সাইন ইন |
+| Wrong email or password | Email or password is incorrect. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। |
+| Email not confirmed yet (only after a correct password) | Please confirm your email first. We've sent you a new link. | আগে আপনার ইমেইল নিশ্চিত করুন। আমরা আপনাকে একটি নতুন লিংক পাঠিয়েছি। |
+| Forgot password link | Forgot password? | পাসওয়ার্ড ভুলে গেছেন? |
+| Create account link | Create an account | অ্যাকাউন্ট খুলুন |
+| Google / Facebook (hidden until set up) | Continue with Google / Continue with Facebook | Google দিয়ে চালিয়ে যান / Facebook দিয়ে চালিয়ে যান |
+| Notice: password changed | Password changed. Sign in with your new password. | পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন। |
+| Notice: email confirmed | Email confirmed. You can sign in now. | ইমেইল নিশ্চিত হয়েছে। এখন সাইন ইন করতে পারেন। |
+
+### Shared messages (every auth form)
+| Key | English | Bangla |
+|---|---|---|
+| Required field | This field is required. | এই ঘরটি পূরণ করতে হবে। |
+| Email format | Enter a valid email address. | সঠিক ইমেইল ঠিকানা লিখুন। |
+| Too many tries (429) | Too many tries. Please wait a few minutes and try again. | অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন। |
+| Something went wrong | Something went wrong. Please try again. | কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন। |
+| Sending (button busy, screen readers) | Sending… | পাঠানো হচ্ছে… |
+| Signing in (button busy) | Signing in… | সাইন ইন হচ্ছে… |
+
+### Register (`/register`)
+| Key | English | Bangla |
+|---|---|---|
+| Page title / heading | Create an account | অ্যাকাউন্ট খুলুন |
+| First name | First name | নামের প্রথম অংশ |
+| Last name | Last name | নামের শেষ অংশ |
+| Contact choice (two tabs) | Email / Mobile number | ইমেইল / মোবাইল নম্বর |
+| Password hint | At least 8 characters. | কমপক্ষে ৮ অক্ষর। |
+| Password too short | Use at least 8 characters. | কমপক্ষে ৮ অক্ষর ব্যবহার করুন। |
+| Common password | This password is too easy to guess. Choose another one. | এই পাসওয়ার্ডটি সহজেই অনুমান করা যায়। অন্য একটি বেছে নিন। |
+| Terms checkbox | I accept the {terms} and the {privacy}. | আমি {terms} ও {privacy} মেনে নিচ্ছি। |
+| Terms link texts | Terms of Service / Privacy Policy | সেবার শর্তাবলি / গোপনীয়তা নীতি |
+| Terms not accepted | Please accept the terms to continue. | চালিয়ে যেতে শর্তাবলি মেনে নিন। |
+| Submit | Create account | অ্যাকাউন্ট খুলুন |
+| Have an account | Already have an account? Sign in | আগে থেকেই অ্যাকাউন্ট আছে? সাইন ইন করুন |
+| Done (email) heading | Check your email | আপনার ইমেইল দেখুন |
+| Done (email) text | If this email can be used for a new account, we've sent a link to finish signing up. Open it to confirm your email, then sign in. | এই ইমেইল দিয়ে নতুন অ্যাকাউন্ট খোলা গেলে আমরা সাইন আপ শেষ করার একটি লিংক পাঠিয়েছি। লিংকটি খুলে ইমেইল নিশ্চিত করুন, তারপর সাইন ইন করুন। |
+| Phone step text | Enter the 6-digit code sent to {phone} to finish. | শেষ করতে {phone} নম্বরে পাঠানো ৬ সংখ্যার কোডটি লিখুন। |
+| Done (phone) heading | You're all set | সব ঠিক আছে |
+| Done (phone) text | You can now sign in with your phone or your password. | এখন ফোন নম্বর বা পাসওয়ার্ড দিয়ে সাইন ইন করতে পারেন। |
+| Done button | Go to sign in | সাইন ইনে যান |
+
+### Forgot / reset password
+| Key | English | Bangla |
+|---|---|---|
+| Forgot: title / heading | Reset your password | পাসওয়ার্ড রিসেট করুন |
+| Forgot: text | Enter your email and we'll send you a link to set a new password. | আপনার ইমেইল লিখুন, নতুন পাসওয়ার্ড দেওয়ার একটি লিংক আমরা পাঠিয়ে দেব। |
+| Forgot: button | Send link | লিংক পাঠান |
+| Forgot: done | If an account uses this email, we've sent a reset link. Check your inbox. | এই ইমেইলে কোনো অ্যাকাউন্ট থাকলে আমরা একটি রিসেট লিংক পাঠিয়েছি। ইনবক্স দেখুন। |
+| Back to sign in | Back to sign in | সাইন ইনে ফিরে যান |
+| Reset: title / heading | Set a new password | নতুন পাসওয়ার্ড দিন |
+| Reset: field | New password | নতুন পাসওয়ার্ড |
+| Reset: button | Save password | পাসওয়ার্ড সংরক্ষণ করুন |
+| Link expired or used (reset and verify) | This link has expired or was already used. | লিংকটির মেয়াদ শেষ হয়ে গেছে বা এটি আগেই ব্যবহার করা হয়েছে। |
+| Ask for a new link | Send a new link | নতুন লিংক পাঠান |
+
+### Verify email (`/verify-email`)
+| Key | English | Bangla |
+|---|---|---|
+| Title / heading | Confirm your email | ইমেইল নিশ্চিত করুন |
+| Checking (loader label) | Confirming your email… | আপনার ইমেইল নিশ্চিত করা হচ্ছে… |
+| Resend: text | Enter your email and we'll send a new confirmation link. | আপনার ইমেইল লিখুন, আমরা নিশ্চিত করার নতুন লিংক পাঠাব। |
+| Resend: done | If this email needs confirming, we've sent a new link. | এই ইমেইল নিশ্চিত করার প্রয়োজন থাকলে আমরা একটি নতুন লিংক পাঠিয়েছি। |
+(On success the page goes to login with the "Email confirmed" notice.)
+
+### Demo mailbox (`/demo/mailbox`, test sites only)
+| Key | English | Bangla |
+|---|---|---|
+| Title / heading | Demo mailbox | ডেমো মেইলবক্স |
+| Intro | Emails and text messages this browser would have received. Shown only on test sites. | এই ব্রাউজারে যেসব ইমেইল ও এসএমএস আসত, সেগুলো এখানে দেখা যায়। শুধু টেস্ট সাইটে দেখানো হয়। |
+| Empty | No messages yet. | এখনো কোনো বার্তা নেই। |
+| Columns | To / Message / Sent / Link or code | প্রাপক / বার্তা / পাঠানোর সময় / লিংক বা কোড |
+| Message types | Confirm email / Reset password / Sign-in code / Sign-up attempt | ইমেইল নিশ্চিতকরণ / পাসওয়ার্ড রিসেট / সাইন ইন কোড / সাইন আপের চেষ্টা |
+| Open link | Open link | লিংক খুলুন |
+| Refresh | Refresh | রিফ্রেশ করুন |
+
+Not shown to users, for the record: an existing account's "someone tried to sign up" email (text written by the
+backend; the mock lists it in the mailbox as "Sign-up attempt").

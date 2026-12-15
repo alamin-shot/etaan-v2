@@ -7,6 +7,3 @@ export const rehydratePromptDismissals = () =>
 
 export const promptDismissedAt = (id: LoginPromptId) =>
   useUiStoreBase.getState().promptDismissals[id] ?? null;
-
-export const pushToastOutside = (message: string) =>
-  useUiStoreBase.getState().pushToast(message);

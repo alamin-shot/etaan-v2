@@ -24,12 +24,14 @@ export type AccessTokenRecord = {
 };
 
 // One refresh token; `usedAt` is set when it is rotated, so a second use is detected as reuse.
+// `rotatedTo` keeps the pair it was rotated to, returned again within the 10 s grace window.
 export type RefreshTokenRecord = {
   userId: string;
   familyId: string;
   expiresAt: number;
   remember: boolean;
   usedAt: number | null;
+  rotatedTo: IssuedTokens | null;
 };
 
 // A login session ("family"): all tokens rotated from one sign-in. Revoked on reuse or reset.

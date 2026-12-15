@@ -16,7 +16,7 @@ export async function SessionLayer() {
   return (
     <>
       <AuthSync />
-      <SessionWatcher expiredMessage={t.expiredToast} />
+      <SessionWatcher />
       <RefreshOverlay label={tCommon.loading} />
       <Toaster closeLabel={t.close} />
     </>

@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. **Batch 4 built (auth store, session UI, toasts, overlay, cross-tab logout, login prompts), waiting for review.**.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. **Batch 5 waits for copy approval (plan 14 §13).**.
 
 ## Done
 - **M5 batch 4** (2026-12-16): replay safety + BroadcastChannel lock fallback (D-235); `auth` store + AuthSync (Q1 B), SessionWatcher + expiry toast + Toaster, RefreshOverlay (400 ms), cross-tab logout/login, LoginPrompt + useLoginPrompt. Unit 308/308; e2e prod 111/111 (dev projects not run: your dev server was on 3000).
@@ -49,6 +49,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
+- Batch 5 copy table (plan 14 §13): waiting for approval before any page code (D-237).
 - Backend developer to confirm the Backend ↔ BFF auth contract (D-233).
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.

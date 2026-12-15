@@ -53,7 +53,12 @@ describe("mock tokens", () => {
     expect(
       await verifyAccessToken(store, rotated.tokens.accessToken),
     ).toMatchObject({ ok: true });
-    // Reuse of the old token = it was copied: the whole sign-in is revoked.
+    // Same token again within 10 s (two tabs, a retry): the same new pair (D-236).
+    expect(await rotateRefreshToken(store, first.refreshToken, TTL)).toEqual(
+      rotated,
+    );
+    // Later reuse = it was copied: the whole sign-in is revoked.
+    vi.useFakeTimers({ now: Date.now() + 10_001, toFake: ["Date"] });
     expect(await rotateRefreshToken(store, first.refreshToken, TTL)).toEqual({
       ok: false,
       reason: "reused",

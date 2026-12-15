@@ -1,30 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { testRouter } from "../../helpers/mock-router";
+import { errorCode, me, post, signIn, tokensOf } from "../../helpers/mock-auth";
 import { DEMO_PASSWORD } from "@/mocks/data/users";
-
-const post = (path: `/${string}`, body: unknown) =>
-  testRouter({ method: "POST", path, body });
-const me = (token?: string) =>
-  testRouter({
-    method: "GET",
-    path: "/auth/me",
-    headers: token ? { authorization: `Bearer ${token}` } : {},
-  });
-const errorCode = (body: unknown) =>
-  (body as { error: { code: string } }).error.code;
-type Tokens = { accessToken: string; refreshToken: string };
-const tokensOf = (body: unknown) =>
-  (body as { data: { tokens: Tokens } }).data.tokens;
-
-const signIn = async () => {
-  const res = await post("/auth/login", {
-    email: "demo@example.com",
-    password: DEMO_PASSWORD,
-  });
-  expect(res.status).toBe(200);
-  return tokensOf(res.body);
-};
 
 describe("mock auth handlers (M5 batch 2)", () => {
   it("login returns the public user and tokens", async () => {
@@ -66,7 +43,7 @@ describe("mock auth handlers (M5 batch 2)", () => {
     expect(errorCode((await me("forged")).body)).toBe("TOKEN_EXPIRED");
   });
 
-  it("refresh rotates once; reusing the old token ends the sign-in", async () => {
+  it("refresh rotates once; reuse after the 10 s grace ends the sign-in", async () => {
     const first = await signIn();
     const res = await post("/auth/refresh", {
       refreshToken: first.refreshToken,
@@ -74,9 +51,15 @@ describe("mock auth handlers (M5 batch 2)", () => {
     expect(res.status).toBe(200);
     const second = tokensOf(res.body);
     expect(second.refreshToken).not.toBe(first.refreshToken);
+    const again = await post("/auth/refresh", {
+      refreshToken: first.refreshToken,
+    });
+    expect(tokensOf(again.body)).toEqual(second);
+    vi.useFakeTimers({ now: Date.now() + 10_001, toFake: ["Date"] });
     const reused = await post("/auth/refresh", {
       refreshToken: first.refreshToken,
     });
+    vi.useRealTimers();
     expect(reused.status).toBe(401);
     expect((await me(second.accessToken)).status).toBe(401);
   });

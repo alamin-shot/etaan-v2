@@ -69,4 +69,20 @@ describe("cross-tab lock fallbacks (§12.10)", () => {
     expect(api.refreshCalls).toBe(0);
     otherTab.close();
   });
+
+  it("same instant: the random delay lets the other tab's claim arrive first", async () => {
+    vi.stubGlobal("navigator", {});
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    const otherTab = new BroadcastChannel("auth-refresh");
+    const pending = read();
+    otherTab.postMessage("held");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(api.refreshCalls).toBe(0);
+    setStamp(Date.now() + 900_000);
+    otherTab.postMessage("released");
+    expect((await pending).ok).toBe(true);
+    expect(api.refreshCalls).toBe(0);
+    vi.restoreAllMocks();
+    otherTab.close();
+  });
 });

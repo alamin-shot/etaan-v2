@@ -8,8 +8,8 @@ export const REFRESH_RETRY_DELAYS_MS = [500, 1000, 2000] as const;
 // The refresh overlay appears only when a refresh takes longer than this (§12.5, no flicker).
 export const REFRESH_OVERLAY_DELAY_MS = 400;
 
-// Total failure: the expiry toast is readable this long before the page goes to login (§12.7).
-export const EXPIRY_NOTICE_MS = 3000;
+// Login page notice reasons accepted from `?reason=` (anything else is ignored).
+export const LOGIN_REASONS = ["expired"] as const;
 
 // Cross-tab coordination (§12.10): one Web Lock for refresh, one channel for auth events.
 export const AUTH_LOCK_NAME = "auth-refresh";

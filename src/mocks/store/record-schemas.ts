@@ -34,6 +34,15 @@ export const refreshTokenRecordSchema: z.ZodType<RefreshTokenRecord> = z.object(
     expiresAt: z.number(),
     remember: z.boolean(),
     usedAt: z.number().nullable(),
+    rotatedTo: z
+      .object({
+        accessToken: z.string(),
+        refreshToken: z.string(),
+        accessExpiresAt: z.number(),
+        refreshExpiresAt: z.number(),
+        remember: z.boolean(),
+      })
+      .nullable(),
   },
 );
 

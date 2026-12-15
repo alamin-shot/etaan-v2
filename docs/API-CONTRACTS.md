@@ -214,6 +214,9 @@ httpOnly cookies. All bodies are JSON; success bodies are wrapped as `{ "data": 
   for the browser session.
 - **Rotation:** each refresh token works once. If an already-used refresh token comes back, revoke that whole sign-in
   (every token issued from the same login).
+- **Reuse grace window (pending backend agreement, D-236):** if the same refresh token is sent again within **10 seconds**
+  of its first use (two tabs or a retry racing), return the **same new token pair** that the first use produced instead
+  of revoking the sign-in. After 10 seconds, reuse revokes the sign-in as above.
 - **Errors** use `{ "error": { status, code, message, fieldErrors?, requestId } }`. Codes we rely on: `UNAUTHENTICATED`,
   `TOKEN_EXPIRED`, `VALIDATION_FAILED`, `RATE_LIMITED`, `UNAVAILABLE`.
 - We send `x-request-id` and `Accept-Language` on every call.
