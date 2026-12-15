@@ -2,12 +2,11 @@ import type { MockProductSeed } from "@/types/mocks/catalog";
 
 const toPoisha = (taka: string) => Number(taka) * 100;
 
-// "slug|name en|name bn|price|c1,c2,c3|fit|season|flags"; flags: flash=<Taka> compare=<Taka> age=<group> soldout.
+// "slug|name|price|c1,c2,c3|fit|season|flags"; flags: flash=<Taka> compare=<Taka> age=<group> soldout.
 export function parseSeed(row: string, audience: string): MockProductSeed {
   const [
     slug = "",
-    en = "",
-    bn = "",
+    name = "",
     price = "0",
     colours = "",
     fit,
@@ -17,7 +16,7 @@ export function parseSeed(row: string, audience: string): MockProductSeed {
   const [c1 = "", c2 = "", c3 = ""] = colours.split(",");
   const seed: MockProductSeed = {
     slug,
-    name: { en, bn },
+    name,
     price: toPoisha(price),
     colours: [c1, c2, c3],
     fit,

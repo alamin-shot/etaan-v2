@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/money/format-money";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // Dev-only demo leaf. Prices are whole Taka in poisha (D-197); step 100 Taka.
-export function SliderDemo({ more, locale }: PreviewMoreProps) {
+export function SliderDemo({ more }: PreviewMoreProps) {
   const [range, setRange] = useState<[number, number]>([50_000, 300_000]);
   const [discount, setDiscount] = useState(20);
   return (
@@ -21,7 +21,7 @@ export function SliderDemo({ more, locale }: PreviewMoreProps) {
           step={10_000}
           value={range}
           onChange={setRange}
-          formatValue={(v) => formatMoney(v, locale)}
+          formatValue={(v) => formatMoney(v)}
           thumbLabels={{ min: more.minPrice, max: more.maxPrice }}
           className="w-full"
         />

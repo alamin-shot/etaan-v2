@@ -8,7 +8,7 @@ import { Tabs } from "@/components/ui/tabs";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // Dev-only demo leaf: holds the active tab (in the shop, tabs that change the view use the URL).
-export function TabsDemo({ more, locale }: PreviewMoreProps) {
+export function TabsDemo({ more }: PreviewMoreProps) {
   const [value, setValue] = useState("t0");
   const items = more.tabs.map((label, i) => ({
     id: `t${i}`,
@@ -43,7 +43,7 @@ export function TabsDemo({ more, locale }: PreviewMoreProps) {
       </PreviewRow>
       <PreviewRow label="TabLinks + TabLinksPanel (?tab=)">
         <Suspense fallback={null}>
-          <TabLinksDemo more={more} locale={locale} />
+          <TabLinksDemo more={more} />
         </Suspense>
       </PreviewRow>
     </>

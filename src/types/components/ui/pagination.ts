@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import type { Route } from "next";
-import type { Locale } from "@/types/i18n/locale";
 import type { PAGINATION_VARIANTS } from "@/constants/ui/variants";
 
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
@@ -23,8 +22,6 @@ export type PaginationProps<T extends string = string> = {
   /** Builds the crawlable link for a page (keeps other params, §13.4). */
   hrefFor: (page: number) => Route<T>;
   labels: PaginationLabels;
-  /** Page numbers are shown in this locale's digits, matching the translated names (WCAG 2.5.3). */
-  locale: Locale;
   variant?: PaginationVariant;
   className?: string;
 };
@@ -37,7 +34,7 @@ export type PageStepProps<T extends string = string> = {
 
 export type PageNumbersProps<T extends string = string> = Pick<
   PaginationProps<T>,
-  "page" | "hrefFor" | "labels" | "locale" | "className"
+  "page" | "hrefFor" | "labels" | "className"
 > & {
   items: readonly (number | "gap")[];
 };

@@ -2,17 +2,15 @@ import { FooterColumn } from "./FooterColumn";
 import { FooterLegal } from "./FooterLegal";
 import { NewsletterForm } from "./newsletter";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
 
 // Site footer: newsletter (connected, D-213), two link columns, language switch and copyright.
 // Links to pages built in later milestones show our 404 until then (D-208).
 export async function SiteFooter() {
-  const locale = await getLocale();
   const [t, common] = await Promise.all([
-    getDictionary(locale, "footer"),
-    getDictionary(locale, "common"),
+    getDictionary("footer"),
+    getDictionary("common"),
   ]);
-  const p = `/${locale}` as const;
+  const p = "/" as const;
   const help = [
     { href: `${p}/faq`, label: t.faq },
     { href: `${p}/shipping`, label: t.shipping },
@@ -35,7 +33,6 @@ export async function SiteFooter() {
           text={t.newsletterText}
           emailLabel={t.emailLabel}
           submitLabel={t.subscribe}
-          locale={locale}
           messages={{
             invalidEmail: t.invalidEmail,
             success: t.newsletterSuccess,

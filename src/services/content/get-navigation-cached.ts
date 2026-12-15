@@ -8,16 +8,13 @@ import { callDataSource } from "@/lib/data-source/call-data-source";
 import { navigationSchema } from "@/validations/api/content/navigation-schema";
 import type { Navigation } from "@/types/api/content";
 import type { Result } from "@/types/api/result";
-import type { Locale } from "@/types/i18n/locale";
 
-// Public, cacheable read (D-011, Part 1 §4). `locale` is an argument: no request data inside the cache.
-export async function getNavigationCached(
-  locale: Locale,
-): Promise<Result<Navigation>> {
+// Public, cacheable read (D-011, Part 1 §4): no request data inside the cache.
+export async function getNavigationCached(): Promise<Result<Navigation>> {
   "use cache";
   cacheTag(cacheTags.nav(), cacheTags.announcement());
   const result = await callDataSource(
-    { method: "GET", path: "/content/navigation", query: { locale } },
+    { method: "GET", path: "/content/navigation" },
     navigationSchema,
   );
   settleCacheLife(result, "hours");

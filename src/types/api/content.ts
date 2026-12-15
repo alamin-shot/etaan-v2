@@ -11,7 +11,7 @@ import type { navigationSchema } from "@/validations/api/content/navigation-sche
 
 export type AudienceId = (typeof AUDIENCES)[number];
 
-// Paths are locale-less ("/c/men/shirts"); the UI adds "/en" or "/bn".
+// Site paths ("/c/men/shirts"), used as links as they are (D-238).
 export type NavPath = z.infer<typeof pathSchema>;
 
 // GET /content/navigation (D-139).

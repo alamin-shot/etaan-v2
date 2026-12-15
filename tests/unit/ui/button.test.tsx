@@ -35,10 +35,10 @@ describe("Button", () => {
   });
 
   it("renders a link when href is given", () => {
-    render(<Button href="/en">Continue shopping</Button>);
+    render(<Button href="/c/men">Continue shopping</Button>);
     expect(
       screen.getByRole("link", { name: "Continue shopping" }),
-    ).toHaveAttribute("href", "/en");
+    ).toHaveAttribute("href", "/c/men");
   });
 
   it("hides decorative icons from screen readers", () => {

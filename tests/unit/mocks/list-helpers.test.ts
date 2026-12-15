@@ -11,7 +11,7 @@ import { productListQuerySchema } from "@/validations/api/catalog/product-query-
 const now = new Date("2026-12-06T12:00:00+06:00");
 const priced = MOCK_PRODUCTS.map((product) => priceAt(product, now));
 const filters = (input: Record<string, unknown>) =>
-  productListQuerySchema.parse({ locale: "en", ...input });
+  productListQuerySchema.parse(input);
 
 describe("mock list helpers", () => {
   it("has 120 products with 3 colours and 5 sizes each", () => {
@@ -54,18 +54,18 @@ describe("mock list helpers", () => {
   });
 
   it("sorts by price both ways and keeps relevance order", () => {
-    const asc = sortProducts(priced, "price_asc", "en");
+    const asc = sortProducts(priced, "price_asc");
     expect(asc[0]?.currentPrice).toBeLessThanOrEqual(
       asc.at(-1)?.currentPrice ?? 0,
     );
-    const desc = sortProducts(priced, "price_desc", "en");
+    const desc = sortProducts(priced, "price_desc");
     expect(desc[0]?.currentPrice).toBe(asc.at(-1)?.currentPrice);
-    expect(sortProducts(priced, "relevance", "en")).toBe(priced);
+    expect(sortProducts(priced, "relevance")).toBe(priced);
   });
 
-  it("searches English and Bangla names, ranking name hits first", () => {
+  it("searches names, ranking name hits first", () => {
     expect(searchProducts(priced, "oxford")[0]?.slug).toMatch(/oxford/);
-    expect(searchProducts(priced, "পাঞ্জাবি").length).toBe(8);
+    expect(searchProducts(priced, "panjabi").length).toBe(8);
     expect(
       searchProducts(priced, "navy jeans").every((p) =>
         p.colours.includes("navy"),

@@ -18,7 +18,7 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 | Checkbox · Radio · RadioGroup · Switch | `default` | `checked, onChange, label, description` | |
 | Badge | `neutral`, `sale`, `new`, `low-stock`, `out-of-stock`, `success`, `warning` | `children` | |
 | Card | `plain`, `outlined`, `elevated` | `as, padding` | base for ProductCard |
-| PriceTag | `default`, `sale`, `large` | `price, compareAtPrice?, locale` | formats poisha via `lib/money` (D-029) |
+| PriceTag | `default`, `sale`, `large` | `price, compareAtPrice?` | formats poisha via `lib/money` (D-029) |
 | Icon | — | `name, size, label?` | SVG components |
 | Modal | `center`, `fullscreen-mobile` | `open, onClose, title, children, footer` | focus trap, Esc, aria-modal |
 | Drawer | `auto`, `left`, `right`, `bottom`, `nav` (D-206, D-209) | same as Modal + `side`, `closePosition` | cart drawer, site menu (`nav`), filter sheet |
@@ -26,7 +26,7 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 | Accordion | `single`, `multiple` | `items, openIds, onToggle` | FAQ, product details |
 | Tooltip | `default` | `content, side` | hover/focus; visual micro-state allowed (§10.5) |
 | Dropdown | `menu` | `trigger, items, onSelect` | account menu |
-| Calendar | `single` | `value, onChange, min, max, locale` | Bangla/English via `Intl` |
+| Calendar | `single` | `value, onChange, min, max` | English (`en-BD`) via `Intl` |
 | DatePicker | `default` | Input + Calendar in Popover | no third-party UI (§1A.4b) |
 | Popover | — | `anchor, open, onClose` | used by DatePicker, Dropdown |
 | Slider | `single`, `range` | `min, max, step, value, onChange, formatValue` | price filter |
@@ -53,10 +53,9 @@ Shared prop conventions: `size: sm|md|lg`, `variant`, `disabled`, `className` (m
 | breadcrumbs/Breadcrumbs | — | `items` (+ BreadcrumbList JSON-LD, Part 5) |
 | product-card/ProductCard | `grid`, `rail`, `compact` | `product, priority?` (+ `ProductCardActions` client leaf) |
 | countdown/Countdown | `inline`, `banner` | `endsAt, serverNow` (D-034) |
-| locale-switcher/LocaleSwitcher | `header`, `footer` | — |
 | consent-banner/ConsentBanner | `bar` | Part 5 |
 | json-ld/JsonLd | — | `data` (safe serialization, ask per §14.4 — Part 5) |
-| money/Money | — | `amount, locale` (wrapper over PriceTag formatting for plain text) |
+| money/Money | — | `amount` (wrapper over PriceTag formatting for plain text) |
 
 ## Audit additions (D-136–D-142) — APPROVED
 
@@ -85,8 +84,7 @@ is kept for reference only. Built in M2 under `components/layout/`:
 |---|---|---|
 | AnnouncementBar | `layout/announcement-bar` | CSS marquee (`styles/marquee.css`), fixed height, not sticky, still with reduced motion |
 | SiteHeader | `layout/header` | sticky row: MenuButton (C), Logo, AudienceNav (md+), SearchLink, account/bag IconButton links, ThemeToggle (md+); HeaderScroll (C) hides on scroll down |
-| SiteMenu / MenuPanel (C) | `layout/menu` | Drawer `nav` + Tabs per audience (links server-rendered); help links; phones: Dark theme row + LocaleSwitcher |
-| SiteFooter | `layout/footer` | NewsletterForm (C, not connected until M3), two link columns, LocaleSwitcher, copyright |
+| SiteMenu / MenuPanel (C) | `layout/menu` | Drawer `nav` + Tabs per audience (links server-rendered); help links; phones: Dark theme row |
+| SiteFooter | `layout/footer` | NewsletterForm (C, not connected until M3), two link columns, copyright |
 | NavLink | `shared/nav-link` | text link, hover 70% opacity |
-| LocaleSwitcher | `shared/locale-switcher` | one variant (links); same page + query in the other language |
 | Form / TextField (C) | `shared/form` | react-hook-form wrapper + text field (§1A.6) |

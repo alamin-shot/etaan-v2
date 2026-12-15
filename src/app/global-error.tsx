@@ -9,9 +9,9 @@ import "@/styles/globals.css";
 
 // Replaces the root layout when it fails, so it renders its own html and body (§4.6).
 export default function GlobalError({ retry }: ErrorBoundaryProps) {
-  const { locale, t } = useErrorMessages();
+  const { t } = useErrorMessages();
   return (
-    <html lang={locale}>
+    <html lang="en">
       <body className="bg-bg text-fg">
         <main>
           <ErrorView

@@ -1,4 +1,4 @@
-// Does "a/b/c" (path after the locale, no leading or trailing slash) match a pattern from
+// Does "a/b/c" (the path, no leading or trailing slash) match a pattern from
 // config/routes/route-patterns.ts? Pure function, unit tested.
 export function matchRoutePattern(path: string, pattern: string) {
   const parts = path === "" ? [] : path.split("/");

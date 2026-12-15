@@ -2,24 +2,24 @@ import type { MockNavAudience } from "@/types/mocks/navigation";
 
 export const juniorsNavigation: MockNavAudience = {
   id: "juniors",
-  label: { en: "Juniors", bn: "শিশু" },
+  label: "Juniors",
   groups: [
-    { label: { en: "Boys", bn: "ছেলে" }, href: "/c/juniors/boys" },
-    { label: { en: "Girls", bn: "মেয়ে" }, href: "/c/juniors/girls" },
-    { label: { en: "Baby", bn: "বেবি" }, href: "/c/juniors/baby" },
+    { label: "Boys", href: "/c/juniors/boys" },
+    { label: "Girls", href: "/c/juniors/girls" },
+    { label: "Baby", href: "/c/juniors/baby" },
   ],
   columns: [
     {
-      title: { en: "Clothing", bn: "পোশাক" },
+      title: "Clothing",
       links: [
         {
-          label: { en: "T-shirts", bn: "টি-শার্ট" },
+          label: "T-shirts",
           href: "/c/juniors/t-shirts",
         },
-        { label: { en: "Shirts", bn: "শার্ট" }, href: "/c/juniors/shirts" },
-        { label: { en: "Dresses", bn: "ড্রেস" }, href: "/c/juniors/dresses" },
+        { label: "Shirts", href: "/c/juniors/shirts" },
+        { label: "Dresses", href: "/c/juniors/dresses" },
         {
-          label: { en: "Trousers", bn: "ট্রাউজার" },
+          label: "Trousers",
           href: "/c/juniors/trousers",
         },
       ],
@@ -27,9 +27,9 @@ export const juniorsNavigation: MockNavAudience = {
   ],
   saleLinks: [
     {
-      label: { en: "Juniors' sale", bn: "শিশুদের সেল" },
+      label: "Juniors' sale",
       href: "/c/juniors/sale",
     },
-    { label: { en: "All sale", bn: "সব সেল" }, href: "/c/sale" },
+    { label: "All sale", href: "/c/sale" },
   ],
 };

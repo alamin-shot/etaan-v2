@@ -1,5 +1,4 @@
 import type { ProductFilters } from "@/types/api/catalog";
-import type { Locale } from "@/types/i18n/locale";
 import type {
   MockPricedProduct,
   MockProductCompare,
@@ -12,7 +11,6 @@ const byNewest: MockProductCompare = (a, b) =>
 export function sortProducts(
   products: MockPricedProduct[],
   sort: ProductFilters["sort"],
-  locale: Locale,
 ) {
   const compare: Record<ProductFilters["sort"], MockProductCompare | null> = {
     relevance: null,
@@ -20,7 +18,7 @@ export function sortProducts(
     best_selling: (a, b) => a.salesRank - b.salesRank,
     price_asc: (a, b) => a.currentPrice - b.currentPrice,
     price_desc: (a, b) => b.currentPrice - a.currentPrice,
-    name_asc: (a, b) => a.name[locale].localeCompare(b.name[locale], locale),
+    name_asc: (a, b) => a.name.localeCompare(b.name),
   };
   const chosen = compare[sort];
   return chosen ? [...products].sort(chosen) : products;

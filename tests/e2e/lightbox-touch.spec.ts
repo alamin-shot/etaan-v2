@@ -30,7 +30,7 @@ async function gesture(page: Page, frames: [number, number][][]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/en/p/oxford-shirt", { waitUntil: "networkidle" });
+  await page.goto("/p/oxford-shirt", { waitUntil: "networkidle" });
   await page
     .getByRole("button", { name: /View full screen/ })
     .first()

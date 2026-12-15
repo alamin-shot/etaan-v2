@@ -20,20 +20,20 @@ import type { SearchViewProps } from "@/types/components/pages/search";
 
 // The dynamic part: search text, filters, sort and page from the URL; the same toolbar, grid and
 // Load more as a category (D-174). Filters come from the results themselves (facets of all matches).
-export async function SearchResults({ locale, searchParams }: SearchViewProps) {
+export async function SearchResults({ searchParams }: SearchViewProps) {
   const raw = await searchParams;
   const [t, catalog, common, errors] = await Promise.all([
-    getDictionary(locale, "search"),
-    getDictionary(locale, "catalog"),
-    getDictionary(locale, "common"),
-    getDictionary(locale, "errors"),
+    getDictionary("search"),
+    getDictionary("catalog"),
+    getDictionary("common"),
+    getDictionary("errors"),
   ]);
   const q = parseSearchText(raw);
   if (!q) return <p className="py-16 text-center text-lg">{t.start}</p>;
   const params = parseListingParams(raw, SEARCH_DEFAULT_SORT);
   await connection(); // results are always fresh: never part of a prefetch
   const queries = restoredPages(params.page).map((page) =>
-    toProductQuery(params, { locale, page }),
+    toProductQuery(params, { page }),
   );
   const merged = mergePages(
     await Promise.all(queries.map((query) => searchProducts({ ...query, q }))),
@@ -61,7 +61,6 @@ export async function SearchResults({ locale, searchParams }: SearchViewProps) {
   }
   const labels = listingLabels(catalog, common);
   const scope = {
-    locale,
     defaultSort: SEARCH_DEFAULT_SORT,
     sorts: PRODUCT_SORTS,
   } as const;
@@ -78,7 +77,7 @@ export async function SearchResults({ locale, searchParams }: SearchViewProps) {
         q={q}
         params={params}
         baseQuery={queries[0]}
-        basePath={`/${locale}/search`}
+        basePath={`/search`}
         listName={title}
         labels={labels}
         text={catalog}

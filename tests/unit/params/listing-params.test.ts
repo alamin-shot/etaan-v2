@@ -76,7 +76,6 @@ describe("listing params (§13.2, D-217)", () => {
 
   it("builds the API query: poisha, known codes only", () => {
     const query = toProductQuery(parse({ colour: "red,navy", price: "5-10" }), {
-      locale: "en",
       page: 2,
       category: "men/shirts",
       facets: FACETS,

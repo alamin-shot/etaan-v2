@@ -1,5 +1,3 @@
-import type { Locale } from "@/types/i18n/locale";
-
 export type CalendarLabels = { previousMonth: string; nextMonth: string };
 
 export type CalendarProps = {
@@ -8,7 +6,6 @@ export type CalendarProps = {
   onChange: (iso: string) => void;
   min?: string;
   max?: string;
-  locale: Locale;
   labels: CalendarLabels;
   /** Defaults to today in Asia/Dhaka. */
   today?: string;
@@ -33,7 +30,6 @@ export type CalendarGridProps = {
   today: string;
   min?: string;
   max?: string;
-  locale: Locale;
   onPick: (iso: string) => void;
   onKeyDown: (event: { key: string; preventDefault: () => void }) => void;
 };

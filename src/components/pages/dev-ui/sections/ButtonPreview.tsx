@@ -35,7 +35,7 @@ export function ButtonPreview({ copy }: PreviewSectionContentProps) {
         </Button>
       </PreviewRow>
       <PreviewRow label="href (renders a link) · fullWidth">
-        <Button href="/en" variant="outline" fullWidth>
+        <Button href="/" variant="outline" fullWidth>
           {copy.continueShopping}
         </Button>
       </PreviewRow>

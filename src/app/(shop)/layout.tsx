@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { publicEnv } from "@/config/env-public";
+import { SiteFooter } from "@/components/layout/footer";
+import { SiteHeader } from "@/components/layout/header";
+import { SkipLink } from "@/components/layout/skip-link";
+import { SessionLayer } from "@/components/features/session";
+import { AuthStoreProvider } from "@/store/provider/AuthStoreProvider";
+import { ThemeScript } from "@/components/shared/theme-script";
+import { siteConfig } from "@/config/site/site";
+import { DEFAULT_THEME } from "@/constants/theme/themes";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { fontVariables } from "@/config/fonts/font-variables";
+
+import "@/styles/globals.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary("seo");
+  return {
+    metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+    title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
+    description: t.siteDescription,
+  };
+}
+
+export default function ShopLayout({ children }: LayoutProps<"/">) {
+  return (
+    // suppressHydrationWarning: ThemeScript may change data-theme before hydration (D-182).
+    <html
+      lang="en"
+      data-theme={DEFAULT_THEME}
+      className={fontVariables()}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        <AuthStoreProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+          <SessionLayer />
+        </AuthStoreProvider>
+      </body>
+    </html>
+  );
+}

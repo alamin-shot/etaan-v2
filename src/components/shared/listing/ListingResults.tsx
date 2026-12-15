@@ -16,24 +16,23 @@ export async function ListingResults({
   facets,
   ...props
 }: ListingResultsProps) {
-  const { locale, category, defaultSort } = props;
+  const { category, defaultSort } = props;
   const params = parseListingParams(await searchParams, defaultSort);
   const queries = restoredPages(params.page).map((page) =>
     toProductQuery(params, {
-      locale,
       page,
       facets,
       ...(category ? { category } : {}),
     }),
   );
   const [t, common, ...results] = await Promise.all([
-    getDictionary(locale, "catalog"),
-    getDictionary(locale, "common"),
+    getDictionary("catalog"),
+    getDictionary("common"),
     ...queries.map((query) => listProductsCached(query)),
   ]);
   const merged = mergePages(results);
   if (!merged || !queries[0]) {
-    const errors = await getDictionary(locale, "errors");
+    const errors = await getDictionary("errors");
     return (
       <ErrorView
         variant="section"

@@ -11,13 +11,11 @@ import type { ContentSectionsProps } from "@/types/components/shared/content-sec
 // third one on they are laid out only when they come near the screen (defer-render, D-222).
 export async function ContentSections({
   sections,
-  locale,
   heroHeading,
   afterFirst,
 }: ContentSectionsProps) {
-  const t = await getDictionary(locale, "catalog");
+  const t = await getDictionary("catalog");
   const context = {
-    locale,
     cardLabels: productCardLabels(t),
     carouselLabels: { previous: t.previous, next: t.next, slide: t.slide },
     viewAllLabel: t.viewAll,
@@ -31,13 +29,12 @@ export async function ContentSections({
           <HeroBanner
             key={key}
             section={section}
-            locale={locale}
             priority={index === 0}
             heading={index === 0 ? heroHeading : "h2"}
           />
         );
       case "tileGrid":
-        return <TileGrid key={key} section={section} locale={locale} />;
+        return <TileGrid key={key} section={section} />;
       case "tabbedRail":
         return <TabbedRail key={key} section={section} {...context} />;
       case "productRail":

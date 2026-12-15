@@ -5,7 +5,7 @@ import { testRouter } from "./mock-router";
 
 const envelope = z.object({ data: z.unknown(), meta: z.unknown().optional() });
 
-// GET through the mock router (English unless the query says otherwise); expects 200.
+// GET through the mock router; expects 200.
 export async function getOk(
   path: `/${string}`,
   query: Record<string, string | string[]> = {},
@@ -13,7 +13,7 @@ export async function getOk(
   const res = await testRouter({
     method: "GET",
     path,
-    query: { locale: "en", ...query },
+    query,
   });
   expect(res.status).toBe(200);
   return envelope.parse(res.body);

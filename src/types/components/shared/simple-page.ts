@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { Locale } from "@/types/i18n/locale";
-
 export type SimplePageProps = {
   title: string;
-  locale: Locale;
   children: ReactNode;
 };
 

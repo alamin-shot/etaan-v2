@@ -7,31 +7,29 @@ import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cach
 import { getContentPageCached } from "@/services/content/get-content-page-cached";
 import type { LlmsLink } from "@/types/seo/llms";
 
-// English links for llms.txt: top categories, the size guide and the content pages.
+// Links for llms.txt: top categories, the size guide and the content pages.
 export async function listLlmsLinks(): Promise<LlmsLink[]> {
   const [tree, product, content, pages] = await Promise.all([
-    getCategoryTreeCached("en"),
-    getDictionary("en", "product"),
-    getDictionary("en", "content"),
-    Promise.all(
-      CONTENT_PAGE_SLUGS.map((slug) => getContentPageCached(slug, "en")),
-    ),
+    getCategoryTreeCached(),
+    getDictionary("product"),
+    getDictionary("content"),
+    Promise.all(CONTENT_PAGE_SLUGS.map((slug) => getContentPageCached(slug))),
   ]);
   return [
     ...(tree.ok ? tree.data : []).map(({ name, href }) => ({
       title: name,
-      url: absoluteUrl(`/en${href}`),
+      url: absoluteUrl(href),
     })),
     {
       title: product.sizeGuide,
-      url: absoluteUrl("/en/size-guide"),
+      url: absoluteUrl("/size-guide"),
       description: content.sizeGuideDescription,
     },
     ...pages.flatMap((page) =>
       page.ok
         ? {
             title: page.data.title,
-            url: absoluteUrl(`/en/${page.data.slug}`),
+            url: absoluteUrl(`/${page.data.slug}`),
             description: page.data.description,
           }
         : [],

@@ -10,7 +10,7 @@ import type product from "@/messages/en/product.json";
 import type search from "@/messages/en/search.json";
 import type seo from "@/messages/en/seo.json";
 
-// English is the source of truth for keys; Bangla must match (unit test, D-208).
+// The English JSON files define the keys and text (English only, D-238).
 export type Messages = {
   auth: typeof auth;
   catalog: typeof catalog;

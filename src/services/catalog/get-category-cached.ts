@@ -11,12 +11,10 @@ import { notFoundResult } from "@/lib/data-source/not-found-result";
 import { categoryPageSchema } from "@/validations/api/catalog/category-schemas";
 import type { CategoryPage } from "@/types/api/catalog";
 import type { Result } from "@/types/api/result";
-import type { Locale } from "@/types/i18n/locale";
 
 // GET /catalog/categories/{path} ("men/shirts"): category, breadcrumbs, facets; landing content on audiences.
 export async function getCategoryCached(
   path: string,
-  locale: Locale,
 ): Promise<Result<CategoryPage>> {
   "use cache";
   if (!isCategoryPath(path)) {
@@ -30,7 +28,7 @@ export async function getCategoryCached(
   );
   if (isAudience(path)) cacheTag(cacheTags.landing(path));
   const result = await callDataSource(
-    { method: "GET", path: `/catalog/categories/${path}`, query: { locale } },
+    { method: "GET", path: `/catalog/categories/${path}` },
     categoryPageSchema,
   );
   settleCacheLife(result, "hours");

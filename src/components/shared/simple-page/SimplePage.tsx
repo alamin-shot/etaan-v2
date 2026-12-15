@@ -5,12 +5,9 @@ import { breadcrumbListJsonLd } from "@/lib/seo/json-ld/breadcrumb-list";
 import type { SimplePageProps } from "@/types/components/shared/simple-page";
 
 // Frame of a page directly under Home: "HOME / TITLE" (+ BreadcrumbList), the h1, then the content.
-export async function SimplePage({ title, locale, children }: SimplePageProps) {
-  const t = await getDictionary(locale, "catalog");
-  const crumbs = [
-    { label: t.home, href: `/${locale}` as const },
-    { label: title },
-  ];
+export async function SimplePage({ title, children }: SimplePageProps) {
+  const t = await getDictionary("catalog");
+  const crumbs = [{ label: t.home, href: "/" as const }, { label: title }];
   return (
     <div className="mx-auto flex max-w-page flex-col gap-4 px-gutter pt-4 pb-section">
       <JsonLd data={breadcrumbListJsonLd(crumbs)} />

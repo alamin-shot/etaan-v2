@@ -70,9 +70,7 @@ describe("catalog mocks match the contract", () => {
     );
     expectShape(availabilitySchema, availability.data);
     expect(availabilitySchema.parse(availability.data)).toHaveLength(15);
-    const related = await getOk("/catalog/products/oxford-shirt/related", {
-      locale: "bn",
-    });
+    const related = await getOk("/catalog/products/oxford-shirt/related", {});
     expectShape(productCardListSchema.max(12), related.data);
     expectShape(
       sizeGuideListSchema.length(8),

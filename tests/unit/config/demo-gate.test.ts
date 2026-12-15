@@ -36,13 +36,12 @@ describe("demo pages gate", () => {
   });
 
   it("the mailbox route is known, other demo paths are not", () => {
-    expect(classifyPath("/en/demo/mailbox")).toBe("known");
-    expect(classifyPath("/bn/demo/mailbox")).toBe("known");
-    expect(classifyPath("/en/demo/other")).toBe("unknown");
+    expect(classifyPath("/demo/mailbox")).toBe("known");
+    expect(classifyPath("/demo/other")).toBe("unknown");
   });
 
   it("is disallowed in robots.txt and never in the sitemap", () => {
-    expect(DISALLOWED_PATHS).toContain(`/*/${DEMO_ROUTE_SEGMENT}/`);
+    expect(DISALLOWED_PATHS).toContain(`/${DEMO_ROUTE_SEGMENT}/`);
     expect(CONTENT_PAGE_SLUGS.join(" ")).not.toContain(DEMO_ROUTE_SEGMENT);
   });
 });

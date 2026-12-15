@@ -11,18 +11,12 @@ const labels = {
   page: (n: number) => `Page ${n}`,
   status: (n: number, total: number) => `Page ${n} of ${total}`,
 };
-const hrefFor = (n: number) => `/en/shop?page=${n}` as const;
+const hrefFor = (n: number) => `/shop?page=${n}` as const;
 
 describe("Pagination", () => {
   it("renders real links and marks the current page", () => {
     render(
-      <Pagination
-        page={5}
-        totalPages={12}
-        hrefFor={hrefFor}
-        locale="en"
-        labels={labels}
-      />,
+      <Pagination page={5} totalPages={12} hrefFor={hrefFor} labels={labels} />,
     );
     expect(
       screen.getByRole("navigation", { name: "Pagination" }),
@@ -36,7 +30,7 @@ describe("Pagination", () => {
     expect(screen.getAllByRole("link", { name: "Page 4" })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute(
       "href",
-      "/en/shop?page=6",
+      "/shop?page=6",
     );
     expect(screen.getAllByRole("link", { name: "Page 12" })).toHaveLength(2);
   });
@@ -47,7 +41,6 @@ describe("Pagination", () => {
         page={1}
         totalPages={3}
         hrefFor={hrefFor}
-        locale="en"
         labels={labels}
         variant="simple"
       />,

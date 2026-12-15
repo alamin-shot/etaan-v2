@@ -1,6 +1,6 @@
 # PLAN — ENGLISH-ONLY STORE (refactor before M5 batch 5)
 
-Status: **DRAFT — waiting for approval. No code yet.** Requested by the user (2026-12-16). Supersedes D-031, D-066, D-071
+Status: **APPROVED (D-238) and built 2026-12-16.** Requested by the user (2026-12-16). Supersedes D-031, D-066, D-071
 and every Bangla decision (list in §7). Batch 5 (header account link, login page …) follows this refactor.
 
 ## 1. Goal

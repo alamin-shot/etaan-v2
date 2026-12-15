@@ -3,31 +3,29 @@ import { describe, expect, it } from "vitest";
 import { buildMetadata } from "@/lib/seo/build-metadata";
 
 describe("buildMetadata", () => {
-  it("sets the clean canonical and hreflang en/bn/x-default", () => {
+  it("sets the clean canonical, no hreflang (English only, D-238)", () => {
     const meta = buildMetadata({
-      locale: "bn",
       path: "/faq",
       title: "FAQ",
       description: "d",
     });
-    expect(meta.alternates?.canonical).toBe("/bn/faq");
-    expect(meta.alternates?.languages).toEqual({
-      en: "/en/faq",
-      bn: "/bn/faq",
-      "x-default": "/en/faq",
-    });
+    expect(meta.alternates).toEqual({ canonical: "/faq" });
     expect(meta.title).toBe("FAQ");
     expect(meta.openGraph).toMatchObject({
-      locale: "bn_BD",
-      url: "/bn/faq",
+      locale: "en_BD",
+      url: "/faq",
       siteName: "Brand",
     });
     expect(meta.robots).toBeUndefined();
   });
 
+  it("the home page canonical is /", () => {
+    const meta = buildMetadata({ path: "", description: "d" });
+    expect(meta.alternates?.canonical).toBe("/");
+  });
+
   it("noindex keeps follow (D-042); no title falls back to the layout default", () => {
     const meta = buildMetadata({
-      locale: "en",
       path: "/cart",
       description: "d",
       noindex: true,

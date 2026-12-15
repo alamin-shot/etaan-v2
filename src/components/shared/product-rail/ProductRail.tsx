@@ -12,7 +12,6 @@ const RAIL_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw";
 export function ProductRail({
   title,
   products,
-  locale,
   labels,
   carouselLabels,
   viewAll,
@@ -24,12 +23,7 @@ export function ProductRail({
   const items = products.map((product) => ({
     id: product.id,
     content: (
-      <ProductCard
-        product={product}
-        locale={locale}
-        labels={labels}
-        sizes={RAIL_SIZES}
-      />
+      <ProductCard product={product} labels={labels} sizes={RAIL_SIZES} />
     ),
   }));
   return (
@@ -41,20 +35,12 @@ export function ProductRail({
           {title}
         </Heading>
         {viewAll ? (
-          <Link
-            href={`/${locale}${viewAll.href}`}
-            className="ml-auto text-sm underline"
-          >
+          <Link href={`${viewAll.href}`} className="ml-auto text-sm underline">
             {viewAll.label}
           </Link>
         ) : null}
       </div>
-      <RailCarousel
-        label={title}
-        items={items}
-        labels={carouselLabels}
-        locale={locale}
-      />
+      <RailCarousel label={title} items={items} labels={carouselLabels} />
     </section>
   );
 }

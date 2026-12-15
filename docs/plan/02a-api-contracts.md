@@ -2,7 +2,7 @@
 
 Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/types/api/<domain>.ts`.
 Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
-Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` is sent — **proposed: `locale` query param on catalog/content reads** (D-066 passes locale to cached reads).
+English only (D-238): text fields are plain strings; no `?locale=` param and no `Accept-Language` (changed, pending backend agreement; see API-CONTRACTS).
 
 ## Conventions
 
@@ -20,15 +20,15 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 
 | Method | Path | Request | Response `data` | Errors |
 |---|---|---|---|---|
-| GET | `/catalog/categories` | `locale` | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
-| GET | `/catalog/categories/{path...}` | `locale` | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
-| GET | `/catalog/products` | `locale, category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock` | `ProductCard[]` + pagination | VALIDATION_FAILED |
-| GET | `/catalog/products/{slug}` | `locale` | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
+| GET | `/catalog/categories` | — | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
+| GET | `/catalog/categories/{path...}` | — | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
+| GET | `/catalog/products` | `category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock` | `ProductCard[]` + pagination | VALIDATION_FAILED |
+| GET | `/catalog/products/{slug}` | — | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
-| GET | `/catalog/products/{slug}/related` | `locale` | `ProductCard[]` (max 12) | NOT_FOUND |
-| GET | `/catalog/size-guides/{id}` | `locale` | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
-| GET | `/search` | `locale, q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
-| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
+| GET | `/catalog/products/{slug}/related` | — | `ProductCard[]` (max 12) | NOT_FOUND |
+| GET | `/catalog/size-guides/{id}` | — | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
+| GET | `/search` | `q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
+| GET | `/search/suggest` | `q` (min 2 chars) | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
 
 `ProductCard = { id, slug, name, image, price, compareAtPrice?, badges[], colours[{ code, swatch }], availability }`.
 
@@ -36,11 +36,11 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 
 | Method | Path | Request | Response `data` |
 |---|---|---|---|
-| GET | `/content/home` | `locale` | `{ hero[], featuredCategories[], sections[] }` |
-| GET | `/content/pages/{slug}` | `locale` | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
-| GET | `/promotions/flash-sales/active` | `locale` | `[{ id, title, startsAt, endsAt, productIds[] }]` |
+| GET | `/content/home` | — | `{ hero[], featuredCategories[], sections[] }` |
+| GET | `/content/pages/{slug}` | — | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
+| GET | `/promotions/flash-sales/active` | — | `[{ id, title, startsAt, endsAt, productIds[] }]` |
 | GET | `/time` | — | `{ now: ISO string }` server time for countdowns (D-034) |
-| GET | `/delivery/zones` | `locale` | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
+| GET | `/delivery/zones` | — | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
 
 ## Cart (G, never cached)
 

@@ -6,12 +6,7 @@ import type { RailCarouselProps } from "@/types/components/shared/product-card";
 
 // Client edge of a server-rendered rail: turns the "{n} of {total}" text into the function the
 // Carousel needs (functions cannot be passed from server to client components).
-export function RailCarousel({
-  label,
-  items,
-  labels,
-  locale,
-}: RailCarouselProps) {
+export function RailCarousel({ label, items, labels }: RailCarouselProps) {
   return (
     <Carousel
       label={label}
@@ -20,7 +15,7 @@ export function RailCarousel({
       labels={{
         previous: labels.previous,
         next: labels.next,
-        slide: slideLabel(labels.slide, locale),
+        slide: slideLabel(labels.slide),
       }}
     />
   );

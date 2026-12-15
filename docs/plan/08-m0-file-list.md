@@ -1,4 +1,5 @@
 # Milestone 0: scaffold file list (waiting for approval)
+> **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 Hand-written (D-127), next 16.4.6 (D-133), all approved packages installed (D-128) after the §14.7 review and a fresh
 7-day check (D-131). Each code file ≤ 100 lines. Admin packages (D-163–D-166) are NOT installed in M0; they wait for
@@ -32,14 +33,14 @@ milestone 7.
 ## 3. `src/app/` (two root layouts)
 | File | Purpose |
 |---|---|
-| `src/proxy.ts` | M0: host split only (admin host → rewrite to `/admin/*`; shop host `/admin/*` → 404). Locale + auth logic come in M2/M5. |
-| `[locale]/layout.tsx` | storefront root layout (`<html lang>`, fonts, globals.css) |
-| `[locale]/page.tsx` | minimal home heading (replaced in M4) |
-| `[locale]/not-found.tsx`, `[locale]/loading.tsx`, `[locale]/error.tsx`, `global-error.tsx` | use the shared Loader/error views from M1 (M0: minimal text versions) |
+| `src/proxy.ts` | M0: host split only (admin host → rewrite to `/admin/*`; shop host `/admin/*` → 404). Legacy-prefix redirect (D-238) + auth logic come later. |
+| `(shop)/layout.tsx` | storefront root layout (`<html lang>`, fonts, globals.css) |
+| `(shop)/page.tsx` | minimal home heading (replaced in M4) |
+| `(shop)/not-found.tsx`, `(shop)/error.tsx`, `global-error.tsx` (no `loading.tsx`, D-225) | use the shared Loader/error views from M1 (M0: minimal text versions) |
 | `admin/layout.tsx` | admin root layout: own `<html lang="en">`, noindex metadata, no analytics |
 | `admin/page.tsx` | minimal "Admin" heading (replaced in A1) |
 | `admin/not-found.tsx` | admin 404 |
-| `[locale]/[...rest]/page.tsx`, `admin/[...rest]/page.tsx` | catch-alls calling `notFound()` so unknown URLs show our own 404 (M0-2) |
+| `(shop)/[...rest]/page.tsx`, `admin/[...rest]/page.tsx` | catch-alls calling `notFound()` so unknown URLs show our own 404 (M0-2) |
 
 ## 4. Other folders
 Not created in advance (D-179): a folder is created only with its first real file. Planned structure: `docs/plan/01-foundation.md` §1 and `FILE-MAP.md`. Hooks go in `src/hooks/`, types in `src/types/` (D-178).

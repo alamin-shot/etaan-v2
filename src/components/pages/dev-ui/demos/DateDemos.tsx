@@ -9,7 +9,7 @@ import { addDays, todayInDhaka } from "@/lib/date/iso-date";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // Dev-only demo leaf: min = today, max = 30 days ahead (Asia/Dhaka).
-export function DateDemos({ more, locale }: PreviewMoreProps) {
+export function DateDemos({ more }: PreviewMoreProps) {
   const today = todayInDhaka();
   const max = addDays(today, 30);
   const [value, setValue] = useState<string | undefined>(undefined);
@@ -25,7 +25,6 @@ export function DateDemos({ more, locale }: PreviewMoreProps) {
           onChange={setValue}
           min={today}
           max={max}
-          locale={locale}
           labels={labels}
         />
       </PreviewRow>
@@ -38,7 +37,6 @@ export function DateDemos({ more, locale }: PreviewMoreProps) {
           onChange={setValue}
           min={today}
           max={max}
-          locale={locale}
           labels={labels}
           className="w-72"
         />

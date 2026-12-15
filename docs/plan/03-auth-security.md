@@ -98,7 +98,7 @@ Source: bundled Next 16.5 docs, guides "authentication" and "data-security".
 
 | Layer | Does | Doesn't |
 |---|---|---|
-| `src/proxy.ts` | locale redirect; refresh-before-render; `/account/*` without `rt` or `at` → 302 `/login?returnTo`; logged-in users visiting `/login` or `/register` → account | DB/role checks |
+| `src/proxy.ts` | old /en,/bn → 308 (D-238); refresh-before-render; `/account/*` without `rt` or `at` → 302 `/login?returnTo`; logged-in users visiting `/login` or `/register` → account | DB/role checks |
 | DAL `src/lib/auth/get-current-user.ts` (`server-only`, React `cache`) | reads cookies, calls `/auth/me`, returns user or null | — |
 | `(account)/layout` | `<Suspense>` hole → `requireUser()` → `redirect` to login | read cookies outside Suspense (build error under Cache Components) |
 | every route handler and server action | calls `requireUser()` / `requireRole()` again | trust proxy |
@@ -222,7 +222,7 @@ Options:
    - Expected: rejected.
 9. Use `returnTo=https://evil.test`.
    - Expected: ignored, and the user goes home.
-10. Open `/en/account` logged out with JS disabled.
+10. Open `/account` logged out with JS disabled.
     - Expected: a server redirect to login.
 11. Check DevTools.
     - Expected: `at` and `rt` are not readable from JS, and no token appears in any response body or store.
@@ -246,7 +246,7 @@ Options:
 | # | Decision |
 |---|---|
 | D-086 | CSP option A (static header). Strict `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`; `form-action 'self'` + payment redirect hosts (Part 4: SSLCommerz verified, bKash/Nagad **unverified**). Unverified domains stay marked. |
-| D-087 | Stable `redirect`/`notFound` + own 401/403 pages (`src/app/[locale]/(errors)/unauthorized`, `/forbidden`, noindex). No `authInterrupts`. |
+| D-087 | Stable `redirect`/`notFound` + own 401/403 pages (`src/app/(shop)/(errors)/unauthorized`, `/forbidden`, noindex). No `authInterrupts`. |
 | D-088 | Access 15 min; refresh 30 days with "Remember me" (default on). Off → `rt` is a session cookie (no Max-Age). |
 | D-089 | Account-linking rules in §3 approved. |
 | D-090 | Rate-limit table approved; each OTP code invalidated after 5 wrong attempts (`OTP_INVALIDATED`, new code required). |

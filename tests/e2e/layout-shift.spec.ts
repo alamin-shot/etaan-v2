@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 
 // D-144: nothing may jump while a page loads, also when the content streams in after the shell.
 const PAGES = [
-  "/en",
-  "/bn/c/men",
-  "/en/c/men/topwear?page=2",
-  "/en/p/oxford-shirt?colour=navy&size=M",
-  "/en/c/sale",
-  "/en/search?q=shirt",
-  "/bn/size-guide",
-  "/en/faq",
+  "/",
+  "/c/men",
+  "/c/men/topwear?page=2",
+  "/p/oxford-shirt?colour=navy&size=M",
+  "/c/sale",
+  "/search?q=shirt",
+  "/size-guide",
+  "/faq",
 ];
 
 for (const width of [360, 1280]) {

@@ -1,7 +1,6 @@
 import { HOME_COPY as T } from "@/mocks/data/content/home-copy";
 import { bannerImages } from "@/mocks/helpers/banner-image";
 import type { AudienceId, HomeSection } from "@/types/api/content";
-import type { Locale } from "@/types/i18n/locale";
 
 const HERO_ALT = {
   men: T.menHeroAlt,
@@ -10,21 +9,18 @@ const HERO_ALT = {
 };
 
 // Audience landing sections on /c/<audience> (D-135): a hero and the audience's best sellers.
-export function landingSections(
-  audience: AudienceId,
-  locale: Locale,
-): HomeSection[] {
+export function landingSections(audience: AudienceId): HomeSection[] {
   return [
     {
       type: "heroBanner",
-      ...bannerImages(`hero-${audience}`, HERO_ALT[audience], locale),
+      ...bannerImages(`hero-${audience}`, HERO_ALT[audience]),
       href: `/c/${audience}/new`,
-      title: T.heroTitle[locale],
-      ctaLabel: T.heroCta[locale],
+      title: T.heroTitle,
+      ctaLabel: T.heroCta,
     },
     {
       type: "productRail",
-      title: T.bestSellers[locale],
+      title: T.bestSellers,
       query: {
         category: `${audience}/best-sellers`,
         sort: "best_selling",

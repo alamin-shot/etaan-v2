@@ -22,14 +22,14 @@ describe("JSON-LD builders (D-040, D-106)", () => {
 
   it("breadcrumbs: absolute links, the current page without one", () => {
     expect(
-      breadcrumbListJsonLd([{ label: "Home", href: "/en" }, { label: "Men" }])
+      breadcrumbListJsonLd([{ label: "Home", href: "/" }, { label: "Men" }])
         .itemListElement,
     ).toEqual([
       {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://shop.example/en",
+        item: "https://shop.example/",
       },
       { "@type": "ListItem", position: 2, name: "Men" },
     ]);
@@ -37,21 +37,22 @@ describe("JSON-LD builders (D-040, D-106)", () => {
 
   it("item list and website search action", () => {
     const list = itemListJsonLd("Shirts", [
-      { name: "Oxford", href: "/en/p/oxford" },
+      { name: "Oxford", href: "/p/oxford" },
     ]);
     expect(list.itemListElement).toEqual([
       {
         "@type": "ListItem",
         position: 1,
         name: "Oxford",
-        url: "https://shop.example/en/p/oxford",
+        url: "https://shop.example/p/oxford",
       },
     ]);
-    expect(websiteJsonLd("bn")).toMatchObject({
-      url: "https://shop.example/bn",
+    expect(websiteJsonLd()).toMatchObject({
+      url: "https://shop.example/",
+      inLanguage: "en",
       potentialAction: {
         target: {
-          urlTemplate: "https://shop.example/bn/search?q={search_term_string}",
+          urlTemplate: "https://shop.example/search?q={search_term_string}",
         },
       },
     });

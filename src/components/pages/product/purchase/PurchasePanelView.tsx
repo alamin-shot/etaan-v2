@@ -7,14 +7,13 @@ import type { PurchasePanelViewProps } from "@/types/components/pages/product";
 
 // Price, colour, size and "Add to bag". The button stays disabled until the cart exists (M6, D-217).
 export function PurchasePanelView(props: PurchasePanelViewProps) {
-  const { detail, labels, locale } = props;
+  const { detail, labels } = props;
   return (
     <div className="flex flex-col gap-4">
       {detail.priced ? (
         <PriceTag
           amount={detail.priced.price.amount}
           compareAt={detail.priced.compareAtPrice?.amount}
-          locale={locale}
           variant="large"
           srLabels={labels.price}
         />

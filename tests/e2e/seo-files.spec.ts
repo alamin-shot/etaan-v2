@@ -10,10 +10,11 @@ test("robots.txt allows the shop, blocks private paths and filter params", async
   expect(text).toContain("Allow: /");
   for (const rule of [
     "/api/",
-    "/*/cart",
-    "/*/checkout",
-    "/*/account",
-    "/*/dev/",
+    "/cart",
+    "/checkout",
+    "/account",
+    "/dev/",
+    "/demo/",
     "/*?*sort=*",
     "/*?*view=*",
   ]) {
@@ -23,7 +24,7 @@ test("robots.txt allows the shop, blocks private paths and filter params", async
   expect(text).toMatch(/Sitemap: .*\/sitemap\.xml/);
 });
 
-test("the sitemap index leads to every page in both languages", async ({
+test("the sitemap index leads to every page, without a language prefix", async ({
   request,
 }) => {
   const index = await request.get("/sitemap.xml");
@@ -38,27 +39,21 @@ test("the sitemap index leads to every page in both languages", async ({
     expect(res.status()).toBe(200);
     xml += await res.text();
   }
-  for (const path of [
-    "",
-    "/c/sale",
-    "/p/oxford-shirt",
-    "/faq",
-    "/size-guide",
-  ]) {
-    expect(xml).toMatch(new RegExp(`<loc>[^<]*/en${path}</loc>`));
-    expect(xml).toMatch(new RegExp(`<loc>[^<]*/bn${path}</loc>`));
+  expect(xml).toMatch(/<loc>https?:\/\/[^/<]+\/<\/loc>/);
+  for (const path of ["/c/sale", "/p/oxford-shirt", "/faq", "/size-guide"]) {
+    expect(xml).toMatch(new RegExp(`<loc>https?://[^/<]+${path}</loc>`));
   }
-  expect(xml).toContain('hreflang="bn"');
+  expect(xml).not.toMatch(/hreflang|\/(en|bn)\//);
   expect(xml).toContain("<lastmod>");
   expect(xml).not.toMatch(/\/dev\/|\/search|\/cart/);
 });
 
-test("llms.txt is plain text with both home pages", async ({ request }) => {
+test("llms.txt is plain text with the home page", async ({ request }) => {
   const res = await request.get("/llms.txt");
   expect(res.headers()["content-type"]).toContain("text/plain");
   const text = await res.text();
   expect(text.startsWith("# ")).toBe(true);
-  expect(text).toMatch(/\/en\)/);
-  expect(text).toMatch(/\/bn\)/);
-  expect(text).toMatch(/\/en\/faq\)/);
+  expect(text).toMatch(/- \[Home\]\(https?:\/\/[^/)]+\/\)/);
+  expect(text).not.toMatch(/\/(en|bn)[/)]/);
+  expect(text).toMatch(/\/faq\)/);
 });

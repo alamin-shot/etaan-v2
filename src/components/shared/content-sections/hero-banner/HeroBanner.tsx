@@ -8,12 +8,11 @@ import type { HeroBannerProps } from "@/types/components/shared/content-sections
 // the image alone, one link. A single still image: no motion, so no pause control is needed (A-3).
 export function HeroBanner({
   section,
-  locale,
   priority,
   heading = "h2",
 }: HeroBannerProps) {
   const Heading = heading;
-  const href = `/${locale}${section.href}` as const;
+  const href = `${section.href}` as const;
   const box =
     "relative block aspect-4/5 w-full overflow-hidden bg-image-frame md:aspect-12/5";
   if (section.type === "promoBanner") {

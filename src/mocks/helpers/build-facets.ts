@@ -1,7 +1,6 @@
 import { MOCK_SIZE_SETS } from "@/mocks/data/catalog/options";
 import { colourOf, option } from "@/mocks/helpers/option-label";
 import type { Facets } from "@/types/api/catalog";
-import type { Locale } from "@/types/i18n/locale";
 import type { MockPricedProduct } from "@/types/mocks/catalog";
 
 function count(values: (string | undefined)[]) {
@@ -14,17 +13,14 @@ function count(values: (string | undefined)[]) {
 const SIZE_ORDER = Object.values(MOCK_SIZE_SETS).flat();
 
 // Filter options with product counts for a set of products (D-137). Sizes keep size-chart order.
-export function buildFacets(
-  products: MockPricedProduct[],
-  locale: Locale,
-): Facets {
+export function buildFacets(products: MockPricedProduct[]): Facets {
   const sizes = count(products.flatMap((p) => p.sizes));
   const values = (
     counts: Map<string, number>,
     list: "fit" | "productType" | "season",
   ) =>
     [...counts].map(([code, n]) => ({
-      ...option(list, code, locale),
+      ...option(list, code),
       count: n,
     }));
   const prices = products.map((p) => p.currentPrice);
@@ -33,7 +29,7 @@ export function buildFacets(
       .sort(([a], [b]) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b))
       .map(([code, n]) => ({ code, label: code, count: n })),
     colour: [...count(products.flatMap((p) => p.colours))].map(([code, n]) => {
-      const { name, swatch } = colourOf(code, locale);
+      const { name, swatch } = colourOf(code);
       return { code, label: name, swatch, count: n };
     }),
     price: {

@@ -11,13 +11,12 @@ import {
   SkeletonSetPreview,
   ThemeTogglePreview,
 } from "@/components/pages/dev-ui/sections";
-import { PREVIEW_MORE } from "@/constants/dev-ui/preview-more";
+import { PREVIEW_MORE_EN } from "@/constants/dev-ui/preview-more-en";
 import type { PreviewSectionEntry } from "@/types/components/pages/dev-ui";
-import type { Locale } from "@/types/i18n/locale";
 
 // Batch 5–6 and the shared M1 pieces, after the batch 1–4 sections.
-export function previewSectionsMore(locale: Locale): PreviewSectionEntry[] {
-  const p = { more: PREVIEW_MORE[locale], locale };
+export function previewSectionsMore(): PreviewSectionEntry[] {
+  const p = { more: PREVIEW_MORE_EN };
   return [
     { id: "tabs", title: "Tabs", content: <TabsDemo {...p} /> },
     {

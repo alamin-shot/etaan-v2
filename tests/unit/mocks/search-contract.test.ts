@@ -13,14 +13,14 @@ describe("search mocks match the contract", () => {
     expect(productCardListSchema.parse(body.data).length).toBeGreaterThan(0);
   });
 
-  it("suggestions in Bangla: up to 6 products and 5 categories", async () => {
-    const body = await getOk("/search/suggest", { q: "শার্ট", locale: "bn" });
+  it("suggestions: up to 6 products and 5 categories", async () => {
+    const body = await getOk("/search/suggest", { q: "shirt" });
     expectShape(suggestResultSchema, body.data);
     const { products, categories } = suggestResultSchema.parse(body.data);
     expect(products.length).toBe(6);
     expect(categories.map((c) => c.href)).toContain("/c/men/shirts");
     expect(categories.find((c) => c.href === "/c/men/shirts")?.parentName).toBe(
-      "পুরুষ",
+      "Men",
     );
   });
 });

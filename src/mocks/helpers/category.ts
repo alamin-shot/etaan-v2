@@ -4,50 +4,31 @@ import type { MockCategory } from "@/types/mocks/catalog";
 export function category(
   id: string,
   kind: MockCategory["kind"],
-  en: string,
-  bn: string,
+  name: string,
   extra: Pick<MockCategory, "parentId" | "rule"> = {},
 ): MockCategory {
   return {
     id,
     kind,
-    name: { en, bn },
-    description: {
-      en: `Sample description for ${en}. The real text comes from the content team.`,
-      bn: `${bn}-এর নমুনা বিবরণ। আসল লেখা কনটেন্ট টিম দেবে।`,
-    },
+    name,
+    description: `Sample description for ${name}. The real text comes from the content team.`,
     ...extra,
   };
 }
 
 // New in, best sellers and sale for one audience (D-213: collections are rules).
-export function collections(
-  audience: string,
-  bnPrefix: string,
-): MockCategory[] {
+export function collections(audience: string): MockCategory[] {
   const parentId = audience;
   return [
-    category(
-      `${audience}/new`,
-      "collection",
-      "New in",
-      `${bnPrefix} নতুন এসেছে`,
-      {
-        parentId,
-        rule: "new",
-      },
-    ),
-    category(
-      `${audience}/best-sellers`,
-      "collection",
-      "Best sellers",
-      "সবচেয়ে বেশি বিক্রি",
-      {
-        parentId,
-        rule: "best_sellers",
-      },
-    ),
-    category(`${audience}/sale`, "collection", "Sale", `${bnPrefix} সেল`, {
+    category(`${audience}/new`, "collection", "New in", {
+      parentId,
+      rule: "new",
+    }),
+    category(`${audience}/best-sellers`, "collection", "Best sellers", {
+      parentId,
+      rule: "best_sellers",
+    }),
+    category(`${audience}/sale`, "collection", "Sale", {
       parentId,
       rule: "sale",
     }),

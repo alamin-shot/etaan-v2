@@ -5,18 +5,17 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCalendar } from "@/hooks/common/use-calendar";
 import { cn } from "@/lib/cn";
-import { formatIsoDate, intlLocale } from "@/lib/date/format-date";
+import { formatIsoDate, INTL_LOCALE } from "@/lib/date/format-date";
 import { todayInDhaka } from "@/lib/date/iso-date";
 import { monthGrid } from "@/lib/date/month-grid";
 import { weekStart } from "@/lib/date/week-start";
 import type { CalendarProps } from "@/types/components/ui/calendar";
 
-// Single-date calendar; month names, weekdays and digits come from Intl (en / bn).
+// Single-date calendar; month names, weekdays and digits come from Intl (en-BD).
 export function Calendar(props: CalendarProps) {
-  const { value, onChange, min, max, locale, labels, focusOnMount, className } =
-    props;
+  const { value, onChange, min, max, labels, focusOnMount, className } = props;
   const today = props.today ?? todayInDhaka();
-  const firstDay = weekStart(intlLocale(locale));
+  const firstDay = weekStart(INTL_LOCALE);
   const { focused, month, gridRef, onKeyDown, showMonth, pick } = useCalendar({
     value,
     onChange,
@@ -26,7 +25,7 @@ export function Calendar(props: CalendarProps) {
     firstDay,
     focusOnMount,
   });
-  const title = formatIsoDate(focused, locale, {
+  const title = formatIsoDate(focused, {
     month: "long",
     year: "numeric",
   });
@@ -58,7 +57,6 @@ export function Calendar(props: CalendarProps) {
         today={today}
         min={min}
         max={max}
-        locale={locale}
         onPick={pick}
         onKeyDown={onKeyDown}
       />

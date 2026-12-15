@@ -117,3 +117,30 @@ desktop 100 everywhere; Accessibility and Best Practices 100; SEO 100 on indexab
   Bangla pages spend about twice the English style/layout time (Bangla text shaping), so they sit 2–3 points lower.
 - Lighthouse CI now gates these pages (median of 3, same HTTP/2 method): `lighthouse/*.cjs`, `.github/workflows/lighthouse.yml`.
 - **Next:** real PageSpeed Insights on the Vercel deploy (field data later), especially /bn (D-223).
+
+## English-only refactor (D-238) — 2026-12-15
+
+Older rows above measured the pre-D-238 `/en/*` and `/bn/*` URLs; they stay as history.
+Median of 3 runs, HTTP/2 local server, all mobile pages gated at Performance 90.
+
+| Page | Mobile P/A/BP/SEO | Desktop P/A/BP/SEO | Result |
+|---|---|---|---|
+| `/` | 94/100/100/100 | 100/100/100/100 | OK |
+| `/about` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/c/juniors` | 95/100/100/100 | 100/100/100/100 | OK |
+| `/c/men` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/men/shirts` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/men/topwear` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/sale` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/women` | 97/100/100/100 | 100/100/100/100 | OK |
+| `/contact` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/faq` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/p/oxford-shirt` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/privacy` | 98/100/100/100 | 100/100/100/100 | OK |
+| `/returns-policy` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/search?q=shirt` | 94/100/100/69 | 100/100/100/69 | OK; SEO 69 = `noindex` on purpose |
+| `/shipping` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/size-guide` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/terms` | 99/100/100/100 | 100/100/100/100 | OK |
+
+**Result: every page meets its gate.** Mobile Performance 94–99, desktop 100; Accessibility and Best Practices 100; SEO 100 on every indexable page.

@@ -10,19 +10,14 @@ vi.mock("@/config/env-public", () => ({
 }));
 
 describe("sitemap, llms.txt and FAQ builders", () => {
-  it("one entry per language, with both languages and the date", () => {
-    const [en, bn] = sitemapEntries("/c/sale", "2026-12-01T10:00:00+06:00");
-    expect(en).toEqual({
-      url: "https://shop.example/en/c/sale",
-      lastModified: "2026-12-01T10:00:00+06:00",
-      alternates: {
-        languages: {
-          en: "https://shop.example/en/c/sale",
-          bn: "https://shop.example/bn/c/sale",
-        },
+  it("one entry per page with the date, no hreflang (D-238)", () => {
+    expect(sitemapEntries("/c/sale", "2026-12-01T10:00:00+06:00")).toEqual([
+      {
+        url: "https://shop.example/c/sale",
+        lastModified: "2026-12-01T10:00:00+06:00",
       },
-    });
-    expect(bn?.url).toBe("https://shop.example/bn/c/sale");
+    ]);
+    expect(sitemapEntries("")).toEqual([{ url: "https://shop.example/" }]);
   });
 
   it("the index points to every file", () => {
@@ -33,9 +28,9 @@ describe("sitemap, llms.txt and FAQ builders", () => {
 
   it("llms.txt lists the given pages", () => {
     const text = buildLlmsTxt("https://shop.example", "Clothes", [
-      { title: "FAQ", url: "https://shop.example/en/faq", description: "Help" },
+      { title: "FAQ", url: "https://shop.example/faq", description: "Help" },
     ]);
-    expect(text).toContain("- [FAQ](https://shop.example/en/faq): Help");
+    expect(text).toContain("- [FAQ](https://shop.example/faq): Help");
   });
 
   it("FAQPage has a question and answer pair per item", () => {

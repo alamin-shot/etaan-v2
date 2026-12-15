@@ -4,17 +4,14 @@ import type { MenuAudienceLinksProps } from "@/types/components/layout/navigatio
 
 // One audience's links inside the menu: age groups (Juniors), link columns, sale links, then the
 // collection tiles (D-139).
-export function MenuAudienceLinks({
-  audience,
-  locale,
-}: MenuAudienceLinksProps) {
+export function MenuAudienceLinks({ audience }: MenuAudienceLinksProps) {
   return (
     <div className="flex flex-col gap-6 pb-2">
       {audience.groups.length > 0 ? (
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold caps">
           {audience.groups.map((link) => (
             <li key={link.href}>
-              <NavLink href={`/${locale}${link.href}`}>{link.label}</NavLink>
+              <NavLink href={`${link.href}`}>{link.label}</NavLink>
             </li>
           ))}
         </ul>
@@ -26,9 +23,7 @@ export function MenuAudienceLinks({
             <ul className="flex flex-col gap-3">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <NavLink href={`/${locale}${link.href}`}>
-                    {link.label}
-                  </NavLink>
+                  <NavLink href={`${link.href}`}>{link.label}</NavLink>
                 </li>
               ))}
             </ul>
@@ -38,16 +33,13 @@ export function MenuAudienceLinks({
       <ul className="flex flex-col gap-3">
         {audience.saleLinks.map((link) => (
           <li key={link.href}>
-            <NavLink
-              href={`/${locale}${link.href}`}
-              className="font-bold text-sale"
-            >
+            <NavLink href={`${link.href}`} className="font-bold text-sale">
               {link.label}
             </NavLink>
           </li>
         ))}
       </ul>
-      <MenuCollectionTiles tiles={audience.collectionTiles} locale={locale} />
+      <MenuCollectionTiles tiles={audience.collectionTiles} />
     </div>
   );
 }

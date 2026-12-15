@@ -1,6 +1,5 @@
 import { PAGE_SIZE_DEFAULT } from "@/constants/catalog/pagination";
 import type { Facets, ProductListQuery } from "@/types/api/catalog";
-import type { Locale } from "@/types/i18n/locale";
 import type { ListingFacetKey, ListingParams } from "@/types/params/listing";
 
 const POISHA_PER_TAKA = 100;
@@ -9,7 +8,7 @@ const POISHA_PER_TAKA = 100;
 // shared link still shows products); taka become poisha (D-029).
 export function toProductQuery(
   params: ListingParams,
-  options: { locale: Locale; page: number; category?: string; facets?: Facets },
+  options: { page: number; category?: string; facets?: Facets },
 ): ProductListQuery {
   const known = (key: ListingFacetKey) => {
     const offered = options.facets?.[key].map((value) => value.code);
@@ -18,7 +17,6 @@ export function toProductQuery(
       : params[key];
   };
   return {
-    locale: options.locale,
     ...(options.category ? { category: options.category } : {}),
     sort: params.sort,
     page: options.page,

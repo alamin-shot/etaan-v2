@@ -1,20 +1,25 @@
 // Shared Lighthouse CI settings (D-223). Pages are served over HTTP/2 by scripts/lighthouse/serve-h2.mjs.
 const origin = `https://localhost:${process.env.LH_H2_PORT ?? 8444}`;
 
+// Every page type of the store, no language prefix (D-238).
 const paths = [
-  "/en",
-  "/bn",
-  "/en/c/men",
-  "/bn/c/men",
-  "/en/c/men/topwear",
-  "/bn/c/men/topwear",
-  "/en/c/sale",
-  "/en/p/oxford-shirt",
-  "/bn/p/oxford-shirt",
-  "/en/search?q=shirt",
-  "/en/size-guide",
-  "/en/shipping",
-  "/en/faq",
+  "/",
+  "/c/men",
+  "/c/women",
+  "/c/juniors",
+  "/c/men/topwear",
+  "/c/men/shirts",
+  "/c/sale",
+  "/p/oxford-shirt",
+  "/search?q=shirt",
+  "/size-guide",
+  "/about",
+  "/contact",
+  "/faq",
+  "/shipping",
+  "/returns-policy",
+  "/privacy",
+  "/terms",
 ];
 
 const median = (minScore) => [

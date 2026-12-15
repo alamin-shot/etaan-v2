@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import type { PRODUCT_BADGES } from "@/constants/catalog/product-flags";
 import type { ProductCard } from "@/types/api/catalog";
 import type { NavPath } from "@/types/api/content";
-import type { Locale } from "@/types/i18n/locale";
 
 export type ProductBadge = (typeof PRODUCT_BADGES)[number];
 
@@ -15,7 +14,6 @@ export type ProductCardLabels = {
 
 export type ProductCardProps = {
   product: ProductCard;
-  locale: Locale;
   labels: ProductCardLabels;
   /** `sizes` for the image, matching the grid or rail the card sits in. */
   sizes: string;
@@ -38,11 +36,10 @@ export type ProductCardBadgesProps = Pick<
 export type ProductRailProps = {
   title: string;
   products: readonly ProductCard[];
-  locale: Locale;
   labels: ProductCardLabels;
   /** Words for the rail buttons; `slide` is a template with {n} and {total}. */
   carouselLabels: { previous: string; next: string; slide: string };
-  /** Locale-less path ("/c/men/new"); the rail adds the language. */
+  /** Site path ("/c/men/new"). */
   viewAll?: { href: NavPath; label: string };
   /** Heading level inside the page (rails on the home page are h2). */
   headingLevel?: 2 | 3;
@@ -53,6 +50,5 @@ export type ProductRailProps = {
 export type RailCarouselProps = {
   label: string;
   items: { id: string; content: ReactNode }[];
-  locale: Locale;
   labels: { previous: string; next: string; slide: string };
 };

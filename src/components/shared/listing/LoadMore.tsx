@@ -8,20 +8,14 @@ import type { LoadMoreProps } from "@/types/components/shared/listing-results";
 
 // "Showing 48 of 120" + Load more (D-136): a button, not infinite scroll, so the footer stays
 // reachable and keyboard users stay in control. The count is announced politely.
-export function LoadMore({
-  q,
-  baseQuery,
-  defaultSort,
-  labels,
-  locale,
-}: LoadMoreProps) {
+export function LoadMore({ q, baseQuery, defaultSort, labels }: LoadMoreProps) {
   const api = useLoadMore({ q, baseQuery, defaultSort });
   return (
     <div className="flex flex-col items-center gap-3 py-8">
       <p aria-live="polite" className="text-sm text-fg-muted tabular-nums">
         {fill(labels.showing, {
-          shown: formatNumber(api.shown, locale),
-          total: formatNumber(api.total, locale),
+          shown: formatNumber(api.shown),
+          total: formatNumber(api.total),
         })}
       </p>
       {api.failed ? (

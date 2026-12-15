@@ -6,16 +6,11 @@ import type { PurchasePanelViewProps } from "@/types/components/pages/product";
 
 // Sizes of the chosen colour. Sold-out ones are struck through but can be chosen (D-033): that will
 // offer "Notify me" in M6. The message line keeps its height, so nothing moves when it fills.
-export function SizePicker({
-  data,
-  detail,
-  labels,
-  locale,
-}: PurchasePanelViewProps) {
+export function SizePicker({ data, detail, labels }: PurchasePanelViewProps) {
   const { stock, selection } = detail;
   const low = stock?.status === "low" && stock.qty;
   const message = low
-    ? fill(labels.lowStock, { count: formatNumber(low, locale) })
+    ? fill(labels.lowStock, { count: formatNumber(low) })
     : stock?.status === "out"
       ? labels.sizeSoldOut
       : "";

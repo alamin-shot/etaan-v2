@@ -9,11 +9,10 @@ import type { CategoryHeaderProps } from "@/types/components/pages/category";
 // toolbar wraps below instead of squeezing the breadcrumb. Then the h1.
 export async function CategoryHeader({
   category,
-  locale,
   toolbar,
 }: CategoryHeaderProps) {
-  const t = await getDictionary(locale, "catalog");
-  const crumbs = categoryBreadcrumbs(category, locale, t.home);
+  const t = await getDictionary("catalog");
+  const crumbs = categoryBreadcrumbs(category, t.home);
   return (
     <header className="flex flex-col gap-3">
       <JsonLd data={breadcrumbListJsonLd(crumbs)} />

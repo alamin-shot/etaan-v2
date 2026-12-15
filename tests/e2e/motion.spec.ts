@@ -6,7 +6,7 @@ const tabs = '[data-preview="tabs"]';
 test("tab underline slides and the panel slides in from the change side", async ({
   page,
 }) => {
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const list = page.locator(`${tabs} [role="tablist"]`).first();
   const bar = list.locator(".ui-tab-indicator");
   await expect(list).toHaveAttribute("data-indicator", "");
@@ -29,7 +29,7 @@ test("tab underline slides and the panel slides in from the change side", async 
 test("URL tabs: link changes ?tab=, underline moves, page does not jump", async ({
   page,
 }) => {
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const nav = page.locator(`${tabs} nav`).first();
   await nav.scrollIntoViewIfNeeded();
   const y = await page.evaluate(() => window.scrollY);
@@ -47,7 +47,7 @@ test("URL tabs: link changes ?tab=, underline moves, page does not jump", async 
 test("popover close is animated (data-closing) before it hides", async ({
   page,
 }) => {
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const trigger = page
     .locator('[data-preview="menus"] [aria-haspopup="menu"]')
     .first();
@@ -75,7 +75,7 @@ test("reduced motion: tab bar, popover and drawer are instant", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const bar = page.locator(`${tabs} .ui-tab-indicator`).first();
   expect(
     await bar.evaluate((el) => getComputedStyle(el).transitionDuration),

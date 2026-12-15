@@ -1,10 +1,8 @@
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
 
 // First focusable element on every page: jumps past the header to <main id="main"> (§15.4).
 export async function SkipLink() {
-  const locale = await getLocale();
-  const t = await getDictionary(locale, "common");
+  const t = await getDictionary("common");
   return (
     <a
       href="#main"

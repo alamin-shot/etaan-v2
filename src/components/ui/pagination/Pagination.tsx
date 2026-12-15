@@ -12,7 +12,6 @@ export function Pagination<T extends string>({
   totalPages,
   hrefFor,
   labels,
-  locale,
   variant = "numbers",
   className,
 }: PaginationProps<T>) {
@@ -38,7 +37,6 @@ export function Pagination<T extends string>({
             page={page}
             hrefFor={hrefFor}
             labels={labels}
-            locale={locale}
             className="sm:hidden"
           />
           <PageNumbers
@@ -46,7 +44,6 @@ export function Pagination<T extends string>({
             page={page}
             hrefFor={hrefFor}
             labels={labels}
-            locale={locale}
             className="hidden gap-1 sm:flex"
           />
         </>

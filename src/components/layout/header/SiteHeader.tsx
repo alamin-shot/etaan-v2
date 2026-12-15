@@ -6,13 +6,11 @@ import { MenuButton } from "./MenuButton";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { SiteMenu } from "@/components/layout/menu";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
 
 // Announcement bar (scrolls away) + sticky header row (≈52 px phone / 80 px desktop, D-144) + ☰ menu.
 // All server-rendered from the cached navigation, so the links are in the HTML for crawlers.
 export async function SiteHeader() {
-  const locale = await getLocale();
-  const t = await getDictionary(locale, "header");
+  const t = await getDictionary("header");
   return (
     <>
       <AnnouncementBar />

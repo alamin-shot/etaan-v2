@@ -6,8 +6,8 @@ import { Carousel } from "@/components/ui/carousel";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // Placeholder boxes stand in for photos (no real images in the preview).
-export function CarouselDemo({ more, locale }: PreviewMoreProps) {
-  const labels = previewLabels(more, locale);
+export function CarouselDemo({ more }: PreviewMoreProps) {
+  const labels = previewLabels(more);
   const items = Array.from({ length: 6 }, (_, i) => ({
     id: `s${i}`,
     content: (

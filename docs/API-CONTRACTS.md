@@ -1,10 +1,10 @@
 # API CONTRACTS
 
-Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** for all, except **`GET /content/navigation` — done (M2, D-208)**: `src/mocks/handlers/content/get-navigation.ts`, requires `?locale=en|bn` (else 422 `VALIDATION_FAILED`); `collectionTiles` empty until mock images exist (D-079).
+Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** for all, except **`GET /content/navigation` — done (M2, D-208)**: `src/mocks/handlers/content/get-navigation.ts` (no `locale` since D-238); `collectionTiles` empty until mock images exist (D-079).
 
 Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/types/api/<domain>.ts`.
 Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
-Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` is sent — **proposed: `locale` query param on catalog/content reads** (D-066 passes locale to cached reads).
+**English only (D-238) — changed, pending backend agreement:** every text field is a plain English string. No `?locale=` query param on any read, no `locale` in request bodies, no `Accept-Language` header. (Supersedes the `{ en, bn }` / `?locale=` proposal of D-066.)
 
 ## Conventions
 
@@ -23,16 +23,16 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 
 | Method | Path | Request | Response `data` | Errors |
 |---|---|---|---|---|
-| GET | `/catalog/categories` | `locale` | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
-| GET | `/catalog/categories/{path...}` | `locale` | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
-| GET | `/catalog/products` | `locale, category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock, flashSale? (sale id, D-219)` | `ProductCard[]` + pagination | VALIDATION_FAILED · also called from the browser through `/api` by Load more (`services/catalog/list-products.ts`, M4, done) |
+| GET | `/catalog/categories` | — **(changed, pending backend agreement, D-238)** | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
+| GET | `/catalog/categories/{path...}` | — **(changed, pending backend agreement, D-238)** | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
+| GET | `/catalog/products` | `category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock, flashSale? (sale id, D-219)` **(changed, pending backend agreement, D-238)** | `ProductCard[]` + pagination | VALIDATION_FAILED · also called from the browser through `/api` by Load more (`services/catalog/list-products.ts`, M4, done) |
 | GET | `/catalog/product-index` | — (server only, not on `/api`) | `[{ slug, updatedAt }]` every published product (D-219; mock done) | — |
-| GET | `/catalog/products/{slug}` | `locale` | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
+| GET | `/catalog/products/{slug}` | — **(changed, pending backend agreement, D-238)** | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
-| GET | `/catalog/products/{slug}/related` | `locale` | `ProductCard[]` (max 12) | NOT_FOUND |
-| GET | `/catalog/size-guides/{id}` | `locale` | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
-| GET | `/search` | `locale, q, sort, page, pageSize, filters…` | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
-| GET | `/search/suggest` | `locale, q` (min 2 chars) | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
+| GET | `/catalog/products/{slug}/related` | — **(changed, pending backend agreement, D-238)** | `ProductCard[]` (max 12) | NOT_FOUND |
+| GET | `/catalog/size-guides/{id}` | — **(changed, pending backend agreement, D-238)** | `{ id, title, diagram: top\|bottom, measurements[{ point, label, howTo }], sizes[{ code, label, cm[] }] }` — `cm` in the order of `measurements`; inches are calculated by us (D-033, D-221) | NOT_FOUND |
+| GET | `/search` | `q, sort, page, pageSize, filters…` **(changed, pending backend agreement, D-238)** | `ProductCard[]` + pagination + facets | VALIDATION_FAILED |
+| GET | `/search/suggest` | `q` (min 2 chars) **(changed, pending backend agreement, D-238)** | `{ products[≤6] (id, slug, name, image, price, compareAtPrice?), categories[≤5] (name, href, parentName?) }` (D-221) | RATE_LIMITED |
 
 `ProductCard = { id, slug, name, image, price, compareAtPrice?, badges[], colours[{ code, swatch }], availability }`.
 
@@ -40,11 +40,11 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
 
 | Method | Path | Request | Response `data` |
 |---|---|---|---|
-| GET | `/content/home` | `locale` | `{ hero[], featuredCategories[], sections[] }` |
-| GET | `/content/pages/{slug}` | `locale` | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
-| GET | `/promotions/flash-sales/active` | `locale` | `[{ id, title, startsAt, endsAt, productIds[], href }]` (`href` = sale collection, D-219) |
+| GET | `/content/home` | — **(changed, pending backend agreement, D-238)** | `{ hero[], featuredCategories[], sections[] }` |
+| GET | `/content/pages/{slug}` | — **(changed, pending backend agreement, D-238)** | `{ title, body (structured blocks, no raw HTML), faq?[] , updatedAt }` |
+| GET | `/promotions/flash-sales/active` | — **(changed, pending backend agreement, D-238)** | `[{ id, title, startsAt, endsAt, productIds[], href }]` (`href` = sale collection, D-219) |
 | GET | `/time` | — | `{ now: ISO string }` server time for countdowns (D-034) |
-| GET | `/delivery/zones` | `locale` | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
+| GET | `/delivery/zones` | — **(changed, pending backend agreement, D-238)** | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
 
 Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` → 204 exists, 404 missing, 503 unknown; used by `proxy.ts` (D-219).
 
@@ -132,7 +132,7 @@ Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
 
 | Method | Path | Auth | Request | Response `data` | Errors |
 |---|---|---|---|---|---|
-| GET | `/gift-cards/products` | P | `locale` | `[{ denomination }]` ৳500 / 1,000 / 2,000 / 5,000 | — |
+| GET | `/gift-cards/products` | P | — **(changed, pending backend agreement, D-238)** | `[{ denomination }]` ৳500 / 1,000 / 2,000 / 5,000 | — |
 | POST | `/gift-cards/orders` **RL** | G | header `Idempotency-Key`; `{ denomination, buyer: { name, email }, recipient?: { name, email, message (≤ 200 chars) }, paymentMethod: sslcommerz\|bkash\|nagad }` — no coupon, no points, no gift card, no COD, no shipping | `{ orderId, next: { type: redirect, url } }` | VALIDATION_FAILED, `PAYMENT_METHOD_NOT_ALLOWED` |
 | GET | `/gift-cards/orders/{id}` | G (order token cookie) | — | `{ status, deliveredAt?, recipientEmailMasked }` | NOT_FOUND |
 
@@ -144,12 +144,12 @@ Delivery: email only (SMS later). Payment flow: Part 4.
 - **`GET /catalog/products` and `/search`:**
   - new query params: `fit[]`, `productType[]`, `season[]`;
   - `sort` adds `best_selling` and `name_asc`.
-- **`ProductCard`** adds `fitLabel?` (for example `{ en, bn }`).
+- **`ProductCard`** adds `fitLabel?` (a plain string, for example `"Slim fit"`; D-238).
 - **`ProductDetail`** adds:
   - `modelInfo? { sizeWorn, heightCm }`
   - `season?`
   - `fit?`
-- **`GET /content/navigation`** (P, cached; mock done M2; hrefs are locale-less paths like `/c/men/shirts`, the UI adds `/en`/`/bn`) returns `{ audiences[{ id: men|women|juniors, label, href (/c/<id>), groups[] (Juniors age groups), columns[{ title, links[] }], saleLinks[], collectionTiles[{ title, image, href }] }], announcement: { messages[], href? } }` (D-139).
+- **`GET /content/navigation`** (P, cached; mock done M2; hrefs are site paths like `/c/men/shirts`, used as they are, D-238) returns `{ audiences[{ id: men|women|juniors, label, href (/c/<id>), groups[] (Juniors age groups), columns[{ title, links[] }], saleLinks[], collectionTiles[{ title, image, href }] }], announcement: { messages[], href? } }` (D-139).
 - **`GET /content/home`:** `sections[]` is a union, keyed by `type`:
   - `heroBanner { desktopImage, mobileImage, alt, href }`
   - `tileGrid { title, tiles[] }`
@@ -159,7 +159,7 @@ Delivery: email only (SMS later). Payment flow: Part 4.
 - **Audience landing (D-135):** `GET /catalog/categories/{men|women|juniors}` adds an optional `content.sections[]`, using the same union as home.
 - **`GET /cart/recommendations`** (G, not cached, ≤ 12 `ProductCard`): called only after the drawer opens (D-138).
 - **`POST /newsletter/subscribe`** **RL**, BotID Basic:
-  - request `{ email, locale }`, response 204;
+  - request `{ email }`, response 204 **(changed, pending backend agreement, D-238)**;
   - the backend sends double opt-in;
   - the response is the same whether or not the email exists (no enumeration).
 - **`POST /auth/register`:**
@@ -219,7 +219,7 @@ httpOnly cookies. All bodies are JSON; success bodies are wrapped as `{ "data": 
   of revoking the sign-in. After 10 seconds, reuse revokes the sign-in as above.
 - **Errors** use `{ "error": { status, code, message, fieldErrors?, requestId } }`. Codes we rely on: `UNAUTHENTICATED`,
   `TOKEN_EXPIRED`, `VALIDATION_FAILED`, `RATE_LIMITED`, `UNAVAILABLE`.
-- We send `x-request-id` and `Accept-Language` on every call.
+- We send `x-request-id` on every call (no `Accept-Language`: English only, D-238).
 
 ### Details
 Server to server only; the browser never sees these bodies (§11.9). Schemas `src/validations/api/auth/token-schemas.ts`,
@@ -242,7 +242,7 @@ Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 
 
 | Method | Path (`/api/admin/seo/...`) | Request | Response `data` |
 |---|---|---|---|
-| GET | `pages/{type}/{id}` (type `product\|category\|collection\|page\|home`) | — | `{ en: SeoFields, bn: SeoFields, canonical, index: boolean, ogImage?, version }`; `SeoFields = { title, description, ogTitle? }` |
+| GET | `pages/{type}/{id}` (type `product\|category\|collection\|page\|home`) | — | `{ seo: SeoFields, canonical, index: boolean, ogImage?, version }` (English only, D-238); `SeoFields = { title, description, ogTitle? }` |
 | PUT | `pages/{type}/{id}` | same + `version` | same; tags of that record invalidated |
 | GET | `health` · `health/summary` | `type?, status?, page` | `[{ url, type, id, score 0–100, issues[{ code, severity, howToFix }] }]` · `{ score, counts per code }` |
 | GET · POST | `redirects` | `q?, page` · `{ from, to, permanent: true }` | list · created (422 `REDIRECT_LOOP`, `REDIRECT_CHAIN` collapsed, 409 duplicate `from`) |
@@ -251,7 +251,7 @@ Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 
 | GET | `sitemap/status` | — | `{ generatedAt, files[{ id, urlCount, errors[] }] }` |
 | GET · PUT | `robots/ai-crawlers` | `{ [crawler]: "allow"\|"block" }` | same (tag `robots`) |
 | GET | `structured-data` | `type` | `[{ url, types[], valid, errors[] }]` |
-| GET · PUT | `llms` | `{ en: text, bn: text }` | same (tag `llms`) |
+| GET · PUT | `llms` | `{ text }` (English only, D-238) | same (tag `llms`) |
 | GET | `geo/readiness` | `url` | `{ checks[{ code, passed, howToFix }] }` |
 | POST · GET | `pagespeed/run` · `pagespeed/history` | `{ url, strategy: mobile\|desktop }` · `url` | `{ scores, vitals{ lcp, inp, cls }, failingAudits[{ id, title, plainExplanation }], ranAt }` · list |
 | GET | `search-console` | `from, to, dimension: query\|page\|country\|device` | `[{ key, clicks, impressions, ctr, position }]` |

@@ -8,13 +8,11 @@ import type { NewsletterFormLiveProps } from "@/types/forms/newsletter";
 // The real sign-up form (react-hook-form). Loaded by NewsletterForm when it is nearly on screen.
 export function NewsletterFormLive({
   handoff,
-  locale,
   emailLabel,
   ...fields
 }: NewsletterFormLiveProps) {
   const { form, onSubmit, status, submitting } = useNewsletterForm(
     fields.messages,
-    locale,
     handoff,
   );
   return (

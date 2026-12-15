@@ -5,18 +5,13 @@ import type { SubCategoryTabsProps } from "@/types/components/pages/category";
 
 // Text tabs that are real links (reference §17.5): "All" + this category's children; a leaf shows
 // its siblings instead (its parent's children), so shoppers can move sideways.
-export async function SubCategoryTabs({
-  category,
-  locale,
-}: SubCategoryTabsProps) {
-  const t = await getDictionary(locale, "catalog");
+export async function SubCategoryTabs({ category }: SubCategoryTabsProps) {
+  const t = await getDictionary("catalog");
   const self = category.category;
   let parent = category;
   if (category.children.length === 0) {
     const parentPath = self.path.slice(0, -1).join("/");
-    const result = parentPath
-      ? await getCategoryCached(parentPath, locale)
-      : null;
+    const result = parentPath ? await getCategoryCached(parentPath) : null;
     if (!result?.ok) return null;
     parent = result.data;
   }
@@ -25,7 +20,7 @@ export async function SubCategoryTabs({
     (item) => ({
       id: item.id,
       label: item.name,
-      href: `/${locale}${item.href}` as const,
+      href: `${item.href}` as const,
     }),
   );
   return (

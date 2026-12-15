@@ -65,7 +65,7 @@ export default defineConfig({
   webServer: [
     {
       command: `npm run build && npx next start --port ${PROD_PORT}`,
-      url: `${prodURL}/en`,
+      url: `${prodURL}/`,
       reuseExistingServer: false,
       env,
       timeout: 600_000,
@@ -83,7 +83,7 @@ export default defineConfig({
     },
     {
       command: `npx next dev --port ${DEV_PORT}`,
-      url: `${devURL}/en/dev/ui`,
+      url: `${devURL}/dev/ui`,
       reuseExistingServer: true,
       env,
       timeout: 180_000,

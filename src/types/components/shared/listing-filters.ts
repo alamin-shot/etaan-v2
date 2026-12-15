@@ -7,7 +7,6 @@ import type {
   ListingToolbarViewProps,
 } from "@/types/components/shared/listing";
 import type { FiltersApi } from "@/types/hooks/listing";
-import type { Locale } from "@/types/i18n/locale";
 import type { ListingParams } from "@/types/params/listing";
 
 // Props of the density toggle and the filter drawer parts (split from listing.ts, 100-line rule).
@@ -36,7 +35,6 @@ export type PriceFacetProps = {
   params: ListingParams;
   update: (changes: Partial<ListingParams>) => void;
   labels: Pick<ListingLabels, "priceMin" | "priceMax" | "facets">;
-  locale: Locale;
 };
 
 export type FilterFacetsProps = FilterDrawerProps & {

@@ -1,4 +1,5 @@
 # Milestone 1: design tokens — APPROVED (D-189)
+> **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 Approved so far: square corners (D-183), blue focus ring `#2563EB` (D-184), storefront light + dark with a toggle (D-182).
 Contrast ratios computed with the WCAG 2.x formula (scratch script); M1 adds an automated test for every pair below.
@@ -29,7 +30,7 @@ Targets: text ≥ 4.5 : 1, UI parts and focus ring ≥ 3 : 1.
 - No dimming: photos stay full brightness in both themes (D-188).
 
 ## 3. No-flash method (verified: next 16.4.6 `dist/docs/01-app/02-guides/preventing-flash-before-hydration.md` §Themes)
-1. `[locale]/layout.tsx` renders `<html lang data-theme="light" suppressHydrationWarning>`, so pages stay static.
+1. `(shop)/layout.tsx` renders `<html lang="en" data-theme="light" suppressHydrationWarning>`, so pages stay static.
 2. The `<head>` holds one tiny inline script, a fixed string from `src/constants/theme/theme-script.ts`, rendered by the
    server component `shared/theme-script/ThemeScript.tsx`:
    `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`
@@ -44,8 +45,7 @@ Targets: text ≥ 4.5 : 1, UI parts and focus ring ≥ 3 : 1.
 ## 4. Toggle placement
 - Header (desktop): an icon button (sun/moon) next to the account icon, 44 px target.
 - Mobile: a row in the menu drawer, "Dark theme" with a Switch.
-- Labels (`aria-label`, change with state): EN "Switch to dark theme" / "Switch to light theme";
-  BN "ডার্ক থিম চালু করুন" / "লাইট থিম চালু করুন".
+- Labels (`aria-label`, change with state): "Switch to dark theme" / "Switch to light theme".
 
 ## 5. Answers
 - M1-D1 yes (D-185) · M1-D2 approved (D-186) · M1-D3 approved (D-187) · M1-D4 no dimming (D-188).

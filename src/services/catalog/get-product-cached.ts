@@ -10,12 +10,10 @@ import { notFoundResult } from "@/lib/data-source/not-found-result";
 import { productDetailSchema } from "@/validations/api/catalog/product-detail-schema";
 import type { ProductDetail } from "@/types/api/catalog";
 import type { Result } from "@/types/api/result";
-import type { Locale } from "@/types/i18n/locale";
 
 // GET /catalog/products/{slug}: text, images, options. Price and stock: getProductAvailabilityCached.
 export async function getProductCached(
   slug: string,
-  locale: Locale,
 ): Promise<Result<ProductDetail>> {
   "use cache";
   if (!isSlug(slug)) {
@@ -24,7 +22,7 @@ export async function getProductCached(
   }
   cacheTag(cacheTags.productSlug(slug));
   const result = await callDataSource(
-    { method: "GET", path: `/catalog/products/${slug}`, query: { locale } },
+    { method: "GET", path: `/catalog/products/${slug}` },
     productDetailSchema,
   );
   if (result.ok) cacheTag(cacheTags.product(result.data.id));

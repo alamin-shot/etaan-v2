@@ -7,7 +7,6 @@ import type { SuggestedProductsProps } from "@/types/components/features/search"
 // Reference §17.6: a list with the photo on the left on phones, a 3 × 2 grid from md.
 export function SuggestedProducts({
   title,
-  locale,
   items,
   price,
 }: SuggestedProductsProps) {
@@ -21,7 +20,7 @@ export function SuggestedProducts({
         {items.map((item) => (
           <li key={item.id}>
             <Link
-              href={`/${locale}/p/${item.slug}`}
+              href={`/p/${item.slug}`}
               className="group flex gap-4 text-sm md:flex-col md:gap-2"
             >
               <Image
@@ -37,7 +36,6 @@ export function SuggestedProducts({
                 <PriceTag
                   amount={item.price.amount}
                   compareAt={item.compareAtPrice?.amount}
-                  locale={locale}
                   srLabels={price}
                 />
               </span>

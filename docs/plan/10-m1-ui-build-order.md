@@ -1,4 +1,5 @@
 # Milestone 1: `ui/` build order — APPROVED (D-194)
+> **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 Source: Part 2d catalogue (`02d-ui-catalogue.md`) + tokens (D-189). Every component: own folder + `index.ts`, prop types
 in `src/types/components/ui/<name>.ts`, classes merged with `cn()` (`src/lib/cn.ts`, clsx + tailwind-merge, installed),
@@ -20,7 +21,7 @@ Shared conventions: `size: "sm" | "md" | "lg"` (heights 36 / 44 / 48 px), `varia
 | 4 | Skeleton | `text`, `rect`, `circle` | `width?, height?, lines?` |
 | 5 | Badge | `neutral`, `sale`, `new`, `low-stock`, `out-of-stock`, `success`, `warning` | `children, size` |
 | 6 | Card | `plain`, `outlined`, `elevated` | `as?, padding: none\|sm\|md\|lg, children` |
-| 7 | PriceTag | `default`, `sale`, `large` | `amount, compareAt?, currency: "BDT", locale` (needs `lib/money/format-money.ts`, poisha → ৳, D-029) |
+| 7 | PriceTag | `default`, `sale`, `large` | `amount, compareAt?, currency: "BDT"` (needs `lib/money/format-money.ts`, poisha → ৳, D-029) |
 
 ## Batch 2: actions (S)
 | # | Component | Variants | Props |
@@ -62,14 +63,14 @@ Shared conventions: `size: "sm" | "md" | "lg"` (heights 36 / 44 / 48 px), `varia
 |---|---|---|---|
 | 27 | Slider | `single`, `range` | `min, max, step, value, onChange, formatValue, label` |
 | 28 | Carousel | `gallery`, `rail` | `items, index, onIndexChange, loop, label` (CSS scroll-snap, swipe + keys) |
-| 29 | Calendar | `single` | `value, onChange, min?, max?, locale` (`Intl`, no date package) |
+| 29 | Calendar | `single` | `value, onChange, min?, max?` (`Intl` en-BD, no date package) |
 | 30 | DatePicker | `default` | Input + Calendar in Popover; `value, onChange, min?, max?, label` |
 
 ## Same milestone (shared, per Part 5 M1)
 ThemeToggle (`shared/theme-toggle`, C: icon + switch row, D-187) with `useTheme`; skeletons
 (`ProductCardSkeleton`, `ProductGridSkeleton`, `ProductDetailSkeleton`, `CartSkeleton`, `ListSkeleton`); ErrorView
 (`page`, `section`) wired into `error.tsx` / `global-error.tsx` / `not-found.tsx`; `src/components/README.md`;
-`docs/AUDITS.md` (empty); a `/[locale]/dev/ui` preview page? (question M1-U4).
+`docs/AUDITS.md` (empty); a `/dev/ui` preview page? (question M1-U4).
 
 ## Open questions
 - M1-U1: Modal/Drawer use the native `<dialog>` element (`showModal()`: built-in focus containment, Esc, top layer,
@@ -90,5 +91,5 @@ ThemeToggle (`shared/theme-toggle`, C: icon + switch row, D-187) with `useTheme`
 - 2026-12-05: icons calendar C / eye C (D-203); rounding always down (D-204). Batches 5–6 built; ThemeToggle + `ui` store,
   skeleton set, ErrorView wired into the route files, `docs/AUDITS.md` created. **M1 complete**, waiting for review.
 - Differences from the table above: Accordion uses `defaultOpen` per item + `name` (native `<details>`), not `openIds`/`onToggle`;
-  Pagination also takes `locale` (digits); Rating is two components (`RatingDisplay`, `RatingInput`); Carousel manages its own
+  Rating is two components (`RatingDisplay`, `RatingInput`); Carousel manages its own
   index (`onIndexChange` reports it); DatePicker is a button trigger + Calendar in a Popover (no typed text input).

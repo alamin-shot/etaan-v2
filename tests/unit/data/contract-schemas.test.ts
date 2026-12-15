@@ -7,7 +7,6 @@ import { suggestQuerySchema } from "@/validations/api/search/search-schemas";
 describe("contract schemas", () => {
   it("applies listing defaults and accepts repeated keys", () => {
     const parsed = productListQuerySchema.parse({
-      locale: "en",
       category: "men/shirts",
       size: ["M", "L"],
       colour: "navy",
@@ -26,24 +25,18 @@ describe("contract schemas", () => {
   });
 
   it("rejects a page size over 48 and a bad category path", () => {
-    expect(
-      productListQuerySchema.safeParse({ locale: "en", pageSize: "49" })
-        .success,
-    ).toBe(false);
-    expect(
-      productListQuerySchema.safeParse({ locale: "en", category: "../x" })
-        .success,
-    ).toBe(false);
-  });
-
-  it("needs a locale and at least 2 characters for suggestions", () => {
-    expect(suggestQuerySchema.safeParse({ locale: "bn", q: "a" }).success).toBe(
+    expect(productListQuerySchema.safeParse({ pageSize: "49" }).success).toBe(
       false,
     );
-    expect(suggestQuerySchema.safeParse({ q: "shirt" }).success).toBe(false);
-    expect(
-      suggestQuerySchema.safeParse({ locale: "bn", q: "sh" }).success,
-    ).toBe(true);
+    expect(productListQuerySchema.safeParse({ category: "../x" }).success).toBe(
+      false,
+    );
+  });
+
+  it("needs at least 2 characters for suggestions", () => {
+    expect(suggestQuerySchema.safeParse({ q: "a" }).success).toBe(false);
+    expect(suggestQuerySchema.safeParse({}).success).toBe(false);
+    expect(suggestQuerySchema.safeParse({ q: "sh" }).success).toBe(true);
   });
 
   it("keeps money as integer poisha in BDT", () => {

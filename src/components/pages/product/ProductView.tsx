@@ -15,19 +15,19 @@ import type { ProductViewProps } from "@/types/components/pages/product";
 
 // /p/<slug>: photos left, buy box right (sticky), related products below (reference §7). Unknown
 // slugs are stopped by the proxy (D-219); other failures go to the error boundary.
-export async function ProductView({ slug, locale }: ProductViewProps) {
+export async function ProductView({ slug }: ProductViewProps) {
   const [result, t, catalog, common] = await Promise.all([
-    getProductCached(slug, locale),
-    getDictionary(locale, "product"),
-    getDictionary(locale, "catalog"),
-    getDictionary(locale, "common"),
+    getProductCached(slug),
+    getDictionary("product"),
+    getDictionary("catalog"),
+    getDictionary("common"),
   ]);
   if (!result.ok) {
     if (result.error.status === 404) notFound();
     throw new Error(`Product ${result.error.code}`);
   }
   const product = result.data;
-  const crumbs = productBreadcrumbs(product, locale, catalog.home);
+  const crumbs = productBreadcrumbs(product, catalog.home);
   const { previous, next, slide } = catalog;
   const { fullScreen, zoomIn, zoomOut } = t;
   const viewer = { close: common.close, fullScreen, zoomIn, zoomOut };
@@ -40,7 +40,6 @@ export async function ProductView({ slug, locale }: ProductViewProps) {
           <ProductGallery
             colours={product.colours}
             label={t.gallery}
-            locale={locale}
             labels={{ previous, next, slide, ...viewer }}
           />
           <div className="flex min-w-0 flex-col gap-6 md:sticky md:top-20 md:self-start">
@@ -52,13 +51,13 @@ export async function ProductView({ slug, locale }: ProductViewProps) {
                 </p>
               ) : null}
             </header>
-            <PurchaseSection product={product} locale={locale} />
-            <ProductDescription product={product} locale={locale} />
-            <InfoRows product={product} locale={locale} />
+            <PurchaseSection product={product} />
+            <ProductDescription product={product} />
+            <InfoRows product={product} />
           </div>
         </div>
       </article>
-      <RelatedProducts product={product} locale={locale} />
+      <RelatedProducts product={product} />
     </div>
   );
 }

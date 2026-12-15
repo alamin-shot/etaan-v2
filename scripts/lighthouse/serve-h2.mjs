@@ -67,7 +67,7 @@ next.on("exit", () => stop());
 
 for (let i = 0; i < 120; i += 1) {
   try {
-    if ((await fetch(`http://localhost:${port}/en`)).ok) break;
+    if ((await fetch(`http://localhost:${port}/`)).ok) break;
   } catch {
     // not up yet
   }

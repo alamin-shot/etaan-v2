@@ -9,7 +9,7 @@ describe("fill", () => {
     expect(fill("{x} left", {})).toBe("{x} left");
   });
 
-  it("works with Bangla digits from formatNumber", () => {
-    expect(fill("পৃষ্ঠা {n}", { n: formatNumber(12, "bn") })).toBe("পৃষ্ঠা ১২");
+  it("works with numbers from formatNumber", () => {
+    expect(fill("Page {n}", { n: formatNumber(1_200) })).toBe("Page 1,200");
   });
 });

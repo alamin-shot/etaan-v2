@@ -8,19 +8,16 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { SearchViewProps } from "@/types/components/pages/search";
 
 // /search (D-174): a static shell with the field; the results stream in from the URL (D-067).
-export async function SearchView({ locale, searchParams }: SearchViewProps) {
-  const t = await getDictionary(locale, "search");
+export async function SearchView({ searchParams }: SearchViewProps) {
+  const t = await getDictionary("search");
   const { title, field, submit, tooShort } = t;
   return (
-    <SimplePage title={title} locale={locale}>
+    <SimplePage title={title}>
       <Suspense fallback={<div className="h-11" aria-hidden="true" />}>
-        <SearchPageForm
-          locale={locale}
-          labels={{ title, field, submit, tooShort }}
-        />
+        <SearchPageForm labels={{ title, field, submit, tooShort }} />
       </Suspense>
       <Suspense fallback={<ProductGridSkeleton count={8} />}>
-        <SearchResults locale={locale} searchParams={searchParams} />
+        <SearchResults searchParams={searchParams} />
       </Suspense>
     </SimplePage>
   );

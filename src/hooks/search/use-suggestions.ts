@@ -12,11 +12,10 @@ import {
   selectSuggestions,
 } from "@/store/search/search-selectors";
 import type { SuggestApi } from "@/types/hooks/search";
-import type { Locale } from "@/types/i18n/locale";
 
 // Suggestions while typing: one request after a pause; a newer text cancels the older request, so
 // a slow answer can never replace a newer one.
-export function useSuggestions(locale: Locale): SuggestApi {
+export function useSuggestions(): SuggestApi {
   const view = useSearchStore(useShallow(selectSuggestions));
   const actions = useSearchStore(useShallow(selectSuggestActions));
   const request = useRef<AbortController>(undefined);
@@ -27,7 +26,7 @@ export function useSuggestions(locale: Locale): SuggestApi {
     const controller = new AbortController();
     request.current = controller;
     actions.startSuggest();
-    const result = await suggest({ locale, q: text }, controller.signal);
+    const result = await suggest({ q: text }, controller.signal);
     if (controller.signal.aborted) return;
     if (result.ok) actions.showSuggestions(text, result.data);
     else actions.failSuggest();

@@ -14,15 +14,15 @@ import {
 
 const envelope = z.object({ data: z.unknown() });
 
-async function data(path: `/${string}`, locale = "en") {
-  const res = await testRouter({ method: "GET", path, query: { locale } });
+async function data(path: `/${string}`) {
+  const res = await testRouter({ method: "GET", path });
   expect(res.status).toBe(200);
   return envelope.parse(res.body).data;
 }
 
 describe("content mocks match the contract", () => {
   it("navigation with collection tiles, home and landing", async () => {
-    const nav = navigationSchema.parse(await data("/content/navigation", "bn"));
+    const nav = navigationSchema.parse(await data("/content/navigation"));
     expect(nav.audiences.every((a) => a.collectionTiles.length === 3)).toBe(
       true,
     );
@@ -39,7 +39,7 @@ describe("content mocks match the contract", () => {
   });
 
   it("content pages with stable anchors, and 404 for unknown pages", async () => {
-    const faq = contentPageSchema.parse(await data("/content/pages/faq", "bn"));
+    const faq = contentPageSchema.parse(await data("/content/pages/faq"));
     expect(faq.faq?.map((item) => item.anchorId)).toEqual([
       "faq-1",
       "faq-2",
@@ -49,7 +49,6 @@ describe("content mocks match the contract", () => {
     const missing = await testRouter({
       method: "GET",
       path: "/content/pages/nope",
-      query: { locale: "en" },
     });
     expect(missing.status).toBe(404);
   });
@@ -61,9 +60,7 @@ describe("content mocks match the contract", () => {
     expect(sale?.productIds.length).toBeGreaterThan(10);
     const time = serverTimeSchema.parse(await data("/time"));
     expect(Date.parse(time.now)).toBe(Date.parse(MOCK_TEST_NOW));
-    const delivery = deliveryZonesSchema.parse(
-      await data("/delivery/zones", "bn"),
-    );
+    const delivery = deliveryZonesSchema.parse(await data("/delivery/zones"));
     expect(delivery.freeShippingThreshold.amount).toBe(300000);
     expect(delivery.zones.map((z) => z.fee.amount)).toEqual([8000, 15000]);
   });

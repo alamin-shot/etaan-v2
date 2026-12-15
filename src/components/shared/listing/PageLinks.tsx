@@ -12,7 +12,6 @@ export function PageLinks({
   label,
   pageLabel,
   query,
-  locale,
 }: PageLinksProps) {
   if (totalPages <= 1) return null;
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -29,10 +28,10 @@ export function PageLinks({
           <li key={page}>
             <Link
               href={href(page)}
-              aria-label={fill(pageLabel, { page: formatNumber(page, locale) })}
+              aria-label={fill(pageLabel, { page: formatNumber(page) })}
               className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:underline"
             >
-              {formatNumber(page, locale)}
+              {formatNumber(page)}
             </Link>
           </li>
         ))}

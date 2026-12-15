@@ -21,7 +21,7 @@ const SearchDialog = dynamic(
 // loads on the first click.
 export function SearchLauncher({ entry, ...dialog }: SearchLauncherProps) {
   const { open, opened, onLinkClick } = useSearchLauncher();
-  const href = searchUrl(dialog.locale);
+  const href = searchUrl();
   return (
     <>
       <Link

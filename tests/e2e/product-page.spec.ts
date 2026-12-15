@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { animationsSettled } from "../helpers/animations";
 
 // Product page (M4): URL choice, gallery per colour, info panels, JSON-LD, real 404.
-const PRODUCT = "/en/p/oxford-shirt";
+const PRODUCT = "/p/oxford-shirt";
 const gallery = "section[aria-label='Product images'] img";
 
 test("static HTML has the name, price, photo and Product JSON-LD", async ({
@@ -72,7 +72,7 @@ test("size guide opens from both places, Esc closes and returns focus", async ({
 test("unknown products are a real 404 in both languages", async ({
   request,
 }) => {
-  for (const path of ["/en/p/no-such", "/bn/p/no-such", "/en/p/Bad%20Slug"]) {
+  for (const path of ["/p/no-such", "/p/Bad%20Slug"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(404);
     expect(await response.text()).toMatch(/name="robots" content="noindex/);

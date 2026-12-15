@@ -2,7 +2,6 @@ import "server-only";
 
 import type { MetadataRoute } from "next";
 import { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
-import { DEFAULT_LOCALE } from "@/constants/locales";
 import { PRODUCTS_PER_SITEMAP, SITEMAP_IDS } from "@/constants/seo/sitemap";
 import { categoryPaths } from "@/lib/catalog/category-paths";
 import { sitemapEntries } from "@/lib/seo/sitemap/sitemap-entries";
@@ -13,7 +12,7 @@ import { getContentPageCached } from "@/services/content/get-content-page-cached
 async function pageEntries() {
   const content = await Promise.all(
     CONTENT_PAGE_SLUGS.map(async (slug) => {
-      const page = await getContentPageCached(slug, DEFAULT_LOCALE);
+      const page = await getContentPageCached(slug);
       return page.ok ? sitemapEntries(`/${slug}`, page.data.updatedAt) : [];
     }),
   );
@@ -25,7 +24,7 @@ async function pageEntries() {
 }
 
 async function categoryEntries() {
-  const tree = await getCategoryTreeCached(DEFAULT_LOCALE);
+  const tree = await getCategoryTreeCached();
   if (!tree.ok) return [];
   return categoryPaths(tree.data).flatMap((path) =>
     sitemapEntries(`/c/${path}`),

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // D-182: the choice survives a reload and is applied before first paint (no light flash).
 test("theme toggle persists and applies before paint", async ({ page }) => {
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "light");
   await page
@@ -33,8 +33,8 @@ test("theme toggle persists and applies before paint", async ({ page }) => {
 test("theme follows a change made in another tab", async ({ context }) => {
   const a = await context.newPage();
   const b = await context.newPage();
-  await a.goto("/en/dev/ui", { waitUntil: "networkidle" });
-  await b.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await a.goto("/dev/ui", { waitUntil: "networkidle" });
+  await b.goto("/dev/ui", { waitUntil: "networkidle" });
   await a.getByRole("button", { name: "Switch to dark theme" }).first().click();
   await expect(b.locator("html")).toHaveAttribute("data-theme", "dark");
 });

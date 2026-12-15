@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // ThemeToggle changes the whole page theme (the panels keep their fixed theme).
-export function ThemeTogglePreview({ more, locale }: PreviewMoreProps) {
+export function ThemeTogglePreview({ more }: PreviewMoreProps) {
   const labels = {
     toDark: more.toDark,
     toLight: more.toLight,
@@ -19,7 +19,7 @@ export function ThemeTogglePreview({ more, locale }: PreviewMoreProps) {
         <ThemeToggle variant="row" labels={labels} className="w-64" />
       </PreviewRow>
       <PreviewRow label='ErrorView variant="section"'>
-        <ErrorRetryDemo more={more} locale={locale} />
+        <ErrorRetryDemo more={more} />
       </PreviewRow>
     </>
   );

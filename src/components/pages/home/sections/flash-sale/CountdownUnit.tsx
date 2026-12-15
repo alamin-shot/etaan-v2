@@ -3,12 +3,7 @@ import { formatTwoDigits } from "@/lib/text/format-two-digits";
 import type { CountdownUnitProps } from "@/types/components/pages/home";
 
 // One fixed-size box ("08 / Hours"): a changing digit can never move anything around it.
-export function CountdownUnit({
-  value,
-  label,
-  locale,
-  className,
-}: CountdownUnitProps) {
+export function CountdownUnit({ value, label, className }: CountdownUnitProps) {
   return (
     <li
       className={cn(
@@ -17,7 +12,7 @@ export function CountdownUnit({
       )}
     >
       <span className="text-xl font-bold tabular-nums">
-        {value === null ? "--" : formatTwoDigits(value, locale)}
+        {value === null ? "--" : formatTwoDigits(value)}
       </span>
       <span className="text-2xs">{label}</span>
     </li>

@@ -1,14 +1,12 @@
 import { AnnouncementTrack } from "./AnnouncementTrack";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
 import { getNavigationCached } from "@/services/content/get-navigation-cached";
 
 // Offers strip above the header (G-05): not sticky, fixed height, CSS marquee (styles/marquee.css).
 export async function AnnouncementBar() {
-  const locale = await getLocale();
   const [t, navigation] = await Promise.all([
-    getDictionary(locale, "header"),
-    getNavigationCached(locale),
+    getDictionary("header"),
+    getNavigationCached(),
   ]);
   const messages = navigation.ok ? navigation.data.announcement.messages : [];
   if (messages.length === 0) return null;

@@ -14,19 +14,19 @@ vi.mock("@/services/auth/logout", () => ({
 }));
 
 describe("SessionWatcher (§12.7, D-236)", () => {
-  it("builds the login URL with the locale, full returnTo and an optional reason", () => {
-    expect(loginUrl("/bn/c/men", "?size=M")).toBe(
-      "/bn/login?returnTo=%2Fbn%2Fc%2Fmen%3Fsize%3DM",
+  it("builds the login URL with the full returnTo and an optional reason", () => {
+    expect(loginUrl("/c/men", "?size=M")).toBe(
+      "/login?returnTo=%2Fc%2Fmen%3Fsize%3DM",
     );
     expect(loginUrl("/", "", "expired")).toBe(
-      "/en/login?returnTo=%2F&reason=expired",
+      "/login?returnTo=%2F&reason=expired",
     );
   });
 
   it("on expiry: one logout {reason: expired}, then at once one navigation", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", {
-      pathname: "/en/account",
+      pathname: "/account",
       search: "?tab=1",
       assign,
     });
@@ -36,7 +36,7 @@ describe("SessionWatcher (§12.7, D-236)", () => {
     await vi.waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
     expect(calls.logout).toEqual([{ reason: "expired" }]);
     expect(assign).toHaveBeenCalledWith(
-      "/en/login?returnTo=%2Fen%2Faccount%3Ftab%3D1&reason=expired",
+      "/login?returnTo=%2Faccount%3Ftab%3D1&reason=expired",
     );
     vi.unstubAllGlobals();
   });

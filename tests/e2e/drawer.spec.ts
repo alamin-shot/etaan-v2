@@ -9,7 +9,7 @@ for (const [width, side] of [
 ] as const) {
   test(`auto drawer is a ${side} panel at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+    await page.goto("/dev/ui", { waitUntil: "networkidle" });
     const opener = page.getByRole("button", { name: /\(auto\)/ }).first();
     await opener.scrollIntoViewIfNeeded();
     const before = await opener.evaluate((el) => el.getBoundingClientRect().x);

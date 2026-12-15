@@ -1,4 +1,5 @@
 # PLAN — PART 1: FOUNDATION
+> **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 Status: **all open questions answered (D-066–D-073); awaiting final approval of Part 1.** No code, no scaffold, no installs.
 Everything below is a proposal built on `docs/DECISIONS.md`. Items marked **(choose)** need your decision; they are
@@ -23,7 +24,7 @@ npm tarball). Online mirrors use the same paths under `https://nextjs.org/docs/a
 
 ## 1. Folder tree
 
-Conventions: §1, §1A, D-003, D-007, D-013, D-019, D-055, D-056. `[locale]` depends on the i18n choice (section 2);
+Conventions: §1, §1A, D-003, D-007, D-013, D-019, D-055, D-056. Storefront routes live in the `(shop)` route group (section 2, D-238);
 it is shown with the recommended option. Folders marked `…` repeat the same pattern for other domains.
 
 ```
@@ -34,15 +35,15 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
 ├── next.config.ts                 # imports split pieces from src/config/next/
 ├── docs/                          # memory files (§22) + docs/plan/
 └── src/
-    ├── proxy.ts                   # locale redirect, auth gate, SSR token refresh (§12.9)
+    ├── proxy.ts                   # old /en,/bn → 308, auth gate, SSR token refresh (§12.9)
     ├── app/
-    │   ├── api/                   # route handlers (BFF, §11.2) — outside [locale]
+    │   ├── api/                   # route handlers (BFF, §11.2) — outside (shop)
     │   │   ├── [...path]/route.ts # generic catch-all proxy
     │   │   ├── auth/{login,logout,refresh,register,otp,oauth}/…/route.ts
     │   │   ├── webhooks/{sslcommerz,bkash,nagad}/route.ts   # Part 4
     │   │   └── revalidate/route.ts                          # tag invalidation (section 4)
     │   ├── robots.ts  sitemap.ts  llms.txt/route.ts          # Part 5 (D-044, D-045)
-    │   └── [locale]/
+    │   └── (shop)/
     │       ├── layout.tsx         # ROOT layout (html lang, fonts, providers) — composes only
     │       ├── loading.tsx  error.tsx  not-found.tsx
     │       ├── (shop)/
@@ -65,7 +66,7 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
     │   ├── session/           # use-session-watcher.ts …
     │   ├── product-listing/   # use-product-listing.ts (super), use-listing-params.ts, use-filters.ts, use-sort.ts, use-paginated-products.ts
     │   ├── product-detail/    # use-product-detail.ts (super), use-variant-selection.ts, use-add-to-cart.ts
-    │   ├── cart/  wishlist/  checkout/  search/  account/  analytics/  consent/  locale/
+    │   ├── cart/  wishlist/  checkout/  search/  account/  analytics/  consent/
     ├── types/                     # ALL types (D-178)
     │   ├── api/               # contracts per domain: catalog.ts, cart.ts, auth.ts, orders.ts, payments.ts, errors.ts, pagination.ts
     │   ├── store/             # <domain>.ts (state, actions, selectors) (§8.4)
@@ -79,7 +80,7 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
     │   │                          # QuantityStepper/ Badge/ Card/ PriceTag/ Icon/ … (one folder each + index.ts)
     │   ├── layout/                # Header/ (MegaMenu/, SearchBar/, HeaderActions/), Footer/, MobileNav/, PageShell/
     │   ├── shared/                # loader/, skeleton/, toast/, form/, empty-state/, section-header/, error-view/,
-    │   │                          # breadcrumbs/, product-card/, countdown/, locale-switcher/, consent-banner/, json-ld/
+    │   │                          # breadcrumbs/, product-card/, countdown/, consent-banner/, json-ld/
     │   ├── features/              # auth/, cart/ (CartDrawer/), wishlist/, session/ (SessionWatcher/), analytics/
     │   └── pages/                 # one folder per route (§1A.1) — see depth examples below
     ├── store/
@@ -99,7 +100,7 @@ it is shown with the recommended option. Folders marked `…` repeat the same pa
     │   ├── i18n/  routes/  cache/  next/ (security-headers.ts, images.ts)
     ├── constants/                 # as const objects
     ├── validations/               # one Zod schema per form
-    ├── messages/                  # en/*.json, bn/*.json (i18n, section 2)
+    ├── messages/                  # en/*.json (section 2)
     ├── mocks/                     # <domain>/{data,handlers,helpers}/ (D-001, D-015) — deletable
     └── styles/                    # globals.css + partials (tokens.css, animations.css)
 ```
@@ -144,45 +145,12 @@ src/components/pages/product-detail/
 
 ---
 
-## 2. i18n proposal (D-031) — you decide
+## 2. Language (D-238, supersedes D-031)
 
-Facts (verified, Next 16.5 bundled docs):
-- Sub-path routing with `app/[lang]/…` is the documented pattern; locale detection/redirect happens in `proxy`
-  using `@formatjs/intl-localematcher` + `negotiator` (`guides/internationalization.md`).
-- `next/root-params` lets any Server Component read the locale without prop drilling. Under Cache Components,
-  `generateStaticParams` is **required** for root params, or the build fails (`api-reference/functions/next-root-params.md`).
-- `next/root-params` cannot be used in Client Components, Server Actions, or Route Handlers (same page).
-- Reading root params *inside* a `'use cache'` scope was reported unsupported in 2025
-  (https://github.com/vercel/next.js/discussions/84991); **unverified for 16.5** → design passes `locale` as a
-  cache-function argument anyway, which is always safe (`use-cache.md`: "pass values as arguments").
-- `next-intl` 4.16.2 peers: `next ^16`, `react ^19` (npm). Cache Components support is tracked in
-  https://github.com/amannn/next-intl/issues/1493 (update mentions Next 16.3 root params). **Full support in 4.16.2: unverified.**
-
-### Routing options
-
-| Option | URLs | Pros | Cons |
-|---|---|---|---|
-| **A. Both prefixed** (recommended) | `/en/…`, `/bn/…`; `/` redirects by `Accept-Language` | One `[locale]` root; every page static per locale; clean `hreflang`; matches Next docs | Every URL has a prefix |
-| B. Default unprefixed | `/…` (default), `/bn/…` | Shorter URLs for default language | Needs rewrite in `proxy`; two URL shapes; more edge cases with caching and canonicals |
-| C. Domains | `brand.com.bd`, `bn.brand.com.bd` | Strong separation | Extra domains/DNS; overkill |
-
-### Library options
-
-| Option | What it is | Pros | Cons |
-|---|---|---|---|
-| **1. Native** (recommended) | Next's documented dictionary pattern + `next/root-params`; messages as JSON; formatting with built-in `Intl` | Zero runtime dependency; fully server-side; works with Cache Components today (documented) | We write a small `t()` + plural helper ourselves; client leaves get strings as props from the server or a tiny client dictionary |
-| 2. `next-intl` 4.16.2 | Full i18n library (ICU messages, hooks, routing helpers) | Mature, ICU plurals, typed messages | Cache Components support unverified; adds client JS if hooks used in leaves |
-
-Shared parts for either option:
-- **Messages**: `src/messages/{en,bn}/<namespace>.json` (common, header, product, cart, checkout, account, auth, errors, seo), split per namespace so each page loads only what it needs.
-- **Static per locale**: `generateStaticParams` in `[locale]/layout.tsx` returns `en` and `bn`; every cached function takes `locale` as an argument, so cache entries are per locale.
-- **Locale switch**: `shared/locale-switcher/` builds the same path in the other locale (keeps params).
-- **hreflang/canonical**: every page's `generateMetadata` sets `alternates.languages` = `{ en, bn, x-default }` and a canonical per locale (detail in Part 5).
-- **Formatting** (`Intl`, built into Node/browsers): `Intl.NumberFormat('bn-BD')` gives Bangla digits; `en-BD` gives Latin digits. Money always from poisha integers (D-029) via one `lib/money/format-money.ts`. Dates via `Intl.DateTimeFormat`. Exact output strings to be checked at milestone 1 (**unverified** until run on Node 26).
-- **Fonts** (`next/font/google`, data from `next@16.5.0` font-data.json): Bengali-subset families available include
-  **Noto Sans Bengali (variable)**, **Hind Siliguri (static)**, **Anek Bangla (variable)**, Baloo Da 2, Tiro Bangla.
-  Proposal: one Latin font + one Bengali variable font, each `subsets` limited (`latin` / `bengali`), `display: 'swap'`,
-  loaded in `[locale]/layout.tsx`; the Bengali font is preloaded only on `/bn` — chosen: Inter + Noto Sans Bengali (D-073).
+English only. No language segment in the URL, no language detection, no switcher, no hreflang.
+- **Messages**: `src/messages/en/<namespace>.json`, loaded per namespace with `getDictionary(namespace)` (text stays in one place, never hard-coded in components).
+- **Formatting** (`Intl`): one tag, `en-BD` (Latin digits, Bangladesh conventions). Money from poisha integers (D-029) via `lib/money/format-money.ts` → `৳1,250`. Dates via `Intl.DateTimeFormat` in Asia/Dhaka.
+- **Fonts**: Inter only (`next/font/local`, D-073, D-222).
 
 ---
 
@@ -191,11 +159,11 @@ Shared parts for either option:
 Legend — Render: **S** = static shell, fully prerendered; **C(x)** = cached with `'use cache'` + `cacheLife('x')`
 (profiles from `cacheLife.md`: `minutes` stale 5m / revalidate 1m / expire 1h; `hours` 5m/1h/1d; `days` 5m/1d/1w;
 `max` 5m/30d/1y); **D** = dynamic hole streamed in `<Suspense>`; **Dyn** = whole page request-time.
-All routes live under `/[locale]` (Option A). Budgets are **proposed** first targets; measured and tuned at each milestone (§3.7).
+All routes live at the root, no language prefix (D-238). Budgets are **proposed** first targets; measured and tuned at each milestone (§3.7).
 
 | Route | Render | Index (D-042) | URL params, read where (§13.3) | Budget: client JS (gz, route-specific) · LCP · images · fonts |
 |---|---|---|---|---|
-| `/` home | S + C(hours) sections; flash-sale countdown D (server time, D-034) | index | none | ≤ 40 KB · hero image · `priority` hero only, rest lazy · Latin+Bengali subset, swap |
+| `/` home | S + C(hours) sections; flash-sale countdown D (server time, D-034) | index | none | ≤ 40 KB · hero image · `priority` hero only, rest lazy · Latin subset, swap |
 | `/c/[...slug]` category / sub-category | S shell + C(hours) category data; product grid D reading `searchParams` in `<Suspense>` (D-067), price/stock ~60 s (D-068) | index (canonical = clean URL, D-043) | `sort, page, size, colour, price, …` → server, inside the grid hole (D-067) | ≤ 60 KB · first product image · first row `priority` (≤ 4), rest lazy, `sizes` per breakpoint · same |
 | `/p/[slug]` product | S + C(hours) content; price/stock cached ~60 s (D-068) | index | `colour, size` (selected variant, §13.1) → client leaf | ≤ 70 KB · main gallery image · first image `priority`, gallery lazy · same |
 | `/search` | Dyn | noindex | `q, sort, page, filters` → server (D-067) | ≤ 60 KB · first result image · lazy · same |
@@ -207,7 +175,7 @@ All routes live under `/[locale]` (Option A). Budgets are **proposed** first tar
 | `/login`, `/register`, `/otp`, `/forgot-password`, `/reset-password`, `/verify-email` | S shell + D form state | noindex | `returnTo` (§12.7), reset token → server | ≤ 40 KB · heading · none · same |
 | `/gift-cards` (D-080) | S + C(days) denominations; purchase form client leaf | index | none | ≤ 50 KB · heading/hero card · `priority` hero only · same |
 | `/faq`, `/size-guide`, `/shipping`, `/returns-policy`, `/privacy`, `/terms`, `/about`, `/contact` | S, C(max) | index | none | ≤ 15 KB · heading text · none/lazy · same |
-| `not-found` (per locale) | S | noindex | — | ≤ 15 KB · heading · none · same |
+| `not-found` | S | noindex | — | ≤ 15 KB · heading · none · same |
 | `error.tsx` / `global-error.tsx` | client (required, §4.6) | — | — | thin wrapper |
 
 Notes:
@@ -235,7 +203,7 @@ Design:
    Next itself throws if it is).
 2. **Cached service function** pattern (one function per file, `src/services/catalog/get-product.ts`):
    - first line `'use cache'`; then `cacheLife('hours')` and `cacheTag('product:<slug>', 'catalog')`;
-   - arguments: `locale`, `slug` (serializable);
+   - arguments: `slug` (serializable);
    - calls `dataSource` (the resolver, D-001) with the **public** instance → real backend or mock handler;
    - returns a plain serializable result `{ ok: true, data } | { ok: false, error }` (error shape from the normalizer).
 3. **Tags** (proposed): `catalog`, `category:<slug>`, `product:<slug>`, `home`, `content:<page>`, `promo` (flash sales).
@@ -257,14 +225,13 @@ Providers and global leaves:
 - `shared/toast/ToastRegion.tsx` — renders toasts from `ui` store.
 - `shared/consent-banner/ConsentBanner.tsx` — cookie consent (D-046, Part 5).
 - `features/analytics/AnalyticsLoader.tsx` — loads GA4/Pixel after consent + interactive (D-046, Part 5).
-- `[locale]/error.tsx`, `global-error.tsx` — required by Next (§4.6).
+- `(shop)/error.tsx`, `global-error.tsx` — required by Next (§4.6).
 
 Layout leaves:
 - `layout/Header/MegaMenu/MegaMenuTrigger.tsx` — open/close, keyboard nav.
 - `layout/Header/SearchBar/SearchBar.tsx` — debounced input, router push.
 - `layout/Header/HeaderActions/CartButton.tsx`, `WishlistButton.tsx`, `AccountButton.tsx` — read stores (counts, auth status).
 - `layout/MobileNav/MobileNavToggle.tsx` — drawer toggle.
-- `shared/locale-switcher/LocaleSwitcher.tsx` — reads current path.
 - `shared/countdown/Countdown.tsx` — ticks from server time (D-034).
 
 Page leaves:
@@ -312,7 +279,6 @@ All versions verified on the npm registry 2026-12-03 (`npm view <pkg> version`).
 | @types/node | 26.6.11 | Node 26 types | dev only | — |
 | clsx + tailwind-merge | 2.1.1 + 3.7.3 | merge conditional Tailwind classes for variants without conflicts; replaces fragile string joins | small | both |
 | prettier-plugin-tailwindcss | 0.8.1 (peer prettier ^3.0) | sorts Tailwind classes; avoids review noise | dev only | — |
-| @formatjs/intl-localematcher + negotiator | 0.10.3 + 1.1.0 | `Accept-Language` → locale in `proxy` (Next docs pattern); only with i18n Option A/B | none (proxy) | server |
 | next-intl | 4.16.2 | **only if** i18n Library option 2 is chosen | moderate if used in client | both |
 
 Deferred to later parts (versions verified now, proposals written there): `@next/third-parties` 16.5.0 (Part 5, analytics),
@@ -333,11 +299,11 @@ date math may need one later → propose then).
 2. **Runtime caching on Vercel** may not keep cached data between requests; pages built at build time stay fast, but
    on-demand cached data may re-fetch more often than expected → verify at the mock-layer milestone (Q4).
 3. **Image optimization limits** on Vercel Hobby can break new images on a large catalogue (Q7).
-4. **Two locales double the pages** to prerender; build time grows with catalogue size → `generateStaticParams` for
+4. **Many pages** to prerender; build time grows with catalogue size → `generateStaticParams` for
    products can prerender only top products and generate the rest on first visit (Part 2 detail).
 
 ## Open questions (Part 1) — ANSWERED
-Resolved by D-066 (i18n A + native), D-067 (server-read filters in Suspense hole; §13.3 updated), D-068 (price/stock ~60 s cache), D-069 (verify Vercel cache at mock milestone), D-070 (`/c/…`, `/p/…`), D-071 (default `en`), D-072 (Vercel Pro), D-073 (Inter + Noto Sans Bengali). Original questions kept below for history.
+Resolved by D-066 (i18n A + native; superseded by D-238, English only), D-067 (server-read filters in Suspense hole; §13.3 updated), D-068 (price/stock ~60 s cache), D-069 (verify Vercel cache at mock milestone), D-070 (`/c/…`, `/p/…`), D-071 (default `en`), D-072 (Vercel Pro), D-073 (Inter + Noto Sans Bengali). Original questions kept below for history.
 
 
 1. **i18n**: routing Option A / B / C, and library option 1 (native) / 2 (`next-intl`)? Recommendation: A + 1.
@@ -350,11 +316,11 @@ Resolved by D-066 (i18n A + native), D-067 (server-read filters in Suspense hole
    server re-checks at add-to-cart and checkout anyway)?
 4. **Vercel runtime cache**: accept "verify at mock-layer milestone", or should we plan `'use cache: remote'` (needs a
    cache handler; cost) now?
-5. **URL scheme**: `/en/c/men/shirts` + `/en/p/<product-slug>` (short, unambiguous), or `/en/men/shirts` +
-   `/en/men/shirts/<product-slug>` (category path in product URL; longer, product URL changes if it moves category)?
-6. **Default language** when `/` is visited without a matching `Accept-Language`: `en` or `bn`?
+5. **URL scheme**: `/c/men/shirts` + `/p/<product-slug>` (short, unambiguous), or `/men/shirts` +
+   `/men/shirts/<product-slug>` (category path in product URL; longer, product URL changes if it moves category)?
+6. **Language**: English only (answered by D-238).
 7. **Vercel plan tier** (Hobby vs Pro) — affects image optimization limits (5K/month on Hobby).
-8. **Fonts**: which Latin family, and which Bengali family (Noto Sans Bengali / Hind Siliguri / Anek Bangla / other)?
+8. **Fonts**: which Latin family? (Inter, D-073.)
 
 ## Changes after approval (D-133–D-144)
 
@@ -364,8 +330,8 @@ Resolved by D-066 (i18n A + native), D-067 (server-read filters in Suspense hole
   - `prettier` 3.10.1 (D-130);
   - ESLint 9.39.5 is an exception (D-129).
 - **Routes:**
-  - audience landing pages are the existing `/[locale]/c/<men|women|juniors>` (D-135);
-  - **new** `/[locale]/size-guide`: SSG, indexable, JSON-LD. Budget: LCP is the first table, no images, client JS ≈ 0 (D-140).
+  - audience landing pages are the existing `/c/<men|women|juniors>` (D-135);
+  - **new** `/size-guide`: SSG, indexable, JSON-LD. Budget: LCP is the first table, no images, client JS ≈ 0 (D-140).
 - **"use client" additions:**
   - `QuickAddTrigger`: button that sets `ui.quickAdd`;
   - `QuickAddSizePicker`: ONE instance, loaded with `next/dynamic` on first open;

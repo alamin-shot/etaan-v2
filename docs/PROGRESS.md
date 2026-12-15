@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). **English-only refactor planned (`docs/plan/15-english-only.md`), waiting for approval; batch 5 follows it.**.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). **English-only refactor (D-238) built and checked; waiting for user review, then batch 5.**
 
 ## Done
+- **English-only refactor** (2026-12-15, D-238): `(shop)` route group, no locale prefix, `/en|bn/*` → 308 `/*`, Bangla removed, 3 language packages uninstalled. tsc 0, lint clean, unit 326/326, e2e 153/153 (prod + dev), build OK, Lighthouse mobile + desktop all gates met (AUDITS.md).
 - **M5 batch 4** (2026-12-16): replay safety + BroadcastChannel lock fallback (D-235); `auth` store + AuthSync (Q1 B), SessionWatcher + expiry toast + Toaster, RefreshOverlay (400 ms), cross-tab logout/login, LoginPrompt + useLoginPrompt. Unit 308/308; e2e prod 111/111 (dev projects not run: your dev server was on 3000).
 - **M5 batch 3** (2026-12-16): client refresh bucket + single flight + Web Lock + BroadcastChannel "refreshed", `session` store, `useSessionWatcher` logic (toast/overlay UI in batch 4, user choice). Unit 291/291, e2e 190/190.
 - **M5 batch 2** (2026-12-15): `/api/auth/{login,logout,refresh,me}` + cookies + CSRF + login rate limit + BotID Deep + mock handlers. Unit 279/279, e2e 190/190.
@@ -61,8 +62,8 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 
 ## Watch list
 - Open Graph images for home and category pages (M4-Q10): need the brand (D-030).
-- After the first Vercel deploy: PageSpeed Insights on /bn pages to re-check the 88 gate (D-223).
-- First Lighthouse CI run on GitHub (user pushing): tune the /bn gate only if the runners prove too noisy.
+- After the first Vercel deploy: PageSpeed Insights on the mobile pages to re-check the 90 gate (D-223, D-238).
+- First Lighthouse CI run on GitHub (user pushing): check the runners are not too noisy for the 90 gate.
 - After launch: real-user INP ≤ 200 ms p75 from RUM (D-224, D-108).
 - `@lhci/cli` → `glob` moderate advisory (GHSA-c6wh-w8c3-cv3g), dev-only, accepted (D-200): re-check `npm audit` at every milestone.
 - `overrides` playwright-core 1.65.1 (D-195): remove once @axe-core/playwright and @playwright/test align on a version ≥ 7 days old.

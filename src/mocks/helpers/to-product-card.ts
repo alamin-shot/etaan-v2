@@ -3,7 +3,6 @@ import { colourOf, option } from "@/mocks/helpers/option-label";
 import { productImage } from "@/mocks/helpers/product-image";
 import { productStock } from "@/mocks/helpers/stock";
 import type { ProductCard } from "@/types/api/catalog";
-import type { Locale } from "@/types/i18n/locale";
 import type { MockPricedProduct } from "@/types/mocks/catalog";
 
 const money = (amount: number) => ({ amount, currency: "BDT" as const });
@@ -18,24 +17,21 @@ export function badgesOf(product: MockPricedProduct) {
 }
 
 // Mock record → ProductCard (API-CONTRACTS, D-137), in one language.
-export function toProductCard(
-  product: MockPricedProduct,
-  locale: Locale,
-): ProductCard {
+export function toProductCard(product: MockPricedProduct): ProductCard {
   const [first = ""] = product.colours;
   return {
     id: product.id,
     slug: product.slug,
-    name: product.name[locale],
-    image: productImage(product, first, "front", locale),
-    hoverImage: productImage(product, first, "back", locale),
+    name: product.name,
+    image: productImage(product, first, "front"),
+    hoverImage: productImage(product, first, "back"),
     price: money(product.currentPrice),
     ...(product.currentCompareAt && {
       compareAtPrice: money(product.currentCompareAt),
     }),
     badges: badgesOf(product),
-    colours: product.colours.map((code) => colourOf(code, locale)),
+    colours: product.colours.map((code) => colourOf(code)),
     availability: productStock(product),
-    ...(product.fit && { fitLabel: option("fit", product.fit, locale).label }),
+    ...(product.fit && { fitLabel: option("fit", product.fit).label }),
   };
 }

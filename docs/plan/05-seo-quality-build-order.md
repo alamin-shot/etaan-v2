@@ -6,11 +6,10 @@ Package versions were checked with `npm view` on 2026-12-03. Anything not checke
 ## 1. SEO (D-040, D-042–D-045)
 
 **Metadata**
-- Every indexable route has `generateMetadata(locale)` returning:
+- Every indexable route has `generateMetadata` returning:
   - `title` from a template ("%s | Brand", D-030);
   - `description`;
   - `alternates.canonical`, the clean URL without query params (D-043);
-  - `alternates.languages` with `{ en, bn, x-default → /en }`;
   - `openGraph` and `twitter`.
 - Built by one helper: `src/lib/seo/build-metadata.ts`.
 
@@ -31,7 +30,6 @@ Package versions were checked with `npm view` on 2026-12-03. Anything not checke
   - includes a sitemap link.
 - `sitemap.ts`:
   - uses `generateSitemaps()` to split by type (categories, products in chunks of 5,000, content);
-  - each entry has `alternates.languages` for en/bn;
   - `lastModified` comes from data.
 - `llms.txt/route.ts` (D-045): built from site config plus the policy and content pages, and cached.
 - `opengraph-image.tsx` for the home and category pages, using the built-in `next/og` `ImageResponse`. Product pages use the product image.
@@ -124,10 +122,10 @@ Lab runs use LHCI. Field data comes later.
 
 ## 6. Build order (milestones; each = small batches, approve → code → checklist → docs)
 
-0. **Scaffold.** Hand-written scaffold (no `create-next-app`, D-127) with next 16.4.6 (D-133) and the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels (storefront `app/[locale]` root layout + admin `app/admin` root layout, D-147), `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
+0. **Scaffold.** Hand-written scaffold (no `create-next-app`, D-127) with next 16.4.6 (D-133) and the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels (storefront `app/(shop)` root layout, D-238 + admin `app/admin` root layout, D-147), `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
 1. **Design tokens and `ui/` primitives.** Includes the Loader, skeletons, the components README, and `docs/AUDITS.md` (empty).
-2. **Layout shell.** Header, footer, mega menu, i18n (`/en`, `/bn`, dictionaries), fonts, metadata helper, robots, sitemap and `llms.txt` stubs.
-   - **M2 checklist (D-181):** `proxy.ts` returns a true 404 status for storefront URLs matching no known route (no soft 404s); verify `/en/nope` → 404 with our page.
+2. **Layout shell.** Header, footer, mega menu, dictionaries (English only since D-238), fonts, metadata helper, robots, sitemap and `llms.txt` stubs.
+   - **M2 checklist (D-181):** `proxy.ts` returns a true 404 status for storefront URLs matching no known route (no soft 404s); verify `/nope` → 404 with our page.
 3. **Data layer.** Resolver, mock router and store, catalog mocks and images, HTTP layer, services with `'use cache'` (D-011 approval of the wrapping pattern first, D-069 Vercel check).
 4. **Catalog pages.** Home, category (with filters in a Suspense hole), product detail, search, size guide, content pages, plus JSON-LD. **Audit each page.**
 5. **Auth and session.** Cookies, the proxy, the DAL, the refresh bucket and cross-tab sync, the SessionWatcher, every sign-in form, the OTP flow, rate limits, CSP and headers, and the 401/403 pages.
@@ -162,6 +160,6 @@ D-106 JSON-LD `dangerouslySetInnerHTML` (own typed data, `<` escaped) · D-107 G
   - **never** `page`;
   - canonical rules (D-043) unchanged.
   - Wildcard support differs by crawler, so it is verified with Google's robots tester at M4 (**unverified**).
-- **`/[locale]/size-guide`:** indexable, in the sitemap, with `FAQPage` JSON-LD only if real FAQ content exists.
+- **`/size-guide`:** indexable, in the sitemap, with `FAQPage` JSON-LD only if real FAQ content exists.
 - **PSI:** `PAGESPEED_API_KEY` (server-only, in `.env.example`) is used by an audit script (`scripts/psi.ts`, dev only). The 6 reference runs are re-done when the key is set (D-143). Results go in `docs/reference/performance.md` and `docs/AUDITS.md`.
 - **CLS gate (D-144):** LHCI asserts CLS ≤ 0.1 on every audited route. Playwright adds a layout-shift check on home, listing (after Load more), PDP (after quick add), and cart drawer open.

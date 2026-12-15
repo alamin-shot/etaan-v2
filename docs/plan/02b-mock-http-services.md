@@ -60,7 +60,7 @@ src/mocks/
 | `client-http.ts` | browser instance, baseURL `/api`, interceptors attached |
 | `server-public-http.ts` | `server-only`; baseURL `BACKEND_API_URL`; NO cookies (§11.10); for cached reads |
 | `server-private-http.ts` | `server-only`; attaches tokens read from cookies by the caller (passed in, never read inside `'use cache'`) |
-| `request-interceptor.ts` | adds `x-request-id`, `Accept-Language` from locale, `Idempotency-Key` when given |
+| `request-interceptor.ts` | adds `x-request-id`, `Idempotency-Key` when given (no `Accept-Language`, D-238) |
 | `response-interceptor.ts` | 401 `TOKEN_EXPIRED` → refresh bucket; others → normalizer |
 | `normalize-error.ts` | any failure → `AppError { status, code, message, fieldErrors?, requestId?, isNetwork, isCancelled }` |
 | `retry-policy.ts` | network/5xx → exponential backoff, max 3 (§12.6); never for 401/403 |

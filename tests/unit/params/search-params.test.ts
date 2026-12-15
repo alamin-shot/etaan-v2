@@ -7,7 +7,7 @@ describe("search text in the URL (D-217)", () => {
   it("trims, joins spaces and cuts long text", () => {
     expect(parseSearchText({ q: "  blue   jeans " })).toBe("blue jeans");
     expect(parseSearchText({ q: "x".repeat(300) })).toHaveLength(100);
-    expect(parseSearchText({ q: ["শার্ট", "other"] })).toBe("শার্ট");
+    expect(parseSearchText({ q: ["shirt", "other"] })).toBe("shirt");
   });
 
   it("ignores missing and one-letter text", () => {
@@ -17,7 +17,7 @@ describe("search text in the URL (D-217)", () => {
   });
 
   it("builds an encoded URL", () => {
-    expect(searchUrl("en", "a&b c")).toBe("/en/search?q=a%26b+c");
-    expect(searchUrl("bn")).toBe("/bn/search");
+    expect(searchUrl("a&b c")).toBe("/search?q=a%26b+c");
+    expect(searchUrl()).toBe("/search");
   });
 });

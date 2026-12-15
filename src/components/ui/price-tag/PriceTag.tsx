@@ -3,11 +3,10 @@ import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money/format-money";
 import type { PriceTagProps } from "@/types/components/ui/price-tag";
 
-// Formats poisha as whole Taka per locale (D-197). Sale = current price in the sale colour + struck earlier price.
+// Formats poisha as whole Taka, "৳1,250" (D-197, D-238). Sale = current price in the sale colour + struck earlier price.
 export function PriceTag({
   amount,
   compareAt,
-  locale,
   variant = "default",
   srLabels,
   className,
@@ -27,14 +26,14 @@ export function PriceTag({
         {onSale && srLabels ? (
           <VisuallyHidden>{srLabels.current} </VisuallyHidden>
         ) : null}
-        {formatMoney(amount, locale)}
+        {formatMoney(amount)}
       </span>
       {onSale ? (
         <s className="text-[0.85em] font-normal text-fg-muted">
           {srLabels ? (
             <VisuallyHidden>{srLabels.original} </VisuallyHidden>
           ) : null}
-          {formatMoney(compareAt, locale)}
+          {formatMoney(compareAt)}
         </s>
       ) : null}
     </p>

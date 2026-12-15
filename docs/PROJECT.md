@@ -15,7 +15,7 @@ filling `.env` and setting `MOCK_BACKEND=false` — zero refactoring of componen
 ## Scope (Batch 3, D-026–D-041)
 - Market: Bangladesh, BDT only, money in poisha (D-029). Host: Vercel (D-028).
 - Brand: name pending; logo/tokens placeholders in `src/config/site/` (D-030).
-- Languages: English + Bangla from day one; i18n approach pending proposal (D-031).
+- Language: English only (D-238; supersedes D-031). URLs have no language prefix; old `/en/*` and `/bn/*` URLs answer 308 to the same page. Text lives in `src/messages/en/` dictionaries, not in components.
 - Auth: email+password, phone+OTP, Google, Facebook, guest checkout; account linking planned (D-032).
 - Products: size × colour variants, stock per SKU, size guide per category, OOS shown disabled (D-033).
 - Promotions: coupons, flash sales (server-time countdowns), free-shipping threshold, gift cards; server-calculated (D-034).

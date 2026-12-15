@@ -7,15 +7,14 @@ import type { SizeGuidePanelProps } from "@/types/components/shared/size-guide";
 // Size guide like the reference (screenshot 04, D-221): size buttons and that size's measurements,
 // beside the diagram and the how-to-measure notes. The columns follow the panel's own width, so it
 // fits the product drawer and the size guide page.
-export async function SizeGuidePanel({ guide, locale }: SizeGuidePanelProps) {
-  const t = await getDictionary(locale, "product");
+export async function SizeGuidePanel({ guide }: SizeGuidePanelProps) {
+  const t = await getDictionary("product");
   const { selectSize, measurements, measurementsOf, cm, inch } = t;
   return (
     <div className="@container text-sm">
       <div className="grid gap-8 @xl:grid-cols-2">
         <SizeMeasurements
           guide={guide}
-          locale={locale}
           labels={{ selectSize, measurements, measurementsOf, cm, inch }}
         />
         <div className="flex flex-col gap-6">

@@ -64,7 +64,6 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | `useGiftCardPurchase` | RHF + Zod, gift-card services (D-080) | form API, denominations | `/gift-cards` leaves |
 | `useOrderTracking` | `track-order` service | `track(), result, status` | tracking form |
 | `useAccountOrders` · `useReturns` · `useAddresses` · `useLoyalty` · `useProfile` | services + params | lists, mutations, states | account leaves |
-| `useLocaleSwitch` | `use-pathname`, `use-search-params` | `otherLocaleHref` | `LocaleSwitcher` |
 | `useSiteMenu` (D-208; replaces `useMegaMenu` · `useMobileNav`) | `ui` selectors; focus/Esc from native `<dialog>` | open state, audience, handlers | header + menu leaves |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
@@ -87,7 +86,7 @@ Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `u
 | `/checkout/*` | step = path segment; `cid` (checkout id) | uuid | — (missing → create session) | push |
 | `/order/[orderId]/*` | `orderId` path | id format | — | — |
 | `/account/orders`, `/account/returns` | `page` | int ≥ 1 | 1 | push |
-| auth pages | `returnTo` | same-origin relative path only | `/[locale]` | — |
+| auth pages | `returnTo` | same-origin relative path only | `/` | — |
 | `/reset-password`, `/verify-email` | `token` | string | — | — |
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).

@@ -6,7 +6,6 @@ import {
 } from "@/constants/catalog/pagination";
 import { PRODUCT_SORTS } from "@/constants/catalog/product-sorts";
 import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
-import { localeSchema } from "@/validations/api/locale-schema";
 import {
   booleanFlagSchema,
   codeListSchema,
@@ -16,7 +15,6 @@ import {
 
 // Filters shared by GET /catalog/products and GET /search (API-CONTRACTS, D-137).
 export const productFiltersSchema = z.object({
-  locale: localeSchema,
   sort: z.enum(PRODUCT_SORTS).default("relevance"),
   page: pageNumberSchema.default(1),
   pageSize: z.coerce

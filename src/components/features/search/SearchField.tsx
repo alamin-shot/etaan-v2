@@ -11,7 +11,6 @@ import type { SearchFieldProps } from "@/types/forms/search";
 export function SearchField({
   form,
   onSubmit,
-  locale,
   labels,
   onInput,
   className,
@@ -22,7 +21,7 @@ export function SearchField({
       onSubmit={onSubmit}
       role="search"
       aria-label={labels.title}
-      action={searchUrl(locale)}
+      action={searchUrl()}
       className={cn("flex items-start gap-2", className)}
     >
       <TextField

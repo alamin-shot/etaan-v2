@@ -11,11 +11,11 @@ import { getContentPageCached } from "@/services/content/get-content-page-cached
 import type { ContentViewProps } from "@/types/components/pages/content";
 
 // About, contact, FAQ and policy pages: structured blocks from the content API (§14.4, D-221).
-export async function ContentView({ slug, locale }: ContentViewProps) {
+export async function ContentView({ slug }: ContentViewProps) {
   if (!isContentPage(slug)) notFound();
   const [result, t] = await Promise.all([
-    getContentPageCached(slug, locale),
-    getDictionary(locale, "content"),
+    getContentPageCached(slug),
+    getDictionary("content"),
   ]);
   if (!result.ok) {
     if (result.error.status === 404) notFound();
@@ -23,13 +23,13 @@ export async function ContentView({ slug, locale }: ContentViewProps) {
   }
   const { title, blocks, faq, updatedAt } = result.data;
   return (
-    <SimplePage title={title} locale={locale}>
+    <SimplePage title={title}>
       <div className="flex max-w-3xl flex-col gap-4">
         <ContentBlocks blocks={blocks} />
         {faq?.length ? <FaqSection faq={faq} jumpLabel={t.onThisPage} /> : null}
         <p className="pt-4 text-sm text-fg-muted">
           <time dateTime={updatedAt}>
-            {fill(t.updated, { date: formatLongDate(updatedAt, locale) })}
+            {fill(t.updated, { date: formatLongDate(updatedAt) })}
           </time>
         </p>
       </div>

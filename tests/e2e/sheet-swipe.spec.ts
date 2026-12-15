@@ -34,7 +34,7 @@ async function drag(
 }
 
 async function open(page: Page, long = false) {
-  await page.goto("/en/dev/ui", { waitUntil: "networkidle" });
+  await page.goto("/dev/ui", { waitUntil: "networkidle" });
   const name = long ? /\(auto, long\)/ : /\(auto\)$/;
   await page.getByRole("button", { name }).first().click();
   await expect(sheet(page)).toBeVisible();

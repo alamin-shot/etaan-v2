@@ -2,7 +2,6 @@ import { HOME_COPY as T } from "@/mocks/data/content/home-copy";
 import { bannerImages } from "@/mocks/helpers/banner-image";
 import { categoryTile } from "@/mocks/helpers/category-tile";
 import type { HomeContent } from "@/types/api/content";
-import type { Locale } from "@/types/i18n/locale";
 
 const TILE_CATEGORIES = [
   "men/shirts",
@@ -13,10 +12,10 @@ const TILE_CATEGORIES = [
   "juniors/girls",
 ];
 
-// GET /content/home sections (D-139), in one language.
-export function homeContent(locale: Locale, now: Date): HomeContent {
+// GET /content/home sections (D-139).
+export function homeContent(now: Date): HomeContent {
   const newIn = (audience: "men" | "women" | "juniors") => ({
-    label: T[audience][locale],
+    label: T[audience],
     query: {
       category: `${audience}/new`,
       sort: "newest" as const,
@@ -27,29 +26,29 @@ export function homeContent(locale: Locale, now: Date): HomeContent {
     sections: [
       {
         type: "heroBanner",
-        ...bannerImages("hero-women", T.heroAlt, locale),
+        ...bannerImages("hero-women", T.heroAlt),
         href: "/c/women/new",
-        title: T.heroTitle[locale],
-        ctaLabel: T.heroCta[locale],
+        title: T.heroTitle,
+        ctaLabel: T.heroCta,
       },
       {
         type: "tileGrid",
-        title: T.byCategory[locale],
-        tiles: TILE_CATEGORIES.map((id) => categoryTile(id, locale, now)),
+        title: T.byCategory,
+        tiles: TILE_CATEGORIES.map((id) => categoryTile(id, now)),
       },
       {
         type: "tabbedRail",
-        title: T.newIn[locale],
+        title: T.newIn,
         tabs: [newIn("men"), newIn("women"), newIn("juniors")],
       },
       {
         type: "promoBanner",
-        ...bannerImages("promo-sale", T.saleAlt, locale),
+        ...bannerImages("promo-sale", T.saleAlt),
         href: "/c/women/sale",
       },
       {
         type: "productRail",
-        title: T.bestSellers[locale],
+        title: T.bestSellers,
         query: {
           category: "women/best-sellers",
           sort: "best_selling",

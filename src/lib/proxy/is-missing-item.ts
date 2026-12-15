@@ -10,11 +10,11 @@ const TIMEOUT_MS = 3_000;
 // so a newly created item works at once; an archived one gets its 404 within a minute.
 const knownUntil = new Map<string, number>();
 
-// /<locale>/c/<path> or /<locale>/p/<slug> that is not in the catalogue (D-219). Asks our own
+// /c/<path> or /p/<slug> that is not in the catalogue (D-219). Asks our own
 // /api/catalog-exists, because cached data is not available inside the proxy. Any doubt (timeout,
 // backend down) counts as "exists": an outage must never turn real pages into 404s.
 export async function isMissingItem(request: NextRequest) {
-  const [, , kind, ...rest] = request.nextUrl.pathname
+  const [, kind, ...rest] = request.nextUrl.pathname
     .replace(/\/+$/, "")
     .split("/");
   if (kind !== "c" && kind !== "p") return false;

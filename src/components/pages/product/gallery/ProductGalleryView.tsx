@@ -20,12 +20,11 @@ export function ProductGalleryView({
   colour,
   label,
   labels,
-  locale,
 }: ProductGalleryViewProps) {
   const lightbox = useOpenLightbox();
   const shown = colours.find((item) => item.code === colour) ?? colours[0];
   if (!shown) return null;
-  const slide = slideLabel(labels.slide, locale);
+  const slide = slideLabel(labels.slide);
   return (
     <div>
       <Carousel

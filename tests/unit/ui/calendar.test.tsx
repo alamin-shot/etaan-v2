@@ -5,7 +5,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { DatePicker } from "@/components/ui/date-picker";
 
 const labels = { previousMonth: "Previous month", nextMonth: "Next month" };
-const base = { locale: "en" as const, labels, today: "2026-12-05" };
+const base = { labels, today: "2026-12-05" };
 const day = (iso: string) =>
   document.querySelector<HTMLButtonElement>(`[data-iso="${iso}"]`);
 

@@ -3,20 +3,16 @@ import type { MouseEventHandler, ReactNode } from "react";
 import type { Availability, ProductDetail } from "@/types/api/catalog";
 import type { LightboxImage } from "@/types/components/ui/lightbox";
 import type { ProductDetailApi } from "@/types/hooks/product";
-import type { Locale } from "@/types/i18n/locale";
 import type { Messages } from "@/types/i18n/messages";
 import type { ProductDrawerId } from "@/types/store/ui";
 
-export type ProductViewProps = { slug: string; locale: Locale };
+export type ProductViewProps = { slug: string };
 
-export type ProductSectionProps = { product: ProductDetail; locale: Locale };
-
-export type DeliveryInfoProps = { locale: Locale };
+export type ProductSectionProps = { product: ProductDetail };
 
 export type ProductGalleryProps = {
   colours: ProductDetail["colours"];
   label: string;
-  locale: Locale;
   /** `slide` is a template with {n} and {total}. */
   labels: Record<
     | "previous"
@@ -58,7 +54,6 @@ export type PurchaseLabels = Pick<
 
 export type PurchasePanelProps = {
   data: PurchaseData;
-  locale: Locale;
   labels: PurchaseLabels;
 };
 

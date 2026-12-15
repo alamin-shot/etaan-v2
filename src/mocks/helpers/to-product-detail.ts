@@ -9,26 +9,22 @@ import { productImage } from "@/mocks/helpers/product-image";
 import { sizeGuideIdOf } from "@/mocks/helpers/size-guide-id";
 import { badgesOf } from "@/mocks/helpers/to-product-card";
 import type { ProductDetail } from "@/types/api/catalog";
-import type { Locale } from "@/types/i18n/locale";
 import type { MockPricedProduct } from "@/types/mocks/catalog";
 
 // Mock record → ProductDetail (no prices or stock: those come from /availability, D-068).
-export function toProductDetail(
-  product: MockPricedProduct,
-  locale: Locale,
-): ProductDetail {
+export function toProductDetail(product: MockPricedProduct): ProductDetail {
   const [primary = ""] = product.categories;
   const category = findCategory(primary);
   return {
     id: product.id,
     slug: product.slug,
-    name: product.name[locale],
-    description: SAMPLE_DESCRIPTION[locale],
-    details: SAMPLE_DETAILS.map((line) => line[locale]),
-    care: SAMPLE_CARE.map((line) => line[locale]),
-    productType: option("productType", product.productType, locale),
-    ...(product.fit && { fit: option("fit", product.fit, locale) }),
-    ...(product.season && { season: option("season", product.season, locale) }),
+    name: product.name,
+    description: SAMPLE_DESCRIPTION,
+    details: SAMPLE_DETAILS.map((line) => line),
+    care: SAMPLE_CARE.map((line) => line),
+    productType: option("productType", product.productType),
+    ...(product.fit && { fit: option("fit", product.fit) }),
+    ...(product.season && { season: option("season", product.season) }),
     ...(product.audience !== "juniors" && {
       modelInfo: {
         sizeWorn: product.sizes[1] ?? "",
@@ -36,10 +32,10 @@ export function toProductDetail(
       },
     }),
     colours: product.colours.map((code) => ({
-      ...colourOf(code, locale),
+      ...colourOf(code),
       images: [
-        productImage(product, code, "front", locale),
-        productImage(product, code, "back", locale),
+        productImage(product, code, "front"),
+        productImage(product, code, "back"),
       ],
     })),
     sizes: product.sizes.map((size) => ({ code: size, label: size })),
@@ -53,6 +49,6 @@ export function toProductDetail(
     badges: badgesOf(product),
     sizeGuideId: sizeGuideIdOf(product),
     categoryPaths: product.categories.map((id) => id.split("/")),
-    breadcrumbs: category ? breadcrumbsOf(category, locale) : [],
+    breadcrumbs: category ? breadcrumbsOf(category) : [],
   };
 }

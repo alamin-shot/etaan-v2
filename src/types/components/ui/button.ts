@@ -30,7 +30,7 @@ export type ButtonAsLinkProps<T extends string = string> = ButtonBaseProps &
     href: Route<T>;
   };
 
-// Generic so typed routes check dynamic paths such as /en (next typedRoutes).
+// Generic so typed routes check dynamic paths such as /c/men (next typedRoutes).
 export type ButtonProps<T extends string = string> =
   ButtonAsButtonProps | ButtonAsLinkProps<T>;
 

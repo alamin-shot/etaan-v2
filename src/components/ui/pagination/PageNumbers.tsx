@@ -12,7 +12,6 @@ export function PageNumbers<T extends string>({
   page,
   hrefFor,
   labels,
-  locale,
   className,
 }: PageNumbersProps<T>) {
   return (
@@ -33,7 +32,7 @@ export function PageNumbers<T extends string>({
                 "hover:bg-bg-subtle aria-[current=page]:bg-bg-inverse aria-[current=page]:font-bold aria-[current=page]:text-fg-inverse",
               )}
             >
-              {formatNumber(item, locale)}
+              {formatNumber(item)}
             </Link>
           )}
         </li>

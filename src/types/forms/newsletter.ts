@@ -3,7 +3,6 @@ import type { z } from "zod";
 import type { SubmitHandler, UseFormReturn } from "react-hook-form";
 
 import type { createNewsletterSchema } from "@/validations/newsletter-schema";
-import type { Locale } from "@/types/i18n/locale";
 
 export type NewsletterSchemaMessages = { invalidEmail: string };
 
@@ -33,7 +32,6 @@ export type NewsletterFormProps = {
   text: string;
   emailLabel: string;
   submitLabel: string;
-  locale: Locale;
   messages: NewsletterMessages;
 };
 

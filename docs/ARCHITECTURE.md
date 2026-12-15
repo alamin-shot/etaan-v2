@@ -48,17 +48,17 @@ User-initiated logout → same route, but persisted drafts are CLEARED.
 Not started.
 
 ### As built in M4 (D-218)
-- `/[locale]` home: fully static (cached content sections; first section's image is the LCP, eager + high priority).
-- `/[locale]/c/[...slug]`: `generateStaticParams` for every category × 2 locales (75 paths). Audience = static landing. Group/leaf = static header + toolbar shell; the grid is a `<Suspense>` dynamic hole reading `searchParams` (partial prerender, D-067). Unknown slug → real 404 from the proxy (D-219).
+- `/` home: fully static (cached content sections; first section's image is the LCP, eager + high priority).
+- `/c/[...slug]`: `generateStaticParams` for every category. Audience = static landing. Group/leaf = static header + toolbar shell; the grid is a `<Suspense>` dynamic hole reading `searchParams` (partial prerender, D-067). Unknown slug → real 404 from the proxy (D-219).
 
-- `/[locale]/p/[slug]`: static for every product × 2 locales (240); price + stock cached ~1 min; colour/size read in the browser (D-220).
-- `/[locale]/search`: static shell with the field; results are a `<Suspense>` hole, uncached, `noindex` (D-221).
-- `/[locale]/[page]` (about, contact, faq, shipping, returns-policy, privacy, terms) and `/[locale]/size-guide`: static, cached content (D-221).
+- `/p/[slug]`: static for every product (120); price + stock cached ~1 min; colour/size read in the browser (D-220).
+- `/search`: static shell with the field; results are a `<Suspense>` hole, uncached, `noindex` (D-221).
+- `/[page]` (about, contact, faq, shipping, returns-policy, privacy, terms) and `/size-guide`: static, cached content (D-221).
 - `/sitemap.xml`, `/sitemaps/sitemap/<id>.xml`, `/llms.txt`: built from the cached reads, so their tags (`product-index`, `category-index`, `page:<slug>`) refresh them; no separate `sitemap`/`llms` tag is used.
 - Unknown `/c/*` and `/p/*`: the proxy answers with a real 404 before rendering (D-219), replacing the soft 404 above.
 
 ## Two root layouts (M0)
-`src/app/[locale]/layout.tsx` (storefront) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`. Unknown URLs hit `[locale]/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
+`src/app/(shop)/layout.tsx` (storefront, route group, `lang="en"`, D-238) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`, answers old `/en/*` and `/bn/*` URLs with 308 to the same page without the prefix (D-238), then the 404 logic. Unknown URLs hit `(shop)/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
 
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
@@ -69,9 +69,9 @@ Browser: client leaf → super hook → service → `clientRequest` (retry idemp
 Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
 
 ## First-load performance (D-222, D-223)
-- Server HTML carries all content; no route-level `loading.tsx` under `[locale]`.
+- Server HTML carries all content; no route-level `loading.tsx` under `(shop)`.
 - Client JS on first load = framework (react-dom + Next router, ~120 KB gz) + small leaves. Heavy client parts load later:
   newsletter RHF form when near the screen (`whenNear`), search dialog on first open, flash-sale clock after page load in
   separate tasks, Zod/axios on first use.
-- Fonts: Inter only (basic-Latin cut preloaded); Bangla uses system fonts (Noto Sans Bengali, Nirmala UI, Kohinoor Bangla).
+- Fonts: Inter only (basic-Latin cut preloaded); English only (D-238).
 - Measured and gated over HTTP/2 like production: `scripts/lighthouse/serve-h2.mjs` + `lighthouse/*.cjs` + GitHub workflow.

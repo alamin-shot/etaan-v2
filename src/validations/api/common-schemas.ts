@@ -8,7 +8,7 @@ export const moneySchema = z.object({
   currency: z.literal("BDT"),
 });
 
-// Locale-less site path ("/c/men/shirts"); the UI adds "/en" or "/bn".
+// Site path ("/c/men/shirts"), used as a link as it is (D-238).
 export const pathSchema = z.templateLiteral(["/", z.string()]);
 
 // Local (/mock/...) or allow-listed remote image with its intrinsic size (§5.2).

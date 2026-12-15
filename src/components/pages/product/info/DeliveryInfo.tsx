@@ -5,13 +5,12 @@ import { formatMoney } from "@/lib/money/format-money";
 import { fill } from "@/lib/text/fill";
 import { formatNumber } from "@/lib/text/format-number";
 import { getDeliveryZonesCached } from "@/services/content/get-delivery-zones-cached";
-import type { DeliveryInfoProps } from "@/types/components/pages/product";
 
 // Delivery fees and times from the shop settings (D-048), never typed by hand here.
-export async function DeliveryInfo({ locale }: DeliveryInfoProps) {
+export async function DeliveryInfo() {
   const [t, delivery] = await Promise.all([
-    getDictionary(locale, "product"),
-    getDeliveryZonesCached(locale),
+    getDictionary("product"),
+    getDeliveryZonesCached(),
   ]);
   const zones = delivery.ok ? delivery.data.zones : [];
   const threshold = delivery.ok ? delivery.data.freeShippingThreshold : null;
@@ -22,10 +21,10 @@ export async function DeliveryInfo({ locale }: DeliveryInfoProps) {
           <div key={zone.id} className="flex justify-between gap-4">
             <dt className="font-medium">{zone.name}</dt>
             <dd>
-              {formatMoney(zone.fee.amount, locale)} ·{" "}
+              {formatMoney(zone.fee.amount)} ·{" "}
               {fill(t.deliveryEta, {
-                min: formatNumber(zone.etaDays.min, locale),
-                max: formatNumber(zone.etaDays.max, locale),
+                min: formatNumber(zone.etaDays.min),
+                max: formatNumber(zone.etaDays.max),
               })}
             </dd>
           </div>
@@ -34,11 +33,11 @@ export async function DeliveryInfo({ locale }: DeliveryInfoProps) {
       {threshold ? (
         <p>
           {fill(t.freeDelivery, {
-            amount: formatMoney(threshold.amount, locale),
+            amount: formatMoney(threshold.amount),
           })}
         </p>
       ) : null}
-      <Link href={`/${locale}/returns-policy`} className="underline">
+      <Link href={`/returns-policy`} className="underline">
         {t.returnsLink}
       </Link>
     </div>

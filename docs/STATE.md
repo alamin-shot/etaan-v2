@@ -12,7 +12,7 @@ Each store: `src/store/<domain>/{create-<domain>-store.ts, <domain>-selectors.ts
 |---|---|---|---|---|---|
 | `session` **(built, M5 batch 3)** | module-level (no user data, read by refresh bucket, D-020); outside-React access via `session-outside.ts`; `expired` is final for the page | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
 | `ui` | module-level (no user data) | **Built: `theme: light\|dark`** (M1, synced from `<html>` after mount, D-182); **`menuOpen`, `menuAudience: men\|women\|juniors`** (M2, D-208: the ☰ menu replaces `megaMenuOpenId` and `mobileNavOpen`); later: `toasts[]`, `cartDrawerOpen`, `filterSheetOpen` | `setTheme`, `openMenu`, `closeMenu`, `setMenuAudience` (built); `pushToast`, `dismissToast`, `open/close*` | `selectTheme`, `selectSetTheme`, `selectMenuOpen`, `selectMenuAudience`, `selectMenuActions` (use with `useShallow`) | no |
-| `auth` **(built, M5 batch 4: `create-auth-store`, `AuthStoreProvider` in the locale layout, `use-auth-store`)** | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
+| `auth` **(built, M5 batch 4: `create-auth-store`, `AuthStoreProvider` in the shop layout, `use-auth-store`)** | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
 | `cart` | per-request (user data) | `cart` (server snapshot), `status: idle\|loading\|error`, `pendingLineIds[]` | `setCart`, `setPending`, `setError` | `selectLineCount`, `selectLines`, `selectPricing` | no (server is truth) |
 | `wishlist` | per-request (user data) | `productIds[]`, `status` | `setItems`, `toggleOptimistic`, `rollback` | `selectHas(id)`, `selectCount` | no |
 | `checkout` | per-request (user data) | `checkoutId`, `expiresAt`, `paymentStatus` (§18.8), `idempotencyKey` | `setSession`, `setPaymentStatus`, `newIdempotencyKey` | per field | no — drafts are server-side only (D-075) |
@@ -56,7 +56,7 @@ Plan (applies only to future NON-personal drafts; checkout drafts are server-sid
 | `/checkout/*` | step = path segment; `cid` (checkout id) | uuid | — (missing → create session) | push |
 | `/order/[orderId]/*` | `orderId` path | id format | — | — |
 | `/account/orders`, `/account/returns` | `page` | int ≥ 1 | 1 | push |
-| auth pages | `returnTo` | same-origin relative path only | `/[locale]` | — |
+| auth pages | `returnTo` | same-origin relative path only | `/` | — |
 | `/reset-password`, `/verify-email` | `token` | string | — | — |
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).

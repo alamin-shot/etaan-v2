@@ -11,18 +11,13 @@ import {
   selectSearchToggle,
 } from "@/store/search/search-selectors";
 import type { SearchDialogApi } from "@/types/hooks/search";
-import type { Locale } from "@/types/i18n/locale";
 
 // Super hook of the header search dialog: open state, form, suggestions.
-export function useSearchDialog(
-  locale: Locale,
-  tooShort: string,
-): SearchDialogApi {
+export function useSearchDialog(tooShort: string): SearchDialogApi {
   const open = useSearchStore(selectSearchOpen);
   const { onClose } = useSearchStore(useShallow(selectSearchToggle));
-  const { status, query, result, lookUp, clear } = useSuggestions(locale);
+  const { status, query, result, lookUp, clear } = useSuggestions();
   const { form, onSubmit } = useSearchForm({
-    locale,
     tooShort,
     onSubmitted: onClose,
   });

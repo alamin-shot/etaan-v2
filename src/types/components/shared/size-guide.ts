@@ -1,9 +1,8 @@
 import type { SizeGuide, SizeGuideMeasurement } from "@/types/api/catalog";
 import type { SizeDiagram } from "@/types/catalog/size-guide";
-import type { Locale } from "@/types/i18n/locale";
 import type { Messages } from "@/types/i18n/messages";
 
-export type SizeGuidePanelProps = { guide: SizeGuide; locale: Locale };
+export type SizeGuidePanelProps = { guide: SizeGuide };
 
 export type SizeMeasurementsProps = SizeGuidePanelProps & {
   labels: Pick<

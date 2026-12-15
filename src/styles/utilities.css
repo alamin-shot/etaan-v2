@@ -1,12 +1,7 @@
-/* Small uppercase label style; Bengali has no capitals, so it is turned off there. */
+/* Small uppercase label style. */
 @utility caps {
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-
-  &:lang(bn) {
-    text-transform: none;
-    letter-spacing: normal;
-  }
 }
 
 @utility px-gutter {

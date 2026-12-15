@@ -14,15 +14,13 @@ import type { ListingScope } from "@/types/components/shared/listing";
 // Suspense (toolbar, results), so the shell is prerendered and filters stream in (D-067).
 export async function CategoryPageView({
   category,
-  locale,
   searchParams,
 }: CategoryPageViewProps) {
   const [t, common] = await Promise.all([
-    getDictionary(locale, "catalog"),
-    getDictionary(locale, "common"),
+    getDictionary("catalog"),
+    getDictionary("common"),
   ]);
   const scope: ListingScope = {
-    locale,
     defaultSort: CATEGORY_DEFAULT_SORT,
     sorts: CATEGORY_SORTS,
   };
@@ -31,7 +29,6 @@ export async function CategoryPageView({
     <div className="mx-auto flex max-w-page flex-col gap-4 px-gutter pt-4 pb-section">
       <CategoryHeader
         category={category}
-        locale={locale}
         toolbar={
           <ListingToolbar
             {...scope}
@@ -40,14 +37,14 @@ export async function CategoryPageView({
           />
         }
       />
-      <SubCategoryTabs category={category} locale={locale} />
+      <SubCategoryTabs category={category} />
       <Suspense fallback={<ProductGridSkeleton count={8} />}>
         <ListingResults
           {...scope}
           searchParams={searchParams}
           facets={category.facets}
           category={path}
-          basePath={`/${locale}/c/${path}`}
+          basePath={`/c/${path}`}
           listName={category.category.name}
         />
       </Suspense>

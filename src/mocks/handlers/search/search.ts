@@ -20,14 +20,10 @@ export const search: MockHandler = (request, { now }) => {
     MOCK_PRODUCTS.map((product) => priceAt(product, now)),
     query.q,
   );
-  const sorted = sortProducts(
-    filterProducts(matches, query),
-    query.sort,
-    query.locale,
-  );
+  const sorted = sortProducts(filterProducts(matches, query), query.sort);
   const { items, pagination } = paginate(sorted, query.page, query.pageSize);
   return ok(
-    items.map((product) => toProductCard(product, query.locale)),
-    { pagination, facets: buildFacets(matches, query.locale) },
+    items.map((product) => toProductCard(product)),
+    { pagination, facets: buildFacets(matches) },
   );
 };

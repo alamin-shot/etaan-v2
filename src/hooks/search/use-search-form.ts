@@ -14,7 +14,6 @@ import type {
 
 // The search text → /search?q=… as a real navigation (push, §13.4).
 export function useSearchForm({
-  locale,
   tooShort,
   initial = "",
   onSubmitted,
@@ -38,7 +37,7 @@ export function useSearchForm({
   return {
     form,
     onSubmit: ({ q }) => {
-      router.push(searchUrl(locale, q));
+      router.push(searchUrl(q));
       onSubmitted?.();
     },
   };

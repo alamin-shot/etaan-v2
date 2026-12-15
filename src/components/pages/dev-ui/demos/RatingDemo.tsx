@@ -7,9 +7,9 @@ import { PreviewRow } from "@/components/pages/dev-ui/PreviewRow";
 import { RatingDisplay, RatingInput } from "@/components/ui/rating";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
-export function RatingDemo({ more, locale }: PreviewMoreProps) {
+export function RatingDemo({ more }: PreviewMoreProps) {
   const [value, setValue] = useState(4);
-  const labels = previewLabels(more, locale);
+  const labels = previewLabels(more);
   return (
     <>
       <PreviewRow label="RatingDisplay 4.5 · 3">

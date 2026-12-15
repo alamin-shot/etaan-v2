@@ -6,20 +6,14 @@ import { formatTwoDigits } from "@/lib/text/format-two-digits";
 describe("formatNumber", () => {
   it("gives the same text as Intl, with and without the fast path", () => {
     for (const value of [0, 7, 12, 999, 1_000, 123_456, 2.5, -4]) {
-      for (const [locale, tag] of [
-        ["en", "en-BD"],
-        ["bn", "bn-BD"],
-      ] as const) {
-        expect(formatNumber(value, locale)).toBe(
-          new Intl.NumberFormat(tag).format(value),
-        );
-      }
+      expect(formatNumber(value)).toBe(
+        new Intl.NumberFormat("en-BD").format(value),
+      );
     }
   });
 
-  it("pads clock numbers in the locale's digits", () => {
-    expect(formatTwoDigits(8, "en")).toBe("08");
-    expect(formatTwoDigits(8, "bn")).toBe("০৮");
-    expect(formatTwoDigits(120, "bn")).toBe("১২০");
+  it("pads clock numbers to two digits", () => {
+    expect(formatTwoDigits(8)).toBe("08");
+    expect(formatTwoDigits(120)).toBe("120");
   });
 });

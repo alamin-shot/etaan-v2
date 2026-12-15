@@ -13,7 +13,6 @@ export function PriceFacet({
   params,
   update,
   labels,
-  locale,
 }: PriceFacetProps) {
   const bounds: [number, number] = [
     Math.floor(facets.price.min.amount / POISHA_PER_TAKA),
@@ -29,7 +28,7 @@ export function PriceFacet({
       step={50}
       value={value}
       onChange={onChange}
-      formatValue={(taka) => formatMoney(taka * POISHA_PER_TAKA, locale)}
+      formatValue={(taka) => formatMoney(taka * POISHA_PER_TAKA)}
       thumbLabels={{ min: labels.priceMin, max: labels.priceMax }}
     />
   );

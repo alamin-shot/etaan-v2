@@ -15,7 +15,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `prettier.config.mjs`, `.prettierignore` — Prettier defaults + Tailwind class sorting; docs excluded.
 
 ## src/
-- `proxy.ts` — host split (admin host → `/admin/*`; `/admin` on shop host → 404); `/` → `/en` or `/bn` by `Accept-Language` (M2); unknown paths and production `/<locale>/dev/*` → real 404 with our page in the HTML (fetches `/<lang>/page-not-found`, D-210).
+- `proxy.ts` — host split (admin host → `/admin/*`; `/admin` on shop host → 404); old `/en/*` and `/bn/*` → 308 to the same page without the prefix, query kept (`lib/proxy/legacy-locale-redirect.ts`, D-238); unknown paths and production `/dev/*` → real 404 with our page in the HTML (fetches `/page-not-found`, D-210).
 
 ## src/config/
 - `env-schema.ts` — Zod schema for server env + production rules; no `server-only` so `next.config.ts` can use it.
@@ -27,34 +27,32 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `next/images.ts` — AVIF/WebP, empty `remotePatterns`.
 - `site/site.ts` — placeholder brand name (D-030).
 
-## src/constants/
-- `locales.ts` — `LOCALES`, `DEFAULT_LOCALE`.
+## src/constants/
 - `theme/themes.ts`, `theme/theme-script.ts` — theme names, default, storage key; the fixed no-flash script (D-186).
 - `ui/variants.ts` — every `as const` variant list; `ui/icon-shapes.ts` — the 24 icon paths (D-196, D-203).
 - `errors/error-copy.ts` — English error/404/loading text until the M2 dictionaries.
-- `dev-ui/` — preview route segment, preview copy (`preview-copy-*`, `preview-more-*`, en + bn), token list.
+- `dev-ui/` — preview route segment, preview copy (`preview-copy-en`, `preview-more-en`), token list.
 
-## src/lib/
-- `i18n/is-locale.ts` — locale type guard.
+## src/lib/
 - `cn.ts` — clsx + tailwind-merge. `money/` — `formatMoney`, `warnIfPaisa` (D-197, D-202). `pricing/round-down-to-taka.ts` — server rounding, always down, refunds too (D-204).
 - `a11y/` — `fieldIds`, `describedBy`, `moveFocus`. `dom/` — scroll lock, wait for animations, popover support, floating placement.
 - `ui/` — `isIconName`, `pageRange`, `pageRangeCompact`. `date/` — ISO date maths (UTC), `todayInDhaka`, week start, month grid, `formatIsoDate`.
-- `dom/close-floating.ts`, `dom/place-tab-indicator.ts` (D-206), `dom/sheet-drag.ts` (swipe-to-close, D-207). `text/` — `fill` ({n} templates), `formatNumber` (locale digits). `theme/apply-theme.ts` — set `data-theme` + save; read it back.
+- `dom/close-floating.ts`, `dom/place-tab-indicator.ts` (D-206), `dom/sheet-drag.ts` (swipe-to-close, D-207). `text/` — `fill` ({n} templates), `formatNumber` (en-BD grouping). `theme/apply-theme.ts` — set `data-theme` + save; read it back.
 
 ## src/app/
 - `global-error.tsx` — client error boundary with its own html/body; imports globals.css.
-- `[locale]/layout.tsx` — storefront root layout (lang, metadata, globals.css, static params en/bn).
-- `[locale]/page.tsx` — placeholder home (replaced in M4).
-- `[locale]/not-found.tsx` (`[locale]/loading.tsx` removed, D-222), `[locale]/error.tsx`, `global-error.tsx` — shared ErrorView (M1).
+- `(shop)/layout.tsx` — storefront root layout (route group, `lang="en"`, metadata, globals.css; D-238).
+- `(shop)/page.tsx` — home (M4).
+- `(shop)/not-found.tsx` (no `loading.tsx`, D-222/D-225), `(shop)/error.tsx`, `global-error.tsx` — shared ErrorView (M1).
 - `admin/layout.tsx` — admin root layout (English, noindex).
 - `admin/page.tsx` — placeholder (A1); `admin/not-found.tsx` — shared ErrorView.
-- `[locale]/dev/ui/page.tsx` — dev-only UI preview (404 in production via proxy + page check, noindex, D-193).
-- `[locale]/[...rest]/page.tsx` — catch-all → `notFound()` (our 404 for unknown storefront URLs).
+- `(shop)/dev/ui/page.tsx` — dev-only UI preview (404 in production via proxy + page check, noindex, D-193).
+- `(shop)/[...rest]/page.tsx` — catch-all → `notFound()` (our 404 for unknown storefront URLs).
 - `admin/[...rest]/page.tsx` — catch-all → `notFound()` (admin 404).
 
 ## src/types/
 - `components/error-boundary.ts` — `ErrorBoundaryProps`.
-- `i18n/locale.ts` — `Locale`. `theme/theme.ts` — `Theme`. `store/ui.ts` — ui store state/actions.
+- `theme/theme.ts` — `Theme`. `store/ui.ts` — ui store state/actions.
 - `components/ui/*.ts` — prop types per ui component; `components/shared/` — ThemeToggle, skeletons, ErrorView; `components/pages/dev-ui.ts`; `hooks/overlay.ts`.
 
 ## src/styles/
@@ -97,20 +95,20 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `tests/unit/theme/` — contrast (both themes, reads the CSS files) and theme-script tests.
 - `tests/unit/ui/` — Button, IconButton, Loader, Skeleton, PriceTag, text fields, choices, QuantityStepper, Modal, Select, Dropdown, Tooltip, Tabs, Accordion, Pagination, Rating, Slider, Calendar, DatePicker, ThemeToggle, ErrorView; `tests/unit/lib/` — formatMoney, pageRange, fill; `tests/unit/pricing/`, `tests/unit/date/`.
 - `tests/helpers/` — contrast ratio, token reader.
-- `playwright.config.ts` (`PLAYWRIGHT_PORT` to reuse a running dev server), `tests/e2e/dev-ui-a11y.spec.ts` — axe WCAG 2.2 AA per preview section, en + bn; `tests/e2e/overlays.spec.ts` — Modal/Drawer/Select/Dropdown/Popover in a real browser, native and fallback popover; `tests/e2e/theme.spec.ts` — theme persists, applied before paint, follows other tabs; `tests/e2e/tabs-accordion.spec.ts` — tab rows without scrollbar/vertical overflow (en/bn, 360 and 1280 px), accordion 300 ms and reduced motion (D-205); `motion.spec.ts` — tab slide, URL tabs, popover close, reduced motion; `drawer.spec.ts` — auto drawer at 360/1280 px, no shift (D-206); `sheet-swipe.spec.ts` — swipe-to-close with touch emulation; `mobile-width.spec.ts` — no sideways overflow at 360 px, compact pagination (D-207).
+- `playwright.config.ts` (`PLAYWRIGHT_PORT` to reuse a running dev server), `tests/e2e/dev-ui-a11y.spec.ts` — axe WCAG 2.2 AA per preview section; `tests/e2e/overlays.spec.ts` — Modal/Drawer/Select/Dropdown/Popover in a real browser, native and fallback popover; `tests/e2e/theme.spec.ts` — theme persists, applied before paint, follows other tabs; `tests/e2e/tabs-accordion.spec.ts` — tab rows without scrollbar/vertical overflow (en/bn, 360 and 1280 px), accordion 300 ms and reduced motion (D-205); `motion.spec.ts` — tab slide, URL tabs, popover close, reduced motion; `drawer.spec.ts` — auto drawer at 360/1280 px, no shift (D-206); `sheet-swipe.spec.ts` — swipe-to-close with touch emulation; `mobile-width.spec.ts` — no sideways overflow at 360 px, compact pagination (D-207).
 
 ## M2 (2026-12-05, D-208–D-211)
-- `src/messages/{en,bn}/{common,errors,header,menu,footer,seo}.json` — dictionaries (same keys, unit test). `src/types/i18n/messages.ts`, `locale.ts` (+ `LocalePath`).
-- `src/lib/i18n/` — `message-loaders.ts`, `get-dictionary.ts` (server), `get-locale.ts` (root params), `negotiate-locale.ts`, `is-locale.ts`, `switch-locale-path.ts`.
+- `src/messages/en/{common,errors,header,menu,footer,seo}.json` — English dictionaries (unit test: every namespace loads, no empty text; D-238). `src/types/i18n/messages.ts`.
+- `src/lib/i18n/` — `message-loaders.ts`, `get-dictionary.ts` (server, `getDictionary(namespace)`).
 - `src/lib/routing/` — `match-route-pattern.ts`, `classify-path.ts`; `src/config/routes/route-patterns.ts` — every storefront route pattern (404 check).
-- `src/config/fonts/fonts.ts` — Inter only: basic-Latin cut (preloaded) + rest of Latin (`next/font/local`, files in `src/config/fonts/files/`); Bangla uses system fonts (D-223). `src/config/fonts/font-variables.ts` — the `<html>` font classes. `src/lib/seo/build-metadata.ts`, `build-llms-txt.ts`; `src/config/seo/robots-rules.ts`.
+- `src/config/fonts/fonts.ts` — Inter only: basic-Latin cut (preloaded) + rest of Latin (`next/font/local`, files in `src/config/fonts/files/`). `src/config/fonts/font-variables.ts` — the `<html>` font classes. `src/lib/seo/build-metadata.ts`, `build-llms-txt.ts`; `src/config/seo/robots-rules.ts`.
 - `src/app/icon.svg` — placeholder icon (D-212).
-- `src/app/robots.ts`, `sitemaps/sitemap.ts`, `sitemap.xml/route.ts`, `llms.txt/route.ts`; `[locale]/page-not-found/page.tsx` (static 404 the proxy serves); `[locale]/layout.tsx` — skip link, header, `<main id="main">`, footer.
+- `src/app/robots.ts`, `sitemaps/sitemap.ts`, `sitemap.xml/route.ts`, `llms.txt/route.ts`; `(shop)/page-not-found/page.tsx` (static 404 the proxy serves); `(shop)/layout.tsx` — skip link, header, `<main id="main">`, footer.
 - Data slice: `src/types/api/{result,content}.ts`, `src/types/data-source/request.ts`, `src/types/mocks/{handler,navigation}.ts`; `src/lib/http/{create-http-client,server-public-http,normalize-error}.ts`; `src/lib/data-source/{resolve-data-source,call-data-source}.ts` (the only mock switch); `src/mocks/{router.ts,helpers/{respond,localize}.ts,handlers/content/get-navigation.ts,data/content/{navigation-men,navigation-women,navigation-juniors,announcement}.ts}`; `src/services/content/get-navigation-cached.ts`; `src/constants/catalog/audiences.ts`, `src/lib/catalog/is-audience.ts`.
-- Components: `layout/{skip-link,announcement-bar,header,menu,footer}/`; `shared/{nav-link,locale-switcher,form,not-found-view}/`; `ui/icon-button/` (+ `IconButtonGlyph`, `icon-button-classes.ts`, `is-icon-link-props.ts`); `ui/drawer` `nav` side; `ui/dialog/DialogHeader` `closePosition`.
-- Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages,use-locale-options,use-search-query}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
-- `src/validations/newsletter-schema.ts`; `src/types/forms/newsletter.ts`; `src/types/components/{layout/{navigation,footer},shared/{form,locale-switcher}}.ts`; `src/types/hooks/navigation.ts`.
-- `src/lib/date/get-current-year-cached.ts` (footer year); `src/constants/locale-names.ts`.
+- Components: `layout/{skip-link,announcement-bar,header,menu,footer}/`; `shared/{nav-link,form,not-found-view}/`; `ui/icon-button/` (+ `IconButtonGlyph`, `icon-button-classes.ts`, `is-icon-link-props.ts`); `ui/drawer` `nav` side; `ui/dialog/DialogHeader` `closePosition`.
+- Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages,use-search-query}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
+- `src/validations/newsletter-schema.ts`; `src/types/forms/newsletter.ts`; `src/types/components/{layout/{navigation,footer},shared/form}.ts`; `src/types/hooks/navigation.ts`.
+- `src/lib/date/get-current-year-cached.ts` (footer year).
 - Styles: `marquee.css`, `drawer.css` (split from `overlays.css`).
 - ESLint: `no-restricted-imports` blocks `@/mocks` except in the resolver and `src/mocks/**`.
 - Tests: `tests/unit/i18n/`, `tests/unit/lib/route-patterns.test.ts`, `tests/unit/seo/build-metadata.test.ts`, `tests/unit/data/{mock-navigation,normalize-error}.test.ts`; e2e `i18n-404`, `shell-menu`, `shell-header`, `shell-a11y`, `seo-files`.
@@ -147,29 +145,29 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/components/shared/`: `json-ld/JsonLd`, `breadcrumbs/Breadcrumbs`, `product-card/` (ProductCard, Media, Badges), `product-rail/` (ProductRail, RailCarousel C), `content-sections/` (ContentSections, hero-banner/, TileGrid, TabbedRail, RailTabs C, ProductRailSection), `listing/` (ListingToolbar, DensityToggle C, filter-drawer/ C parts, ListingResults, ListingResultsView, ListingGrid C, LoadMore C, PageLinks, EmptyResults), `skeleton/ProductCardSkeleton` (4:5).
 - `src/components/layout/menu/MenuCollectionTiles.tsx`.
 - `src/components/pages/home/HomeContentView.tsx`; `src/components/pages/category/` (CategoryView, CategoryPageView, LandingView, sections/CategoryHeader, sections/SubCategoryTabs).
-- `src/app/[locale]/c/[...slug]/page.tsx`; `src/app/[locale]/page.tsx` (home view).
+- `src/app/(shop)/c/[...slug]/page.tsx`; `src/app/(shop)/page.tsx` (home view).
 - `src/store/listing/` (create-listing-store, listing-selectors); `src/store/provider/` (listing-store-context, ListingStoreProvider C).
 - `src/hooks/listing/` (use-listing-params, use-listing-navigation, use-filters, use-price-range, use-load-more, use-added-cards); `src/hooks/store/use-listing-store.ts`; `src/hooks/common/` (use-selected-tab, use-debounced-callback).
 - `src/services/catalog/list-products.ts` (client, `/api`).
 - `src/types/`: params/listing, seo/json-ld, routes/category, store/listing(+provider), hooks/listing, components/shared/{product-card, content-sections, listing, listing-filters, listing-results}, components/pages/{home, category}.
-- `src/messages/{en,bn}/catalog.json`; `src/styles/tokens.css` (on-image, image-scrim), `utilities.css` (gap-section, pb-section).
+- `src/messages/en/catalog.json`; `src/styles/tokens.css` (on-image, image-scrim), `utilities.css` (gap-section, pb-section).
 - Tests: unit `params/listing-params`, `seo/json-ld`, `catalog/product-card`; e2e `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`. `vitest.config.mts`: lower-case drive guard.
 
 ## M4 review + batches 7–8 (2026-12-07, D-219, D-220)
 - Real 404: `src/lib/proxy/{is-missing-item,not-found-response}.ts`, `src/lib/api-handlers/catalog-exists.ts`, `src/app/api/catalog-exists/[kind]/[...path]/route.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
 - Cache: `src/lib/cache/settle-cache-life.ts` (NOT_FOUND kept), `is-immediate-tag.ts`.
 - Flash sale: `src/components/pages/home/sections/flash-sale/` (FlashSaleStrip, FlashSaleCountdown C, CountdownUnit), `src/hooks/flash-sale/use-countdown.ts`, `src/services/content/fetch-server-time.ts`, `src/lib/date/{split-duration,format-date-time}.ts`, `src/lib/text/{format-two-digits,slide-label}.ts`.
-- Product page: `src/app/[locale]/p/[slug]/page.tsx`; `src/components/pages/product/`: ProductView, `gallery/` (C), `purchase/` (C: PurchasePanel, SelectedPurchase, view, ColourPicker, SizePicker), `drawers/` (DrawerTrigger C, InfoDrawer C, InfoRow), `info/` (server: DeliveryInfo, InfoList), `sections/` (PurchaseSection, InfoRows, ProductDescription, RelatedProducts).
+- Product page: `src/app/(shop)/p/[slug]/page.tsx`; `src/components/pages/product/`: ProductView, `gallery/` (C), `purchase/` (C: PurchasePanel, SelectedPurchase, view, ColourPicker, SizePicker), `drawers/` (DrawerTrigger C, InfoDrawer C, InfoRow), `info/` (server: DeliveryInfo, InfoList), `sections/` (PurchaseSection, InfoRows, ProductDescription, RelatedProducts).
 - Shared: `src/components/shared/size-guide/` (see the next section). Hooks: `src/hooks/product/`. Params: `src/lib/params/product/`. Logic: `src/lib/catalog/{variant-state,default-detail,product-breadcrumbs,is-hex-colour}.ts`, `src/lib/seo/json-ld/product.ts`. Constants: `catalog/product-drawers.ts`. Messages: `product.json`.
 - Types: `types/{params,hooks,components/pages}/product.ts`, `types/components/shared/size-guide.ts`.
 - Tests: unit `catalog/variant-state`, `date/flash-sale-time`; e2e `created-items`, `flash-sale`, `product-page`, `layout-shift`; `tests/stubs/stub-backend.mjs`, `tests/helpers/revalidate.ts`.
 
 ## M4 review 2 + batches 9–10 (2026-12-07, D-221)
 - Size guide: `src/components/shared/size-guide/` (SizeGuidePanel, SizeMeasurements C, MeasurementTable, GarmentDiagram); `src/hooks/size-guide/use-selected-size.ts`; `src/constants/catalog/{size-guide,size-diagrams}.ts`; `src/lib/catalog/{cm-to-inch,measure-letter}.ts`; `src/types/catalog/size-guide.ts`, `types/hooks/size-guide.ts`; mock `data/catalog/size-guides/{index,measurements,size-tables}.ts`, `helpers/size-guide-id.ts`.
-- Size guide page: `src/app/[locale]/size-guide/page.tsx`, `src/components/pages/size-guide/SizeGuideView.tsx`, `src/services/catalog/get-all-size-guides.ts`.
+- Size guide page: `src/app/(shop)/size-guide/page.tsx`, `src/components/pages/size-guide/SizeGuideView.tsx`, `src/services/catalog/get-all-size-guides.ts`.
 - Lightbox: `src/components/ui/lightbox/` (Lightbox C, LightboxSlides, LightboxArrows); `src/hooks/common/{use-open-lightbox,use-lightbox-track}.ts`; `src/lib/dom/{zoom-math,photo-zoom,photo-gestures,photo-touch}.ts`; `src/styles/lightbox.css`; `src/types/components/ui/lightbox.ts`, `types/dom/zoom.ts`; `pages/product/gallery/GalleryPhoto.tsx`.
-- Search: `src/app/[locale]/search/page.tsx`; `src/components/pages/search/` (SearchView, sections/SearchResults); `src/components/features/search/` (`launcher/` SearchLauncher C — own folder so RHF stays off other pages, D-222; SearchDialog C, SearchField C, SearchPageForm C, SearchSuggestions, SuggestedCategories, SuggestedProducts); `src/hooks/search/`, `src/hooks/store/use-search-store.ts`, `src/store/search/`; `src/lib/params/search/{parse-search-text,search-url}.ts`; `src/lib/catalog/merge-pages.ts`; `src/lib/api-proxy/too-many-requests.ts`; `src/services/search/search-page.ts`; `src/validations/search-form-schema.ts`; `src/constants/search/search.ts`; `search` types in `types/{forms,store,hooks}` and `types/components/{features,pages}`; `messages/*/search.json`.
-- Content pages: `src/app/[locale]/[page]/page.tsx`; `src/components/pages/content/` (ContentView, sections/ContentBlocks, sections/FaqSection); `src/components/shared/simple-page/` (SimplePage, JumpLinks); `src/constants/content/content-pages.ts`; `src/lib/content/is-content-page.ts`; `src/lib/date/format-long-date.ts`; `src/lib/seo/json-ld/faq-page.ts`; `types/components/pages/content.ts`, `types/components/shared/simple-page.ts`; `messages/*/content.json`.
+- Search: `src/app/(shop)/search/page.tsx`; `src/components/pages/search/` (SearchView, sections/SearchResults); `src/components/features/search/` (`launcher/` SearchLauncher C — own folder so RHF stays off other pages, D-222; SearchDialog C, SearchField C, SearchPageForm C, SearchSuggestions, SuggestedCategories, SuggestedProducts); `src/hooks/search/`, `src/hooks/store/use-search-store.ts`, `src/store/search/`; `src/lib/params/search/{parse-search-text,search-url}.ts`; `src/lib/catalog/merge-pages.ts`; `src/lib/api-proxy/too-many-requests.ts`; `src/services/search/search-page.ts`; `src/validations/search-form-schema.ts`; `src/constants/search/search.ts`; `search` types in `types/{forms,store,hooks}` and `types/components/{features,pages}`; `messages/*/search.json`.
+- Content pages: `src/app/(shop)/[page]/page.tsx`; `src/components/pages/content/` (ContentView, sections/ContentBlocks, sections/FaqSection); `src/components/shared/simple-page/` (SimplePage, JumpLinks); `src/constants/content/content-pages.ts`; `src/lib/content/is-content-page.ts`; `src/lib/date/format-long-date.ts`; `src/lib/seo/json-ld/faq-page.ts`; `types/components/pages/content.ts`, `types/components/shared/simple-page.ts`; `messages/*/content.json`.
 - Sitemap and llms.txt: `src/services/seo/{get-sitemap,list-sitemap-ids,list-llms-links}.ts`; `src/lib/seo/sitemap/{sitemap-entries,sitemap-index-xml}.ts`; `src/constants/seo/sitemap.ts`; `types/routes/sitemap.ts`, `types/seo/llms.ts`.
 - Loaded on first use: `src/lib/form/lazy-resolver.ts`, `src/lib/catalog/load-listing-page.ts`; `src/lib/dom/page-loaded.ts` (flash-sale clock waits for the page), `src/lib/dom/next-task.ts`, `src/lib/flash-sale/load-server-time.ts` (D-222).
 - Newsletter: `src/components/layout/footer/newsletter/` (NewsletterForm = plain HTML form, NewsletterFormLive C, NewsletterFields); `src/hooks/newsletter/use-newsletter-loader.ts`; `src/lib/dom/when-near.ts` (D-222).
@@ -183,7 +181,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Mock auth helpers: `src/mocks/helpers/{password-hash,secure-token,tokens,token-rotation,users,device-session}.ts`; demo accounts `src/mocks/data/users.ts`.
 - Auth contract: `src/validations/api/auth/{fields,user-schema,login-schemas,otp-schemas,password-schemas}.ts`; `src/types/api/auth.ts`.
 - Tests: `tests/unit/config/env-environments.test.ts`, `tests/unit/mocks/{mock-store,mock-users,mock-tokens}.test.ts`, `tests/unit/data/auth-contract.test.ts`; `tests/helpers/mock-router.ts` uses a temp-folder store.
-- Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/<locale>/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/*/demo/`; test `tests/unit/config/demo-gate.test.ts`.
+- Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/demo/`; test `tests/unit/config/demo-gate.test.ts`.
 
 ## M5 batch 2 (2026-12-15)
 - Routes: `src/app/api/auth/{login,logout,refresh,me}/route.ts` → logic in `src/lib/api-handlers/auth/{login,logout,refresh,me}.ts`.
@@ -205,5 +203,12 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Auth store: `src/store/auth/{create-auth-store,auth-selectors}.ts`, `src/store/provider/{AuthStoreProvider.tsx,auth-store-context.ts}`, `src/hooks/store/use-auth-store.ts`, `src/types/store/auth.ts`, `src/constants/auth/auth-status.ts`.
 - ui store additions: `src/store/ui/{ui-feedback-slice,ui-outside}.ts`, `src/types/store/ui-feedback.ts`, `src/validations/store/persisted-ui-schema.ts`, `src/constants/auth/login-prompts.ts`.
 - Hooks: `src/hooks/auth/{use-auth-sync,use-hydrate-auth,use-broadcast-auth,use-refresh-overlay,use-login-prompt,use-prompt-claim}.ts`, `src/hooks/ui/use-toasts.ts`, `src/hooks/common/{use-delayed-flag,use-text-field-focus,use-escape-key}.ts`; helpers `src/lib/auth/is-prompt-dismissed.ts`, `src/lib/dom/is-text-field.ts`; service `src/services/auth/get-me.ts`.
-- Components: `src/components/shared/{toast,login-prompt}/`, `src/components/features/session/`; wired in `src/app/[locale]/layout.tsx`. Text: `src/messages/{en,bn}/auth.json`.
+- Components: `src/components/shared/{toast,login-prompt}/`, `src/components/features/session/`; wired in `src/app/(shop)/layout.tsx`. Text: `src/messages/en/auth.json`.
 - Tests: `tests/unit/http/replay-and-locks.test.ts`, `tests/unit/auth/{auth-sync,login-prompt}.test.tsx`, `tests/unit/ui/toaster-overlay.test.tsx`, `tests/helpers/auth-store-wrapper.tsx`.
+
+## English-only refactor (D-238)
+
+- `src/app/(shop)/` — storefront routes (moved from `src/app/[locale]/`).
+- `src/lib/proxy/legacy-locale-redirect.ts` — `/en/*`, `/bn/*` → 308 to the same path without the prefix, query kept.
+- Tests: `tests/unit/proxy/legacy-locale-redirect.test.ts`, `tests/unit/lib/reserved-route-names.test.ts` (content slugs vs top-level routes), `tests/e2e/redirects.spec.ts`, `tests/e2e/not-found.spec.ts` (replaces `i18n-404.spec.ts`).
+- Removed: `src/messages/bn/`, `shared/locale-switcher/`, `constants/{locales,locale-names}.ts`, `constants/dev-ui/{preview-copy,preview-copy-bn,preview-more,preview-more-bn}.ts`, `hooks/i18n/use-locale-options.ts`, `lib/i18n/{get-locale,negotiate-locale,switch-locale-path,is-locale}.ts`, `lib/text/local-digits.ts`, `mocks/helpers/localize.ts`, `types/i18n/locale.ts`, `types/routes/category.ts`, `types/components/shared/locale-switcher.ts`, `validations/api/locale-schema.ts`, `tests/unit/i18n/negotiate-locale.test.ts`, `tests/e2e/i18n-404.spec.ts`.

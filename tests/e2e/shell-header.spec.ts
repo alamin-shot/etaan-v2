@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Header hide-on-scroll (teach-back §17.2), no layout shift, skip link, locale switch, 360 px width.
+// Header hide-on-scroll (teach-back §17.2), no layout shift, skip link, 360 px width.
 // Real pages on the production build: next dev compiles on demand and stalls under parallel load.
-const PAGE = "/en/c/men/topwear";
+const PAGE = "/c/men/topwear";
 
 test("header hides on scroll down, returns on scroll up, without layout shift", async ({
   page,
@@ -32,7 +32,7 @@ test("header hides on scroll down, returns on scroll up, without layout shift", 
 });
 
 test("skip link is first and moves focus to main", async ({ page }) => {
-  await page.goto("/en", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "networkidle" });
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
@@ -40,25 +40,9 @@ test("skip link is first and moves focus to main", async ({ page }) => {
   await expect(page.locator("main#main")).toBeFocused();
 });
 
-test("locale switch keeps path and query", async ({ page }) => {
-  await page.goto(`${PAGE}?sort=price_asc`, { waitUntil: "networkidle" });
-  const link = page.locator("footer").getByRole("link", { name: "বাংলা" });
-  await expect(link).toHaveAttribute(
-    "href",
-    "/bn/c/men/topwear?sort=price_asc",
-  );
-  await link.click();
-  await expect(page).toHaveURL(/\/bn\/c\/men\/topwear\?sort=price_asc$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+test("no sideways overflow at 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
 });
-
-for (const locale of ["en", "bn"]) {
-  test(`no sideways overflow at 360 px (${locale})`, async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto(`/${locale}`, { waitUntil: "networkidle" });
-    const width = await page.evaluate(
-      () => document.documentElement.scrollWidth,
-    );
-    expect(width).toBeLessThanOrEqual(360);
-  });
-}

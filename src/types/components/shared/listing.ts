@@ -1,6 +1,5 @@
 import type { Facets } from "@/types/api/catalog";
 import type { ProductCardLabels } from "@/types/components/shared/product-card";
-import type { Locale } from "@/types/i18n/locale";
 import type {
   ListingFacetKey,
   ListingView,
@@ -31,7 +30,6 @@ export type ListingLabels = {
 
 // What the listing parts share: where they are and how they read the URL.
 export type ListingScope = {
-  locale: Locale;
   defaultSort: ProductSort;
   /** Sorts offered here ("relevance" only on search). */
   sorts: readonly ProductSort[];

@@ -1,4 +1,5 @@
 # PLAN — PART 7: ADMIN DASHBOARD (proposal, NOT approved, NO code)
+> **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 - **Status:** waiting for approval. Nothing is installed or created.
 - **Built on:**
@@ -22,7 +23,7 @@
 | D-150 audit log | **Yes** | — |
 | D-151 same data flow, `src/mocks/admin/`, contracts | **Yes** | Matches §11 and D-001. |
 | D-154 admin performance | **Yes** (budgets = §10, still to approve) | — |
-| **D-147** `/admin` in the same project, no locale prefix | **NO, held** | **C-1:** D-066 says `/en` and `/bn` prefixes on *every* URL. **C-2:** a strong security reason to use a separate origin (see §2). |
+| **D-147** `/admin` in the same project, no language prefix | **NO, held** | **C-1:** D-066 (then) put a language prefix on *every* URL (superseded by D-238: no prefixes now). **C-2:** a strong security reason to use a separate origin (see §2). |
 | **D-152** business settings admin-editable | **NO, held** | **C-3:** some of the listed numbers are **security limits our own BFF enforces** (OTP caps D-120, rate limits D-090, lockouts D-122, login delays D-121). Making them editable in a web form means a stolen staff account can switch protections off. See §8. |
 | **D-153** `updateTag`/`revalidateTag` within seconds | **NO, held** | **C-4:** `updateTag` **only works inside Server Actions** **[V]** (next@16.4.6 `dist/docs/.../functions/updateTag.md`: "can only be called from within Server Actions. It cannot be used in Route Handlers"). D-151 sends every admin write through `/api/admin/*` route handlers, so `updateTag` is impossible there. The fix is in §9. |
 
@@ -100,8 +101,8 @@ So in option A, one storefront bug could become "delete products" or "export cus
 - With option B, admin-host requests for `robots.txt` return `Disallow: /`.
 - With option A, I suggest we do **not** list `/admin` in the public robots.txt, because that advertises the path. `noindex` already keeps it out of search results.
 
-**Locale:**
-- B or C: the admin host has no locale prefix, and D-066 (shop URLs) stays as it is.
+**Language:**
+- English only, no prefix on either host (D-238).
 - A: D-066 must be amended to "every storefront URL".
 
 ---
@@ -121,13 +122,13 @@ DESKTOP OVERVIEW                                          DESKTOP PRODUCT EDIT
 ┌────────┬───────────────────────────────────────────┐   ┌────────┬──────────────────────────────┬──────────────┐
 │ LOGO   │ Overview        [Today▾][1–7 Dec ▾] 🔔 👤 │   │ ☰ nav  │ ← Products / Ribbed Tank Top │ [Save draft] │
 │ ▣ Over │ ┌Sales──┐┌Orders┐┌AOV───┐┌Return┐┌COD due┐│   │        │ ┌ Basics ─────────────────┐  │ [Publish ■]  │
-│ ▢ Prod │ │৳ 4.2L ││ 312  ││৳1,350││ 2.1% ││৳ 86k  ││   │        │ │ Title en/bn  Slug       │  │ Status ▾     │
+│ ▢ Prod │ │৳ 4.2L ││ 312  ││৳1,350││ 2.1% ││৳ 86k  ││   │        │ │ Title        Slug       │  │ Status ▾     │
 │ ▢ Cat  │ │▲12%   ││▲4%   ││▼1%   ││      ││ 41 ord││   │        │ │ Type ▾ Fit ▾ Season ▾   │  │ Visibility   │
 │ ▢ Inv  │ └───────┘└──────┘└──────┘└──────┘└───────┘│   │        │ ├ Media (drag to order) ──┤  │ Audit: 3 chg │
 │ ▢ Ord 8│ ┌ Revenue (line, vs prev period) ───────┐ │   │        │ │ [img][img][img][+ add]  │  │ ──────────── │
 │ ▢ Ret 3│ │ ~~~~~/\~~~~/\/~~~~                    │ │   │        │ ├ Variants  size × colour ┤  │ Preview ↗    │
 │ ▢ Cust │ └───────────────────────────────────────┘ │   │        │ │ SKU │S│M│L│XL│ price│stk│  │              │
-│ ▢ Promo│ ┌Top products────────┐┌Low stock─────────┐│   │        │ ├ SEO en │ bn (tabs)      ┤  │              │
+│ ▢ Promo│ ┌Top products────────┐┌Low stock─────────┐│   │        │ ├ SEO                     ┤  │              │
 │ ▢ Cont │ │ 1. … 82 sold       ││ SKU  left  [adj] ││   │        │ └─────────────────────────┘  │              │
 │ ⚙ Sett │ └────────────────────┘└──────────────────┘│   │        │   sticky footer on change: unsaved ● Save   │
 └────────┴───────────────────────────────────────────┘   └────────┴──────────────────────────────┴──────────────┘
@@ -170,7 +171,7 @@ DESKTOP OVERVIEW                                          DESKTOP PRODUCT EDIT
 │◉ │ Overview │ ┌card┐┌card┐┌card┐  KPI cards (big)   │   │◉ │ Tank Top   [Save][Publish]│  LIVE PREVIEW         │
 │▣ │ Today    │ ┌──────── chart ─────────┐┌ to-do ┐  │   │▣ │ ▾ Basics                 │  ┌─────────────────┐  │
 │▢ │ Week     │ └────────────────────────┘└───────┘  │   │▢ │ ▾ Media  [img][img][+]   │  │ product page    │  │
-│▢ │ Month    │ ┌ top products cards (4 across) ───┐  │   │▢ │ ▸ Variants               │  │ (en ⇄ bn toggle)│  │
+│▢ │ Month    │ ┌ top products cards (4 across) ───┐  │   │▢ │ ▸ Variants               │  │                 │  │
 │⚙ │ Custom   │ └──────────────────────────────────┘  │   │⚙ │ ▸ SEO                    │  └─────────────────┘  │
 └──┴──────────┴──────────────────────────────────────┘   └──┴──────────────────────────┴───────────────────────┘
 TABLET 1024: preview behind a "Preview" toggle button.
@@ -212,8 +213,7 @@ TABLET 768: second panel becomes a dropdown at the top.
 | FileUploader | shared/admin | `accept`, `maxSize`, `multiple`, `progress`, `onRetry` | Media |
 | SortableList | shared/admin | `items`, `renderItem`, keyboard move up/down | Image order, home sections |
 | TreeView | shared/admin | `nodes`, `draggable`, `expanded`, keyboard arrows | Category tree |
-| RichTextEditor | shared/admin | `value: RichDoc`, `toolbar: basic \| full`, `locale` | Policy/FAQ pages (§11) |
-| LocaleTabs | shared/admin | `locales: ['en','bn']`, `missing` dot | Every bilingual field |
+| RichTextEditor | shared/admin | `value: RichDoc`, `toolbar: basic \| full` | Policy/FAQ pages (§11) |
 | StatusBadge | ui (Badge variant) | maps order/return/product status → tone | Not a new component, a Badge variant |
 | StateTransitionMenu | shared/admin | `current`, `allowed[]` (from the state-machine file), `confirm` | Orders/returns (Part 4 §4) |
 | PermissionGate | shared/admin | `need: 'orders.edit'`, `fallback` | **UI hint only.** The server is the real check (§6) |
@@ -238,15 +238,15 @@ Every list:
 | # | Module | Screens | Filters | Bulk actions | Endpoints (`/api/admin/...`) | Super hook(s) |
 |---|---|---|---|---|---|---|
 | 1 | **Overview** | dashboard | date range + compare | — | `GET stats/overview?from&to&compare` | `useAdminOverview` |
-| 2 | **Products** | list, new, edit (basics, media, variants size×colour + per-SKU price/stock, SEO en/bn, fit, type, season, model info, size-guide link, status draft/active/archived), duplicate, CSV import (upload → preview → confirm), export | status, category, type, season, fit, stock (in/low/out), price range, updated | publish, archive, change category, add/remove tags, price ± %, export selected | `GET/POST products`, `GET/PATCH/DELETE products/{id}`, `POST products/{id}/duplicate`, `POST products/bulk`, `POST products/import` (dry-run, then commit), `GET products/export` | `useAdminProductList`, `useProductEditor`, `useProductImport` |
-| 3 | **Categories, collections, navigation** | category tree (drag to reorder/nest), category edit (names en/bn, slug, image, SEO, size guide), collections (manual or rule-based), navigation editor (menus, promo tiles, sale group, D-139), audience landing blocks `/c/men` etc. (D-135) | — | — | `GET/PUT categories/tree`, `…categories/{id}`, `…collections`, `GET/PUT navigation`, `GET/PUT landing/{audience}` | `useCategoryTree`, `useCollectionEditor`, `useNavigationEditor` |
+| 2 | **Products** | list, new, edit (basics, media, variants size×colour + per-SKU price/stock, SEO, fit, type, season, model info, size-guide link, status draft/active/archived), duplicate, CSV import (upload → preview → confirm), export | status, category, type, season, fit, stock (in/low/out), price range, updated | publish, archive, change category, add/remove tags, price ± %, export selected | `GET/POST products`, `GET/PATCH/DELETE products/{id}`, `POST products/{id}/duplicate`, `POST products/bulk`, `POST products/import` (dry-run, then commit), `GET products/export` | `useAdminProductList`, `useProductEditor`, `useProductImport` |
+| 3 | **Categories, collections, navigation** | category tree (drag to reorder/nest), category edit (name, slug, image, SEO, size guide), collections (manual or rule-based), navigation editor (menus, promo tiles, sale group, D-139), audience landing blocks `/c/men` etc. (D-135) | — | — | `GET/PUT categories/tree`, `…categories/{id}`, `…collections`, `GET/PUT navigation`, `GET/PUT landing/{audience}` | `useCategoryTree`, `useCollectionEditor`, `useNavigationEditor` |
 | 4 | **Inventory** | stock table per SKU, adjust (± qty + reason: received / damaged / count / return), history per SKU, reserved stock view (D-050, D-099, D-118), low-stock threshold | category, low/out, reserved > 0 | adjust selected (same reason) | `GET inventory`, `POST inventory/adjust`, `GET inventory/{sku}/history`, `GET inventory/reservations`, `PUT inventory/thresholds` | `useInventory`, `useStockHistory` |
 | 5 | **Orders** | list, detail (items, payments, timeline, customer, address, notes), transition via the **Part 4 state machine** (only allowed moves), cancel (reason), courier + tracking number, COD settlement (mark collected/settled, batch), print invoice / packing slip | status, payment status, method (COD/online), date, zone, amount range, has-return | mark packed, mark shipped (with courier), print slips, export | `GET orders`, `GET orders/{id}`, `POST orders/{id}/transition`, `POST orders/{id}/notes`, `PUT orders/{id}/shipment`, `GET/POST cod-settlements`, `GET orders/{id}/invoice` | `useAdminOrderList`, `useAdminOrder`, `useCodSettlement` |
 | 6 | **Returns, exchanges, refunds** | list, detail, approve/reject (reason), receive + **restock** toggle per item, refund **preview** using the D-064 order (points → balance → original method), store credit issue (D-060), exchange creates a linked order | status, type, date | — | `GET returns`, `GET returns/{id}`, `POST returns/{id}/decision`, `POST returns/{id}/receive`, `POST returns/{id}/refund` (idempotency key, §18.8), `POST store-credit` | `useReturnList`, `useReturnCase` |
 | 7 | **Customers** | list, detail (orders, addresses, points, store credit, wishlist count, linked sign-in methods), block/unblock (reason), notes, **manual points adjustment (reason, audited)**, export (**Owner only**) | status, joined, orders count, spend, has-balance | block, export (Owner) | `GET customers`, `GET customers/{id}`, `POST customers/{id}/block`, `POST customers/{id}/notes`, `POST customers/{id}/points`, `GET customers/export` | `useCustomerList`, `useCustomerProfile` |
 | 8 | **Promotions** | coupons (rules: % / fixed / free shipping; min spend; dates; usage limits total + per customer; exclusions: sale items, categories, products), flash sales (schedule, items, sale prices, per-customer limit D-119, countdown preview), free-shipping threshold (→ Settings), gift cards (issue, view balance + history, disable), loyalty settings (→ Settings) | status (scheduled/active/ended), type | activate, end, delete drafts | `…coupons`, `…flash-sales`, `GET/POST gift-cards`, `GET gift-cards/{code}`, `POST gift-cards/{id}/disable` | `useCouponEditor`, `useFlashSaleEditor`, `useGiftCardAdmin` |
-| 9 | **Content (CMS)** | home sections editor (fixed types D-139: add, reorder, toggle, schedule; en/bn), announcement bar, banners, policy/FAQ pages (rich text en/bn, anchors D-142), size guides (tables per category + diagram image) | page type, status | — | `GET/PUT content/home`, `…content/announcement`, `…content/banners`, `…content/pages`, `…content/size-guides` | `useHomeSectionsEditor`, `useContentPageEditor`, `useSizeGuideEditor` |
-| 10 | **Media library** | grid, upload (multi, progress), alt text en/bn, replace, **usage** ("used by 3 products"), delete (blocked while in use) | type, unused, uploaded by, date | delete unused | `GET media`, `POST media/upload-url` (then upload), `PATCH media/{id}`, `DELETE media/{id}`, `GET media/{id}/usage` | `useMediaLibrary`, `useUploader` |
+| 9 | **Content (CMS)** | home sections editor (fixed types D-139: add, reorder, toggle, schedule), announcement bar, banners, policy/FAQ pages (rich text, anchors D-142), size guides (tables per category + diagram image) | page type, status | — | `GET/PUT content/home`, `…content/announcement`, `…content/banners`, `…content/pages`, `…content/size-guides` | `useHomeSectionsEditor`, `useContentPageEditor`, `useSizeGuideEditor` |
+| 10 | **Media library** | grid, upload (multi, progress), alt text, replace, **usage** ("used by 3 products"), delete (blocked while in use) | type, unused, uploaded by, date | delete unused | `GET media`, `POST media/upload-url` (then upload), `PATCH media/{id}`, `DELETE media/{id}`, `GET media/{id}/usage` | `useMediaLibrary`, `useUploader` |
 | 11 | **Newsletter** | subscriber list, unsubscribe, export (gated) | date, status, source | export | `GET newsletter/subscribers`, `DELETE …/{id}`, `GET …/export` | `useSubscribers` |
 | 12 | **Settings** | business (§8), delivery zones and fees (district → zone D-083, fees D-048), payment-method toggles (COD/SSLCommerz/bKash/Nagad on/off; **no keys** here, D-097), store info (name, contact, address), SEO defaults (titles, OG image), analytics IDs (GA4, Pixel; public ids only) | — | — | `GET/PUT settings/{section}` | `useSettingsSection` |
 | 13 | **Staff and roles** (Owner) | staff list, invite (email + role), accept-invite → set password → enrol 2FA, change role, reset 2FA, deactivate, roles (view the matrix; custom roles? question G-6) | role, status | deactivate | `…staff`, `POST staff/invite`, `POST staff/{id}/reset-2fa`, `POST staff/{id}/deactivate`, `GET roles` | `useStaffAdmin` |
@@ -484,7 +484,7 @@ Codes: V view, C create, E edit, D delete, X export, A approve. **—** = no acc
 | `/login`, `/login/2fa`, `/invite/[token]`, `/setup-2fa` | dynamic | the form (react-hook-form) |
 | `/` overview | dynamic, KPI cards server-rendered, chart lazy | DateRangePicker, chart (lazy) |
 | `/products`, `/orders`, `/customers`, `/returns`, `/inventory`, `/media`, `/newsletter`, `/audit-log` | dynamic, reads `searchParams` on the server (§13.3, SSR route) | FilterBar, DataTable selection, BulkActionBar |
-| `/products/new`, `/products/[id]` | dynamic | editor form, SortableList, LocaleTabs |
+| `/products/new`, `/products/[id]` | dynamic | editor form, SortableList |
 | `/products/import` | dynamic | FileUploader, preview table |
 | `/categories`, `/navigation`, `/landing/[audience]` | dynamic | TreeView (lazy), editors |
 | `/orders/[id]`, `/returns/[id]`, `/customers/[id]` | dynamic | StateTransitionMenu, notes form |
@@ -561,7 +561,7 @@ src/
 ├── components/
 │   ├── layout/admin/ (AdminShell, Sidebar, Topbar)
 │   ├── shared/admin/ (DataTable, FilterBar, BulkActionBar, StatCard, charts/, FileUploader,
-│   │                  SortableList, TreeView, RichTextEditor, RichTextRenderer, LocaleTabs,
+│   │                  SortableList, TreeView, RichTextEditor, RichTextRenderer,
 │   │                  StateTransitionMenu, PermissionGate, AuditTimeline, IdleWarning, PrintLayout)
 │   └── pages/admin-<module>/…           # one folder per admin page (§1A)
 ├── store/admin/{session,ui,selection,product-draft}/  # see §13
@@ -661,14 +661,14 @@ The alternative is all admin work after M10: simpler, but the shop launches with
 All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritten), D-155–D-169. §0 conflicts are resolved; §15 is replaced by D-161 (admin = milestone 7, before payments).
 
 ### 16.1 Host routing (D-147), verified in next 16.4.6 docs
-- Admin pages live under a real segment `src/app/admin/...` with **its own root layout** (multiple root layouts are supported; the storefront root layout stays `app/[locale]/layout.tsx`).
+- Admin pages live under a real segment `src/app/admin/...` with **its own root layout** (multiple root layouts are supported; the storefront root layout is `app/(shop)/layout.tsx`, D-238).
 - `proxy.ts` checks the host:
   - admin host → rewrite `/:path*` to `/admin/:path*`; allow only admin pages, `/api/admin/*`, `/api/revalidate` and static assets; everything else 404. So storefront pages (with GA4) never load on the admin origin.
   - shop host → `/admin/*` and `/api/admin/*` return 404.
   - admin-host `/robots.txt` → rewritten to an admin route that returns `Disallow: /`; `X-Robots-Tag: noindex, nofollow` on every admin response; admin is not in the sitemap.
 - Stricter admin CSP (headers with `has: [{ type: 'host' }]`, verified): no third-party origins at all, `frame-ancestors 'none'`.
 - Cookies: `__Host-adm_at` / `__Host-adm_rt`, httpOnly, Secure, SameSite=Strict, host-only (no `Domain`), so they never reach the shop host. **[U]** Whether the browser accepts `__Host-`/Secure cookies on `http://admin.localhost` is checked at A1; fallback: env-driven names in dev (as Part 3 `cookies.ts`).
-- English only, no locale prefix (D-066 amended).
+- English only, no language prefix (D-238).
 
 ### 16.2 Local development (verified)
 - `http://admin.localhost:3000`: the dev server already allows `localhost` and its subdomains, so no `allowedDevOrigins` entry is needed. Modern browsers resolve `*.localhost` to 127.0.0.1 without a hosts-file edit.
@@ -741,12 +741,12 @@ words; a "how to fix" link from every warning to the right editor.
 
 | Screen | What it shows / does | Endpoints (`/api/admin/seo/...`) | Super hook |
 |---|---|---|---|
-| Page SEO editor (product, category, collection, content page, home; en AND bn) | meta title (counter, ~30–60 chars green), meta description (~70–160), live Google result preview, canonical (default = itself), index/noindex toggle (warning text), OG image + title with share preview, image alt-text check | `GET/PUT pages/{type}/{id}` | `useSeoPageEditor` |
-| SEO health | score per page + site checklist: missing/duplicate titles and descriptions, missing alt text, broken internal links, missing `hreflang` pairs, noindex pages, sitemap errors; each with "how to fix" + link | `GET health?type&status&page`, `GET health/summary` | `useSeoHealth` |
+| Page SEO editor (product, category, collection, content page, home; English only, D-238) | meta title (counter, ~30–60 chars green), meta description (~70–160), live Google result preview, canonical (default = itself), index/noindex toggle (warning text), OG image + title with share preview, image alt-text check | `GET/PUT pages/{type}/{id}` | `useSeoPageEditor` |
+| SEO health | score per page + site checklist: missing/duplicate titles and descriptions, missing alt text, broken internal links, noindex pages, sitemap errors; each with "how to fix" + link | `GET health?type&status&page`, `GET health/summary` | `useSeoHealth` |
 | Redirects | list, create/edit (old path → new path, permanent), chain/loop detection on save, CSV import (upload → preview → confirm) and export; "404 hits" from Module 17 suggest new redirects | `GET/POST redirects`, `PATCH/DELETE redirects/{id}`, `POST redirects/import`, `GET redirects/export` | `useRedirects` |
 | Sitemap & robots | last generated, URL count per file, errors; robots rules (read-only list from code + editable AI-crawler toggles, D-044) with plain-language meaning of each crawler | `GET sitemap/status`, `GET/PUT robots/ai-crawlers` | `useSitemapStatus`, `useRobotsSettings` |
 | Structured data | per page type: the JSON-LD we output (from the same builders as the shop), validation against required fields, errors flagged | `GET structured-data?type` | `useStructuredDataReport` |
-| GEO (AI search) | `llms.txt` editor (D-045) with preview; AI-readiness checklist per important page (clear answers, FAQ present, price/size/delivery facts in server HTML); FAQ manager (en/bn) | `GET/PUT llms`, `GET geo/readiness?page`, FAQ via Content endpoints | `useLlmsTxt`, `useGeoReadiness`, `useFaqManager` |
+| GEO (AI search) | `llms.txt` editor (D-045) with preview; AI-readiness checklist per important page (clear answers, FAQ present, price/size/delivery facts in server HTML); FAQ manager | `GET/PUT llms`, `GET geo/readiness?page`, FAQ via Content endpoints | `useLlmsTxt`, `useGeoReadiness`, `useFaqManager` |
 | PageSpeed | run PageSpeed Insights (mobile + desktop) on any shop URL with server-only `PAGESPEED_API_KEY` (D-143); scores + Core Web Vitals; history per page; each failing audit explained in plain words | `POST pagespeed/run {url}`, `GET pagespeed/history?url` | `usePageSpeed` |
 | Search Console (placeholder) | clicks, impressions, queries, average position; mock data until the backend delivers Google Search Console data | `GET search-console?from&to&dimension` | `useSearchConsole` |
 
@@ -770,7 +770,7 @@ CSV export per table, our own lazy-loaded SVG charts (D-164), TanStack Table (D-
 | Real-time | visitors now, top active pages (polls every 30 s while visible) | `GET realtime` | `useRealtimeVisitors` |
 | Sources | direct, search, social (Facebook, Instagram…), referral, ads, AI search (ChatGPT, Perplexity…), campaigns (UTM) | `GET sources?groupBy` | `useTrafficSources` |
 | Pages | top, landing, exit pages; 404 hits with "create redirect" | `GET pages?kind=top\|landing\|exit\|404` | `useTopPages` |
-| Audience | devices, browsers, locations (BD divisions/districts first), language en/bn, new vs returning | `GET audience?dimension` | `useAudience` |
+| Audience | devices, browsers, locations (BD divisions/districts first), new vs returning | `GET audience?dimension` | `useAudience` |
 | E-commerce funnel | product view → add to bag → checkout → payment → order with drop-off; search terms incl. zero results; top products by views vs sales | `GET funnel`, `GET search-terms`, `GET products/views-vs-sales` | `useFunnel`, `useSearchTerms`, `useProductPerformance` |
 | Core Web Vitals (real users) | LCP, INP, CLS p75 per page (D-108, D-224) | `GET web-vitals?page` | `useWebVitalsReport` |
 | Exports | CSV of any table | `GET {screen}/export?…` | `useCsvExport` |
@@ -801,7 +801,7 @@ analytics (D-046); rows with fewer than 10 visitors are grouped as "Other" (D-23
   feed `proxy.ts`. All public pages stay static.
 
 ### 18.5 Build placement and backend needs
-- Per-page SEO fields ship with their editors in **A2** (products, categories, content already have "SEO en/bn").
+- Per-page SEO fields ship with their editors in **A2** (products, categories, content already have "SEO").
 - New **A5: SEO & GEO center + Traffic & analytics**, after M10 (analytics, consent and RUM, which produce the data)
   and before M11 hardening.
 - Needs the backend: traffic and real-time data, Search Console data, broken-link crawling, PageSpeed history storage,

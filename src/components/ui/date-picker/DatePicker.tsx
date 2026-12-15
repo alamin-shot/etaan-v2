@@ -12,17 +12,8 @@ import type { DatePickerProps } from "@/types/components/ui/calendar";
 
 // Field + Calendar in a Popover (no third-party date UI, §1A.4b). Value is "YYYY-MM-DD".
 export function DatePicker(props: DatePickerProps) {
-  const {
-    label,
-    placeholder,
-    hint,
-    error,
-    name,
-    value,
-    onChange,
-    locale,
-    className,
-  } = props;
+  const { label, placeholder, hint, error, name, value, onChange, className } =
+    props;
   const autoId = useId();
   const id = `${autoId}-date`;
   const { open, onClose, onToggle } = useDisclosure();
@@ -50,11 +41,7 @@ export function DatePicker(props: DatePickerProps) {
         hint={hint}
         error={error}
         popupRole="dialog"
-        text={
-          value
-            ? formatIsoDate(value, locale, { dateStyle: "long" })
-            : placeholder
-        }
+        text={value ? formatIsoDate(value, { dateStyle: "long" }) : placeholder}
         isPlaceholder={!value}
         icon="calendar"
         onClick={onToggle}
@@ -74,7 +61,6 @@ export function DatePicker(props: DatePickerProps) {
             onChange={choose}
             min={props.min}
             max={props.max}
-            locale={locale}
             labels={props.labels}
             today={props.today}
             focusOnMount

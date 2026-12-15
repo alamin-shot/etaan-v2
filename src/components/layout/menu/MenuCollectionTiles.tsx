@@ -5,19 +5,13 @@ import type { MenuCollectionTilesProps } from "@/types/components/layout/navigat
 
 // Three image tiles under an audience's links (D-139): New in, Best sellers, Sale. Images load
 // lazily, only when the menu opens and the tab is shown.
-export function MenuCollectionTiles({
-  tiles,
-  locale,
-}: MenuCollectionTilesProps) {
+export function MenuCollectionTiles({ tiles }: MenuCollectionTilesProps) {
   if (tiles.length === 0) return null;
   return (
     <ul className="grid grid-cols-3 gap-2 md:gap-4">
       {tiles.map((tile) => (
         <li key={tile.href}>
-          <Link
-            href={`/${locale}${tile.href}`}
-            className="group flex flex-col gap-2"
-          >
+          <Link href={`${tile.href}`} className="group flex flex-col gap-2">
             <span className="relative block aspect-4/5 overflow-hidden bg-image-frame">
               <Image
                 src={tile.image.src}

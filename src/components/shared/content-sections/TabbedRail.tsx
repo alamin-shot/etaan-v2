@@ -7,9 +7,7 @@ import type { TabbedRailProps } from "@/types/components/shared/content-sections
 // "New in" with Men / Women / Juniors tabs: all tabs load in parallel on the server.
 export async function TabbedRail({ section, ...context }: TabbedRailProps) {
   const results = await Promise.all(
-    section.tabs.map((tab) =>
-      listProductsCached(railQuery(tab.query, context.locale)),
-    ),
+    section.tabs.map((tab) => listProductsCached(railQuery(tab.query))),
   );
   const items = section.tabs.map((tab, index) => {
     const result = results[index];
@@ -21,7 +19,6 @@ export async function TabbedRail({ section, ...context }: TabbedRailProps) {
           title={tab.label}
           headingLevel={3}
           products={result?.ok ? result.data : []}
-          locale={context.locale}
           labels={context.cardLabels}
           carouselLabels={context.carouselLabels}
         />

@@ -10,7 +10,7 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 |---|---|---|---|
 | `useAuth` | `use-auth-store` selectors, `use-login`, `use-logout`, `use-register` | `user, status, isAuthenticated, login(), logout(), register()` | `AccountButton`, auth forms |
 | `useHydrateAuth` | **built (M5 batch 4)**: `use-auth-store`, `readSessionStamp`, `getMe` | `void`: no `sx` → anonymous (no request); else `GET /api/auth/me` (D-227 Q1 B) | `useAuthSync` → `AuthSync` |
-| `useSessionWatcher` | **built (M5 batch 3)**: `useSessionStore(selectSessionStatus)` + `endExpiredSession` (`src/lib/auth/`) | `void`: once per page, `logout({reason:"expired"})` then full navigation to `/{locale}/login?returnTo=` (D-020). Toast added in batch 4 | `SessionWatcher` (batch 4) |
+| `useSessionWatcher` | **built (M5 batch 3)**: `useSessionStore(selectSessionStatus)` + `endExpiredSession` (`src/lib/auth/`) | `void`: once per page, `logout({reason:"expired"})` then full navigation to `/login?returnTo=…&reason=expired` (D-020, D-236, D-238). Toast added in batch 4 | `SessionWatcher` (batch 4) |
 | `useRefreshOverlay` | **built (M5 batch 4)**: `use-session-store`, `use-delayed-flag` (400 ms) | `visible` | `RefreshOverlay` |
 | `useToasts` | `ui` selectors | `toasts, dismiss` | `ToastRegion` |
 | `useCart` | `use-cart-store`, `use-cart-mutations`, `use-optimistic-qty`, `use-analytics` | `lines, pricing, count, add(), updateQty(), remove(), applyCoupon(), removeCoupon(), status, errors` | `CartDrawer`, `CartLineActions`, cart page leaves |
@@ -26,15 +26,14 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | `useGiftCardPurchase` | RHF + Zod, gift-card services (D-080) | form API, denominations | `/gift-cards` leaves |
 | `useOrderTracking` | `track-order` service | `track(), result, status` | tracking form |
 | `useAccountOrders` · `useReturns` · `useAddresses` · `useLoyalty` · `useProfile` | services + params | lists, mutations, states | account leaves |
-| `useLocaleOptions` (built M2) | `usePathname`, `useParams`, `useHydrated`; query from `useSearchQuery` (inside `<Suspense>`) | `LocaleOption[]` (`locale, name, href, current`) | `LocaleLinksWithQuery` |
 | `useSiteMenu` (built M2, D-208; replaces `useMegaMenu` · `useMobileNav`) | `ui` selectors via `useUiStore` + `useShallow` | `open, audience, openMenu, closeMenu, toggleMenu, selectAudience(id)` | `MenuButton`, `MenuPanel`, `HeaderScroll` |
 | `useCloseOnLinkClick` (M2) | document click listener while open | — | `MenuPanel` |
 | `useHideOnScroll` (M2, `hooks/common`) | scroll + rAF, local visual state | `hidden, reveal()` | `HeaderScroll` |
-| `useHydrated` (M2, `hooks/common`) | `useSyncExternalStore` | `boolean` | `useLocaleOptions` |
+| `useHydrated` (M2, `hooks/common`) | `useSyncExternalStore` | `boolean` | — (kept for client-only leaves; its user `useLocaleOptions` was removed, D-238) |
 | `useFormField` (M2, `hooks/form`) | `useFormContext` | `field` (register), `error` | `shared/form/TextField` |
-| `useNewsletterForm(messages, locale)` (M2, connected M3) | RHF + `zodResolver(createNewsletterSchema)` + `subscribeToNewsletter` service | `{ form, onSubmit, status: idle|success|rate_limited|failed, submitting }`; success clears the field with `setValue` (not `reset`, which drops the success state); takes a `handoff` (email, focus, pending submit) from the plain form (D-222) | `NewsletterFormLive` |
+| `useNewsletterForm(messages)` (M2, connected M3; no locale since D-238) | RHF + `zodResolver(createNewsletterSchema)` + `subscribeToNewsletter` service | `{ form, onSubmit, status: idle|success|rate_limited|failed, submitting }`; success clears the field with `setValue` (not `reset`, which drops the success state); takes a `handoff` (email, focus, pending submit) from the plain form (D-222) | `NewsletterFormLive` |
 | `useNewsletterLoader(handoff)` (D-222) | `whenNear` (IntersectionObserver 400px + `focusin`) | `live` flag + the plain form's email/focus/pending submit, so the RHF form takes over without losing input | `NewsletterForm` |
-| `useErrorMessages` (M2, `hooks/i18n`) | `useParams` + errors dictionaries | `locale, t` | `error.tsx`, `global-error.tsx` |
+| `useErrorMessages` (M2, `hooks/i18n`) | the English errors dictionary (D-238) | `t` | `error.tsx`, `global-error.tsx` |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
 | Auth forms: `useLoginForm`, `useRegisterForm`, `useOtp`, `usePasswordReset`, `useEmailVerification` | RHF + Zod + services | form API, cooldowns | auth page leaves (Part 3 details) |

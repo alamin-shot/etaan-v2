@@ -3,11 +3,11 @@ import type { MockPricedProduct } from "@/types/mocks/catalog";
 const normalize = (text: string) =>
   text.toLocaleLowerCase().normalize("NFC").trim();
 
-// Every word must appear in the English or Bangla name, type or colours; name hits rank first.
+// Every word must appear in the name, type or colours; name hits rank first.
 export function searchProducts(products: MockPricedProduct[], query: string) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const scored = products.flatMap((product) => {
-    const name = normalize(`${product.name.en} ${product.name.bn}`);
+    const name = normalize(product.name);
     const extra = normalize(
       `${product.productType} ${product.colours.join(" ")} ${product.fit ?? ""}`,
     );

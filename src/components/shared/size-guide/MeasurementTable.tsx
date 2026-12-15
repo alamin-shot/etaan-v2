@@ -9,7 +9,6 @@ export function MeasurementTable({
   guide,
   size,
   labels,
-  locale,
 }: MeasurementTableProps) {
   const title = fill(labels.measurementsOf, { size: size.label });
   return (
@@ -42,9 +41,9 @@ export function MeasurementTable({
                 <th scope="row" className="py-2 text-left">
                   {measureLetter(index)}. {item.label}
                 </th>
-                <td className="py-2 text-right">{formatNumber(cm, locale)}</td>
+                <td className="py-2 text-right">{formatNumber(cm)}</td>
                 <td className="py-2 text-right">
-                  {formatNumber(cmToInch(cm), locale)}
+                  {formatNumber(cmToInch(cm))}
                 </td>
               </tr>
             );

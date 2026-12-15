@@ -3,13 +3,13 @@ export const MOCK_DELIVERY = {
   zones: [
     {
       id: "inside_dhaka",
-      name: { en: "Inside Dhaka", bn: "ঢাকার ভেতরে" },
+      name: "Inside Dhaka",
       fee: 8000,
       etaDays: { min: 1, max: 2 },
     },
     {
       id: "outside_dhaka",
-      name: { en: "Outside Dhaka", bn: "ঢাকার বাইরে" },
+      name: "Outside Dhaka",
       fee: 15000,
       etaDays: { min: 3, max: 5 },
     },

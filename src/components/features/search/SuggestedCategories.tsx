@@ -6,7 +6,6 @@ import type { SuggestedCategoriesProps } from "@/types/components/features/searc
 // Matching categories; the audience in front tells "Men / Shirts" from "Juniors / Shirts".
 export function SuggestedCategories({
   title,
-  locale,
   items,
 }: SuggestedCategoriesProps) {
   if (items.length === 0) return null;
@@ -19,7 +18,7 @@ export function SuggestedCategories({
         {items.map((item) => (
           <li key={item.href}>
             <Link
-              href={`/${locale}${item.href}`}
+              href={`${item.href}`}
               className="flex min-h-11 items-center gap-2 text-sm hover:underline"
             >
               <Icon name="search" size={16} />

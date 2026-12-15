@@ -1,20 +1,17 @@
-import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { NavLink } from "@/components/shared/nav-link";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getLocale } from "@/lib/i18n/get-locale";
 
-// Below the audience links: help links, then (phones only) the Dark theme row and the language switch.
+// Below the audience links: help links, then (phones only) the Dark theme row.
 export async function MenuExtras() {
-  const locale = await getLocale();
   const [t, tHeader] = await Promise.all([
-    getDictionary(locale, "menu"),
-    getDictionary(locale, "header"),
+    getDictionary("menu"),
+    getDictionary("header"),
   ]);
   const links = [
-    { href: `/${locale}/login`, label: t.login },
-    { href: `/${locale}/faq`, label: t.faq },
-    { href: `/${locale}/contact`, label: t.contact },
+    { href: `/login`, label: t.login },
+    { href: `/faq`, label: t.faq },
+    { href: `/contact`, label: t.contact },
   ] as const;
 
   return (
@@ -38,7 +35,6 @@ export async function MenuExtras() {
             row: t.darkTheme,
           }}
         />
-        <LocaleSwitcher label={t.language} />
       </div>
     </div>
   );

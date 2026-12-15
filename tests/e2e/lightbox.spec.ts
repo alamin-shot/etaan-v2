@@ -11,7 +11,7 @@ const opener = (page: Page, n: number) =>
   page.getByRole("button", { name: /View full screen/ }).nth(n);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/en/p/oxford-shirt", { waitUntil: "networkidle" });
+  await page.goto("/p/oxford-shirt", { waitUntil: "networkidle" });
 });
 
 test("large photos load only when opened; Esc closes and returns focus", async ({

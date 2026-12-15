@@ -11,8 +11,8 @@ import type { SearchDialogProps } from "@/types/components/features/search";
 // Suggestions as you type (D-140, D-217): full screen on phones, a panel under the top edge over the
 // dimmed page on desktop. Native <dialog>: focus starts in the field, Esc closes and returns it.
 export function SearchDialog(props: SearchDialogProps) {
-  const { locale, labels } = props;
-  const search = useSearchDialog(locale, labels.tooShort);
+  const { labels } = props;
+  const search = useSearchDialog(labels.tooShort);
   const ref = useDialogElement(search.open, search.onClose);
   const hasText = search.form.formState.isDirty;
   return (
@@ -27,7 +27,6 @@ export function SearchDialog(props: SearchDialogProps) {
           <SearchField
             form={search.form}
             onSubmit={search.onSubmit}
-            locale={locale}
             labels={labels}
             onInput={(event) => search.onText(event.currentTarget.value)}
             className="min-w-0 flex-1"

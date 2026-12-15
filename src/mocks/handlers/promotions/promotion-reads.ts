@@ -7,16 +7,12 @@ import {
   flashSaleWindow,
 } from "@/mocks/data/catalog/flash-sale";
 import { ok } from "@/mocks/helpers/respond";
-import { validateInput } from "@/mocks/helpers/validate-input";
-import { localeQuerySchema } from "@/validations/api/locale-schema";
 import type { MockHandler } from "@/types/mocks/handler";
 
 const money = (amount: number) => ({ amount, currency: "BDT" as const });
 
-// GET /promotions/flash-sales/active?locale= (D-034)
+// GET /promotions/flash-sales/active (D-034)
 export const getActiveFlashSales: MockHandler = (request, { now }) => {
-  const input = validateInput(localeQuerySchema, request.query);
-  if (!input.ok) return input.response;
   const { startsAt, endsAt } = flashSaleWindow(now);
   const active = now >= startsAt && now < endsAt;
   return ok(
@@ -24,7 +20,7 @@ export const getActiveFlashSales: MockHandler = (request, { now }) => {
       ? [
           {
             id: FLASH_SALE_ID,
-            title: FLASH_SALE_TITLE[input.value.locale],
+            title: FLASH_SALE_TITLE,
             startsAt: startsAt.toISOString(),
             endsAt: endsAt.toISOString(),
             productIds: FLASH_SALE_PRODUCT_IDS,
@@ -39,15 +35,12 @@ export const getActiveFlashSales: MockHandler = (request, { now }) => {
 export const getTime: MockHandler = (_request, { now }) =>
   ok({ now: now.toISOString() });
 
-// GET /delivery/zones?locale= (D-048)
-export const getDeliveryZones: MockHandler = (request) => {
-  const input = validateInput(localeQuerySchema, request.query);
-  if (!input.ok) return input.response;
-  const { locale } = input.value;
+// GET /delivery/zones (D-048)
+export const getDeliveryZones: MockHandler = () => {
   return ok({
     zones: MOCK_DELIVERY.zones.map((zone) => ({
       id: zone.id,
-      name: zone.name[locale],
+      name: zone.name,
       fee: money(zone.fee),
       etaDays: zone.etaDays,
     })),

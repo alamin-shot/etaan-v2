@@ -22,7 +22,7 @@ const subscribe = () =>
   newsletterSubscribe(
     new NextRequest("http://localhost/api/newsletter/subscribe", {
       method: "POST",
-      body: JSON.stringify({ email: "a@example.com", locale: "en" }),
+      body: JSON.stringify({ email: "a@example.com" }),
       headers: {
         host: "localhost",
         origin: "http://localhost",

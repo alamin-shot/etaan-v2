@@ -1,9 +1,8 @@
-import { intlLocale } from "@/lib/date/format-date";
-import type { Locale } from "@/types/i18n/locale";
+import { INTL_LOCALE } from "@/lib/date/format-date";
 
-// "1 December 2026" / "১ ডিসেম্বর, ২০২৬": the day in Bangladesh for an ISO date-time.
-export function formatLongDate(iso: string, locale: Locale) {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+// "1 December 2026": the day in Bangladesh for an ISO date-time.
+export function formatLongDate(iso: string) {
+  return new Intl.DateTimeFormat(INTL_LOCALE, {
     dateStyle: "long",
     timeZone: "Asia/Dhaka",
   }).format(new Date(iso));

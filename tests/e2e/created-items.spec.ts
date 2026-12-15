@@ -9,15 +9,15 @@ const CASES = [
   {
     kind: "products",
     path: "e2e-new-shirt",
-    url: "/en/p/e2e-new-shirt",
-    api: "/api/catalog/products/e2e-new-shirt?locale=en",
+    url: "/p/e2e-new-shirt",
+    api: "/api/catalog/products/e2e-new-shirt",
     tags: ["product-index", "product-slug:e2e-new-shirt"],
   },
   {
     kind: "categories",
     path: "men/e2e-linen",
-    url: "/en/c/men/e2e-linen",
-    api: "/api/catalog/categories/men/e2e-linen?locale=en",
+    url: "/c/men/e2e-linen",
+    api: "/api/catalog/categories/men/e2e-linen",
     tags: ["category-index", "category:men/e2e-linen"],
   },
 ];

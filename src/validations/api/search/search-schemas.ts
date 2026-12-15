@@ -3,7 +3,6 @@ import { z } from "zod";
 import { categorySummarySchema } from "@/validations/api/catalog/category-schemas";
 import { productCardSchema } from "@/validations/api/catalog/product-card-schema";
 import { productFiltersSchema } from "@/validations/api/catalog/product-query-schema";
-import { localeSchema } from "@/validations/api/locale-schema";
 
 const queryText = z.string().trim().max(100);
 
@@ -14,7 +13,6 @@ export const searchQuerySchema = productFiltersSchema.extend({
 
 // GET /search/suggest: at least 2 characters (API-CONTRACTS).
 export const suggestQuerySchema = z.object({
-  locale: localeSchema,
   q: queryText.min(2),
 });
 

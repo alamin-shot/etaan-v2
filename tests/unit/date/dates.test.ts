@@ -31,8 +31,8 @@ describe("date helpers", () => {
     expect(todayInDhaka(new Date("2026-12-04T19:30:00Z"))).toBe("2026-12-05");
   });
 
-  it("builds full weeks starting on the locale's first day", () => {
-    const sunday = weekStart("bn-BD");
+  it("builds full weeks starting on the first day for en-BD", () => {
+    const sunday = weekStart("en-BD");
     expect(sunday).toBe(0);
     const weeks = monthGrid("2026-12-15", sunday);
     expect(weeks[0]?.[0]).toBe("2026-11-29");
@@ -40,9 +40,9 @@ describe("date helpers", () => {
     expect(weeks.every((w) => w.length === 7)).toBe(true);
   });
 
-  it("formats with Bangla digits on /bn", () => {
-    expect(formatIsoDate("2026-12-25", "bn", { day: "numeric" })).toBe("২৫");
-    expect(formatIsoDate("2026-12-25", "en", { dateStyle: "long" })).toBe(
+  it("formats dates in English", () => {
+    expect(formatIsoDate("2026-12-25", { day: "numeric" })).toBe("25");
+    expect(formatIsoDate("2026-12-25", { dateStyle: "long" })).toBe(
       "December 25, 2026",
     );
   });

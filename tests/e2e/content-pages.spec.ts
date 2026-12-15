@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // Content pages and the size guide page (D-140, D-169 A-2, D-221).
 for (const [path, heading] of [
-  ["/en/about", "About us"],
-  ["/bn/returns-policy", "রিটার্ন ও এক্সচেঞ্জ"],
-  ["/en/size-guide", "Size guide"],
+  ["/about", "About us"],
+  ["/returns-policy", "Returns and exchanges"],
+  ["/size-guide", "Size guide"],
 ] as const) {
   test(`${path}: heading, breadcrumb data and canonical`, async ({ page }) => {
     const response = await page.goto(path, { waitUntil: "networkidle" });
@@ -22,7 +22,7 @@ for (const [path, heading] of [
 test("FAQ: answers are open, links jump to them, FAQPage data", async ({
   page,
 }) => {
-  await page.goto("/en/faq", { waitUntil: "networkidle" });
+  await page.goto("/faq", { waitUntil: "networkidle" });
   await expect(page.getByText(/Sample answer/).first()).toBeVisible();
   await page
     .getByRole("navigation", { name: "On this page" })
@@ -36,7 +36,7 @@ test("FAQ: answers are open, links jump to them, FAQPage data", async ({
 });
 
 test("size guide: each guide keeps its own size", async ({ page }) => {
-  await page.goto("/en/size-guide", { waitUntil: "networkidle" });
+  await page.goto("/size-guide", { waitUntil: "networkidle" });
   const men = page.getByRole("region", { name: "Men's tops", exact: true });
   const women = page.getByRole("region", { name: "Women's tops and dresses" });
   const before = await women.getByRole("table").innerText();
@@ -51,7 +51,7 @@ test("size guide: each guide keeps its own size", async ({ page }) => {
 test("a known route without a page yet still shows our 404", async ({
   page,
 }) => {
-  await page.goto("/en/cart", { waitUntil: "networkidle" });
+  await page.goto("/cart", { waitUntil: "networkidle" });
   await expect(
     page.getByRole("heading", { level: 1, name: "Page not found" }),
   ).toBeVisible();

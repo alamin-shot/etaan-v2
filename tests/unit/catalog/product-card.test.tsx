@@ -38,7 +38,6 @@ const renderCard = (overrides: Partial<Card> = {}, imageOnly = false) =>
   render(
     <ProductCard
       product={{ ...product, ...overrides }}
-      locale="en"
       labels={labels}
       sizes="25vw"
       imageOnly={imageOnly}
@@ -50,7 +49,7 @@ describe("ProductCard", () => {
     renderCard();
     expect(screen.getByRole("link", { name: "Oxford shirt" })).toHaveAttribute(
       "href",
-      "/en/p/oxford-shirt",
+      "/p/oxford-shirt",
     );
     expect(screen.getByText("Slim fit")).toBeInTheDocument();
     expect(screen.getByText("New")).toBeInTheDocument();

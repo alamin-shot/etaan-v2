@@ -20,12 +20,10 @@
   --color-on-image: #ffffff;
   --color-image-scrim: rgb(0 0 0 / 0.6);
 
-  /* --font-latin(-more) come from next/font (src/config/fonts, D-073). Bangla has no web font
-     (D-223): system fonts by name — Noto Sans Bengali (Android/Linux), Nirmala UI (Windows 8+),
-     Kohinoor Bangla (iOS/macOS) — so the browser never searches every installed font. */
+  /* --font-latin(-more) come from next/font (src/config/fonts, D-073); English only (D-238). */
   --font-sans:
     var(--font-latin-more, ui-sans-serif), var(--font-latin, ui-sans-serif),
-    "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", system-ui, sans-serif;
+    system-ui, sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: calc(1rem * var(--lh-scale));
@@ -85,9 +83,4 @@
   --z-loader-overlay: 70;
   --z-skip-link: 80;
   color-scheme: light;
-}
-
-/* Bengali needs taller lines (§2 of the token plan). */
-:root:lang(bn) {
-  --lh-scale: 1.2;
 }

@@ -31,7 +31,7 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
   });
 
   it("navigation is tagged nav + announcement and kept for hours", async () => {
-    const result = await getNavigationCached("en");
+    const result = await getNavigationCached();
     expect(result.ok).toBe(true);
     expect(tags).toEqual(["nav", "announcement"]);
     expect(lives).toEqual(["hours"]);
@@ -39,7 +39,6 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
 
   it("listing tags category and every card's price and stock, ~60 s", async () => {
     const query = productListQuerySchema.parse({
-      locale: "en",
       category: "men/shirts",
     });
     const result = await listProductsCached(query);
@@ -53,12 +52,12 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
   });
 
   it("product detail is tagged by slug and id; a NOT_FOUND is cached the same, under its slug tag", async () => {
-    const found = await getProductCached("oxford-shirt", "bn");
+    const found = await getProductCached("oxford-shirt");
     expect(found.ok).toBe(true);
     expect(tags).toEqual(["product-slug:oxford-shirt", "product:prd_001"]);
     lives.length = 0;
     tags.length = 0;
-    expect(await getProductCached("nope", "en")).toMatchObject({
+    expect(await getProductCached("nope")).toMatchObject({
       ok: false,
       error: { code: "NOT_FOUND" },
     });
@@ -68,7 +67,7 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
 
   it("other failures are kept only for seconds", async () => {
     failing = true;
-    expect(await getProductCached("oxford-shirt", "en")).toMatchObject({
+    expect(await getProductCached("oxford-shirt")).toMatchObject({
       ok: false,
       error: { status: 503 },
     });
@@ -79,7 +78,7 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
   it("never sends an unsafe slug to the backend", async () => {
     calledPaths.length = 0;
     for (const slug of ["../admin", "a/b", "A", "x?y=1", "%2e%2e"]) {
-      expect(await getProductCached(slug, "en")).toMatchObject({
+      expect(await getProductCached(slug)).toMatchObject({
         ok: false,
         error: { status: 404 },
       });

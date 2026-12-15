@@ -27,7 +27,6 @@ import type {
 // Every section of the preview page, in build order; ids are also used by the axe scan.
 export function previewSections({
   copy,
-  locale,
 }: PreviewDemoProps): PreviewSectionEntry[] {
   return [
     { id: "colors", title: "Colours", content: <ColorsPreview /> },
@@ -40,7 +39,7 @@ export function previewSections({
     {
       id: "price-tag",
       title: "PriceTag",
-      content: <PriceTagPreview copy={copy} locale={locale} />,
+      content: <PriceTagPreview copy={copy} />,
     },
     { id: "button", title: "Button", content: <ButtonPreview copy={copy} /> },
     {
@@ -74,6 +73,6 @@ export function previewSections({
       title: "Select · Dropdown · Popover · Tooltip",
       content: <MenuDemos copy={copy} />,
     },
-    ...previewSectionsMore(locale),
+    ...previewSectionsMore(),
   ];
 }

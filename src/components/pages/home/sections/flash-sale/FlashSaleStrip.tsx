@@ -7,23 +7,19 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { fill } from "@/lib/text/fill";
 import { listProductsCached } from "@/services/catalog/list-products-cached";
 import { getActiveFlashSalesCached } from "@/services/content/get-active-flash-sales-cached";
-import type { FlashSaleStripProps } from "@/types/components/pages/home";
 
 const RAIL_SIZE = 12;
 
 // The running flash sale (D-034, D-219): an inverted band with the countdown, then its products.
 // Static HTML; only the countdown is a client leaf. No running sale = nothing is rendered.
-export async function FlashSaleStrip({ locale }: FlashSaleStripProps) {
-  const sales = await getActiveFlashSalesCached(locale);
+export async function FlashSaleStrip() {
+  const sales = await getActiveFlashSalesCached();
   const sale = sales.ok ? sales.data[0] : undefined;
   if (!sale) return null;
-  const query = railQuery(
-    { sort: "best_selling", pageSize: RAIL_SIZE },
-    locale,
-  );
+  const query = railQuery({ sort: "best_selling", pageSize: RAIL_SIZE });
   const [products, t] = await Promise.all([
     listProductsCached({ ...query, flashSale: sale.id }),
-    getDictionary(locale, "catalog"),
+    getDictionary("catalog"),
   ]);
   if (!products.ok || products.data.length === 0) return null;
   return (
@@ -33,13 +29,12 @@ export async function FlashSaleStrip({ locale }: FlashSaleStripProps) {
           <h2 className="text-2xl font-bold caps">{sale.title}</h2>
           <p className="text-sm">
             <time dateTime={sale.endsAt}>
-              {fill(t.flashEnds, { date: formatDateTime(sale.endsAt, locale) })}
+              {fill(t.flashEnds, { date: formatDateTime(sale.endsAt) })}
             </time>
           </p>
         </div>
         <FlashSaleCountdown
           endsAt={sale.endsAt}
-          locale={locale}
           labels={{
             days: t.days,
             hours: t.hours,
@@ -54,7 +49,6 @@ export async function FlashSaleStrip({ locale }: FlashSaleStripProps) {
           title={t.badgeFlashSale}
           hideTitle
           products={products.data}
-          locale={locale}
           labels={productCardLabels(t)}
           carouselLabels={{
             previous: t.previous,

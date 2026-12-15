@@ -10,7 +10,6 @@ import type { FlashSaleCountdownProps } from "@/types/components/pages/home";
 // reduced motion the seconds box is hidden, so the row changes only once a minute.
 export function FlashSaleCountdown({
   endsAt,
-  locale,
   labels,
 }: FlashSaleCountdownProps) {
   const left = useCountdown(endsAt);
@@ -29,7 +28,6 @@ export function FlashSaleCountdown({
           key={unit}
           value={time ? time[unit] : null}
           label={labels[unit]}
-          locale={locale}
           className={unit === "seconds" ? "motion-reduce:hidden" : undefined}
         />
       ))}

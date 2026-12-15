@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/en/dev/ui");
+  await page.goto("/dev/ui");
   await expect(page.locator("[data-preview=menus]")).toBeVisible();
   // Wait for hydration in dev mode before using keyboard handlers.
   await page.waitForLoadState("networkidle");

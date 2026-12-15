@@ -6,13 +6,13 @@ import { TabLinks, TabLinksPanel } from "@/components/ui/tabs";
 import type { PreviewMoreProps } from "@/types/components/pages/dev-ui";
 
 // URL version: ?tab= holds the current tab (§13.1); the row stays mounted, so the underline slides.
-export function TabLinksDemo({ more, locale }: PreviewMoreProps) {
+export function TabLinksDemo({ more }: PreviewMoreProps) {
   const current = Number(useSearchParams().get("tab") ?? 0);
   const index = current >= 0 && current < more.tabs.length ? current : 0;
   const items = more.tabs.map((label, i) => ({
     id: `l${i}`,
     label,
-    href: `/${locale}/dev/ui?tab=${i}` as const,
+    href: `/dev/ui?tab=${i}` as const,
   }));
   return (
     <div className="w-full">

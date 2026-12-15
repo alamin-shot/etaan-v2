@@ -9,7 +9,6 @@ describe("PriceTag", () => {
       <PriceTag
         amount={99_000}
         compareAt={150_000}
-        locale="en"
         srLabels={{ current: "Sale price", original: "Original price" }}
       />,
     );
@@ -20,8 +19,8 @@ describe("PriceTag", () => {
   });
 
   it("ignores compareAt when it is not higher than the price", () => {
-    render(<PriceTag amount={150_000} compareAt={150_000} locale="bn" />);
-    expect(screen.queryByText("১,৫০০৳", { selector: "s" })).toBeNull();
-    expect(screen.getByText("১,৫০০৳")).toBeInTheDocument();
+    render(<PriceTag amount={150_000} compareAt={150_000} />);
+    expect(screen.queryByText("৳1,500", { selector: "s" })).toBeNull();
+    expect(screen.getByText("৳1,500")).toBeInTheDocument();
   });
 });

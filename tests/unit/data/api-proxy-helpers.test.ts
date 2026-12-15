@@ -6,11 +6,8 @@ import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
 
 describe("/api proxy helpers", () => {
   it("turns repeated keys into arrays and rejects oversized queries", () => {
-    expect(
-      queryFromUrl(new URLSearchParams("size=M&size=L&locale=en")),
-    ).toEqual({
+    expect(queryFromUrl(new URLSearchParams("size=M&size=L"))).toEqual({
       size: ["M", "L"],
-      locale: "en",
     });
     expect(
       queryFromUrl(new URLSearchParams(`q=${"a".repeat(201)}`)),

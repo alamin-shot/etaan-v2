@@ -12,7 +12,6 @@ export function CalendarGrid({
   today,
   min,
   max,
-  locale,
   onPick,
   onKeyDown,
 }: CalendarGridProps) {
@@ -30,10 +29,10 @@ export function CalendarGrid({
             <th
               key={iso}
               scope="col"
-              abbr={formatIsoDate(iso, locale, { weekday: "long" })}
+              abbr={formatIsoDate(iso, { weekday: "long" })}
               className="h-9 text-xs font-medium text-fg-muted"
             >
-              {formatIsoDate(iso, locale, { weekday: "narrow" })}
+              {formatIsoDate(iso, { weekday: "narrow" })}
             </th>
           ))}
         </tr>
@@ -56,7 +55,7 @@ export function CalendarGrid({
                     data-iso={iso}
                     tabIndex={iso === focused ? 0 : -1}
                     disabled={!isWithin(iso, min, max)}
-                    aria-label={formatIsoDate(iso, locale, {
+                    aria-label={formatIsoDate(iso, {
                       dateStyle: "full",
                     })}
                     aria-current={iso === today ? "date" : undefined}
@@ -70,7 +69,7 @@ export function CalendarGrid({
                         "bg-bg-inverse font-bold text-fg-inverse hover:bg-bg-inverse",
                     )}
                   >
-                    {formatIsoDate(iso, locale, { day: "numeric" })}
+                    {formatIsoDate(iso, { day: "numeric" })}
                   </button>
                 </td>
               );

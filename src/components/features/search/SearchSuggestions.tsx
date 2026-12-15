@@ -11,7 +11,6 @@ import type { SearchSuggestionsProps } from "@/types/components/features/search"
 // old suggestions stay while newer ones load, so nothing flickers.
 export function SearchSuggestions({
   suggestions,
-  locale,
   labels,
   price,
 }: SearchSuggestionsProps) {
@@ -24,7 +23,7 @@ export function SearchSuggestions({
       : !query
         ? labels.prompt
         : count > 0
-          ? fill(labels.suggestionCount, { count: formatNumber(count, locale) })
+          ? fill(labels.suggestionCount, { count: formatNumber(count) })
           : fill(labels.noSuggestions, { query });
   return (
     <div aria-busy={status === "loading"} className="flex flex-col gap-6">
@@ -34,20 +33,15 @@ export function SearchSuggestions({
       {count > 0 ? (
         <>
           <div className="grid gap-6 md:grid-cols-[1fr_2fr]">
-            <SuggestedCategories
-              title={labels.categories}
-              locale={locale}
-              items={categories}
-            />
+            <SuggestedCategories title={labels.categories} items={categories} />
             <SuggestedProducts
               title={labels.products}
-              locale={locale}
               items={products}
               price={price}
             />
           </div>
           <Link
-            href={searchUrl(locale, query)}
+            href={searchUrl(query)}
             className="flex min-h-11 items-center self-center text-sm font-bold underline underline-offset-4"
           >
             {labels.allResults}

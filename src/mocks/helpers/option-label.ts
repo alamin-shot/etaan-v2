@@ -4,7 +4,6 @@ import {
   MOCK_PRODUCT_TYPES,
   MOCK_SEASONS,
 } from "@/mocks/data/catalog/options";
-import type { Locale } from "@/types/i18n/locale";
 import type { MockOption } from "@/types/mocks/catalog";
 
 const LISTS: Record<"colour" | "fit" | "productType" | "season", MockOption[]> =
@@ -16,16 +15,16 @@ const LISTS: Record<"colour" | "fit" | "productType" | "season", MockOption[]> =
   };
 
 // { code, label } for a facet value; unknown codes fall back to the code itself.
-export function option(list: keyof typeof LISTS, code: string, locale: Locale) {
+export function option(list: keyof typeof LISTS, code: string) {
   const found = LISTS[list].find((item) => item.code === code);
-  return { code, label: found ? found.name[locale] : code };
+  return { code, label: found ? found.name : code };
 }
 
-export function colourOf(code: string, locale: Locale) {
+export function colourOf(code: string) {
   const found = MOCK_COLOURS.find((colour) => colour.code === code);
   return {
     code,
-    name: found?.name[locale] ?? code,
+    name: found?.name ?? code,
     swatch: found?.swatch ?? "#CCCCCC",
   };
 }

@@ -12,7 +12,7 @@ import type { FilterDrawerProps } from "@/types/components/shared/listing-filter
 // once (the grid behind updates); Apply just closes. No chips on the listing (D-169 A-1).
 export function FilterDrawer(props: FilterDrawerProps) {
   const filters = useFilters(props.defaultSort);
-  const { labels, locale } = props;
+  const { labels } = props;
   const count = filters.activeCount;
   return (
     <>
@@ -26,7 +26,7 @@ export function FilterDrawer(props: FilterDrawerProps) {
         <span>{labels.filter}</span>
         {count > 0 ? (
           <span className="font-bold tabular-nums">
-            ({formatNumber(count, locale)})
+            ({formatNumber(count)})
           </span>
         ) : null}
       </button>

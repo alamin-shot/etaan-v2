@@ -3,11 +3,8 @@ import { fill } from "@/lib/text/fill";
 import { formatNumber } from "@/lib/text/format-number";
 import type { ProductSectionProps } from "@/types/components/pages/product";
 
-export async function ProductDescription({
-  product,
-  locale,
-}: ProductSectionProps) {
-  const t = await getDictionary(locale, "product");
+export async function ProductDescription({ product }: ProductSectionProps) {
+  const t = await getDictionary("product");
   const model = product.modelInfo;
   return (
     <section className="flex flex-col gap-2 text-sm">
@@ -16,7 +13,7 @@ export async function ProductDescription({
       {model ? (
         <p className="text-fg-muted">
           {fill(t.modelInfo, {
-            height: formatNumber(model.heightCm, locale),
+            height: formatNumber(model.heightCm),
             size: model.sizeWorn,
           })}
         </p>

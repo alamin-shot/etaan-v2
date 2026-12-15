@@ -13,7 +13,6 @@ export function FilterFacets({
   facets,
   filters,
   labels,
-  locale,
   sorts,
 }: FilterFacetsProps) {
   const { params, openFacet, setOpenFacet } = filters;
@@ -55,7 +54,6 @@ export function FilterFacets({
           params={params}
           update={filters.update}
           labels={labels}
-          locale={locale}
         />,
       )}
       {row(

@@ -10,7 +10,6 @@ import type { ProductCardProps } from "@/types/components/shared/product-card";
 // inside client lists (Load more). The whole card is one link; the name is its accessible text.
 export function ProductCard({
   product,
-  locale,
   labels,
   sizes,
   priority,
@@ -25,7 +24,7 @@ export function ProductCard({
       <div className={cn("flex flex-col gap-1 px-1", imageOnly && "sr-only")}>
         <h3 className="text-sm leading-snug">
           <Link
-            href={`/${locale}/p/${product.slug}`}
+            href={`/p/${product.slug}`}
             className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-focus"
           >
             {product.name}
@@ -37,7 +36,6 @@ export function ProductCard({
         <PriceTag
           amount={product.price.amount}
           compareAt={product.compareAtPrice?.amount}
-          locale={locale}
           srLabels={labels.price}
         />
       </div>

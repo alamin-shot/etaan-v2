@@ -1,11 +1,10 @@
 import { fill } from "@/lib/text/fill";
 import { formatNumber } from "@/lib/text/format-number";
 import type { PreviewMoreCopy } from "@/types/components/pages/dev-ui";
-import type { Locale } from "@/types/i18n/locale";
 
 // Turns the preview's {n} templates into the label functions the components expect.
-export function previewLabels(more: PreviewMoreCopy, locale: Locale) {
-  const num = (n: number) => formatNumber(n, locale);
+export function previewLabels(more: PreviewMoreCopy) {
+  const num = formatNumber;
   return {
     page: (n: number) => fill(more.page, { n: num(n) }),
     pageStatus: (n: number, total: number) =>

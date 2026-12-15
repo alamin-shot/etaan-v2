@@ -13,21 +13,19 @@ describe("catalog mock errors use the error envelope", () => {
       "/catalog/categories/men/nope",
       "/catalog/size-guides/nope",
     ] as const) {
-      const res = await get(path, { locale: "en" });
+      const res = await get(path);
       expect(res).toMatchObject({
         status: 404,
         body: { error: { code: "NOT_FOUND" } },
       });
     }
-    expect(
-      (await get("/catalog/products", { locale: "en", category: "nope" }))
-        .status,
-    ).toBe(404);
+    expect((await get("/catalog/products", { category: "nope" })).status).toBe(
+      404,
+    );
   });
 
   it("422 with field errors for bad input", async () => {
     const res = await get("/catalog/products", {
-      locale: "en",
       pageSize: "100",
     });
     expect(res).toMatchObject({
@@ -39,15 +37,12 @@ describe("catalog mock errors use the error envelope", () => {
         },
       },
     });
-    expect((await get("/search", { locale: "en" })).status).toBe(422);
-    expect(
-      (await get("/search/suggest", { locale: "en", q: "a" })).status,
-    ).toBe(422);
-    expect((await get("/catalog/categories")).status).toBe(422);
+    expect((await get("/search")).status).toBe(422);
+    expect((await get("/search/suggest", { q: "a" })).status).toBe(422);
   });
 
   it("returns an empty page past the end, not an error", async () => {
-    const res = await get("/catalog/products", { locale: "en", page: "99" });
+    const res = await get("/catalog/products", { page: "99" });
     expect(res).toMatchObject({
       status: 200,
       body: {

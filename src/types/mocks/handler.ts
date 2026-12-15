@@ -40,6 +40,3 @@ export type MockRoute = {
 };
 
 export type CreateMockRouter = (settings: MockSettings) => DataSourceFetcher;
-
-// Text in both languages; the handler returns one string when `?locale=` is sent.
-export type LocalizedText = { en: string; bn: string };

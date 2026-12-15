@@ -7,8 +7,7 @@ import { slideLabel } from "@/lib/text/slide-label";
 describe("flash sale time (D-034, D-219)", () => {
   it("shows the end in Bangladesh time, in natural words", () => {
     const end = "2026-12-08T18:00:00Z";
-    expect(formatDateTime(end, "en")).toMatch(/^December 9, 12:00\sAM$/);
-    expect(formatDateTime(end, "bn")).toBe("৯ ডিসেম্বর, রাত ১২:০০");
+    expect(formatDateTime(end)).toMatch(/^December 9, 12:00\sAM$/);
   });
 
   it("splits what is left and never goes below zero", () => {
@@ -21,7 +20,7 @@ describe("flash sale time (D-034, D-219)", () => {
     expect(splitDuration(-5).seconds).toBe(0);
   });
 
-  it("counts slides in the language's digits", () => {
-    expect(slideLabel("{total}টির মধ্যে {n}", "bn")(1, 2)).toBe("২টির মধ্যে ১");
+  it("fills the slide template", () => {
+    expect(slideLabel("Slide {n} of {total}")(1, 2)).toBe("Slide 1 of 2");
   });
 });

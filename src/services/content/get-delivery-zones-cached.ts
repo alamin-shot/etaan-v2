@@ -8,16 +8,13 @@ import { callDataSource } from "@/lib/data-source/call-data-source";
 import { deliveryZonesSchema } from "@/validations/api/content/promotions-schemas";
 import type { DeliveryZones } from "@/types/api/promotions";
 import type { Result } from "@/types/api/result";
-import type { Locale } from "@/types/i18n/locale";
 
 // GET /delivery/zones: fees and the free-shipping threshold (D-048), a shop setting (Part 7 §9).
-export async function getDeliveryZonesCached(
-  locale: Locale,
-): Promise<Result<DeliveryZones>> {
+export async function getDeliveryZonesCached(): Promise<Result<DeliveryZones>> {
   "use cache";
   cacheTag(cacheTags.settings("delivery"));
   const result = await callDataSource(
-    { method: "GET", path: "/delivery/zones", query: { locale } },
+    { method: "GET", path: "/delivery/zones" },
     deliveryZonesSchema,
   );
   settleCacheLife(result, "hours");

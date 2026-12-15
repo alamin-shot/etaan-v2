@@ -25,14 +25,10 @@ export const listProducts: MockHandler = (request, { now }) => {
   const inSale = query.flashSale
     ? base.filter((product) => product.flashSaleId === query.flashSale)
     : base;
-  const sorted = sortProducts(
-    filterProducts(inSale, query),
-    query.sort,
-    query.locale,
-  );
+  const sorted = sortProducts(filterProducts(inSale, query), query.sort);
   const { items, pagination } = paginate(sorted, query.page, query.pageSize);
   return ok(
-    items.map((product) => toProductCard(product, query.locale)),
+    items.map((product) => toProductCard(product)),
     { pagination },
   );
 };

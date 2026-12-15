@@ -6,18 +6,18 @@ import { getSizeGuideCached } from "@/services/catalog/get-size-guide-cached";
 import type { ProductSectionProps } from "@/types/components/pages/product";
 
 // The three "+" rows of the reference: size guide, details and care, delivery and returns.
-export async function InfoRows({ product, locale }: ProductSectionProps) {
+export async function InfoRows({ product }: ProductSectionProps) {
   const [t, { close }, errors, guide] = await Promise.all([
-    getDictionary(locale, "product"),
-    getDictionary(locale, "common"),
-    getDictionary(locale, "errors"),
-    getSizeGuideCached(product.sizeGuideId, locale),
+    getDictionary("product"),
+    getDictionary("common"),
+    getDictionary("errors"),
+    getSizeGuideCached(product.sizeGuideId),
   ]);
   return (
     <ul className="border-t border-border">
       <InfoRow drawer="size-guide" title={t.sizeGuide} closeLabel={close} wide>
         {guide.ok ? (
-          <SizeGuidePanel guide={guide.data} locale={locale} />
+          <SizeGuidePanel guide={guide.data} />
         ) : (
           <p>{errors.errorText}</p>
         )}
@@ -29,7 +29,7 @@ export async function InfoRows({ product, locale }: ProductSectionProps) {
         </div>
       </InfoRow>
       <InfoRow drawer="delivery" title={t.deliveryTitle} closeLabel={close}>
-        <DeliveryInfo locale={locale} />
+        <DeliveryInfo />
       </InfoRow>
     </ul>
   );

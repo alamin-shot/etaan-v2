@@ -10,14 +10,12 @@ import type {
   NewsletterMessages,
   NewsletterValues,
 } from "@/types/forms/newsletter";
-import type { Locale } from "@/types/i18n/locale";
 
 // Footer sign-up: validate, send, and keep the outcome in react-hook-form state (no extra store:
 // the result belongs to this one form). Success clears the field; the email is never kept.
 // The form is on every page, so validation and HTTP code load only when it is used (D-221).
 export function useNewsletterForm(
   messages: NewsletterMessages,
-  locale: Locale,
   handoff: NewsletterHandoff,
 ): NewsletterFormState {
   const resolver = useMemo(
@@ -43,7 +41,7 @@ export function useNewsletterForm(
       () => null,
     );
     if (!service) return form.setError("root", { type: "failed" });
-    const result = await service.subscribeToNewsletter({ email, locale });
+    const result = await service.subscribeToNewsletter({ email });
     // Clear the field (not reset(): that would also clear the success state shown below it).
     if (result.ok) return form.setValue("email", "");
     if (result.error.fieldErrors?.email) {

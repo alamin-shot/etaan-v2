@@ -1,7 +1,7 @@
 import { serializeListingParams } from "./serialize-listing-params";
 import type { ListingParams, ProductSort } from "@/types/params/listing";
 
-// Same page, new view state: "/en/c/men/shirts?colour=red". Keeps the search text (`q`) first.
+// Same page, new view state: "/c/men/shirts?colour=red". Keeps the search text (`q`) first.
 export function listingUrl(
   pathname: `/${string}`,
   params: ListingParams,

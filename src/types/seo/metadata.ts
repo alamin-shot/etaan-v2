@@ -1,8 +1,5 @@
-import type { Locale } from "@/types/i18n/locale";
-
 export type BuildMetadataInput = {
-  locale: Locale;
-  /** Path after the locale, starting with "/" ("" for the home page), without query params (D-043). */
+  /** Path starting with "/" ("" for the home page), without query params (D-043). */
   path: string;
   /** Page title; the layout template adds " | Brand". Omit for the default title. */
   title?: string;
