@@ -28,7 +28,11 @@ export async function clientRequest<S extends z.ZodType>(
   for (let attempt = 0; ; attempt += 1) {
     let result: Result<z.output<S>>;
     try {
-      result = toResult(await clientHttp.request(config), schema);
+      const { idempotencyKey, ...rest } = config;
+      const headers = idempotencyKey
+        ? { "Idempotency-Key": idempotencyKey }
+        : undefined;
+      result = toResult(await clientHttp.request({ ...rest, headers }), schema);
     } catch (error) {
       result = { ok: false, error: normalizeError(error) };
     }

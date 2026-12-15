@@ -124,7 +124,8 @@ New env (server-only, `.env.example`): `MOCK_ACCESS_TTL_S`, `MOCK_OTP_CODE`, `GO
 5. Login page (email + OTP tabs) + shared PasswordField/PhoneField/OtpField + OTP handlers + mailbox page.
 6. Register, forgot/reset, verify email.
 7. OAuth (start/callback, mock provider page) + `safeReturnTo`.
-8. Proxy protection + refresh-before-render + `/account` minimal + 401/403 pages + CSP header.
+8. Proxy protection + refresh-before-render (D-234: proxy → `GET /api/auth/refresh?returnTo=` → 303 back, or to
+   login on failure; `safeReturnTo` tests) + `/account` minimal + 401/403 pages + CSP header.
 9. Part 3 §8 test list as Playwright specs (two tabs, 5 parallel requests → one refresh, slow refresh overlay, total
    failure → one toast, cross-origin 403, rate limits, enumeration, OAuth state tamper, open redirect, JS-off redirect,
    cookies unreadable from JS) + Lighthouse on the changed public pages (static shells must stay ○/◐).

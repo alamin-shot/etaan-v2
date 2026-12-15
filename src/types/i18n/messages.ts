@@ -1,3 +1,4 @@
+import type auth from "@/messages/en/auth.json";
 import type catalog from "@/messages/en/catalog.json";
 import type common from "@/messages/en/common.json";
 import type content from "@/messages/en/content.json";
@@ -11,6 +12,7 @@ import type seo from "@/messages/en/seo.json";
 
 // English is the source of truth for keys; Bangla must match (unit test, D-208).
 export type Messages = {
+  auth: typeof auth;
   catalog: typeof catalog;
   common: typeof common;
   content: typeof content;

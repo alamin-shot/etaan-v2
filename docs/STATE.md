@@ -10,9 +10,9 @@ Each store: `src/store/<domain>/{create-<domain>-store.ts, <domain>-selectors.ts
 
 | Store | Kind (reason) | State | Actions | Selectors | persist |
 |---|---|---|---|---|---|
-| `session` | module-level (no user data, read by refresh bucket, D-020) | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
+| `session` **(built, M5 batch 3)** | module-level (no user data, read by refresh bucket, D-020); outside-React access via `session-outside.ts`; `expired` is final for the page | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
 | `ui` | module-level (no user data) | **Built: `theme: light\|dark`** (M1, synced from `<html>` after mount, D-182); **`menuOpen`, `menuAudience: men\|women\|juniors`** (M2, D-208: the ☰ menu replaces `megaMenuOpenId` and `mobileNavOpen`); later: `toasts[]`, `cartDrawerOpen`, `filterSheetOpen` | `setTheme`, `openMenu`, `closeMenu`, `setMenuAudience` (built); `pushToast`, `dismissToast`, `open/close*` | `selectTheme`, `selectSetTheme`, `selectMenuOpen`, `selectMenuAudience`, `selectMenuActions` (use with `useShallow`) | no |
-| `auth` | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
+| `auth` **(built, M5 batch 4: `create-auth-store`, `AuthStoreProvider` in the locale layout, `use-auth-store`)** | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
 | `cart` | per-request (user data) | `cart` (server snapshot), `status: idle\|loading\|error`, `pendingLineIds[]` | `setCart`, `setPending`, `setError` | `selectLineCount`, `selectLines`, `selectPricing` | no (server is truth) |
 | `wishlist` | per-request (user data) | `productIds[]`, `status` | `setItems`, `toggleOptimistic`, `rollback` | `selectHas(id)`, `selectCount` | no |
 | `checkout` | per-request (user data) | `checkoutId`, `expiresAt`, `paymentStatus` (§18.8), `idempotencyKey` | `setSession`, `setPaymentStatus`, `newIdempotencyKey` | per field | no — drafts are server-side only (D-075) |
@@ -93,3 +93,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## M5 additions (D-230)
 - `ui` store: `activePrompt` (the one login prompt shown this page view) and `promptDismissals` (prompt id → dismissed-at, `persist` to localStorage with `skipHydration`, version 1; not personal data). Cleared never by logout (it is a UI preference).
+
+## M5 batch 4 as built
+- `ui` store: `toasts[]` (`pushToast`, `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
+- `auth` store: `status: unknown|anonymous|authenticated`, `user`; actions `setUser`, `setAnonymous`. Never tokens.

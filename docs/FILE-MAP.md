@@ -192,3 +192,18 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Backend ↔ BFF contract: `src/validations/api/auth/token-schemas.ts`, `src/types/api/auth-backend.ts`. Login rate limit in `RATE_LIMITS.login`; BotID Deep route in `bot-protected-routes.ts`.
 - Mock: `src/mocks/handlers/auth/{login,refresh,logout,me}.ts`, `src/mocks/helpers/dummy-password.ts`; `revokeByRefreshToken` in `token-rotation.ts`.
 - Tests: `tests/unit/mocks/mock-auth-handlers.test.ts`, `tests/unit/security/{auth-login-handler,auth-session-handlers}.test.ts`, helper `tests/helpers/auth-handler-mocks.ts`; e2e `tests/e2e/auth-api.spec.ts`.
+
+## M5 batch 3 (2026-12-16)
+- Refresh layer: `src/lib/http/response-interceptor.ts` (401 TOKEN_EXPIRED → bucket; UNAUTHENTICATED with `sx` → expired), `src/lib/http/refresh/{bucket,single-flight,refresh-call,cross-tab-lock,session-stamp}.ts`; `client-http.ts` wires the interceptor. Axios `retried` flag: `src/types/http/axios.d.ts`; `src/types/http/refresh.ts`.
+- Session store: `src/store/session/{session-store,session-selectors,session-outside}.ts`, `src/hooks/store/use-session-store.ts`, `src/types/store/session.ts`.
+- Cross-tab: `src/lib/auth/broadcast.ts` (BroadcastChannel "auth"), Web Lock "auth-refresh"; `src/types/auth/broadcast.ts`; constants `src/constants/auth/session.ts`.
+- Expiry: `src/lib/auth/{end-expired-session,login-url}.ts`, `src/hooks/auth/use-session-watcher.ts`, service `src/services/auth/logout.ts`.
+- Tests: `tests/unit/http/{refresh-bucket,bucket-wait,session-watcher}.test.ts`, helper `tests/helpers/fake-api.ts`.
+
+## M5 batch 4 (2026-12-16)
+- Replay safety + lock fallback (D-235): `src/lib/http/refresh/{replay-guard,broadcast-lock}.ts`; `cross-tab-lock.ts` chooses Web Locks → BroadcastChannel → single tab; `clientRequest({ idempotencyKey })`.
+- Auth store: `src/store/auth/{create-auth-store,auth-selectors}.ts`, `src/store/provider/{AuthStoreProvider.tsx,auth-store-context.ts}`, `src/hooks/store/use-auth-store.ts`, `src/types/store/auth.ts`, `src/constants/auth/auth-status.ts`.
+- ui store additions: `src/store/ui/{ui-feedback-slice,ui-outside}.ts`, `src/types/store/ui-feedback.ts`, `src/validations/store/persisted-ui-schema.ts`, `src/constants/auth/login-prompts.ts`.
+- Hooks: `src/hooks/auth/{use-auth-sync,use-hydrate-auth,use-broadcast-auth,use-refresh-overlay,use-login-prompt,use-prompt-claim}.ts`, `src/hooks/ui/use-toasts.ts`, `src/hooks/common/{use-delayed-flag,use-text-field-focus,use-escape-key}.ts`; helpers `src/lib/auth/is-prompt-dismissed.ts`, `src/lib/dom/is-text-field.ts`; service `src/services/auth/get-me.ts`.
+- Components: `src/components/shared/{toast,login-prompt}/`, `src/components/features/session/`; wired in `src/app/[locale]/layout.tsx`. Text: `src/messages/{en,bn}/auth.json`.
+- Tests: `tests/unit/http/replay-and-locks.test.ts`, `tests/unit/auth/{auth-sync,login-prompt}.test.tsx`, `tests/unit/ui/toaster-overlay.test.tsx`, `tests/helpers/auth-store-wrapper.tsx`.

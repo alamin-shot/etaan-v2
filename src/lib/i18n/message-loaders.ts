@@ -4,6 +4,7 @@ import type { MessageLoaders } from "@/types/i18n/messages";
 // One loader per language and namespace, so a page loads only the text it uses (Part 1 §2).
 export const MESSAGE_LOADERS: Record<Locale, MessageLoaders> = {
   en: {
+    auth: () => import("@/messages/en/auth.json"),
     catalog: () => import("@/messages/en/catalog.json"),
     common: () => import("@/messages/en/common.json"),
     content: () => import("@/messages/en/content.json"),
@@ -16,6 +17,7 @@ export const MESSAGE_LOADERS: Record<Locale, MessageLoaders> = {
     seo: () => import("@/messages/en/seo.json"),
   },
   bn: {
+    auth: () => import("@/messages/bn/auth.json"),
     catalog: () => import("@/messages/bn/catalog.json"),
     common: () => import("@/messages/bn/common.json"),
     content: () => import("@/messages/bn/content.json"),

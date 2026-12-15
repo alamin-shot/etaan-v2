@@ -18,3 +18,17 @@ export const selectProductDrawer = (state: UiStore) => state.productDrawer;
 
 export const selectSetProductDrawer = (state: UiStore) =>
   state.setProductDrawer;
+
+export const selectToasts = (state: UiStore) => state.toasts;
+
+export const selectDismissToast = (state: UiStore) => state.dismissToast;
+
+export const selectPushToast = (state: UiStore) => state.pushToast;
+
+export const selectActivePrompt = (state: UiStore) => state.activePrompt;
+
+export const selectPromptActions = (state: UiStore) => ({
+  claimPrompt: state.claimPrompt,
+  dismissPrompt: state.dismissPrompt,
+  releasePrompt: state.releasePrompt,
+});

@@ -1,9 +1,11 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). **Batch 2 built (auth route handlers), waiting for review.**.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. **Batch 4 built (auth store, session UI, toasts, overlay, cross-tab logout, login prompts), waiting for review.**.
 
 ## Done
+- **M5 batch 4** (2026-12-16): replay safety + BroadcastChannel lock fallback (D-235); `auth` store + AuthSync (Q1 B), SessionWatcher + expiry toast + Toaster, RefreshOverlay (400 ms), cross-tab logout/login, LoginPrompt + useLoginPrompt. Unit 308/308; e2e prod 111/111 (dev projects not run: your dev server was on 3000).
+- **M5 batch 3** (2026-12-16): client refresh bucket + single flight + Web Lock + BroadcastChannel "refreshed", `session` store, `useSessionWatcher` logic (toast/overlay UI in batch 4, user choice). Unit 291/291, e2e 190/190.
 - **M5 batch 2** (2026-12-15): `/api/auth/{login,logout,refresh,me}` + cookies + CSRF + login rate limit + BotID Deep + mock handlers. Unit 279/279, e2e 190/190.
 - **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
 - **M4 review items + batches 7–8** (2026-12-07, D-219, D-220): real 404 for unknown categories/products; NOT_FOUND caching + creation tags + real-cache test; flash-sale strip; flaky e2e fixed; product page; footer jump fixed. Unit 217/217, e2e 3× 143/143. **Waiting for user review before batch 9.**
@@ -47,8 +49,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- M5-B2-1: approve the Backend ↔ BFF auth contract (API-CONTRACTS, proposed).
-- M5-B2-2: `rt` cookie path `/api/auth` (Part 3) vs proxy refresh-before-render on page paths (batch 8): the proxy cannot see `rt` on `/account`. Decide before batch 8.
+- Backend developer to confirm the Backend ↔ BFF auth contract (D-233).
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.
 - User to update local Node to ≥ 26.14.0 (D-180).

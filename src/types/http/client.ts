@@ -8,4 +8,6 @@ export type ClientRequestConfig = {
   data?: unknown;
   signal?: AbortSignal;
   idempotent?: boolean;
+  // Sent as `Idempotency-Key`; required for a write to be replayed after a refresh (§12.12).
+  idempotencyKey?: string;
 };

@@ -14,6 +14,7 @@ Localised text comes as `{ en, bn }` objects, or as one string when `?locale=` i
   `message` is a safe default text; the UI shows translated text by `code` (D-066 dictionaries).
 - Standard codes: `VALIDATION_FAILED` 422, `UNAUTHENTICATED` 401, `TOKEN_EXPIRED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404,
   `CONFLICT` 409, `OUT_OF_STOCK` 409, `PRICE_CHANGED` 409, `RESERVATION_EXPIRED` 410, `RATE_LIMITED` 429, `INTERNAL` 500, `UNAVAILABLE` 503.
+- Client-only code (never sent by a server): `NOT_REPLAYED` — a write without an `Idempotency-Key` hit an expired session; the session is renewed but the write is not repeated (§12.12, D-235).
 - Auth: httpOnly cookies only (§12.1); no tokens in bodies the browser can read (§11.9). Auth column: P = public, U = signed-in user, G = guest or user.
 - State-changing requests: same-origin + origin check (Part 3); payment/order creation carries `Idempotency-Key` header (§18.8).
 - Rate-limited (D-047): marked **RL**.
@@ -194,7 +195,30 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
 - Demo accounts (mock only, password `etaan-demo-2026`): `demo@example.com` (verified), `unverified@example.com`, phone `+8801711000001` (OTP account, no name).
 
-## Backend ↔ BFF auth (M5 batch 2) — PROPOSED, waiting for approval; mock done
+## Backend ↔ BFF auth (M5 batch 2) — PROPOSED, pending backend agreement (D-233); mock done
+
+### Summary for the backend developer
+Our Next.js server (the "BFF") is the only caller of these endpoints. Browsers never see tokens: we keep them in
+httpOnly cookies. All bodies are JSON; success bodies are wrapped as `{ "data": … }`.
+
+| Endpoint | Request | Success | Errors |
+|---|---|---|---|
+| `POST /auth/login` | `{ email \| phone, password, remember }` (exactly one of email/phone; phone `+8801[3-9]XXXXXXXX`) | 200 `{ user, tokens }` | 401 `UNAUTHENTICATED` (same answer for unknown account and wrong password), 422 `VALIDATION_FAILED` |
+| `POST /auth/refresh` | `{ refreshToken }` | 200 `{ tokens }` (new pair; the old refresh token is used up) | 401 `UNAUTHENTICATED` (invalid, expired or reused) |
+| `POST /auth/logout` | `{ refreshToken?, reason: "user" \| "expired" }` | 204 | — |
+| `GET /auth/me` | header `Authorization: Bearer <accessToken>` | 200 `{ user, session: { expiresAt } }` | 401 `TOKEN_EXPIRED` (access token expired), 401 `UNAUTHENTICATED` (unknown or revoked) |
+
+- `tokens` = `{ accessToken, refreshToken, accessExpiresAt, refreshExpiresAt, remember }`; times are Unix epoch **milliseconds**.
+- `user` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`.
+- **Lifetimes:** access token 15 minutes; refresh token 30 days (D-088). `remember: false` → we keep the refresh token only
+  for the browser session.
+- **Rotation:** each refresh token works once. If an already-used refresh token comes back, revoke that whole sign-in
+  (every token issued from the same login).
+- **Errors** use `{ "error": { status, code, message, fieldErrors?, requestId } }`. Codes we rely on: `UNAUTHENTICATED`,
+  `TOKEN_EXPIRED`, `VALIDATION_FAILED`, `RATE_LIMITED`, `UNAVAILABLE`.
+- We send `x-request-id` and `Accept-Language` on every call.
+
+### Details
 Server to server only; the browser never sees these bodies (§11.9). Schemas `src/validations/api/auth/token-schemas.ts`,
 types `src/types/api/auth-backend.ts`. `Tokens` = `{ accessToken, refreshToken, accessExpiresAt, refreshExpiresAt, remember }` (epoch ms).
 

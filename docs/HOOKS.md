@@ -9,9 +9,9 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | Super hook | Composes (one file each) | Returns (summary) | Called by (client leaf) |
 |---|---|---|---|
 | `useAuth` | `use-auth-store` selectors, `use-login`, `use-logout`, `use-register` | `user, status, isAuthenticated, login(), logout(), register()` | `AccountButton`, auth forms |
-| `useHydrateAuth` | `use-auth-store` | `void` (seeds store) | `AuthHydratorClient` |
-| `useSessionWatcher` | `use-session-status`, `use-logout`, `use-toast` | `void` (toast + logout + full navigation, D-020) | `SessionWatcher` |
-| `useRefreshOverlay` | `use-session-status`, `use-delayed-flag` (~400 ms) | `visible` | `RefreshOverlay` |
+| `useHydrateAuth` | **built (M5 batch 4)**: `use-auth-store`, `readSessionStamp`, `getMe` | `void`: no `sx` → anonymous (no request); else `GET /api/auth/me` (D-227 Q1 B) | `useAuthSync` → `AuthSync` |
+| `useSessionWatcher` | **built (M5 batch 3)**: `useSessionStore(selectSessionStatus)` + `endExpiredSession` (`src/lib/auth/`) | `void`: once per page, `logout({reason:"expired"})` then full navigation to `/{locale}/login?returnTo=` (D-020). Toast added in batch 4 | `SessionWatcher` (batch 4) |
+| `useRefreshOverlay` | **built (M5 batch 4)**: `use-session-store`, `use-delayed-flag` (400 ms) | `visible` | `RefreshOverlay` |
 | `useToasts` | `ui` selectors | `toasts, dismiss` | `ToastRegion` |
 | `useCart` | `use-cart-store`, `use-cart-mutations`, `use-optimistic-qty`, `use-analytics` | `lines, pricing, count, add(), updateQty(), remove(), applyCoupon(), removeCoupon(), status, errors` | `CartDrawer`, `CartLineActions`, cart page leaves |
 | `useCartDrawer` | `ui` selectors | `open, setOpen` | `CartButton`, `CartDrawer` |
@@ -106,3 +106,14 @@ Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `u
 
 ## Admin (Part 7)
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
+
+## M5 batch 4 (built)
+| Hook | Composes | Returns | Used by |
+|---|---|---|---|
+| `useAuthSync` | `useHydrateAuth`, `useBroadcastAuth` | `void` | `features/session/AuthSync` |
+| `useBroadcastAuth` | `use-auth-store`, `subscribeAuthMessages`, `getMe` | `void`: other tab "logout" → anonymous, "login" → load user | `useAuthSync` |
+| `useSessionWatcher(message)` | `use-session-store`, `endExpiredSession`, `pushToastOutside` | `void`: toast → logout {expired} + 3 s → login?returnTo | `SessionWatcher` |
+| `useLoginPrompt(id)` | `use-auth-store`, `use-ui-store`, `usePromptClaim`, `useTextFieldFocus`, `useEscapeKey` | `{ visible, dismiss }` (anonymous only, one per view, not while typing, 7-day dismissal) | login prompt leaves (M6/M8) |
+| `usePromptClaim(id, allowed)` | `use-ui-store`, `rehydratePromptDismissals`, `isPromptDismissed` | `void` | `useLoginPrompt` |
+| `useToasts` | `use-ui-store` | `{ toasts, dismiss }` | `Toaster` |
+| `useDelayedFlag`, `useTextFieldFocus`, `useEscapeKey` (common) | — | `boolean` / `boolean` / `void` | overlay, prompts |

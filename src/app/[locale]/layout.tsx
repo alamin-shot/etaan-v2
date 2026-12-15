@@ -5,6 +5,8 @@ import { publicEnv } from "@/config/env-public";
 import { SiteFooter } from "@/components/layout/footer";
 import { SiteHeader } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
+import { SessionLayer } from "@/components/features/session";
+import { AuthStoreProvider } from "@/store/provider/AuthStoreProvider";
 import { ThemeScript } from "@/components/shared/theme-script";
 import { siteConfig } from "@/config/site/site";
 import { DEFAULT_THEME } from "@/constants/theme/themes";
@@ -50,12 +52,15 @@ export default async function LocaleLayout({
         <ThemeScript />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <SkipLink />
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter />
+        <AuthStoreProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+          <SessionLayer />
+        </AuthStoreProvider>
       </body>
     </html>
   );

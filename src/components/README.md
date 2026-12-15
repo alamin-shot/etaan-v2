@@ -85,3 +85,13 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 ## features/search (D-221)
 
 SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, header: opens the dialog, a plain link to `/search` without JavaScript), SearchDialog (C, loaded on first open), SearchField (C, input + button), SearchPageForm (C, the field on `/search`), SearchSuggestions with SuggestedCategories and SuggestedProducts.
+
+## shared/ + features/session (M5 batch 4)
+
+| Component                                                             | Purpose                                                                                                                                           | Props                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| shared/toast/Toaster (C)                                              | the app's only toast area; `role="status"`, polite, bottom, `z-toast`                                                                             | `ToasterProps` (`closeLabel`)                |
+| shared/toast/Toast                                                    | one toast: text + ✕                                                                                                                               | `ToastProps`                                 |
+| shared/login-prompt/LoginPrompt                                       | non-blocking login banner (never a modal): title?, text, action link?, "Not now", ✕, `children` slot; pair with `useLoginPrompt` in a client leaf | `LoginPromptProps`                           |
+| features/session/SessionLayer                                         | server: loads `auth`/`common` text, renders AuthSync, SessionWatcher, RefreshOverlay, Toaster (locale layout)                                     | —                                            |
+| features/session/AuthSync (C), SessionWatcher (C), RefreshOverlay (C) | render nothing / the shared fullscreen Loader after 400 ms of refresh                                                                             | `SessionWatcherProps`, `RefreshOverlayProps` |
