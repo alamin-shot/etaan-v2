@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-Mobile performance work (before M5) DONE (D-222, D-223): mobile ≥ 90 on /en pages, /bn 88–90 (accepted gate 88, Bangla text shaping), desktop 100; Lighthouse CI added. Waiting for the user's review and commit.
+Mobile performance work DONE and committed (D-222–D-225). M5 (auth) plan written: `docs/plan/14-m5-auth.md`, waiting for approval.
 
 ## Done
 - **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
@@ -46,6 +46,8 @@ Mobile performance work (before M5) DONE (D-222, D-223): mobile ≥ 90 on /en pa
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
+- M5-Q1 to Q8: see `docs/plan/14-m5-auth.md` (first-load auth state, mock store on Vercel previews, minimal /account, guest cookie, visible challenge, OAuth credentials, copy, mock token lifetime).
+- Docs vs code: D-062 says a Vercel preview with `MOCK_BACKEND=true` fails to start; `env-schema.ts` only blocks production (M5-Q2).
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.
 - User to update local Node to ≥ 26.14.0 (D-180).
@@ -56,7 +58,9 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 
 ## Watch list
 - Open Graph images for home and category pages (M4-Q10): need the brand (D-030).
-- After the first Vercel deploy: PageSpeed Insights on /bn pages to re-check the 88 gate (D-223); first Lighthouse CI run on GitHub (workflow untested there).
+- After the first Vercel deploy: PageSpeed Insights on /bn pages to re-check the 88 gate (D-223).
+- First Lighthouse CI run on GitHub (user pushing): tune the /bn gate only if the runners prove too noisy.
+- After launch: real-user INP ≤ 200 ms p75 from RUM (D-224, D-108).
 - `@lhci/cli` → `glob` moderate advisory (GHSA-c6wh-w8c3-cv3g), dev-only, accepted (D-200): re-check `npm audit` at every milestone.
 - `overrides` playwright-core 1.65.1 (D-195): remove once @axe-core/playwright and @playwright/test align on a version ≥ 7 days old.
 - ESLint 10 (D-129): at every milestone check eslint-config-next + eslint-plugin-react/-import/-jsx-a11y peer ranges; tell user when all allow ESLint 10.

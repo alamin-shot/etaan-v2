@@ -103,7 +103,7 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 ## 6. GLOBAL LOADING SCREEN
 
 1. Create ONE really well-designed custom loading component in `components/shared/loader/`. It has a `variant` (`fullscreen`, `section`, `inline`) but is always the SAME component. Never create a second, different loader.
-2. Reuse it everywhere: root and route-segment `loading.tsx` (fullscreen), Suspense fallbacks for page parts (section/inline), and the session-refresh overlay (Section 12).
+2. Reuse it everywhere: root and route-segment `loading.tsx` (fullscreen), Suspense fallbacks for page parts (section/inline), and the session-refresh overlay (Section 12). EXCEPTION (D-225): no `loading.tsx` under `src/app/[locale]/`, because it put a full-screen loader into the server HTML of every page; those pages stream their real content instead.
 3. The Loader is a pure presentational component: no hooks, no client-only APIs, pure CSS animation (keyframes in `globals.css`), so it works in both server and client contexts. It is accessible (`role="status"`, `aria-live`) and causes no layout shift. Any conditional overlay logic is a separate tiny client leaf.
 4. Add matching skeleton components in `components/shared/skeleton/` for content areas.
 

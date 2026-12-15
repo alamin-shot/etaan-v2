@@ -1,0 +1,168 @@
+# M5 PLAN — AUTH AND SESSION
+
+Status: **DRAFT, waiting for approval.** No code yet. Builds on Plan Part 3 (`03-auth-security.md`, approved D-096,
+answers D-086–D-095, D-141), Part 2b/2c (HTTP layer, stores, hooks), Part 6 (bots, D-115–D-121), D-015, D-020, D-025,
+D-026, D-032, D-075–D-078, D-082, D-117, D-215. Where this file and Part 3 differ, the questions at the end decide.
+
+## 1. Scope
+
+| In M5 | Not in M5 |
+|---|---|
+| Email + password: register, login, logout, forgot/reset, email verify + resend | Cart/wishlist UI and the merge calls themselves (M6; M5 leaves one post-login hook) |
+| Phone OTP: send, verify, login/register by OTP (BD numbers only, D-091) | Account area pages (M9) except a minimal `/account` (Q3) |
+| Google + Facebook through the BFF (state + PKCE, mock provider locally) | Account linking UI (M9; rules D-089, D-095 enforced in the mock now) |
+| Guest identity: device session cookie, kept across login (D-082) | Real SMS/email sending (backend) |
+| Refresh bucket, single flight, cross-tab lock, overlay, SessionWatcher, toast | Admin staff auth (M7, D-162) |
+| Route protection: proxy + DAL + `requireUser`; own 401/403 pages (D-087) | |
+| Per-session mock store (D-015) | |
+| CSRF origin checks, rate limits (D-090), BotID on login/register/OTP send (D-117), CSP header (D-086) | |
+
+## 2. Routes and rendering (all under `src/app/[locale]/`, all `noindex`, §3.7 exempt list)
+
+| Route | Rendering | Client JS |
+|---|---|---|
+| `/login` (email/password tab + phone OTP tab + Google/Facebook) | static shell; `returnTo` read in a client leaf under `<Suspense>` | form leaf (RHF + Zod, lazy resolver as in M4) |
+| `/register` | static shell | form leaf |
+| `/forgot-password`, `/reset-password?token` | static shell; token read in client leaf | form leaf |
+| `/verify-email?token` | static shell; leaf posts the token once | small leaf |
+| `/account` (minimal, Q3) | dynamic hole: `requireUser()` inside `<Suspense>` | logout button leaf |
+| `(errors)/unauthorized`, `(errors)/forbidden` (D-087) | static | none |
+
+Proxy (§12.9, Part 3 §5): `/account/*` without `at`/`rt` → 302 `/{locale}/login?returnTo=…`; expired `at` + valid `rt`
+→ refresh before render and set cookies on the response; signed-in users on `/login` or `/register` → `/account`.
+Proxy checks are optimistic; every handler and the account page call `requireUser()` again.
+
+## 3. Flows (unchanged from Part 3 §2 unless noted)
+
+```
+EMAIL LOGIN   LoginForm → useLoginForm → services/auth/login → POST /api/auth/login
+              handler: assertSameOrigin → rate limit (IP+identity, global) → BotID Deep → Zod → resolver
+                       → backend/mock → Set-Cookie at/rt/sx → { user } → auth store → afterLogin() → replace(returnTo)
+OTP           PhoneField → POST /api/auth/otp/send (BotID Deep, RL, BD only, daily budget) → { resendAfter }
+              → OtpField → POST /api/auth/otp/verify (5 tries then OTP_INVALIDATED) → cookies; unknown phone = new account (D-091)
+OAUTH         plain link → GET /api/auth/oauth/{p}/start → oauth_tx cookie (state, PKCE, returnTo) → provider
+              → /callback → compare state → backend exchange → cookies → 302 safe returnTo
+              mock: start → local fake consent page (dev only) → callback with a fake code
+REGISTER      firstName, lastName, email or phone, password, acceptTerms (D-141) → BotID Basic → generic response
+FORGOT/RESET  always 204 → /reset-password?token → new password → all sessions revoked
+VERIFY        /verify-email?token → POST; resend rate-limited with cooldown
+LOGOUT        user: clear cookies, reset stores, clear drafts, broadcast "logout" to other tabs
+              expired: keep drafts (D-020)
+GUEST         device session cookie (Q4) survives login; afterLogin() is the single place M6 adds cart/wishlist merge
+```
+
+Mock "mailbox" (dev only, 404 in production like D-193): `/en/dev/mailbox` lists the verify and reset links and OTP
+codes the mock would have sent, so flows can be tested without a mail or SMS provider. OTP code = `MOCK_OTP_CODE` (D-078).
+
+## 4. Refresh bucket and session (Part 3 §4, D-020, D-093)
+
+```
+401 TOKEN_EXPIRED → response-interceptor
+  auth endpoint? → fail · already retried? → fail
+  → bucket {config, resolve, reject, addedAt, signal}   (max wait 20 s; aborted items removed)
+  → single-flight refresh (one promise)
+     → navigator.locks.request("auth-refresh")  (fallback BroadcastChannel)
+        → sx already newer? another tab refreshed → skip call
+        → POST /api/auth/refresh  (network/5xx: retry 0.5/1/2 s; 401/403: no retry)
+  success → flush FIFO, replay each once · failure → reject all → session=expired
+SessionWatcher (client leaf, once): friendly toast → POST logout {reason: expired} → full navigation to
+  /{locale}/login?returnTo=<full path + params>. Drafts kept. Overlay: shared Loader, only after ~400 ms, no text.
+Multi-tab: BroadcastChannel "auth": login | logout | refreshed.
+Payments (M8): replayed only with their existing Idempotency-Key.
+```
+
+## 5. Auth state on first load — see Q1 (changes the approved STATE.md pattern)
+
+## 6. Per-session mock store (D-015, D-025) — see Q2
+
+Local: `.mock-store/<sid>/<domain>.json`, atomic write (temp file + rename), `mock_sid` httpOnly cookie, gitignored.
+Domains in M5: `users` (shared, seeded demo users), `sessions` (tokens + expiry, rotation), `otp`, `mailbox`,
+`rate-state` only if Upstash is absent (no-op limiter otherwise). `MOCK_ACCESS_TTL_S` (short, e.g. 60 s) to exercise
+the bucket; `x-mock-fault: TOKEN_EXPIRED` forces it. Passwords in the mock are hashed (`node:crypto` scrypt), never stored plain.
+
+## 7. Security
+
+- CSRF: `assertSameOrigin` (existing `is-same-origin.ts`) on every state-changing handler; 403 on mismatch.
+- Rate limits (D-090 table) via the existing `src/lib/rate-limit/`; keys IP + identity + global; 429 + `Retry-After`, generic text.
+- BotID (D-117): Deep on `POST /api/auth/login` and `/api/auth/otp/send`, Basic on `/api/auth/register`; added to
+  `BOT_PROTECTED_ROUTES`; server calls `isBotRequest`. Invisible only (Q5). Never on page loads.
+- Generic errors, no enumeration (Part 3 §6). Common-password list (D-094). Logs mask phones, never log tokens/codes.
+- CSP (D-086 option A, static header) added to `src/config/next/security-headers.ts` (split file if > 100 lines);
+  BotID's own script paths checked against its docs at the batch (Part 6 marked this **unverified**).
+- `safeReturnTo`: same-origin relative paths only; anything else → `/{locale}`.
+
+## 8. Stores, hooks, components
+
+- Stores (STATE.md): `session` (module-level), `auth` (per-request provider), `ui.toasts[]` added.
+- Hooks: `useAuth`, `useHydrateAuth` (or Q1 B variant), `useSessionWatcher`, `useRefreshOverlay`, `useLoginForm`,
+  `useRegisterForm`, `useOtp`, `usePasswordReset`, `useEmailVerification`, `useOAuthStart`, `useDelayedFlag`,
+  `useBroadcastAuth`; store hooks `use-auth-store`, `use-session-store`.
+- Reused: Button, Input/TextField, Form, Checkbox, Tabs, Card, Loader, Dialog, ErrorView, NavLink, VisuallyHidden.
+- New shared: `shared/toast/` (Toast + Toaster, ui store; the only toast in the app), `shared/form/PasswordField`
+  (show/hide with the eye icon D-203), `shared/form/PhoneField` (+880 prefix), `shared/form/OtpField`;
+  `features/auth/` `AuthCard`, `OAuthButtons`, `OtpStep`, `SessionWatcher`, `RefreshOverlay`.
+- Header account icon: link to `/account` (signed in) or `/login` (anonymous), fixed size (no CLS).
+
+## 9. Files (summary; full list per batch, all ≤ 100 lines)
+
+`src/app/api/auth/{login,register,logout,refresh,me,otp/send,otp/verify,password/forgot,password/reset,email/verify,
+email/resend,oauth/[provider]/start,oauth/[provider]/callback}/route.ts` · `src/lib/auth/*` (Part 3 §7) ·
+`src/lib/http/{response-interceptor,refresh/*}.ts` · `src/services/auth/*` · `src/validations/auth/*` ·
+`src/mocks/{store/*,helpers/{session,tokens,password-hash}.ts,handlers/auth/*,data/users.ts}` ·
+`src/store/{session,auth}/*`, `src/store/provider/AuthStoreProvider.tsx` · `src/types/{auth,store,security}/*` ·
+`src/components/pages/{login,register,forgot-password,reset-password,verify-email,account}/…` · dictionaries `auth` (en, bn).
+New env (server-only, `.env.example`): `MOCK_ACCESS_TTL_S`, `MOCK_OTP_CODE`, `GOOGLE_CLIENT_ID/SECRET`,
+`FACEBOOK_APP_ID/SECRET`, `AUTH_COOKIE_DOMAIN?`, `OTP_DAILY_BUDGET`, `OTP_GLOBAL_PER_HOUR`.
+**New packages: none** (Web Locks and BroadcastChannel are built in; scrypt is `node:crypto`; Upstash and botid exist).
+
+## 10. Batches (stop after each for review)
+
+1. Mock store + session cookie + tokens + demo users; auth contract schemas; env vars. Unit tests.
+2. Auth route handlers (login, logout, refresh, me) + cookies + CSRF + rate limits + BotID + mock handlers. Unit + e2e (API).
+3. HTTP layer: response interceptor, bucket, single flight, cross-tab lock, session signals; `session` store. Test-first.
+4. `auth` store + provider + first-load auth state (Q1) + header account link + SessionWatcher + toast + overlay.
+5. Login page (email + OTP tabs) + shared PasswordField/PhoneField/OtpField + OTP handlers + mailbox page.
+6. Register, forgot/reset, verify email.
+7. OAuth (start/callback, mock provider page) + `safeReturnTo`.
+8. Proxy protection + refresh-before-render + `/account` minimal + 401/403 pages + CSP header.
+9. Part 3 §8 test list as Playwright specs (two tabs, 5 parallel requests → one refresh, slow refresh overlay, total
+   failure → one toast, cross-origin 403, rate limits, enumeration, OAuth state tamper, open redirect, JS-off redirect,
+   cookies unreadable from JS) + Lighthouse on the changed public pages (static shells must stay ○/◐).
+
+## 11. Risks in plain words (§0.9)
+
+- **Session fixation / stolen tokens:** tokens live only in httpOnly cookies; the refresh token is sent only to
+  `/api/auth` and rotates on every use, so a copied old refresh token stops working.
+- **Double refresh across tabs:** with rotating refresh tokens, two tabs refreshing at once would log the user out;
+  the Web Lock lets only one tab refresh and the others reuse its result.
+- **Open redirect:** `returnTo` could send users to a fake site after login; only our own relative paths are accepted.
+- **Enumeration:** answers never reveal whether an email/phone has an account.
+- **SMS pumping:** OTP only to BD numbers, per-phone/IP limits, daily budget, BotID Deep.
+
+## Open questions (M5)
+
+1. **Auth state on first load.** STATE.md planned an `AuthHydrator` server hole in the root layout. With Cache Components
+   that makes every page (home, category, product) render a per-request part on the server: a function call per page
+   view, and §14.6 wants public pages served from cache. **A:** keep the server hole (account icon correct in the first
+   HTML). **B (recommended):** pages stay fully static; a tiny client leaf reads the non-httpOnly `sx` cookie and only
+   when it exists calls `GET /api/auth/me` after load (anonymous visitors cause no server work; the account icon is the
+   same link either way, so nothing shifts). Protected pages still check on the server.
+2. **Mock store on Vercel previews.** D-062 says a preview with `MOCK_BACKEND=true` should refuse to start, but the code
+   only blocks production, and you are deploying a preview now. Serverless has no lasting disk, so the file store can't
+   work there. **A:** previews keep mock catalog pages but auth/cart routes answer 503 "needs backend" on Vercel.
+   **B:** on Vercel the mock store uses the existing Upstash Redis (keys per `mock_sid`, 7-day expiry, no new package).
+   **C:** enforce D-062 as written (preview with mocks fails to start; you'd need a backend for any preview).
+3. **`/account` in M5:** a minimal protected page (name, contact, verified status, "complete your profile" prompt D-091,
+   log out) so protection can be tested; the full account area stays M9. OK?
+4. **Guest identity cookie:** Part 3 names `cart_sid`, plus a separate mock-only `mock_sid`. Proposal: the backend sets
+   `cart_sid` on the first cart/wishlist/checkout write and the BFF forwards it (the mock does the same, using `mock_sid`
+   as its store key); we never mint it ourselves. Login keeps it so M6 can merge. OK, or should the BFF mint it?
+5. **Visible challenge:** §14.6 allows a visible challenge on login/register/OTP/checkout; Part 6 chose BotID only
+   (invisible, D-117). Confirm: no visible challenge in M5?
+6. **Google/Facebook credentials:** do you have (or will you create) the Google OAuth client and Facebook app? Until the
+   env vars are set: **A** hide the buttons, **B** show them disabled. (Mock mode always shows them with the fake provider.)
+7. **Copy:** the expiry toast and auth screens need en + bn text. I'll send all strings with batch 4–6 for approval
+   (as M4-Q9). Proposed toast: "You were signed out to keep your account safe. Sign in again to pick up where you left
+   off." / "আপনার অ্যাকাউন্ট সুরক্ষিত রাখতে আপনাকে সাইন আউট করা হয়েছে। যেখানে ছিলেন সেখান থেকে চালিয়ে যেতে আবার সাইন ইন করুন।" OK?
+8. **Mock access-token lifetime** for development: 60 s (so the bucket is exercised often) or the real 15 min (D-088),
+   with `x-mock-fault: TOKEN_EXPIRED` for tests?
