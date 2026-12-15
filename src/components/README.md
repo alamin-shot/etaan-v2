@@ -56,13 +56,13 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 
 ## layout/ (M2, D-208)
 
-| Component                        | Purpose                                                                                                                           |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| skip-link/SkipLink               | "Skip to content" → `<main id="main">`                                                                                            |
-| announcement-bar/AnnouncementBar | offers marquee from `getNavigationCached` (G-05)                                                                                  |
-| header/SiteHeader                | announcement bar + sticky header (HeaderScroll C, MenuButton C, Logo, AudienceNav, HeaderActions, SearchLink) + SiteMenu          |
-| menu/SiteMenu → MenuPanel (C)    | ☰ menu: audience tabs (MenuAudienceLinks), MenuExtras                                                                            |
-| footer/SiteFooter                | NewsletterForm (C, connected M3: loading button, `role="status"` outcome line with reserved height), FooterColumn ×2, FooterLegal |
+| Component                        | Purpose                                                                                                                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| skip-link/SkipLink               | "Skip to content" → `<main id="main">`                                                                                                                                                                                         |
+| announcement-bar/AnnouncementBar | offers marquee from `getNavigationCached` (G-05)                                                                                                                                                                               |
+| header/SiteHeader                | announcement bar + sticky header (HeaderScroll C, MenuButton C, Logo, AudienceNav, HeaderActions, SearchLink) + SiteMenu                                                                                                       |
+| menu/SiteMenu → MenuPanel (C)    | ☰ menu: audience tabs (MenuAudienceLinks), MenuExtras                                                                                                                                                                         |
+| footer/SiteFooter                | NewsletterForm (`newsletter/`: plain server HTML form, swapped for NewsletterFormLive (C) near the screen or on focus, D-222; loading button, `role="status"` outcome line with reserved height), FooterColumn ×2, FooterLegal |
 
 ## shared/ catalog (M4, D-218)
 
@@ -84,4 +84,4 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 
 ## features/search (D-221)
 
-SearchLauncher (C, header: opens the dialog, a plain link to `/search` without JavaScript), SearchDialog (C, loaded on first open), SearchField (C, input + button), SearchPageForm (C, the field on `/search`), SearchSuggestions with SuggestedCategories and SuggestedProducts.
+SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, header: opens the dialog, a plain link to `/search` without JavaScript), SearchDialog (C, loaded on first open), SearchField (C, input + button), SearchPageForm (C, the field on `/search`), SearchSuggestions with SuggestedCategories and SuggestedProducts.

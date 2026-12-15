@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-Mobile performance work (before M5) IN PROGRESS, waiting for the user's decision (M4-Q11 to Q13 below). Fixes so far are listed under "Mobile performance" in the session report; D-222 is logged once the approach is approved.
+Mobile performance work (before M5) DONE (D-222, D-223): mobile ≥ 90 on /en pages, /bn 88–90 (accepted gate 88, Bangla text shaping), desktop 100; Lighthouse CI added. Waiting for the user's review and commit.
 
 ## Done
 - **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
@@ -46,12 +46,6 @@ Mobile performance work (before M5) IN PROGRESS, waiting for the user's decision
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- M4-Q11: local Lighthouse (HTTP/1.1 `next start`) runs into a framework floor (React + Next ≈ 120 KB gz, about 3.2–3.5 s simulated LCP). Measure the CI gate behind a local HTTP/2 server like production, or keep HTTP/1.1?
-- M4-Q12: replace full tailwind-merge in client code with a smaller config (−9 KB), or keep it?
-- M4-Q13: if 90 is still out of reach on home (/en, /bn), what CI threshold for those routes?
-- M4-Q8: mobile performance: fix before M5, or after measuring on a Vercel preview?
-- M4-Q9: new Bangla strings (size guide, lightbox, search, content pages, "All sale", announcement) waiting for approval.
-- M4-Q10: Open Graph images for home and category pages (plan 05) were not in the M4 plan and need the brand (D-030): when?
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.
 - User to update local Node to ≥ 26.14.0 (D-180).
@@ -61,6 +55,8 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 - ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals (D-041; `docs/AUDITS.md` created in M1), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).
 
 ## Watch list
+- Open Graph images for home and category pages (M4-Q10): need the brand (D-030).
+- After the first Vercel deploy: PageSpeed Insights on /bn pages to re-check the 88 gate (D-223); first Lighthouse CI run on GitHub (workflow untested there).
 - `@lhci/cli` → `glob` moderate advisory (GHSA-c6wh-w8c3-cv3g), dev-only, accepted (D-200): re-check `npm audit` at every milestone.
 - `overrides` playwright-core 1.65.1 (D-195): remove once @axe-core/playwright and @playwright/test align on a version ≥ 7 days old.
 - ESLint 10 (D-129): at every milestone check eslint-config-next + eslint-plugin-react/-import/-jsx-a11y peer ranges; tell user when all allow ESLint 10.

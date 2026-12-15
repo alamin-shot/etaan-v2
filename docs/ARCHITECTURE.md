@@ -67,3 +67,11 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 Server: Server Component → `services/*/…-cached` (`'use cache'` + `cacheTag` + `cacheLife`) → `callDataSource(request, schema)` → `fetchEnvelope` → `resolveDataSource` → mock router | real axios client.
 Browser: client leaf → super hook → service → `clientRequest` (retry idempotent only, AbortController, Zod) → `/api` route handler → same server path.
 Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
+
+## First-load performance (D-222, D-223)
+- Server HTML carries all content; no route-level `loading.tsx` under `[locale]`.
+- Client JS on first load = framework (react-dom + Next router, ~120 KB gz) + small leaves. Heavy client parts load later:
+  newsletter RHF form when near the screen (`whenNear`), search dialog on first open, flash-sale clock after page load in
+  separate tasks, Zod/axios on first use.
+- Fonts: Inter only (basic-Latin cut preloaded); Bangla uses system fonts (Noto Sans Bengali, Nirmala UI, Kohinoor Bangla).
+- Measured and gated over HTTP/2 like production: `scripts/lighthouse/serve-h2.mjs` + `lighthouse/*.cjs` + GitHub workflow.

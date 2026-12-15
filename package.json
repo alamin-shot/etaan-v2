@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse:mobile": "lhci autorun --config=lighthouse/lighthouserc.mobile.cjs",
+    "lighthouse:desktop": "lhci autorun --config=lighthouse/lighthouserc.desktop.cjs"
   },
   "dependencies": {
     "@formatjs/intl-localematcher": "0.10.3",

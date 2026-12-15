@@ -15,8 +15,5 @@ export const LISTING_IMAGE_SIZES = {
 // the connections the page's scripts need; other visible photos start right after layout (D-222).
 export const FIRST_ROW_COUNT = { large: 1, default: 2, compact: 4 } as const;
 
-// Cards after the first screen are laid out, and their photos downloaded, only when they come near.
-export const DEFERRED_CARDS_CLASS = "[&>li:nth-child(n+9)]:defer-card";
-
 // The price slider applies after the thumb stops moving for this long.
 export const PRICE_DEBOUNCE_MS = 500;

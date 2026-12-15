@@ -2,7 +2,6 @@
 
 import { ProductCard } from "@/components/shared/product-card";
 import {
-  DEFERRED_CARDS_CLASS,
   LISTING_GRID_CLASSES,
   LISTING_IMAGE_SIZES,
 } from "@/constants/catalog/listing-grid";
@@ -19,13 +18,7 @@ export function ListingGrid({
 }: ListingGridProps) {
   const added = useAddedCards();
   return (
-    <ul
-      className={cn(
-        "grid gap-x-1.5 gap-y-8",
-        DEFERRED_CARDS_CLASS,
-        LISTING_GRID_CLASSES[view],
-      )}
-    >
+    <ul className={cn("grid gap-x-1.5 gap-y-8", LISTING_GRID_CLASSES[view])}>
       {children}
       {added.map((product) => (
         <li key={product.id}>

@@ -74,3 +74,46 @@ Lighthouse from `node_modules`, local production build (`next start`, mock backe
 - Category pages skipped a heading level (accessibility 98 → 100).
 
 **Next:** measure on a Vercel preview, then work on the home page's JavaScript and HTML size (470 KB uncompressed).
+This table was measured over **HTTP/1.1** (`next start` directly).
+
+## After the speed work (2026-12-14): HTTP/2, median of 5 (D-222, D-223)
+**Method:** local production build (`next start`, mock backend) behind a local HTTP/2 (TLS) front, like production;
+Lighthouse 13 from `node_modules`, default simulated throttling, median of 5 runs. The M4 table above is the "before",
+measured over **HTTP/1.1** (`next start` directly), so the two tables differ in method too: HTTP/1.1 alone added about
+0.7–1 s to the simulated LCP. Bangla pages use system fonts only (D-223).
+
+| Date | Route | Device | Perf | A11y | BP | SEO | LCP | TBT (INP lab) | CLS | Client JS (KB) | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14 | `/en` | mobile | 91 | 100 | 100 | 100 | 2.12 s | 358 ms | 0.000 | 238 | OK (gate 90) |
+| 2026-12-14 | `/en` | desktop | 100 | 100 | 100 | 100 | 0.49 s | 24 ms | 0.000 | 238 | OK (gate 90) |
+| 2026-12-14 | `/bn` | mobile | 89 | 100 | 100 | 100 | 2.11 s | 399 ms | 0.000 | 238 | OK (gate 88) |
+| 2026-12-14 | `/bn` | desktop | 100 | 100 | 100 | 100 | 0.47 s | 24 ms | 0.000 | 238 | OK (gate 90) |
+| 2026-12-14 | `/en/c/men` | mobile | 93 | 100 | 100 | 100 | 2.09 s | 291 ms | 0.000 | 200 | OK (gate 90) |
+| 2026-12-14 | `/en/c/men` | desktop | 100 | 100 | 100 | 100 | 0.47 s | 17 ms | 0.000 | 182 | OK (gate 90) |
+| 2026-12-14 | `/bn/c/men` | mobile | 90 | 100 | 100 | 100 | 2.20 s | 366 ms | 0.000 | 200 | OK (gate 88) |
+| 2026-12-14 | `/bn/c/men` | desktop | 100 | 100 | 100 | 100 | 0.48 s | 20 ms | 0.000 | 182 | OK (gate 90) |
+| 2026-12-14 | `/en/c/men/topwear` | mobile | 94 | 100 | 100 | 100 | 2.33 s | 234 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/en/c/men/topwear` | desktop | 100 | 100 | 100 | 100 | 0.53 s | 27 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/bn/c/men/topwear` | mobile | 91 | 100 | 100 | 100 | 2.48 s | 314 ms | 0.000 | 187 | OK (gate 88) |
+| 2026-12-14 | `/bn/c/men/topwear` | desktop | 100 | 100 | 100 | 100 | 0.52 s | 25 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/en/c/sale` | mobile | 91 | 100 | 100 | 100 | 2.41 s | 312 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/en/c/sale` | desktop | 100 | 100 | 100 | 100 | 0.52 s | 27 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/en/p/oxford-shirt` | mobile | 91 | 100 | 100 | 100 | 2.09 s | 355 ms | 0.000 | 179 | OK (gate 90) |
+| 2026-12-14 | `/en/p/oxford-shirt` | desktop | 100 | 100 | 100 | 100 | 0.47 s | 22 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/bn/p/oxford-shirt` | mobile | 90 | 100 | 100 | 100 | 2.09 s | 382 ms | 0.000 | 179 | OK (gate 88) |
+| 2026-12-14 | `/bn/p/oxford-shirt` | desktop | 100 | 100 | 100 | 100 | 0.48 s | 18 ms | 0.000 | 187 | OK (gate 90) |
+| 2026-12-14 | `/en/search?q=shirt` | mobile | 91 | 100 | 100 | 69 | 2.26 s | 329 ms | 0.000 | 199 | OK; SEO 69 = `noindex` on purpose (gate 90) |
+| 2026-12-14 | `/en/search?q=shirt` | desktop | 100 | 100 | 100 | 69 | 0.49 s | 33 ms | 0.000 | 206 | OK; SEO 69 = `noindex` on purpose (gate 90) |
+| 2026-12-14 | `/en/size-guide` | mobile | 90 | 100 | 100 | 100 | 0.91 s | 398 ms | 0.000 | 176 | OK (gate 90) |
+| 2026-12-14 | `/en/size-guide` | desktop | 100 | 100 | 100 | 100 | 0.28 s | 16 ms | 0.000 | 184 | OK (gate 90) |
+| 2026-12-14 | `/en/shipping` | mobile | 97 | 100 | 100 | 100 | 0.90 s | 203 ms | 0.000 | 190 | OK (gate 90) |
+| 2026-12-14 | `/en/shipping` | desktop | 100 | 100 | 100 | 100 | 0.24 s | 13 ms | 0.000 | 197 | OK (gate 90) |
+| 2026-12-14 | `/en/faq` | mobile | 96 | 100 | 100 | 100 | 0.90 s | 213 ms | 0.000 | 188 | OK (gate 90) |
+| 2026-12-14 | `/en/faq` | desktop | 100 | 100 | 100 | 100 | 0.24 s | 13 ms | 0.000 | 197 | OK (gate 90) |
+
+**Result: every page meets its gate.** Mobile Performance 90–97 on /en pages, 89–91 on /bn pages (gate 88, D-223);
+desktop 100 everywhere; Accessibility and Best Practices 100; SEO 100 on indexable pages; CLS 0; LCP ≤ 2.5 s everywhere.
+- Remaining cost is TBT (200–400 ms), mostly the framework hydrating the page (react-dom + Next router ≈ 120 KB gz).
+  Bangla pages spend about twice the English style/layout time (Bangla text shaping), so they sit 2–3 points lower.
+- Lighthouse CI now gates these pages (median of 3, same HTTP/2 method): `lighthouse/*.cjs`, `.github/workflows/lighthouse.yml`.
+- **Next:** real PageSpeed Insights on the Vercel deploy (field data later), especially /bn (D-223).

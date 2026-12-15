@@ -1,0 +1,47 @@
+# Lighthouse CI (D-223): production build, mock backend, served over HTTP/2 like production.
+# Fails the run when any page drops below its gate (lighthouse/*.cjs). Median of 3 runs per page.
+name: Lighthouse
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MOCK_BACKEND: "true"
+      SHOP_HOST: localhost:3200
+      ADMIN_HOST: admin.localhost:3200
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      LH_PORT: "3200"
+      LH_H2_PORT: "8444"
+      LH_TLS_DIR: ${{ runner.temp }}/tls
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Throwaway TLS certificate for the local HTTP/2 front
+        run: |
+          mkdir -p "$LH_TLS_DIR"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout "$LH_TLS_DIR/key.pem" -out "$LH_TLS_DIR/cert.pem"
+      - name: Mobile
+        run: npx lhci autorun --config=lighthouse/lighthouserc.mobile.cjs
+      - name: Desktop
+        if: ${{ !cancelled() }}
+        run: npx lhci autorun --config=lighthouse/lighthouserc.desktop.cjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports

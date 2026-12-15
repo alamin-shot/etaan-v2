@@ -61,9 +61,3 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 30rem;
 }
-
-/* The same for one product card in a grid (its 4:5 photo plus the text under it). */
-@utility defer-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 20rem;
-}

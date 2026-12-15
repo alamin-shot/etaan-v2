@@ -43,7 +43,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-theme={DEFAULT_THEME}
-      className={fontVariables(locale)}
+      className={fontVariables()}
       suppressHydrationWarning
     >
       <head>

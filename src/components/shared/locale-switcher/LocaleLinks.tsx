@@ -19,7 +19,6 @@ export function LocaleLinks({ label, options, className }: LocaleLinksProps) {
               hrefLang={option.locale}
               aria-current={option.current ? "page" : undefined}
               className={cn(
-                "font-language",
                 option.current && "font-bold underline underline-offset-4",
               )}
             >

@@ -32,7 +32,8 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | `useHideOnScroll` (M2, `hooks/common`) | scroll + rAF, local visual state | `hidden, reveal()` | `HeaderScroll` |
 | `useHydrated` (M2, `hooks/common`) | `useSyncExternalStore` | `boolean` | `useLocaleOptions` |
 | `useFormField` (M2, `hooks/form`) | `useFormContext` | `field` (register), `error` | `shared/form/TextField` |
-| `useNewsletterForm(messages, locale)` (M2, connected M3) | RHF + `zodResolver(createNewsletterSchema)` + `subscribeToNewsletter` service | `{ form, onSubmit, status: idle|success|rate_limited|failed, submitting }`; success clears the field with `setValue` (not `reset`, which drops the success state) | `NewsletterForm` |
+| `useNewsletterForm(messages, locale)` (M2, connected M3) | RHF + `zodResolver(createNewsletterSchema)` + `subscribeToNewsletter` service | `{ form, onSubmit, status: idle|success|rate_limited|failed, submitting }`; success clears the field with `setValue` (not `reset`, which drops the success state); takes a `handoff` (email, focus, pending submit) from the plain form (D-222) | `NewsletterFormLive` |
+| `useNewsletterLoader(handoff)` (D-222) | `whenNear` (IntersectionObserver 400px + `focusin`) | `live` flag + the plain form's email/focus/pending submit, so the RHF form takes over without losing input | `NewsletterForm` |
 | `useErrorMessages` (M2, `hooks/i18n`) | `useParams` + errors dictionaries | `locale, t` | `error.tsx`, `global-error.tsx` |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
