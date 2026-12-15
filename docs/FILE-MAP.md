@@ -183,3 +183,4 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Mock auth helpers: `src/mocks/helpers/{password-hash,secure-token,tokens,token-rotation,users,device-session}.ts`; demo accounts `src/mocks/data/users.ts`.
 - Auth contract: `src/validations/api/auth/{fields,user-schema,login-schemas,otp-schemas,password-schemas}.ts`; `src/types/api/auth.ts`.
 - Tests: `tests/unit/config/env-environments.test.ts`, `tests/unit/mocks/{mock-store,mock-users,mock-tokens}.test.ts`, `tests/unit/data/auth-contract.test.ts`; `tests/helpers/mock-router.ts` uses a temp-folder store.
+- Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/<locale>/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/*/demo/`; test `tests/unit/config/demo-gate.test.ts`.

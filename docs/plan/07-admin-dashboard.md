@@ -43,7 +43,7 @@
 
 ## 1. What the admin covers (scope)
 
-Full create/read/update/delete for everything the storefront shows, plus the owner's tools for running the shop. **15 modules** (§5):
+Full create/read/update/delete for everything the storefront shows, plus the owner's tools for running the shop. **17 modules** (§5; 16 SEO & GEO center and 17 Traffic & analytics in §18, D-231). Owner = super admin (§18):
 - overview;
 - products;
 - categories, collections and navigation;
@@ -613,6 +613,7 @@ src/
 | **A2** | Products, categories/nav, inventory, media, content, size guides + cache tags | M6 |
 | **A3** | Orders, returns/refunds, customers, promotions, COD settlement | M8 (account), so every order state exists |
 | **A4** | Reports, newsletter, settings (D-152 switch), security summary | before M10 hardening |
+| **A5** | SEO & GEO center (Module 16) + Traffic & analytics (Module 17), §18 (D-231) | after M10 (analytics data), before M11 |
 
 The alternative is all admin work after M10: simpler, but the shop launches with no way to edit content.
 
@@ -726,3 +727,88 @@ All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritte
 ## 17. Prompt 12 additions (2026-12-03)
 - **D-170:** Inventory gets a **"Back-in-stock requests"** view: per SKU the number of people waiting and the oldest request, sortable, to help restocking (built in A2). Contract in `API-CONTRACTS.md`.
 - **D-171:** the IP allowlist is the server-only env `ADMIN_IP_ALLOWLIST` (empty = off), checked in `proxy.ts` for the admin host; never shown as editable in the admin. Closes §16.12 item 2.
+
+## 18. Super admin, Module 16 (SEO & GEO center) and Module 17 (Traffic & analytics) (D-231, Prompt 12 Part C)
+
+**Super admin.** The admin manages the whole website. **Owner = super admin**: every permission in every module,
+including the two below. The 7 staff roles stay (D-149). Security limits stay deploy-only (D-152). Modules: 15 → 17.
+
+**Every SEO/GEO screen explains itself** (the owner is new to SEO): each field has a one-line "what it does", "why it
+matters" and "a good value looks like…" with an example; length counters; a green/amber/red status with the reason in
+words; a "how to fix" link from every warning to the right editor.
+
+### 18.1 Module 16: SEO & GEO center
+
+| Screen | What it shows / does | Endpoints (`/api/admin/seo/...`) | Super hook |
+|---|---|---|---|
+| Page SEO editor (product, category, collection, content page, home; en AND bn) | meta title (counter, ~30–60 chars green), meta description (~70–160), live Google result preview, canonical (default = itself), index/noindex toggle (warning text), OG image + title with share preview, image alt-text check | `GET/PUT pages/{type}/{id}` | `useSeoPageEditor` |
+| SEO health | score per page + site checklist: missing/duplicate titles and descriptions, missing alt text, broken internal links, missing `hreflang` pairs, noindex pages, sitemap errors; each with "how to fix" + link | `GET health?type&status&page`, `GET health/summary` | `useSeoHealth` |
+| Redirects | list, create/edit (old path → new path, permanent), chain/loop detection on save, CSV import (upload → preview → confirm) and export; "404 hits" from Module 17 suggest new redirects | `GET/POST redirects`, `PATCH/DELETE redirects/{id}`, `POST redirects/import`, `GET redirects/export` | `useRedirects` |
+| Sitemap & robots | last generated, URL count per file, errors; robots rules (read-only list from code + editable AI-crawler toggles, D-044) with plain-language meaning of each crawler | `GET sitemap/status`, `GET/PUT robots/ai-crawlers` | `useSitemapStatus`, `useRobotsSettings` |
+| Structured data | per page type: the JSON-LD we output (from the same builders as the shop), validation against required fields, errors flagged | `GET structured-data?type` | `useStructuredDataReport` |
+| GEO (AI search) | `llms.txt` editor (D-045) with preview; AI-readiness checklist per important page (clear answers, FAQ present, price/size/delivery facts in server HTML); FAQ manager (en/bn) | `GET/PUT llms`, `GET geo/readiness?page`, FAQ via Content endpoints | `useLlmsTxt`, `useGeoReadiness`, `useFaqManager` |
+| PageSpeed | run PageSpeed Insights (mobile + desktop) on any shop URL with server-only `PAGESPEED_API_KEY` (D-143); scores + Core Web Vitals; history per page; each failing audit explained in plain words | `POST pagespeed/run {url}`, `GET pagespeed/history?url` | `usePageSpeed` |
+| Search Console (placeholder) | clicks, impressions, queries, average position; mock data until the backend delivers Google Search Console data | `GET search-console?from&to&dimension` | `useSearchConsole` |
+
+**Redirects: how they are applied (verified).** Next.js 16 docs, guide "Redirecting → Managing redirects at scale":
+for redirects that change without a redeploy, `proxy.ts` reads a redirect map from a key-value store (the docs use
+Vercel Global Config or Redis, with an optional Bloom filter for very large lists). Our plan: the backend owns the list;
+`proxy.ts` looks a path up **only when it would otherwise be a 404** (unknown route or missing product/category, the
+existing D-181/D-219 checks), so normal pages pay nothing. Lookups go through a cached route (tag `redirects`,
+invalidated on every redirect save). Status: permanent redirect (Q-C3: 301 as asked, or 308, Next's default; Google
+treats both as permanent). Chains are collapsed and loops refused on save. Test: old URL → new URL in one hop;
+a loop is rejected; an existing page is never shadowed.
+
+### 18.2 Module 17: Traffic & analytics (mock now, backend later)
+The backend provides the data (from GA4 and our RUM, D-108). Until then the mock returns the same shapes; switching is
+only `MOCK_BACKEND=false`. All screens: date range + "compare to previous period" in the URL (`?from&to&compare`),
+CSV export per table, our own lazy-loaded SVG charts (D-164), TanStack Table (D-163).
+
+| Screen | Contents | Endpoint (`/api/admin/analytics/...`) | Super hook |
+|---|---|---|---|
+| Overview | visitors, sessions, page views, bounce rate, average session time + trend | `GET overview` | `useTrafficOverview` |
+| Real-time | visitors now, top active pages (polls every 30 s while visible) | `GET realtime` | `useRealtimeVisitors` |
+| Sources | direct, search, social (Facebook, Instagram…), referral, ads, AI search (ChatGPT, Perplexity…), campaigns (UTM) | `GET sources?groupBy` | `useTrafficSources` |
+| Pages | top, landing, exit pages; 404 hits with "create redirect" | `GET pages?kind=top\|landing\|exit\|404` | `useTopPages` |
+| Audience | devices, browsers, locations (BD divisions/districts first), language en/bn, new vs returning | `GET audience?dimension` | `useAudience` |
+| E-commerce funnel | product view → add to bag → checkout → payment → order with drop-off; search terms incl. zero results; top products by views vs sales | `GET funnel`, `GET search-terms`, `GET products/views-vs-sales` | `useFunnel`, `useSearchTerms`, `useProductPerformance` |
+| Core Web Vitals (real users) | LCP, INP, CLS p75 per page (D-108, D-224) | `GET web-vitals?page` | `useWebVitalsReport` |
+| Exports | CSV of any table | `GET {screen}/export?…` | `useCsvExport` |
+
+**Privacy:** aggregate numbers only; no user ids, IPs or emails in any view or export; only visits that consented to
+analytics (D-046); rows with fewer than a minimum number of visitors are grouped as "Other" (Q-C6).
+
+### 18.3 Permissions (add to §7)
+
+| Module | Owner | Admin | Catalog Mgr | Order Mgr | Support | Content Ed | Viewer |
+|---|---|---|---|---|---|---|---|
+| SEO: page editor, FAQ, `llms.txt` | VE | VE | VE (products, categories) | — | — | VE | V |
+| SEO: redirects | VCEDX | VCEDX | V | — | — | VCED | V |
+| SEO: health, structured data, sitemap status, PageSpeed (run = E) | VE | VE | VE | — | — | VE | V |
+| SEO: robots / AI-crawler toggles, site-wide noindex | VE | V (Q-C5) | — | — | — | — | — |
+| Traffic & analytics | VX | VX | V | V | — | V | V |
+
+### 18.4 Contracts, mocks, stores, cache tags
+- Contracts: `docs/API-CONTRACTS.md` → "Admin → SEO" and "Admin → Analytics" (standard list shape and errors, §14).
+- Mocks: `src/mocks/admin/seo/` (pages with sample problems so every health rule fires, redirects, sitemap status,
+  PageSpeed history samples) and `src/mocks/admin/analytics/` (generated, deterministic per date range, with BD
+  locations and AI-search sources). PageSpeed "run" in mock returns a stored sample; with a real key it calls the API.
+- Stores: `admin/seo-draft` (unsaved SEO editor changes, sessionStorage, like `admin/product-draft`). No analytics store:
+  filters and range live in the URL; data comes through the super hooks.
+- Cache tags (§9): `redirects` (immediate), `robots` (immediate), `llms` (exists), `seo:{type}:{id}` folded into the
+  existing product/category/page tags (SEO fields are part of those records), `sitemap` (exists).
+- Storefront effects: SEO fields feed `generateMetadata` and JSON-LD; AI-crawler toggles feed `robots.ts`; redirects
+  feed `proxy.ts`. All public pages stay static.
+
+### 18.5 Build placement and backend needs
+- Per-page SEO fields ship with their editors in **A2** (products, categories, content already have "SEO en/bn").
+- New **A5: SEO & GEO center + Traffic & analytics**, after M10 (analytics, consent and RUM, which produce the data)
+  and before M11 hardening.
+- Needs the backend: traffic and real-time data, Search Console data, broken-link crawling, PageSpeed history storage,
+  the redirect list and AI-crawler settings storage. All mocked until then.
+
+### 18.6 Customer dashboard (M9) check
+M9 covers: orders + tracking, returns/exchanges, addresses, loyalty points, store credit / gift-card balance, profile,
+and linked sign-in methods. **Added by D-231:** wishlist link-through (the wishlist page itself is M6), security →
+active sessions with "sign out other devices" (needs backend endpoints), and back-in-stock alerts list (D-170,
+`GET /api/stock-alerts/me`).

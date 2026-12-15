@@ -193,3 +193,42 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `User` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`. `GET /auth/me` → `{ user|null, session: { expiresAt }|null }`.
 - Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
 - Demo accounts (mock only, password `etaan-demo-2026`): `demo@example.com` (verified), `unverified@example.com`, phone `+8801711000001` (OTP account, no name).
+
+## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2)
+Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 401/403/404/409 (version)/422.
+
+| Method | Path (`/api/admin/seo/...`) | Request | Response `data` |
+|---|---|---|---|
+| GET | `pages/{type}/{id}` (type `product\|category\|collection\|page\|home`) | — | `{ en: SeoFields, bn: SeoFields, canonical, index: boolean, ogImage?, version }`; `SeoFields = { title, description, ogTitle? }` |
+| PUT | `pages/{type}/{id}` | same + `version` | same; tags of that record invalidated |
+| GET | `health` · `health/summary` | `type?, status?, page` | `[{ url, type, id, score 0–100, issues[{ code, severity, howToFix }] }]` · `{ score, counts per code }` |
+| GET · POST | `redirects` | `q?, page` · `{ from, to, permanent: true }` | list · created (422 `REDIRECT_LOOP`, `REDIRECT_CHAIN` collapsed, 409 duplicate `from`) |
+| PATCH · DELETE | `redirects/{id}` | partial | updated · 204 |
+| POST · GET | `redirects/import` (CSV, preview then `confirm: true`) · `redirects/export` | file | `{ valid[], errors[] }` · CSV |
+| GET | `sitemap/status` | — | `{ generatedAt, files[{ id, urlCount, errors[] }] }` |
+| GET · PUT | `robots/ai-crawlers` | `{ [crawler]: "allow"\|"block" }` | same (tag `robots`) |
+| GET | `structured-data` | `type` | `[{ url, types[], valid, errors[] }]` |
+| GET · PUT | `llms` | `{ en: text, bn: text }` | same (tag `llms`) |
+| GET | `geo/readiness` | `url` | `{ checks[{ code, passed, howToFix }] }` |
+| POST · GET | `pagespeed/run` · `pagespeed/history` | `{ url, strategy: mobile\|desktop }` · `url` | `{ scores, vitals{ lcp, inp, cls }, failingAudits[{ id, title, plainExplanation }], ranAt }` · list |
+| GET | `search-console` | `from, to, dimension: query\|page\|country\|device` | `[{ key, clicks, impressions, ctr, position }]` |
+
+## Admin → Analytics (Module 17, D-231) — mock: pending (A5); data from the backend
+Permission `analytics.view` / `analytics.export`. Every request: `from, to` (ISO dates), `compare?: previous`.
+Aggregates only, no personal data; small groups folded into "Other".
+
+| Method | Path (`/api/admin/analytics/...`) | Extra request | Response `data` |
+|---|---|---|---|
+| GET | `overview` | `interval: day\|week` | `{ totals{ visitors, sessions, pageViews, bounceRate, avgSessionSeconds }, previous?, series[{ date, visitors, sessions, pageViews }] }` |
+| GET | `realtime` | — | `{ visitorsNow, pages[{ path, visitors }] }` |
+| GET | `sources` | `groupBy: channel\|source\|campaign` | `[{ key, channel: direct\|search\|social\|referral\|ads\|ai\|campaign, sessions, conversions }]` |
+| GET | `pages` | `kind: top\|landing\|exit\|404` | `[{ path, views, sessions, exits?, hits404? }]` |
+| GET | `audience` | `dimension: device\|browser\|division\|district\|language\|newVsReturning` | `[{ key, visitors, share }]` |
+| GET | `funnel` | — | `{ steps[{ step: view_product\|add_to_bag\|checkout\|payment\|order, sessions, dropOff }] }` |
+| GET | `search-terms` | `zeroResults?: boolean` | `[{ term, searches, zeroResults }]` |
+| GET | `products/views-vs-sales` | — | `[{ productId, name, views, orders, conversion }]` |
+| GET | `web-vitals` | `page?` | `[{ path, lcpP75, inpP75, clsP75, samples }]` |
+| GET | `{screen}/export` | same as the screen | `text/csv` |
+
+## Guest order linking (D-230) — pending (M8)
+| POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }` (Q-B1 decides whether other guest orders with the same verified phone are linked too) |

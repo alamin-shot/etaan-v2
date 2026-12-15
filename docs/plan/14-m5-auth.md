@@ -166,3 +166,62 @@ New env (server-only, `.env.example`): `MOCK_ACCESS_TTL_S`, `MOCK_OTP_CODE`, `GO
    off." / "আপনার অ্যাকাউন্ট সুরক্ষিত রাখতে আপনাকে সাইন আউট করা হয়েছে। যেখানে ছিলেন সেখান থেকে চালিয়ে যেতে আবার সাইন ইন করুন।" OK?
 8. **Mock access-token lifetime** for development: 60 s (so the bucket is exercised often) or the real 15 min (D-088),
    with `x-mock-fault: TOKEN_EXPIRED` for tests?
+
+## 12. Guest-first shopping and phone-first login (D-230, Prompt 12 Part B)
+
+**Rule:** nobody is ever forced to sign in to shop. Browse → bag → checkout → payment → order works as a guest
+(D-032). No login wall, no blocking modal, no CAPTCHA puzzle (BotID is invisible, D-227 Q5). COD phone OTP (D-049) is a
+phone check for that order, not an account sign-in.
+
+### Login page (batch 5, replaces the "email + OTP tabs" layout)
+- Opens with ONE field: mobile number → "Send code" → 6-digit code → done. Unknown phone = new account (D-091).
+- "Other ways to sign in" (a disclosure, closed by default): email + password, then Google/Facebook (hidden until their
+  env vars are set, D-227 Q6). Register / forgot password links live inside it.
+- The code step: autofill from SMS (`autocomplete="one-time-code"`, `inputmode="numeric"`), resend after the cooldown,
+  "Change number".
+
+### Login prompts (shared component, built in M5; used in M6 and M8)
+- `shared/login-prompt/LoginPrompt` (stateless banner/toast: text, optional phone field, action, "Not now"), one
+  client leaf per place; super hook `useLoginPrompt(id)` in `src/hooks/auth/`.
+- **Never** a modal or full-screen popup. Inline banner in its own reserved space (no layout shift) or a toast in the
+  shared toaster. `role="status"` + `aria-live="polite"`; focus never moves to it; Esc / the ✕ button dismisses it.
+- **Frequency:** dismissed → the same prompt stays hidden for 7 days (timestamps per prompt id in `localStorage`,
+  through the `ui` store's persisted `promptDismissals` slice: `persist` with `skipHydration`, version 1, STATE.md).
+  At most one prompt per page view (`ui.activePrompt`). Not shown while a text field has focus; it waits for blur.
+  Never shown to signed-in users.
+- **Places:**
+
+| Prompt id | Where | Milestone | What it does |
+|---|---|---|---|
+| `order-success` (main) | order success page, below the order summary | M8 | phone pre-filled from the order, one tap sends the OTP, code field inline; after sign-in the order is linked to the account (Q-B1) |
+| `cart-points` | cart drawer and checkout, one quiet text line with a link | M6 / M8 | link to login with `returnTo` back to the bag/step; never a popup |
+| `track-order` | order tracking page (guests track with order number + phone) | M8 | soft line with a link, below the tracking result |
+
+### Copy (for approval)
+
+| Place | English | Bangla |
+|---|---|---|
+| Login heading | Sign in or create an account | সাইন ইন করুন বা অ্যাকাউন্ট খুলুন |
+| Phone label | Mobile number | মোবাইল নম্বর |
+| Phone hint | We'll text you a 6-digit code. No password needed. | আমরা আপনাকে ৬ সংখ্যার একটি কোড পাঠাব। কোনো পাসওয়ার্ড লাগবে না। |
+| Send button | Send code | কোড পাঠান |
+| Code label | Enter the 6-digit code sent to {phone} | {phone} নম্বরে পাঠানো ৬ সংখ্যার কোডটি লিখুন |
+| Verify button | Continue | এগিয়ে যান |
+| Resend | Resend code in {seconds}s / Resend code | {seconds} সেকেন্ড পরে আবার কোড পাঠান / আবার কোড পাঠান |
+| Change number | Change number | নম্বর পরিবর্তন করুন |
+| Other ways | Other ways to sign in | সাইন ইন করার অন্যান্য উপায় |
+| Order success (title) | Track your order and get updates | অর্ডার ট্র্যাক করুন, আপডেট পান |
+| Order success (text) | Sign in with your phone in 10 seconds. We'll add this order to your account. | ফোন নম্বর দিয়ে ১০ সেকেন্ডে সাইন ইন করুন। এই অর্ডারটি আপনার অ্যাকাউন্টে যুক্ত হবে। |
+| Order success (button) | Send code | কোড পাঠান |
+| Cart / checkout line | Sign in to use your points and saved addresses. | পয়েন্ট ও সংরক্ষিত ঠিকানা ব্যবহার করতে সাইন ইন করুন। |
+| Checkout reassurance | No account needed. You can check out as a guest. | অ্যাকাউন্ট লাগবে না। অতিথি হিসেবেই অর্ডার করতে পারেন। |
+| Tracking page | See all your orders in one place: sign in with your phone. | সব অর্ডার এক জায়গায় দেখতে ফোন নম্বর দিয়ে সাইন ইন করুন। |
+| Dismiss | Not now | এখন না |
+| Dismiss (✕ label) | Close | বন্ধ করুন |
+
+### Batch changes
+- Batch 4 adds the `LoginPrompt` component, `useLoginPrompt`, and the `ui` store slices (`activePrompt`,
+  `promptDismissals`), with unit tests for the 7-day rule, one-per-view and not-while-typing.
+- Batch 5 builds the phone-first login page (above) instead of the tabbed layout.
+- Batch 9 adds e2e: guest can reach checkout with no sign-in step; prompt dismissed stays hidden after reload; no
+  layout shift when a prompt appears (CLS 0 in the test).

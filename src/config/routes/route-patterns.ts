@@ -27,6 +27,7 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "about",
   "contact",
   "dev/*",
+  "demo/mailbox",
 ] as const;
 
 // Root files and handlers outside /<locale> that must never be treated as unknown pages.

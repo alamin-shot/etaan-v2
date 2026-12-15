@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 done (mock store, tokens, demo users, auth contract schemas, env rules D-226), waiting for review.
+M5 (auth) approved (D-227). Batch 1 committed. Prompt 12: demo mailbox gate done (D-229); guest-first + login prompts planned (D-230); admin modules 16–17 planned (D-231). Batch 2 waits for approval.
 
 ## Done
 - **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
@@ -46,8 +46,7 @@ M5 (auth) approved (D-227). Batch 1 done (mock store, tokens, demo users, auth c
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- M5-B1a: the contract additions in D-228 (login by email or phone + remember, `User` shape, E.164 phones): OK?
-- M5-B1b: on a preview (a production build), dev pages such as the planned mock mailbox return 404 (D-193). How should demo users get OTP codes and verify/reset links there? Options: a fixed demo OTP code (`MOCK_OTP_CODE`, allowed on previews) and show links in the mock mailbox only locally; or allow the mailbox page on previews with mocks.
+- Prompt 12 questions (Q-B1, Q-B2, Q-C3–Q-C8): see the session reply / D-230, D-231; copy in `docs/plan/14-m5-auth.md` §12 waiting for approval.
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.
 - User to update local Node to ≥ 26.14.0 (D-180).

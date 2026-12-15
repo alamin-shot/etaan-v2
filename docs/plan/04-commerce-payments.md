@@ -231,3 +231,7 @@ paid|delivered ──dispute─▶ disputed ──won─▶ (previous) ; ──l
 6. **COD + points or gift card.** If the gift card doesn't cover everything, can the remainder be COD? (D-049 allows COD; D-084 forbids it only for gift-card *purchases*.)
 7. **Payment timeout query.** If no result after 30 min, query the provider and close the order: is 30 min OK?
 8. **Emails.** Who sends order and refund emails: the backend (recommended), or should the frontend plan include templates?
+
+## Guest-first (D-230, Prompt 12)
+- No login wall anywhere in cart → checkout → payment; checkout shows "No account needed. You can check out as a guest." COD phone OTP (D-049) verifies the phone for that order only.
+- Cart drawer and checkout: one quiet `cart-points` line (M6/M8). Order success: the main `order-success` login prompt with the order's phone pre-filled; after sign-in `POST /orders/claim` links the order (Q-B1). Tracking page: guests track with order number + phone; soft `track-order` prompt. Details and copy: `docs/plan/14-m5-auth.md` §12.

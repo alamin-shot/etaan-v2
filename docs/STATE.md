@@ -90,3 +90,6 @@ None. Checkout drafts are server-side, keyed to the cart session cookie and link
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
 
 - M3: no new stores. Newsletter outcome stays in react-hook-form state (one form only).
+
+## M5 additions (D-230)
+- `ui` store: `activePrompt` (the one login prompt shown this page view) and `promptDismissals` (prompt id → dismissed-at, `persist` to localStorage with `skipHydration`, version 1; not personal data). Cleared never by logout (it is a UI preference).

@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 
 import type { NextRequest } from "next/server";
 import { isAdminHost } from "@/config/hosts";
+import { DEMO_ROUTE_SEGMENT } from "@/constants/demo/demo-routes";
 import { DEV_ROUTE_SEGMENT } from "@/constants/dev-ui/dev-routes";
+import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
 import { negotiateLocale } from "@/lib/i18n/negotiate-locale";
 import { isMissingItem } from "@/lib/proxy/is-missing-item";
 import {
@@ -20,6 +22,17 @@ function isAdminPath(pathname: string) {
 // Dev-only pages (/<locale>/dev/...) get a real 404 status in production builds (D-193).
 function isDevPath(pathname: string) {
   return pathname.split("/")[2] === DEV_ROUTE_SEGMENT;
+}
+
+// Demo pages (D-229): only on mocks outside production, previews included.
+function isClosedDemoPath(pathname: string) {
+  return (
+    pathname.split("/")[2] === DEMO_ROUTE_SEGMENT &&
+    !isDemoEnabled({
+      MOCK_BACKEND: process.env.MOCK_BACKEND,
+      VERCEL_ENV: process.env.VERCEL_ENV,
+    })
+  );
 }
 
 // Host split (D-147); `/` → language from Accept-Language (M2, D-071). Auth arrives in M5.
@@ -50,7 +63,11 @@ export async function proxy(request: NextRequest) {
 
   const devInProduction =
     process.env.NODE_ENV === "production" && isDevPath(pathname);
-  if (devInProduction || classifyPath(pathname) === "unknown") {
+  if (
+    devInProduction ||
+    isClosedDemoPath(pathname) ||
+    classifyPath(pathname) === "unknown"
+  ) {
     return notFoundResponse(request);
   }
   if (await isMissingItem(request)) return notFoundResponse(request);

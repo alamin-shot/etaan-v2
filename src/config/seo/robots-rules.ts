@@ -6,6 +6,7 @@ export const DISALLOWED_PATHS = [
   "/*/checkout",
   "/*/account",
   "/*/dev/",
+  "/*/demo/",
   "/*?*sort=*",
   "/*?*size=*",
   "/*?*colour=*",
