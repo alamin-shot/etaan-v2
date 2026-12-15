@@ -188,11 +188,27 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
 - `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.
 
-## Auth contract (M5 batch 1, D-228) — mock: store and tokens done, handlers pending
+## Auth contract (M5 batch 1, D-228) — mock: login, refresh, logout, me done (batch 2); OTP, register, password, email, OAuth pending
 - Schemas: `src/validations/api/auth/` (fields, user, login/register/logout, otp, password); types `src/types/api/auth.ts`.
 - `User` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`. `GET /auth/me` → `{ user|null, session: { expiresAt }|null }`.
 - Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
 - Demo accounts (mock only, password `etaan-demo-2026`): `demo@example.com` (verified), `unverified@example.com`, phone `+8801711000001` (OTP account, no name).
+
+## Backend ↔ BFF auth (M5 batch 2) — PROPOSED, waiting for approval; mock done
+Server to server only; the browser never sees these bodies (§11.9). Schemas `src/validations/api/auth/token-schemas.ts`,
+types `src/types/api/auth-backend.ts`. `Tokens` = `{ accessToken, refreshToken, accessExpiresAt, refreshExpiresAt, remember }` (epoch ms).
+
+| Method | Backend path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/auth/login` | browser body as-is | `{ user, tokens }` | 401 UNAUTHENTICATED (one generic answer for unknown account / wrong password) |
+| POST | `/auth/refresh` | `{ refreshToken }` | `{ tokens }` (rotated) | 401 UNAUTHENTICATED (invalid, expired, or reused → the whole sign-in is revoked) |
+| POST | `/auth/logout` | `{ refreshToken?, reason }` | 204 | — |
+| GET | `/auth/me` | header `Authorization: Bearer <access token>` | `{ user, session: { expiresAt } }` | 401 TOKEN_EXPIRED · 401 UNAUTHENTICATED |
+
+BFF (browser-facing) behaviour: login → `Set-Cookie` `at`/`rt`/`sx`, body `{ user }`; refresh → 204 + new cookies, 401/403
+clears cookies, network/5xx keeps them; logout → always 204 + cookies cleared; `GET /api/auth/me` with no cookies → 200
+`{ user: null, session: null }` (no backend call), only `rt` → 401 TOKEN_EXPIRED (client refreshes), else backend answer.
+Login is rate-limited 5 / 15 min per IP + email/phone (D-090) and BotID Deep (D-117).
 
 ## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2)
 Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 401/403/404/409 (version)/422.
@@ -231,4 +247,4 @@ Aggregates only, no personal data; small groups folded into "Other".
 | GET | `{screen}/export` | same as the screen | `text/csv` |
 
 ## Guest order linking (D-230) — pending (M8)
-| POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }` (Q-B1 decides whether other guest orders with the same verified phone are linked too) |
+| POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }`: the just-placed order plus every other guest order with the same verified phone (D-232) |

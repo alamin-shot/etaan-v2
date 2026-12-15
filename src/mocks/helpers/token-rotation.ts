@@ -53,3 +53,15 @@ export async function rotateRefreshToken(
   });
   return { ok: true, tokens, userId: record.userId };
 }
+
+// Logout: ends the sign-in a refresh token belongs to. Unknown tokens are ignored (still 204).
+export async function revokeByRefreshToken(
+  store: MockStore,
+  refreshToken: string | undefined,
+) {
+  if (!refreshToken) return;
+  const parsed = refreshTokenRecordSchema.safeParse(
+    await store.get(keys.refresh(refreshToken)),
+  );
+  if (parsed.success) await revokeFamily(store, parsed.data.familyId);
+}

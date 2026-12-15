@@ -184,3 +184,11 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Auth contract: `src/validations/api/auth/{fields,user-schema,login-schemas,otp-schemas,password-schemas}.ts`; `src/types/api/auth.ts`.
 - Tests: `tests/unit/config/env-environments.test.ts`, `tests/unit/mocks/{mock-store,mock-users,mock-tokens}.test.ts`, `tests/unit/data/auth-contract.test.ts`; `tests/helpers/mock-router.ts` uses a temp-folder store.
 - Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/<locale>/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/*/demo/`; test `tests/unit/config/demo-gate.test.ts`.
+
+## M5 batch 2 (2026-12-15)
+- Routes: `src/app/api/auth/{login,logout,refresh,me}/route.ts` → logic in `src/lib/api-handlers/auth/{login,logout,refresh,me}.ts`.
+- Cookies: `src/constants/auth/cookie-names.ts` (`at`, `rt`, `sx`), `src/config/auth/cookies.ts` (attributes; Secure from the site URL), `src/lib/auth/{set-auth-cookies,clear-auth-cookies,read-auth-cookies,backend-auth-headers}.ts`.
+- Shared handler pieces: `src/lib/api-proxy/{guard-state-change,validation-failed}.ts` (origin + BotID; 422 shape), also used by the newsletter handler.
+- Backend ↔ BFF contract: `src/validations/api/auth/token-schemas.ts`, `src/types/api/auth-backend.ts`. Login rate limit in `RATE_LIMITS.login`; BotID Deep route in `bot-protected-routes.ts`.
+- Mock: `src/mocks/handlers/auth/{login,refresh,logout,me}.ts`, `src/mocks/helpers/dummy-password.ts`; `revokeByRefreshToken` in `token-rotation.ts`.
+- Tests: `tests/unit/mocks/mock-auth-handlers.test.ts`, `tests/unit/security/{auth-login-handler,auth-session-handlers}.test.ts`, helper `tests/helpers/auth-handler-mocks.ts`; e2e `tests/e2e/auth-api.spec.ts`.

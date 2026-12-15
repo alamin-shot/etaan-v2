@@ -26,6 +26,7 @@ describe("mock tokens", () => {
     expect(await verifyAccessToken(store, t.accessToken)).toEqual({
       ok: true,
       userId: "u_1",
+      expiresAt: t.accessExpiresAt,
     });
     expect(await verifyAccessToken(store, undefined)).toEqual({
       ok: false,

@@ -5,49 +5,25 @@ import { z } from "zod";
 
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
 import { forwardHeaders } from "@/lib/api-proxy/forward-headers";
-import {
-  jsonError,
-  jsonErrorOf,
-  jsonNoContent,
-} from "@/lib/api-proxy/json-response";
+import { guardStateChange } from "@/lib/api-proxy/guard-state-change";
+import { jsonError, jsonNoContent } from "@/lib/api-proxy/json-response";
 import { readJsonBody } from "@/lib/api-proxy/read-json-body";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { tooManyRequests } from "@/lib/api-proxy/too-many-requests";
+import { validationFailed } from "@/lib/api-proxy/validation-failed";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { clientIp } from "@/lib/rate-limit/client-ip";
 import { rateLimit } from "@/lib/rate-limit/rate-limiter";
 import { hashKey } from "@/lib/security/hash-key";
-import { isBotRequest } from "@/lib/security/bot-check";
-import { isSameOrigin } from "@/lib/security/is-same-origin";
 import { newsletterRequestSchema } from "@/validations/api/newsletter-request-schema";
 
 // POST /api/newsletter/subscribe: origin → BotID Basic → Zod again (§7.4) → limits (D-145, D-215).
 export async function newsletterSubscribe(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
-  if (!isSameOrigin(request.headers)) {
-    return jsonErrorOf(403, "FORBIDDEN", "Forbidden.", requestId);
-  }
-  if (await isBotRequest("basic")) {
-    return jsonErrorOf(403, "FORBIDDEN", "Forbidden.", requestId);
-  }
+  const rejected = await guardStateChange(request, requestId, "basic");
+  if (rejected) return rejected;
   const parsed = newsletterRequestSchema.safeParse(await readJsonBody(request));
-  if (!parsed.success) {
-    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
-    const codes = Object.fromEntries(
-      Object.keys(fieldErrors).map((key) => [key, ["INVALID"]]),
-    );
-    return jsonError(
-      {
-        status: 422,
-        code: "VALIDATION_FAILED",
-        message: "Invalid request.",
-        fieldErrors: codes,
-        isNetwork: false,
-        isCancelled: false,
-      },
-      requestId,
-    );
-  }
+  if (!parsed.success) return validationFailed(parsed.error, requestId);
   const byIp = await rateLimit(
     RATE_LIMITS.newsletterIp,
     clientIp(request.headers),

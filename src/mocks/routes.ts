@@ -1,3 +1,7 @@
+import { loginUser } from "@/mocks/handlers/auth/login";
+import { logoutSession } from "@/mocks/handlers/auth/logout";
+import { getMe } from "@/mocks/handlers/auth/me";
+import { refreshSession } from "@/mocks/handlers/auth/refresh";
 import { getAvailability } from "@/mocks/handlers/catalog/get-availability";
 import { getCategory } from "@/mocks/handlers/catalog/get-category";
 import { getCategoryTree } from "@/mocks/handlers/catalog/get-category-tree";
@@ -64,4 +68,8 @@ export const MOCK_ROUTES: MockRoute[] = [
     pattern: "/newsletter/subscribe",
     handler: subscribeNewsletter,
   },
+  { method: "POST", pattern: "/auth/login", handler: loginUser },
+  { method: "POST", pattern: "/auth/refresh", handler: refreshSession },
+  { method: "POST", pattern: "/auth/logout", handler: logoutSession },
+  { method: "GET", pattern: "/auth/me", handler: getMe },
 ];

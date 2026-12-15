@@ -71,7 +71,8 @@ export async function verifyAccessToken(
   store: MockStore,
   token: string | undefined,
 ): Promise<
-  { ok: true; userId: string } | { ok: false; reason: "missing" | "expired" }
+  | { ok: true; userId: string; expiresAt: number }
+  | { ok: false; reason: "missing" | "expired" }
 > {
   if (!token) return { ok: false, reason: "missing" };
   const parsed = accessTokenRecordSchema.safeParse(
@@ -83,5 +84,5 @@ export async function verifyAccessToken(
   if (!(await isFamilyActive(store, record.familyId))) {
     return { ok: false, reason: "missing" };
   }
-  return { ok: true, userId: record.userId };
+  return { ok: true, userId: record.userId, expiresAt: record.expiresAt };
 }

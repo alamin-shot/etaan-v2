@@ -7,4 +7,6 @@ export const RATE_LIMITS = {
   // Search and suggestions together, per IP (Part 6 §3.7).
   search: { name: "search", tokens: 60, window: "1 m" },
   revalidate: { name: "revalidate", tokens: 60, window: "1 m" },
+  // Login: 5 tries per 15 minutes per IP + email/phone (D-090).
+  login: { name: "login", tokens: 5, window: "15 m" },
 } as const;

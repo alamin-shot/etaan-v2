@@ -193,11 +193,11 @@ phone check for that order, not an account sign-in.
 
 | Prompt id | Where | Milestone | What it does |
 |---|---|---|---|
-| `order-success` (main) | order success page, below the order summary | M8 | phone pre-filled from the order, one tap sends the OTP, code field inline; after sign-in the order is linked to the account (Q-B1) |
+| `order-success` (main) | order success page, below the order summary | M8 | phone pre-filled from the order, one tap sends the OTP, code field inline; after sign-in this order and every other guest order with the same verified phone are linked to the account (D-232) |
 | `cart-points` | cart drawer and checkout, one quiet text line with a link | M6 / M8 | link to login with `returnTo` back to the bag/step; never a popup |
 | `track-order` | order tracking page (guests track with order number + phone) | M8 | soft line with a link, below the tracking result |
 
-### Copy (for approval)
+### Copy (approved, D-232)
 
 | Place | English | Bangla |
 |---|---|---|
@@ -211,7 +211,7 @@ phone check for that order, not an account sign-in.
 | Change number | Change number | নম্বর পরিবর্তন করুন |
 | Other ways | Other ways to sign in | সাইন ইন করার অন্যান্য উপায় |
 | Order success (title) | Track your order and get updates | অর্ডার ট্র্যাক করুন, আপডেট পান |
-| Order success (text) | Sign in with your phone in 10 seconds. We'll add this order to your account. | ফোন নম্বর দিয়ে ১০ সেকেন্ডে সাইন ইন করুন। এই অর্ডারটি আপনার অ্যাকাউন্টে যুক্ত হবে। |
+| Order success (text) | Sign in with your phone in a few seconds. We'll add this order to your account. | ফোন নম্বর দিয়ে কয়েক সেকেন্ডে সাইন ইন করুন। এই অর্ডারটি আপনার অ্যাকাউন্টে যুক্ত হবে। |
 | Order success (button) | Send code | কোড পাঠান |
 | Cart / checkout line | Sign in to use your points and saved addresses. | পয়েন্ট ও সংরক্ষিত ঠিকানা ব্যবহার করতে সাইন ইন করুন। |
 | Checkout reassurance | No account needed. You can check out as a guest. | অ্যাকাউন্ট লাগবে না। অতিথি হিসেবেই অর্ডার করতে পারেন। |

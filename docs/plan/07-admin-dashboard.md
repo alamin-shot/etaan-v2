@@ -755,8 +755,8 @@ for redirects that change without a redeploy, `proxy.ts` reads a redirect map fr
 Vercel Global Config or Redis, with an optional Bloom filter for very large lists). Our plan: the backend owns the list;
 `proxy.ts` looks a path up **only when it would otherwise be a 404** (unknown route or missing product/category, the
 existing D-181/D-219 checks), so normal pages pay nothing. Lookups go through a cached route (tag `redirects`,
-invalidated on every redirect save). Status: permanent redirect (Q-C3: 301 as asked, or 308, Next's default; Google
-treats both as permanent). Chains are collapsed and loops refused on save. Test: old URL → new URL in one hop;
+invalidated on every redirect save). Status: 308 permanent redirect (D-232). A redirect applies only to a path that would
+otherwise be a 404, so it never hides a page that still exists (D-232). Chains are collapsed and loops refused on save. Test: old URL → new URL in one hop;
 a loop is rejected; an existing page is never shadowed.
 
 ### 18.2 Module 17: Traffic & analytics (mock now, backend later)
@@ -776,7 +776,7 @@ CSV export per table, our own lazy-loaded SVG charts (D-164), TanStack Table (D-
 | Exports | CSV of any table | `GET {screen}/export?…` | `useCsvExport` |
 
 **Privacy:** aggregate numbers only; no user ids, IPs or emails in any view or export; only visits that consented to
-analytics (D-046); rows with fewer than a minimum number of visitors are grouped as "Other" (Q-C6).
+analytics (D-046); rows with fewer than 10 visitors are grouped as "Other" (D-232).
 
 ### 18.3 Permissions (add to §7)
 
@@ -785,7 +785,7 @@ analytics (D-046); rows with fewer than a minimum number of visitors are grouped
 | SEO: page editor, FAQ, `llms.txt` | VE | VE | VE (products, categories) | — | — | VE | V |
 | SEO: redirects | VCEDX | VCEDX | V | — | — | VCED | V |
 | SEO: health, structured data, sitemap status, PageSpeed (run = E) | VE | VE | VE | — | — | VE | V |
-| SEO: robots / AI-crawler toggles, site-wide noindex | VE | V (Q-C5) | — | — | — | — | — |
+| SEO: robots / AI-crawler toggles, site-wide noindex | VE | V (Owner-only edit, D-232) | — | — | — | — | — |
 | Traffic & analytics | VX | VX | V | V | — | V | V |
 
 ### 18.4 Contracts, mocks, stores, cache tags

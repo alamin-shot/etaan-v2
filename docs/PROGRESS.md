@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 committed. Prompt 12: demo mailbox gate done (D-229); guest-first + login prompts planned (D-230); admin modules 16–17 planned (D-231). Batch 2 waits for approval.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). **Batch 2 built (auth route handlers), waiting for review.**.
 
 ## Done
+- **M5 batch 2** (2026-12-15): `/api/auth/{login,logout,refresh,me}` + cookies + CSRF + login rate limit + BotID Deep + mock handlers. Unit 279/279, e2e 190/190.
 - **M4 review 2 + batches 9–10** (2026-12-08, D-221): size guide like the reference + page, photo lightbox, `/c/sale`, search + suggestions, content pages, split sitemap, robots `view`, llms.txt, Lighthouse. Unit 3× 231/231, e2e 3× 188/188.
 - **M4 review items + batches 7–8** (2026-12-07, D-219, D-220): real 404 for unknown categories/products; NOT_FOUND caching + creation tags + real-cache test; flash-sale strip; flaky e2e fixed; product page; footer jump fixed. Unit 217/217, e2e 3× 143/143. **Waiting for user review before batch 9.**
 - **M4 batches 1–6** (2026-12-06, D-217, D-218): listing params + JSON-LD + Breadcrumbs; ProductCard, ProductRail, menu collection tiles; home (content sections, hero, rails); category page (landing, header, sub-category tabs, `generateStaticParams`); listing hole (grid from `searchParams`, filter drawer with sort, price slider, in-stock switch, density toggle, empty state); Load more (`listing` store, restore of `?page` up to 5, crawlable page links). E2E: `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`.
@@ -46,7 +47,8 @@ M5 (auth) approved (D-227). Batch 1 committed. Prompt 12: demo mailbox gate done
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- Prompt 12 questions (Q-B1, Q-B2, Q-C3–Q-C8): see the session reply / D-230, D-231; copy in `docs/plan/14-m5-auth.md` §12 waiting for approval.
+- M5-B2-1: approve the Backend ↔ BFF auth contract (API-CONTRACTS, proposed).
+- M5-B2-2: `rt` cookie path `/api/auth` (Part 3) vs proxy refresh-before-render on page paths (batch 8): the proxy cannot see `rt` on `/account`. Decide before batch 8.
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
 - Checked at A1: `__Host-` cookies on `admin.localhost`.
 - User to update local Node to ≥ 26.14.0 (D-180).

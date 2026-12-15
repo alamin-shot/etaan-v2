@@ -1,0 +1,37 @@
+import { burnPasswordCheck } from "@/mocks/helpers/dummy-password";
+import { verifyPassword } from "@/mocks/helpers/password-hash";
+import { fail, ok } from "@/mocks/helpers/respond";
+import { issueTokens } from "@/mocks/helpers/tokens";
+import {
+  ensureDemoUsers,
+  findUserByEmail,
+  findUserByPhone,
+  toPublicUser,
+} from "@/mocks/helpers/users";
+import { validateInput } from "@/mocks/helpers/validate-input";
+import { loginRequestSchema } from "@/validations/api/auth/login-schemas";
+import type { MockHandler } from "@/types/mocks/handler";
+
+// POST /auth/login → { user, tokens } (API-CONTRACTS "Backend ↔ BFF auth"). Unknown account,
+// no password, or a wrong one: the same 401 after the same work (no enumeration, Part 3 §6).
+export const loginUser: MockHandler = async (request, { store, settings }) => {
+  const input = validateInput(loginRequestSchema, request.body);
+  if (!input.ok) return input.response;
+  const { email, phone, password, remember } = input.value;
+  await ensureDemoUsers(store);
+  const user = email
+    ? await findUserByEmail(store, email)
+    : await findUserByPhone(store, phone ?? "");
+  const valid = user?.passwordHash
+    ? await verifyPassword(password, user.passwordHash)
+    : await burnPasswordCheck(password);
+  if (!user || !valid) {
+    return fail(401, "UNAUTHENTICATED", "Invalid sign-in details.");
+  }
+  const tokens = await issueTokens(store, {
+    userId: user.id,
+    remember,
+    accessTtlSeconds: settings.accessTtlSeconds,
+  });
+  return ok({ user: toPublicUser(user), tokens });
+};
