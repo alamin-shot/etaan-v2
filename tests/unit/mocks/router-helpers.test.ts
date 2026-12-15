@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { TEST_MOCK_SETTINGS } from "../../helpers/mock-router";
 import { flashSaleWindow } from "@/mocks/data/catalog/flash-sale";
 import { mockFault } from "@/mocks/helpers/faults";
 import { matchPath } from "@/lib/routing/match-api-path";
 import { priceAt } from "@/mocks/helpers/price-at";
 import { MOCK_PRODUCTS } from "@/mocks/data/catalog/products";
 
-const settings = { latencyMinMs: 0, latencyMaxMs: 0, faultRate: 0 };
+const settings = TEST_MOCK_SETTINGS;
 
 describe("mock router helpers", () => {
   it("matches fixed, :param and *rest patterns", () => {

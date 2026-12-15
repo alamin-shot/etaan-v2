@@ -30,6 +30,16 @@ export const mockEnvFields = {
   MOCK_LATENCY_MAX_MS: optionalInt(0, 10_000),
   MOCK_FAULT_RATE: optionalRate,
   MOCK_NOW: optionalDateTime,
+  // Development/demo only (refused in production): fixed OTP code (D-078) and a short access-token
+  // lifetime for manual refresh testing; default is the real 15 min (D-088, D-227).
+  MOCK_OTP_CODE: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional(),
+  ),
+  MOCK_ACCESS_TTL_S: optionalInt(10, 86_400),
 };
 
 // Rate limiting (D-047, D-056): both set = Upstash; both empty = no-op limiter (local only).

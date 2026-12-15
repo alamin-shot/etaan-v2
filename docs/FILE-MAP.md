@@ -176,3 +176,10 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Numbers: `src/lib/text/local-digits.ts`, `format-number.ts` (fast path), `format-two-digits.ts`; test `tests/unit/lib/format-number.test.ts`.
 - Lighthouse CI (D-223): `lighthouse/{shared,lighthouserc.mobile,lighthouserc.desktop}.cjs`; `scripts/lighthouse/serve-h2.mjs` (next start + HTTP/2 front); `.github/workflows/lighthouse.yml`; npm `lighthouse:mobile`, `lighthouse:desktop`.
 - Tests: unit `lib/zoom-math`, `params/search-params`, `seo/sitemap`; e2e `lightbox`, `lightbox-touch`, `search`, `content-pages`.
+
+## M5 batch 1 (2026-12-15, D-226–D-228)
+- `src/config/env-rules.ts` — rules between env vars (production refuses mocks; preview on mocks needs Upstash; dev-only mock knobs); `src/types/config/env.ts`. New env: `MOCK_OTP_CODE`, `MOCK_ACCESS_TTL_S` (`env-fields.ts`, `.env.example`).
+- Mock store: `src/mocks/store/{mock-store,file-store,redis-store,store-key,record-schemas}.ts`; types `src/types/mocks/{store,auth}.ts`. Resolver passes the store config (`resolve-data-source.ts`); handlers get `store` and `settings` in their context.
+- Mock auth helpers: `src/mocks/helpers/{password-hash,secure-token,tokens,token-rotation,users,device-session}.ts`; demo accounts `src/mocks/data/users.ts`.
+- Auth contract: `src/validations/api/auth/{fields,user-schema,login-schemas,otp-schemas,password-schemas}.ts`; `src/types/api/auth.ts`.
+- Tests: `tests/unit/config/env-environments.test.ts`, `tests/unit/mocks/{mock-store,mock-users,mock-tokens}.test.ts`, `tests/unit/data/auth-contract.test.ts`; `tests/helpers/mock-router.ts` uses a temp-folder store.

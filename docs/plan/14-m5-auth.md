@@ -1,6 +1,6 @@
 # M5 PLAN — AUTH AND SESSION
 
-Status: **DRAFT, waiting for approval.** No code yet. Builds on Plan Part 3 (`03-auth-security.md`, approved D-096,
+Status: **APPROVED (D-227), answers in D-226/D-227.** Batch 1 built (D-228). Builds on Plan Part 3 (`03-auth-security.md`, approved D-096,
 answers D-086–D-095, D-141), Part 2b/2c (HTTP layer, stores, hooks), Part 6 (bots, D-115–D-121), D-015, D-020, D-025,
 D-026, D-032, D-075–D-078, D-082, D-117, D-215. Where this file and Part 3 differ, the questions at the end decide.
 

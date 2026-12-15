@@ -1,3 +1,4 @@
+import type { MockStore, MockStoreConfig } from "@/types/mocks/store";
 import type {
   DataSourceFetcher,
   DataSourceRequest,
@@ -11,10 +12,20 @@ export type MockSettings = {
   latencyMaxMs: number;
   faultRate: number;
   now?: string;
+  store: MockStoreConfig;
+  // Access-token lifetime (default 15 min, D-088) and the dev/demo OTP code (D-078, D-227).
+  accessTtlSeconds: number;
+  otpCode?: string;
 };
 
-// Per-request facts a handler may use: server time (MOCK_NOW aware) and path params.
-export type MockContext = { now: Date; params: Record<string, string> };
+// Per-request facts a handler may use: server time (MOCK_NOW aware), path params, the mock store
+// and the settings (token lifetime, OTP code).
+export type MockContext = {
+  now: Date;
+  params: Record<string, string>;
+  store: MockStore;
+  settings: MockSettings;
+};
 
 export type MockHandler = (
   request: DataSourceRequest,

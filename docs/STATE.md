@@ -21,7 +21,7 @@ Providers (`src/store/provider/`, thin, children only, D-019): `AuthStoreProvide
 `WishlistStoreProvider`, `CheckoutStoreProvider` (checkout layout only). Root layout composes them; `SessionWatcher` is a child
 of the auth provider (D-026).
 
-**Auth on first load (Cache Components-safe):** root layout renders `<Suspense fallback={null}><AuthHydrator/></Suspense>`
+**Replaced by D-227 (M5-Q1 B):** pages stay fully static; a small client leaf reads the non-httpOnly `sx` cookie and only then calls `GET /api/auth/me`; protected pages check on the server. Old text, for history: **Auth on first load (Cache Components-safe):** root layout renders `<Suspense fallback={null}><AuthHydrator/></Suspense>`
 inside the auth provider. `AuthHydrator` is a server component that reads cookies (dynamic hole), calls `get-me`, and renders
 a tiny client leaf that seeds the store via `useHydrateAuth`. The shell stays static; header account slot has fixed size
 (no CLS). Same pattern seeds `cart` count and `wishlist` ids.

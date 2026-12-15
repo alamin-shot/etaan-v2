@@ -1,0 +1,45 @@
+import { z } from "zod";
+
+import type {
+  AccessTokenRecord,
+  MockUserRecord,
+  RefreshTokenRecord,
+  TokenFamilyRecord,
+} from "@/types/mocks/auth";
+
+// Store values come back as `unknown`; every read is checked against these shapes.
+export const userRecordSchema: z.ZodType<MockUserRecord> = z.object({
+  id: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  emailVerified: z.boolean(),
+  phoneVerified: z.boolean(),
+  passwordHash: z.string().nullable(),
+  acceptedTermsAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const accessTokenRecordSchema: z.ZodType<AccessTokenRecord> = z.object({
+  userId: z.string(),
+  familyId: z.string(),
+  expiresAt: z.number(),
+});
+
+export const refreshTokenRecordSchema: z.ZodType<RefreshTokenRecord> = z.object(
+  {
+    userId: z.string(),
+    familyId: z.string(),
+    expiresAt: z.number(),
+    remember: z.boolean(),
+    usedAt: z.number().nullable(),
+  },
+);
+
+export const tokenFamilyRecordSchema: z.ZodType<TokenFamilyRecord> = z.object({
+  userId: z.string(),
+  revoked: z.boolean(),
+});
+
+export const idSchema = z.string().min(1);

@@ -75,7 +75,7 @@ Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` �
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auth/login` **RL** | `{ email, password }` → sets cookies, `data: { user }` |
+| POST | `/auth/login` **RL** | `{ email \| phone, password, remember? }` (exactly one of email/phone; remember default true, D-228) → sets cookies, `data: { user }` |
 | POST | `/auth/register` **RL** | `{ name, email?, phone?, password }` |
 | POST | `/auth/logout` | `{ reason: user\|expired }` (D-020: drafts kept when `expired`) → 204 |
 | POST | `/auth/refresh` | cookie only → 204 / 401 |
@@ -187,3 +187,9 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Real backend responses are validated with the same schemas; a mismatch → 500 INTERNAL, logged without data.
 - Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
 - `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.
+
+## Auth contract (M5 batch 1, D-228) — mock: store and tokens done, handlers pending
+- Schemas: `src/validations/api/auth/` (fields, user, login/register/logout, otp, password); types `src/types/api/auth.ts`.
+- `User` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`. `GET /auth/me` → `{ user|null, session: { expiresAt }|null }`.
+- Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
+- Demo accounts (mock only, password `etaan-demo-2026`): `demo@example.com` (verified), `unverified@example.com`, phone `+8801711000001` (OTP account, no name).

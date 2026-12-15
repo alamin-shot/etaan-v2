@@ -3,6 +3,9 @@ import "server-only";
 import { env } from "@/config/env";
 import { serverPublicHttp } from "@/lib/http/server-public-http";
 import type { DataSourceFetcher } from "@/types/data-source/request";
+import type { MockStoreConfig } from "@/types/mocks/store";
+
+const MOCK_STORE_DIR = ".mock-store";
 
 const realBackend: DataSourceFetcher = async (request) => {
   const response = await serverPublicHttp.request({
@@ -15,6 +18,20 @@ const realBackend: DataSourceFetcher = async (request) => {
   return { status: response.status, body: response.data };
 };
 
+// Real access-token lifetime: 15 min (D-088).
+const DEFAULT_ACCESS_TTL_S = 15 * 60;
+
+// A Vercel preview has no lasting disk, so its mock store lives in Upstash (env-rules.ts makes
+// both variables required there, D-226); everywhere else it is the gitignored folder.
+function mockStoreConfig(): MockStoreConfig {
+  const url = env.UPSTASH_REDIS_REST_URL;
+  const token = env.UPSTASH_REDIS_REST_TOKEN;
+  if (env.VERCEL_ENV === "preview" && url && token) {
+    return { kind: "redis", url, token };
+  }
+  return { kind: "file", dir: MOCK_STORE_DIR };
+}
+
 // The ONLY mock/real switch in the app (D-001, §11.7). Deleting src/mocks means deleting the branch below.
 export async function resolveDataSource(): Promise<DataSourceFetcher> {
   if (env.MOCK_BACKEND === "true") {
@@ -24,6 +41,9 @@ export async function resolveDataSource(): Promise<DataSourceFetcher> {
       latencyMaxMs: env.MOCK_LATENCY_MAX_MS ?? 0,
       faultRate: env.MOCK_FAULT_RATE ?? 0,
       now: env.MOCK_NOW,
+      store: mockStoreConfig(),
+      accessTtlSeconds: env.MOCK_ACCESS_TTL_S ?? DEFAULT_ACCESS_TTL_S,
+      otpCode: env.MOCK_OTP_CODE,
     });
   }
   return realBackend;
