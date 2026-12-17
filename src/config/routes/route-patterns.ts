@@ -12,6 +12,7 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "account",
   "account/*",
   "login",
+  "forbidden",
   "otp",
   "gift-cards",
   "faq",

@@ -22,4 +22,8 @@ export type CodeStepProps = {
   /** "Change number" or "Change email". */
   changeLabel: string;
   onChange: () => void;
+  /** Show "Keep me signed in" (sign-in only; hidden when adding a phone/email, D-247). */
+  showRemember?: boolean;
+  /** Button text while the code is checked; default "Signing in…". */
+  verifyingLabel?: string;
 };

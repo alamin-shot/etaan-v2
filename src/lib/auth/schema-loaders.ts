@@ -7,3 +7,7 @@ export const loadContactSchema = async (t: AuthMessages) =>
   (await forms()).createContactSchema(t);
 export const loadCodeSchema = async (t: AuthMessages) =>
   (await forms()).createCodeSchema(t);
+export const loadNameSchema = async (t: AuthMessages) =>
+  (await import("@/validations/account/name-form-schema")).createNameFormSchema(
+    t,
+  );

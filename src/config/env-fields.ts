@@ -57,9 +57,12 @@ export const rateLimitEnvFields = {
   UPSTASH_REDIS_REST_TOKEN: optionalString,
 };
 
-// Google / Facebook sign-in on or off (D-227 Q6, D-243): ids and secrets live on the backend.
-// Unset = off. On mocks the buttons always show, with the demo provider page.
+// Google / Facebook sign-in on or off (D-243): ids and secrets live on the backend. Unset = off,
+// mocks included (postponed, D-245). VERCEL_URL / VERCEL_BRANCH_URL are set by Vercel itself: the
+// deployment's own hosts, allowed for the OAuth redirect address (D-246).
 export const oauthEnvFields = {
   OAUTH_GOOGLE_ENABLED: z.enum(["true", "false"]).optional(),
   OAUTH_FACEBOOK_ENABLED: z.enum(["true", "false"]).optional(),
+  VERCEL_URL: z.preprocess(blankToUndefined, z.string().optional()),
+  VERCEL_BRANCH_URL: z.preprocess(blankToUndefined, z.string().optional()),
 };

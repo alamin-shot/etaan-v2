@@ -11,6 +11,6 @@ export const RATE_LIMITS = {
   // site-wide caps per channel come from env (otp-global-limits).
   otpSend: { name: "otp-send", tokens: 3, window: "10 m" },
   otpVerify: { name: "otp-verify", tokens: 5, window: "10 m" },
-  // Google/Facebook start + callback together, per IP (batch 7, for review).
+  // Google/Facebook start + callback together, per IP (approved, D-244).
   oauth: { name: "oauth", tokens: 20, window: "10 m" },
 } as const;

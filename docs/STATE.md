@@ -103,3 +103,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 ## M5 batch 7 — Google / Facebook (D-243)
 - No new store. URL params: `/login?error=oauth|oauth-unverified|oauth-no-email&provider=google|facebook&returnTo=` (read by `parse-oauth-notice` in the notice hole; unknown values ignored).
 - Cookie `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min): `{ provider, state, verifier, returnTo }`; cleared on every callback.
+## M5 batch 8 (D-246, D-247)
+- No new store. `/account` reads the user on the server (`requireUser`); after a change the client sets `auth.user` and calls `router.refresh()`.
+- Open/closed and "saved/added" flags of the inline forms are local state inside `useNameEdit` / `useAddContact` (one component's UI only, §10.5).
+- Protection: proxy `authGate` (`at` → pass; `sx` only → `GET /api/auth/refresh?returnTo=`; none → `/login?returnTo=`); signed in on `/login` → `/account`.

@@ -7,6 +7,7 @@ import { oauthRejected } from "@/lib/api-handlers/auth/oauth-rejected";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { authForwardHeaders } from "@/lib/auth/auth-forward-headers";
 import { oauthLoginUrl } from "@/lib/auth/oauth-login-url";
+import { oauthRedirectOrigin } from "@/lib/auth/oauth-redirect-origin";
 import { oauthRedirectUri } from "@/lib/auth/oauth-redirect-uri";
 import { setOauthTx } from "@/lib/auth/oauth-tx-cookie";
 import { pkceChallenge, randomUrlToken } from "@/lib/auth/pkce";
@@ -30,7 +31,7 @@ export async function oauthStart(request: NextRequest, rawProvider: string) {
       method: "POST",
       path: `/auth/oauth/${provider}/start`,
       body: {
-        redirectUri: oauthRedirectUri(provider, request.nextUrl.origin),
+        redirectUri: oauthRedirectUri(provider, oauthRedirectOrigin(request)),
         state,
         codeChallenge: pkceChallenge(verifier),
         codeChallengeMethod: "S256",

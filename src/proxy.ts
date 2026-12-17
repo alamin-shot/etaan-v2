@@ -8,9 +8,11 @@ import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
 import { demoMailboxCookie } from "@/lib/proxy/demo-mailbox-cookie";
 import { isMissingItem } from "@/lib/proxy/is-missing-item";
 import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
+import { authGate } from "@/lib/proxy/auth-gate";
 import {
-  isInternalNotFound,
+  isInternalStatusPage,
   notFoundResponse,
+  statusPageResponse,
 } from "@/lib/proxy/not-found-response";
 import { classifyPath } from "@/lib/routing/classify-path";
 
@@ -36,7 +38,8 @@ function isClosedDemoPath(pathname: string) {
   return pathname.split("/")[1] === DEMO_ROUTE_SEGMENT && !demoEnabled();
 }
 
-// Host split (D-147), old language URLs (D-238), real 404s (D-181). Auth checks arrive in batch 8.
+// Host split (D-147), old language URLs (D-238), real 404s (D-181), 403 page and route
+// protection (D-087, D-234).
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -55,7 +58,7 @@ export async function proxy(request: NextRequest) {
   const legacy = legacyLocaleRedirect(request);
   if (legacy) return legacy;
 
-  if (isInternalNotFound(request)) return NextResponse.next();
+  if (isInternalStatusPage(request)) return NextResponse.next();
 
   const devInProduction =
     process.env.NODE_ENV === "production" && isDevPath(pathname);
@@ -67,6 +70,11 @@ export async function proxy(request: NextRequest) {
     return notFoundResponse(request);
   }
   if (await isMissingItem(request)) return notFoundResponse(request);
+  if (pathname === "/forbidden") {
+    return statusPageResponse(request, "/forbidden", 403);
+  }
+  const gate = authGate(request);
+  if (gate) return gate;
 
   // Demo mailbox id for this browser (D-229, D-237); mocks outside production only.
   return (demoEnabled() && demoMailboxCookie(request)) || NextResponse.next();

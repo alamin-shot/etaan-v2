@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. **M5 batch 7 (Google / Facebook, D-243) built; waiting for user review.**
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). **M5 batch 8 (account, protection, 403; D-246, D-247) built; waiting for user review.** Next: small CSP batch, then batch 9.
 
 ## Done
+- **M5 batch 8** (2026-12-17, D-245–D-247): OAuth switches off by default (mocks too) + host allowlist for the redirect address; proxy route protection + `GET /api/auth/refresh` before render; `requireUser`; minimal `/account` (name edit, add phone/email with a code, log out); `/forbidden` with status 403; BFF rate-limit table. tsc 0, lint clean, unit 396/396, e2e 171/171, build OK.
 - **M5 batch 7** (2026-12-17, D-243): Google / Facebook sign-in through the BFF (state + PKCE S256, `oauth_tx` cookie), backend builds the provider URL, on/off switch per provider, linking rule, refusal notices, demo provider page, "Other ways to sign in" on `/login`. tsc 0, lint clean, unit 378/378, e2e 166/166, build OK, Lighthouse mobile + desktop gates pass (/login mobile Perf 97–99, desktop 100; A11y/BP 100; SEO 66 = noindex on purpose).
 - **Passwordless rework** (2026-12-17, D-240, D-241): customers sign in with a 6-digit code by SMS (default) or email; unknown phone/email → new account; `/register` → 308 `/login`; password login, register, forgot/reset, email-confirm pages and endpoints removed; email caps `OTP_EMAIL_DAILY_BUDGET` + `OTP_EMAIL_GLOBAL_PER_HOUR`; `/dev/ui` `new Date()` warning fixed. tsc 0, lint clean, unit 363/363, e2e 162/162 (prod + dev), build OK, Lighthouse mobile + desktop gates pass incl. `/login`.
 - **M5 batch 5** (2026-12-17, D-239): header account link (returnTo / `/account`), phone-first `/login` with notices, email login under "Other ways", `/register` (email or phone + SMS code), `/forgot-password`, `/reset-password`, `/verify-email` + resend `{ email }`, `/demo/mailbox`; OTP/register/password/email BFF handlers + mocks; common-password list; OTP SMS caps env. Unit 372/372, e2e 170/170 (prod + dev), build OK.
@@ -53,8 +54,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- Batch 7 review: OAuth rate limit 20 per 10 min per IP (my number); redirect URI built from the request origin (not `NEXT_PUBLIC_SITE_URL`); Cancel returns to `/login` with no notice; the mock returns `remember: true` for OAuth sign-ins (no checkbox on that path; the backend decides).
-- `/account` arrives in batch 8: until then a signed-in header icon leads to the 404 page.
+- Batch 8 review items: see the batch 8 report (mailbox label for add-contact codes, name-rule error text, external-link refresh case, header after cross-tab logout on /account).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.

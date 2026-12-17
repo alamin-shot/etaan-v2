@@ -236,3 +236,13 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/app/(shop)/demo/oauth/[provider]/page.tsx` + `src/components/pages/demo-oauth/` + `src/services/demo/get-demo-oauth-choices.ts` (server) — demo provider page, mocks outside production only.
 - `src/components/pages/login/sections/{OauthButtons,OauthButtonList}.tsx`; `LoginNotice` shows OAuth notices; types in `src/types/components/pages/{login,demo-oauth}.ts`.
 - Tests: `tests/unit/mocks/mock-auth-oauth.test.ts`, `tests/unit/auth/oauth-helpers.test.ts`, `tests/unit/security/oauth-{start,callback}-handler.test.ts`, helper `tests/helpers/oauth-handler-requests.ts`, `tests/e2e/auth-oauth.spec.ts`.
+## M5 batch 8 — account, protection, 403 (2026-12-17, D-246, D-247)
+- `src/app/(shop)/account/page.tsx` → `src/components/pages/account/` (`AccountView`; `sections/{AccountDetails,AccountRow,LogoutButton}`; `rows/{NameRow,ContactRow}`; `forms/{NameForm,AddContactForm}`).
+- `src/app/(shop)/forbidden/page.tsx` → `src/components/pages/forbidden/ForbiddenView.tsx` (served with 403 by proxy.ts).
+- `src/app/api/account/{profile,contact/send,contact/verify}/route.ts` → `src/lib/api-handlers/account/{profile-update,contact-send,contact-verify,access-token-of,account-headers}.ts`; `src/lib/api-handlers/auth/{refresh-redirect,otp-unavailable}.ts`; `GET` added to `src/app/api/auth/refresh/route.ts`.
+- `src/lib/proxy/auth-gate.ts`; `src/lib/proxy/not-found-response.ts` now also serves `/forbidden` (403) via `statusPageResponse`.
+- `src/lib/auth/{require-user,refresh-url,oauth-redirect-origin}.ts`; `loadNameSchema` in `schema-loaders.ts`.
+- `src/validations/api/account/{profile-schemas,contact-schemas}.ts`, `src/validations/account/name-form-schema.ts`; types `src/types/api/account.ts`, `src/types/forms/account.ts`, `src/types/hooks/account.ts`, `src/types/components/pages/account.ts`.
+- `src/services/account/{update-profile,contact}.ts`; hooks `src/hooks/account/{use-account-user,use-name-edit,use-add-contact,use-logout}.ts`.
+- Mock: `src/mocks/handlers/account/{profile,contact}.ts`, `src/mocks/helpers/{bearer-user,contact-owner}.ts`, `src/mocks/routes-auth.ts` (auth/account/demo routes split out of `routes.ts`).
+- Tests: `tests/unit/proxy/auth-gate.test.ts`, `tests/unit/security/{refresh-redirect-handler,account-handlers}.test.ts`, `tests/unit/mocks/mock-account.test.ts`, `tests/unit/auth/{oauth-redirect-origin,oauth-enabled}.test.ts`, `tests/e2e/account{,-protection}.spec.ts`, helper `tests/helpers/account-e2e.ts`.

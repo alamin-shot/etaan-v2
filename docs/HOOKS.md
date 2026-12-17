@@ -125,3 +125,9 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 Removed (D-240): `usePhoneLogin`, `usePhoneForm`, `useRegister`, `useRegisterForm`, `useEmailLogin`, `useEmailActionForm`, `useForgotPassword`, `useResendVerification`, `useResetPassword`, `useVerifyEmail`, `usePasswordVisibility`.
 ## M5 batch 7 (D-243)
 No new hooks: the Google / Facebook buttons are plain links rendered on the server.
+## M5 batch 8 — /account (D-247)
+- `useNameEdit(t, current)` → `{ open, saved, form, edit, cancel, onSave }` — NameRow.
+- `useAddContact(t, channel)` → `{ channel, open, added, contactForm, codeForm, step, start, cancel, onSendCode, onVerify, resend }` (composes useContactForm, useOtpStep, useCodeForm) — ContactRow.
+- `useAccountUser()` → `(user) => void`: store `setUser` + `router.refresh()` — used by the two above.
+- `useLogout()` → `() => Promise<void>`: logout `{reason:"user"}`, store anonymous, broadcast, full load of `/` — LogoutButton.
+- `useContactForm(t, channel = "sms")` now takes the first channel and maps 409 `CONTACT_IN_USE` to the field.

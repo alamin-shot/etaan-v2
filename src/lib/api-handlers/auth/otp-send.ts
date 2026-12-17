@@ -4,11 +4,7 @@ import type { NextRequest } from "next/server";
 
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
 import { guardStateChange } from "@/lib/api-proxy/guard-state-change";
-import {
-  jsonData,
-  jsonError,
-  jsonErrorOf,
-} from "@/lib/api-proxy/json-response";
+import { jsonData, jsonError } from "@/lib/api-proxy/json-response";
 import { readJsonBody } from "@/lib/api-proxy/read-json-body";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { tooManyRequests } from "@/lib/api-proxy/too-many-requests";
@@ -16,6 +12,7 @@ import { validationFailed } from "@/lib/api-proxy/validation-failed";
 import { checkLimits } from "@/lib/api-handlers/auth/check-limits";
 import { byIpAnd } from "@/lib/api-handlers/auth/limit-keys";
 import { otpGlobalLimits } from "@/lib/api-handlers/auth/otp-global-limits";
+import { otpUnavailable } from "@/lib/api-handlers/auth/otp-unavailable";
 import { authForwardHeaders } from "@/lib/auth/auth-forward-headers";
 import { otpAddressOf } from "@/lib/auth/otp-address-of";
 import { callDataSource } from "@/lib/data-source/call-data-source";
@@ -46,16 +43,7 @@ export async function otpSend(request: NextRequest) {
     parsed.data,
     otpGlobalLimits(parsed.data.channel),
   );
-  if (capped) {
-    const response = jsonErrorOf(
-      503,
-      "OTP_UNAVAILABLE",
-      "Codes cannot be sent right now.",
-      requestId,
-    );
-    response.headers.set("Retry-After", String(capped.retryAfterSeconds));
-    return response;
-  }
+  if (capped) return otpUnavailable(capped.retryAfterSeconds, requestId);
   const result = await callDataSource(
     {
       method: "POST",

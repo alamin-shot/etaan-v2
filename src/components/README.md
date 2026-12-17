@@ -94,15 +94,20 @@ SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, hea
 | shared/login-prompt/LoginPrompt                                       | non-blocking login banner (never a modal): title?, text, action link?, "Not now", ✕, `children` slot; pair with `useLoginPrompt` in a client leaf | `LoginPromptProps`                           |
 | features/session/SessionLayer                                         | server: loads `auth`/`common` text, renders AuthSync, SessionWatcher, RefreshOverlay, Toaster (shop layout)                                       | —                                            |
 | features/session/AuthSync (C), SessionWatcher (C), RefreshOverlay (C) | render nothing / the shared fullscreen Loader after 400 ms of refresh                                                                             | `SessionWatcherProps`, `RefreshOverlayProps` |
+
 ## Auth (M5 batch 5, D-239)
 
-| Component | Purpose | Props |
-|---|---|---|
-| shared/form/CheckboxField (C) | checkbox wired to `<Form>` (label may hold links) | `CheckboxFieldProps` |
-| shared/form/PhoneField (C) | BD mobile number, visible `+880` prefix, `tel` keyboard | `PhoneFieldProps` |
-| shared/form/OtpField (C) | 6-digit code, `one-time-code` autofill, numeric keyboard | `OtpFieldProps` |
-| shared/form/FormAlert | the form's message line: `error` (alert) or `info` (status) | `FormAlertProps` |
-| features/auth/AuthCard | auth page frame: narrow column + h1 | `title, children` |
-| features/auth/CodeStep (C) | sign-in code step (SMS or email): "sent to" line, code field, hint?, keep signed in, Continue, resend countdown, change number/email | `CodeStepProps` |
+| Component                     | Purpose                                                                                                                              | Props                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| shared/form/CheckboxField (C) | checkbox wired to `<Form>` (label may hold links)                                                                                    | `CheckboxFieldProps` |
+| shared/form/PhoneField (C)    | BD mobile number, visible `+880` prefix, `tel` keyboard                                                                              | `PhoneFieldProps`    |
+| shared/form/OtpField (C)      | 6-digit code, `one-time-code` autofill, numeric keyboard                                                                             | `OtpFieldProps`      |
+| shared/form/FormAlert         | the form's message line: `error` (alert) or `info` (status)                                                                          | `FormAlertProps`     |
+| features/auth/AuthCard        | auth page frame: narrow column + h1                                                                                                  | `title, children`    |
+| features/auth/CodeStep (C)    | sign-in code step (SMS or email): "sent to" line, code field, hint?, keep signed in, Continue, resend countdown, change number/email | `CodeStepProps`      |
+
 ## Auth: Google / Facebook (M5 batch 7, D-243)
+
 No new shared components. `ui/button` now also exports `buttonClasses` so plain links (the OAuth buttons) look like the outline Button.
+## Account (M5 batch 8, D-247)
+No new shared components. `features/auth/CodeStep` gained `showRemember?` (default true) and `verifyingLabel?` (default "Signing in…"), used by the add-phone/email flow on /account.

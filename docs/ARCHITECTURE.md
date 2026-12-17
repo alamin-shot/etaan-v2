@@ -80,6 +80,8 @@ Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
 |---|---|---|
 | `/login` | static shell + small server hole for the `?reason=expired` notice (D-067 pattern) | the sign-in leaf: SMS/email tabs → code step (Zod + services load on first use) |
 | `/register` | 308 → `/login` (`next.config.ts` redirect, query kept) | — |
+| `/account` | static frame (h1) + per-request hole: `requireUser()` inside `<Suspense>` (proxy checks first) | NameRow, ContactRow ×2, LogoutButton |
+| `/forbidden` | SSG; proxy.ts serves it with status 403 | none |
 | `/demo/oauth/[provider]` | SSG (google, facebook) + per-request hole; 404 unless mocks outside production | none |
 | `/demo/mailbox` | static frame + per-request hole (cookie); 404 unless mocks outside production | none |
 Header account icon: server HTML links to `/login`; a client leaf under `<Suspense>` adds `returnTo` or switches to `/account` (D-236).

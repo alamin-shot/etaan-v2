@@ -30,8 +30,14 @@ const DEV_SPECS = [
 const chrome = devices["Desktop Chrome"];
 const prodURL = `http://localhost:${PROD_PORT}`;
 const devURL = `http://localhost:${DEV_PORT}`;
-// Test-only secret for the signed /api/revalidate checks (never a real one).
-const env = { REVALIDATE_SECRET: E2E_REVALIDATE_SECRET };
+// Test-only secret for the signed /api/revalidate checks (never a real one). Google/Facebook are
+// off by default (D-245): the tests switch them on, with each server's own host as SHOP_HOST.
+const envFor = (port: number) => ({
+  REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
+  SHOP_HOST: `localhost:${port}`,
+  OAUTH_GOOGLE_ENABLED: "true",
+  OAUTH_FACEBOOK_ENABLED: "true",
+});
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -67,7 +73,7 @@ export default defineConfig({
       command: `npm run build && npx next start --port ${PROD_PORT}`,
       url: `${prodURL}/`,
       reuseExistingServer: false,
-      env,
+      env: envFor(PROD_PORT),
       timeout: 600_000,
     },
     {
@@ -79,13 +85,13 @@ export default defineConfig({
       command: `npx next start --port ${REAL_PORT}`,
       url: `${REAL_URL}/robots.txt`,
       reuseExistingServer: false,
-      env: { ...env, MOCK_BACKEND: "false", BACKEND_API_URL: STUB_URL },
+      env: { ...envFor(REAL_PORT), MOCK_BACKEND: "false", BACKEND_API_URL: STUB_URL },
     },
     {
       command: `npx next dev --port ${DEV_PORT}`,
       url: `${devURL}/dev/ui`,
       reuseExistingServer: true,
-      env,
+      env: envFor(DEV_PORT),
       timeout: 180_000,
     },
   ],

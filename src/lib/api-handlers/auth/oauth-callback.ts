@@ -8,6 +8,7 @@ import { oauthRejected } from "@/lib/api-handlers/auth/oauth-rejected";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { authForwardHeaders } from "@/lib/auth/auth-forward-headers";
 import { oauthLoginUrl } from "@/lib/auth/oauth-login-url";
+import { oauthRedirectOrigin } from "@/lib/auth/oauth-redirect-origin";
 import { oauthRedirectUri } from "@/lib/auth/oauth-redirect-uri";
 import { clearOauthTx, readOauthTx } from "@/lib/auth/oauth-tx-cookie";
 import { setAuthCookies } from "@/lib/auth/set-auth-cookies";
@@ -43,7 +44,7 @@ export async function oauthCallback(request: NextRequest, rawProvider: string) {
       body: {
         code,
         codeVerifier: tx.verifier,
-        redirectUri: oauthRedirectUri(provider, request.nextUrl.origin),
+        redirectUri: oauthRedirectUri(provider, oauthRedirectOrigin(request)),
       },
       headers: authForwardHeaders(request, requestId),
     },

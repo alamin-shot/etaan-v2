@@ -116,9 +116,9 @@ Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
 
 | Method | Path | Request | Response `data` |
 |---|---|---|---|
-| GET/PATCH | `/account/profile` | `{ name, email?, phone? }` | `User` |
-| POST | `/account/contact/send` **RL** | `{ channel: "sms" \| "email", phone \| email }` | `{ resendAfter }` · 409 `CONTACT_IN_USE` (belongs to another account; accounts are never merged) — batch 8, **pending backend agreement (D-240, D-241)** |
-| POST | `/account/contact/verify` **RL** | `{ channel, phone \| email, code }` | `User` (the phone/email is added and verified) · 422 `OTP_INCORRECT` / `OTP_INVALIDATED`, 409 `CONTACT_IN_USE` — batch 8 |
+| GET/PATCH | `/account/profile` | PATCH `{ firstName, lastName }` (each 1–50 chars after trim; letters of any language + space . - '; D-247) | `{ user }` · 422 `VALIDATION_FAILED` — batch 8, mock done, **pending backend agreement** |
+| POST | `/account/contact/send` **RL** | `{ channel: "sms" \| "email", phone \| email }` | `{ resendAfter }` · 409 `CONTACT_IN_USE` (belongs to another account; accounts are never merged; text "We couldn't add this. Try a different number or email.") — batch 8, mock done, **pending backend agreement (D-240, D-241)** |
+| POST | `/account/contact/verify` **RL** | `{ channel, phone \| email, code }` | `{ user }` (the phone/email is added and verified) · 422 `OTP_INCORRECT` / `OTP_INVALIDATED`, 409 `CONTACT_IN_USE` — batch 8, mock done |
 | GET/POST | `/account/addresses` | `Address` | `Address[]` |
 | PATCH/DELETE | `/account/addresses/{id}` | `Address` | `Address[]` |
 | GET | `/account/loyalty` | `page` | `{ balance, usable, pending, expiringSoon[], history[] }` (D-052, D-063) |
@@ -289,7 +289,7 @@ Aggregates only, no personal data; small groups folded into "Other".
 - Sign-in = `POST /auth/otp/send` + `POST /auth/otp/verify` only (rows above). The `login` purpose covers new and returning customers.
 - BFF limits: send 3/10 min per phone or email + IP, verify 5/10 min per phone or email (D-090); BotID Deep on send. Site-wide caps: SMS `OTP_DAILY_BUDGET` + `OTP_GLOBAL_PER_HOUR`, email `OTP_EMAIL_DAILY_BUDGET` (2000) + `OTP_EMAIL_GLOBAL_PER_HOUR` (300), all required in production; a used-up cap → 503 `OTP_UNAVAILABLE` + `Retry-After`.
 - **Mock only, never on a real backend:** `GET /demo/mailbox` with header `x-demo-mailbox: <uuid>` → `{ messages: [{ id, type: sign-in-code, to (phone or email), sentAt, code }] }`, newest first, at most 50, kept one day.
-## Google / Facebook sign-in (M5 batch 7, D-243) — mock done; pending backend agreement
+## Google / Facebook sign-in (M5 batch 7, D-243) — POSTPONED (D-245): both switches off by default, mocks included; mock done; pending backend agreement
 ### Summary for the backend developer
 - `POST /auth/oauth/{google|facebook}/start` body `{ redirectUri, state, codeChallenge, codeChallengeMethod: "S256" }` → `{ url }` (the provider's sign-in URL, built by the backend). All client IDs and secrets stay on the backend; Etaan only has the on/off switches `OAUTH_GOOGLE_ENABLED` / `OAUTH_FACEBOOK_ENABLED`.
 - `POST /auth/oauth/{google|facebook}/callback` body `{ code, codeVerifier, redirectUri }` → same success shape as `POST /auth/otp/verify` (tokens for the BFF cookies + user).
@@ -299,3 +299,19 @@ Aggregates only, no personal data; small groups folded into "Other".
 - `GET /api/auth/oauth/{p}/start?returnTo=` → creates `state` + PKCE verifier, sets `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min), 302 to `url`. Unknown or switched-off provider → 404; 20 per 10 min per IP → 429; backend failure → `/login?error=oauth`.
 - `GET /api/auth/oauth/{p}/callback?code&state` → state/provider must match `oauth_tx` (else `/login?error=oauth&provider=`); provider `error` (cancel) → `/login?returnTo=` with no notice; success → auth cookies + 303 to safe `returnTo`. `oauth_tx` is cleared every time. `redirectUri` = request origin + `/api/auth/oauth/{p}/callback`.
 - **Mock only, never on a real backend:** `GET /demo/oauth/{p}?state&redirect_uri&code_challenge` → `{ choices: [{ choice: verified|unverified|no-email, href }], cancelHref }` for the `/demo/oauth/[provider]` page.
+## M5 batch 8 — account and route protection (D-246, D-247) — mock done
+- `GET /api/auth/refresh?returnTo=` (BFF only): proxy.ts / `requireUser` send a protected page here when `at` is gone but `sx` exists. New tokens → 303 to the checked `returnTo`; backend 401/403 → cookies cleared, 303 `/login?returnTo=…&reason=expired`; no `rt` cookie or a passing failure → 303 `/login?returnTo=…`, nothing cleared.
+- `/api/account/profile` (PATCH), `/api/account/contact/send`, `/api/account/contact/verify` (POST): origin check; `at` → bearer to the backend; no `at` → 401 (`TOKEN_EXPIRED` when `sx` exists, so the client refreshes and replays; else `UNAUTHENTICATED`). No BotID (signed in).
+- OAuth redirect address (D-246): request host only when it equals `SHOP_HOST`, `VERCEL_URL` or `VERCEL_BRANCH_URL` exactly; else `NEXT_PUBLIC_SITE_URL`.
+
+### BFF rate limits (every current limit)
+| Endpoint | Limit | Key | Over the limit |
+|---|---|---|---|
+| `POST /api/auth/otp/send`, `POST /api/account/contact/send` | 3 per 10 min (`otp-send`) | IP + hashed phone/email | 429 + `Retry-After` |
+| same two | SMS: `OTP_GLOBAL_PER_HOUR` per hour, `OTP_DAILY_BUDGET` per day; email: `OTP_EMAIL_GLOBAL_PER_HOUR` (300), `OTP_EMAIL_DAILY_BUDGET` (2000) | whole site, per channel | 503 `OTP_UNAVAILABLE` + `Retry-After` |
+| `POST /api/auth/otp/verify`, `POST /api/account/contact/verify` | 5 per 10 min (`otp-verify`) | hashed phone/email | 429 |
+| `GET /api/auth/oauth/{p}/start` + `/callback` | 20 per 10 min (`oauth`, D-244) | IP | 429 `RATE_LIMITED` + `Retry-After` |
+| `POST /api/newsletter/subscribe` | 5 per hour; 1 per day; 500 per day | IP; email; whole site | 429 (generic) |
+| `GET /api/search`, `/api/search/suggest` (catch-all) | 60 per min (`search`) | IP | 429 |
+| `POST /api/revalidate` | 60 per min (`revalidate`) | IP | 429 |
+Sign-in and add-contact share the same buckets (same rule names), so adding a phone cannot be used to get extra codes.
