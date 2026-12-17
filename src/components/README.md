@@ -46,7 +46,7 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 | ---------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
 | loader/Loader                | the ONLY loader (§6); pure CSS                                                  | `fullscreen`, `section`, `inline` | `variant, label?` (translated), `className`                                     |
 | theme-script/ThemeScript     | no-flash theme script in `<head>` of both root layouts                          | —                                 | —                                                                               |
-| theme-toggle/ThemeToggle (C) | light/dark switch (D-182, D-187)                                                | `icon`, `row`                     | `labels { toDark, toLight, row }, variant?`                                     |
+| theme-toggle/ThemeToggle (C) | light/dark switch (D-182, D-187)                                                | `icon`, `row`                     | `labels { toDark, toLight, row }, variant?, onChange?(next)`                     |
 | skeleton/*                   | ProductCard, ProductGrid, ProductDetail, Cart, List skeletons (no layout shift) | —                                 | `count?` (grid, cart, list), `className`                                        |
 | error-view/ErrorView         | one error look for error / global-error / not-found / failed sections           | `page`, `section`                 | `title, description?, action?`                                                  |
 | nav-link/NavLink             | text link for header/menu/footer, hover 70% opacity                             | —                                 | `href, children, className?, aria-current?`                                     |
@@ -109,5 +109,12 @@ SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, hea
 ## Auth: Google / Facebook (M5 batch 7, D-243)
 
 No new shared components. `ui/button` now also exports `buttonClasses` so plain links (the OAuth buttons) look like the outline Button.
+
 ## Account (M5 batch 8, D-247)
+
 No new shared components. `features/auth/CodeStep` gained `showRemember?` (default true) and `verifyingLabel?` (default "Signing in…"), used by the add-phone/email flow on /account.
+
+## Admin (A1, D-250)
+- `shared/form/PasswordField` — password input with show/hide; props as TextField.
+- `shared/admin/`: AdminErrorView, StatCard (KPI + change), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/LineChart (server SVG, d3) + ChartTable.
+- `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminNavList, AdminMobileNav, AdminTopbar, AdminUserMenu, PaletteButton, AdminSessionWatcher.

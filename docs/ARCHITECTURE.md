@@ -61,7 +61,7 @@ Not started.
 `src/app/(shop)/layout.tsx` (storefront, route group, `lang="en"`, D-238) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends the admin host to `/admin/*`, answers old `/en/*` and `/bn/*` URLs with 308 to the same page without the prefix (D-238), then the 404 logic. Unknown URLs hit `(shop)/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
 
 ## Admin (Part 7)
-Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
+Plan: `docs/plan/07-admin-dashboard.md`. A1 built (plan 16, D-250–D-253): host `admin.*` → `src/proxy.ts` → `adminProxy` (IP allowlist → status pages → gate → rewrite to `/admin/*`, header `x-admin-path`). Routes: `src/app/admin/(auth)` (login, 2fa; dynamic, noindex) and `(console)` (overview, 403; dynamic, per staff). Data: admin services → `/api/admin/*` (staff cookies `__Host-adm_*`) → resolver → `src/mocks/admin/` or backend. The revenue chart is server SVG (d3), no client JS. Status pages are fetched by the proxy with `x-internal-status-page: admin`.
 
 ## Data flow as built (M3)
 Server: Server Component → `services/*/…-cached` (`'use cache'` + `cacheTag` + `cacheLife`) → `callDataSource(request, schema)` → `fetchEnvelope` → `resolveDataSource` → mock router | real axios client.
@@ -86,3 +86,5 @@ Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
 | `/demo/mailbox` | static frame + per-request hole (cookie); 404 unless mocks outside production | none |
 Header account icon: server HTML links to `/login`; a client leaf under `<Suspense>` adds `returnTo` or switches to `/account` (D-236).
 Flow: form → `useOtpLogin` → `services/auth/otp` → `/api/auth/otp/*` (origin, BotID Deep on send, Zod, per-address limits, SMS/email caps) → resolver → mock/real.
+
+CSP (D-086 option A): static header from `src/config/next/csp.ts` on every storefront response; `'unsafe-inline'` scripts/styles, no eval in production (dev adds `'unsafe-eval'` + `ws:`), GA4/Meta domains, `form-action` self + SSLCommerz; BotID same-origin. Zod runs jitless in the browser.

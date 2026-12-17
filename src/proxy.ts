@@ -2,13 +2,16 @@ import { NextResponse } from "next/server";
 
 import type { NextRequest } from "next/server";
 import { isAdminHost } from "@/config/hosts";
+import { ADMIN_API_PREFIX, ADMIN_ROUTE_PREFIX } from "@/constants/admin/routes";
 import { DEMO_ROUTE_SEGMENT } from "@/constants/demo/demo-routes";
 import { DEV_ROUTE_SEGMENT } from "@/constants/dev-ui/dev-routes";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
 import { demoMailboxCookie } from "@/lib/proxy/demo-mailbox-cookie";
 import { isMissingItem } from "@/lib/proxy/is-missing-item";
 import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
+import { adminProxy } from "@/lib/proxy/admin-proxy";
 import { authGate } from "@/lib/proxy/auth-gate";
+import { isInternalAdminStatusPage } from "@/lib/proxy/is-internal-admin-status-page";
 import {
   isInternalStatusPage,
   notFoundResponse,
@@ -16,10 +19,11 @@ import {
 } from "@/lib/proxy/not-found-response";
 import { classifyPath } from "@/lib/routing/classify-path";
 
-const ADMIN_PREFIX = "/admin";
-
 function isAdminPath(pathname: string) {
-  return pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
+  return (
+    pathname === ADMIN_ROUTE_PREFIX ||
+    pathname.startsWith(`${ADMIN_ROUTE_PREFIX}/`)
+  );
 }
 
 // Dev-only pages (/dev/...) get a real 404 status in production builds (D-193).
@@ -43,14 +47,15 @@ function isClosedDemoPath(pathname: string) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isAdminHost(request.headers.get("host"))) {
-    const url = request.nextUrl.clone();
-    url.pathname =
-      pathname === "/" ? ADMIN_PREFIX : `${ADMIN_PREFIX}${pathname}`;
-    return NextResponse.rewrite(url);
+  if (
+    isAdminHost(request.headers.get("host")) ||
+    isInternalAdminStatusPage(request)
+  ) {
+    return adminProxy(request);
   }
 
-  if (isAdminPath(pathname)) {
+  // Admin pages and the staff BFF exist only on the admin host (D-147).
+  if (isAdminPath(pathname) || pathname.startsWith(ADMIN_API_PREFIX)) {
     return new NextResponse(null, { status: 404 });
   }
 

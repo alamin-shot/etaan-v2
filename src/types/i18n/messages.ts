@@ -1,3 +1,4 @@
+import type admin from "@/messages/en/admin.json";
 import type auth from "@/messages/en/auth.json";
 import type catalog from "@/messages/en/catalog.json";
 import type common from "@/messages/en/common.json";
@@ -12,6 +13,7 @@ import type seo from "@/messages/en/seo.json";
 
 // The English JSON files define the keys and text (English only, D-238).
 export type Messages = {
+  admin: typeof admin;
   auth: typeof auth;
   catalog: typeof catalog;
   common: typeof common;

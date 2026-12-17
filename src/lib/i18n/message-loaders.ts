@@ -2,6 +2,7 @@ import type { MessageLoaders } from "@/types/i18n/messages";
 
 // One loader per namespace, so a page loads only the text it uses (Part 1 §2). English only (D-238).
 export const MESSAGE_LOADERS: MessageLoaders = {
+  admin: () => import("@/messages/en/admin.json"),
   auth: () => import("@/messages/en/auth.json"),
   catalog: () => import("@/messages/en/catalog.json"),
   common: () => import("@/messages/en/common.json"),

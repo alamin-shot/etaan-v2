@@ -44,6 +44,7 @@ export async function resolveDataSource(): Promise<DataSourceFetcher> {
       store: mockStoreConfig(),
       accessTtlSeconds: env.MOCK_ACCESS_TTL_S ?? DEFAULT_ACCESS_TTL_S,
       otpCode: env.MOCK_OTP_CODE,
+      totpCode: env.MOCK_TOTP_CODE,
     });
   }
   return realBackend;

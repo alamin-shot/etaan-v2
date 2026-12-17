@@ -1,9 +1,11 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). **M5 batch 8 (account, protection, 403; D-246, D-247) built; waiting for user review.** Next: small CSP batch, then batch 9.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. **A1 built (D-250–D-253): waiting for review.** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Admin A1** (2026-12-17, D-250–D-253): admin host (admin.localhost) with IP allowlist, own CSP, noindex; staff sign-in (email + password + 2FA code), rate limits, D-121 delay; 7 roles + permission matrix; staff session (8 h cap, 30 min idle with warning, refresh with Web Lock, sign-out in every tab); LEDGER shell (sidebar, mobile nav, ⌘K, theme, user menu); overview (5 KPIs, ranges, revenue chart, lists, recent activity); audit log base; 403/404. tsc 0, lint clean, unit 450/450, e2e 189/189, build OK.
+- **Batch 8 fixes + CSP** (2026-12-17, D-248, D-249): /login with a live session moves on (no form flash); other-tab logout clears private pages → login; one BroadcastChannel per tab; storefront CSP (option A) with Zod jitless; tests. tsc 0, lint clean, unit 400/400, e2e 177/177, build OK.
 - **M5 batch 8** (2026-12-17, D-245–D-247): OAuth switches off by default (mocks too) + host allowlist for the redirect address; proxy route protection + `GET /api/auth/refresh` before render; `requireUser`; minimal `/account` (name edit, add phone/email with a code, log out); `/forbidden` with status 403; BFF rate-limit table. tsc 0, lint clean, unit 396/396, e2e 171/171, build OK.
 - **M5 batch 7** (2026-12-17, D-243): Google / Facebook sign-in through the BFF (state + PKCE S256, `oauth_tx` cookie), backend builds the provider URL, on/off switch per provider, linking rule, refusal notices, demo provider page, "Other ways to sign in" on `/login`. tsc 0, lint clean, unit 378/378, e2e 166/166, build OK, Lighthouse mobile + desktop gates pass (/login mobile Perf 97–99, desktop 100; A11y/BP 100; SEO 66 = noindex on purpose).
 - **Passwordless rework** (2026-12-17, D-240, D-241): customers sign in with a 6-digit code by SMS (default) or email; unknown phone/email → new account; `/register` → 308 `/login`; password login, register, forgot/reset, email-confirm pages and endpoints removed; email caps `OTP_EMAIL_DAILY_BUDGET` + `OTP_EMAIL_GLOBAL_PER_HOUR`; `/dev/ui` `new Date()` warning fixed. tsc 0, lint clean, unit 363/363, e2e 162/162 (prod + dev), build OK, Lighthouse mobile + desktop gates pass incl. `/login`.
@@ -54,7 +56,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- Batch 8 review items: see the batch 8 report (mailbox label for add-contact codes, name-rule error text, external-link refresh case, header after cross-tab logout on /account).
+- A1 review (D-253 notes).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.

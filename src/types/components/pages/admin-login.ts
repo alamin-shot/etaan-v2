@@ -1,0 +1,26 @@
+import type { AdminMessages } from "@/types/forms/admin";
+import type { DemoStaffAccounts } from "@/types/api/admin/auth";
+import type { StaffLoginState } from "@/types/hooks/admin";
+
+export type StaffAuthViewProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export type StaffLoginFormProps = {
+  t: AdminMessages;
+  twoFactorUrl: string;
+  demo: DemoStaffAccounts | null;
+};
+
+export type DemoAccountsProps = {
+  t: AdminMessages;
+  demo: DemoStaffAccounts;
+  onUse: StaffLoginState["fillDemo"];
+};
+
+export type TwoFactorFormProps = {
+  t: AdminMessages;
+  returnTo: string;
+};
+
+export type DemoNoticeProps = Omit<DemoAccountsProps, "onUse">;

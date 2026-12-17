@@ -51,6 +51,20 @@ describe("ThemeToggle", () => {
   });
 });
 
+describe("ThemeToggle onChange (admin saves the theme, D-156)", () => {
+  it("reports the new theme after toggling", () => {
+    const seen: string[] = [];
+    render(
+      <ThemeToggle labels={labels} onChange={(theme) => seen.push(theme)} />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch to dark theme" }),
+    );
+    expect(seen).toEqual(["dark"]);
+    expect(html).toHaveAttribute("data-theme", "dark");
+  });
+});
+
 describe("ErrorView", () => {
   it("page variant uses h1, section variant h2, and renders the action", () => {
     const { rerender } = render(

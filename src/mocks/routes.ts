@@ -22,6 +22,7 @@ import {
 } from "@/mocks/handlers/promotions/promotion-reads";
 import { search } from "@/mocks/handlers/search/search";
 import { suggest } from "@/mocks/handlers/search/suggest";
+import { ADMIN_ROUTES } from "@/mocks/routes-admin";
 import { AUTH_ROUTES } from "@/mocks/routes-auth";
 import type { MockRoute } from "@/types/mocks/handler";
 
@@ -66,4 +67,5 @@ export const MOCK_ROUTES: MockRoute[] = [
     handler: subscribeNewsletter,
   },
   ...AUTH_ROUTES,
+  ...ADMIN_ROUTES,
 ];

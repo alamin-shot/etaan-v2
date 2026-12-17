@@ -315,3 +315,11 @@ Aggregates only, no personal data; small groups folded into "Other".
 | `GET /api/search`, `/api/search/suggest` (catch-all) | 60 per min (`search`) | IP | 429 |
 | `POST /api/revalidate` | 60 per min (`revalidate`) | IP | 429 |
 Sign-in and add-contact share the same buckets (same rule names), so adding a phone cannot be used to get extra codes.
+
+## Admin A1 (plan 16, D-250) — mock done; pending backend agreement
+- `POST /api/admin/auth/login` {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
+- `POST /api/admin/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Host-adm_at/rt/sx`.
+- `POST|GET /api/admin/auth/refresh` (rotate; 8 h cap), `POST /api/admin/auth/logout`, `GET /api/admin/auth/me`.
+- `GET /api/admin/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
+- `GET /api/admin/audit` → recent activity (audit.view). `PATCH /api/admin/me/preferences` {theme}.
+- Demo accounts list (mocks only, never production).

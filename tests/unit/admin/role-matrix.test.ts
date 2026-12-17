@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+
+import { ADMIN_NAV } from "@/config/admin/nav";
+import { ADMIN_ACTIONS, ADMIN_MODULES } from "@/constants/admin/permissions";
+import { STAFF_ROLES } from "@/constants/admin/roles";
+import { permissionsForRole } from "@/lib/admin/permissions-for-role";
+
+const has = (role: (typeof STAFF_ROLES)[number], code: string) =>
+  permissionsForRole(role).includes(code as never);
+
+// Part 7 §7 + §18.3 (D-149, D-231): spot checks of every role, read as a table.
+const TABLE: [(typeof STAFF_ROLES)[number], string, boolean][] = [
+  ["owner", "staff.delete", true],
+  ["owner", "settings.edit", true],
+  ["admin", "staff.view", false],
+  ["admin", "settings.edit", true],
+  ["admin", "orders.approve", true],
+  ["catalogManager", "products.delete", true],
+  ["catalogManager", "orders.edit", false],
+  ["orderManager", "orders.approve", true],
+  ["orderManager", "products.edit", false],
+  ["support", "orders.notes", true],
+  ["support", "orders.edit", false],
+  ["support", "customers.edit", true],
+  ["contentEditor", "content.delete", true],
+  ["contentEditor", "orders.view", false],
+  ["viewer", "orders.view", true],
+  ["viewer", "products.edit", false],
+  ["viewer", "audit.view", false],
+];
+
+describe("staff roles and permissions (Part 7 §7)", () => {
+  it.each(TABLE)("%s · %s → %s", (role, code, expected) => {
+    expect(has(role, code)).toBe(expected);
+  });
+
+  it("Owner has every code; only the Owner may see staff", () => {
+    const all = ADMIN_MODULES.length * Object.keys(ADMIN_ACTIONS).length + 1;
+    expect(permissionsForRole("owner")).toHaveLength(all);
+    for (const role of STAFF_ROLES.filter((r) => r !== "owner")) {
+      expect(has(role, "staff.view")).toBe(false);
+    }
+  });
+
+  it("every role may open the overview, and every nav item has a real code", () => {
+    for (const role of STAFF_ROLES)
+      expect(has(role, "overview.view")).toBe(true);
+    for (const item of ADMIN_NAV)
+      expect(permissionsForRole("owner")).toContain(item.permission);
+  });
+
+  it("Viewer can only view", () => {
+    expect(
+      permissionsForRole("viewer").every((code) => code.endsWith(".view")),
+    ).toBe(true);
+  });
+});

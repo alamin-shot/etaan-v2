@@ -107,3 +107,11 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - No new store. `/account` reads the user on the server (`requireUser`); after a change the client sets `auth.user` and calls `router.refresh()`.
 - Open/closed and "saved/added" flags of the inline forms are local state inside `useNameEdit` / `useAddContact` (one component's UI only, §10.5).
 - Protection: proxy `authGate` (`at` → pass; `sx` only → `GET /api/auth/refresh?returnTo=`; none → `/login?returnTo=`); signed in on `/login` → `/account`.
+## Batch 8 fixes (D-248, D-249)
+- Cross-tab: one BroadcastChannel object per tab (send + listen). Private paths (`isPrivatePath`: /account…) leave for login on another tab's logout; PrivateArea hides content at once.
+- `<html data-session>` (set by the theme script when `sx` exists) keeps the /login form invisible until the first auth check ends.
+
+## Admin A1 (D-250)
+- `adminSession` (per-request provider `AdminSessionProvider`): staff profile, permissions, status. SSR-safe factory.
+- `adminUi` (module-level, persisted `adm-ui`, no user data): sidebar collapsed, palette open (not persisted).
+- URL: overview `?range=today|7d|30d|custom&from=&to=`; login `?returnTo=&reason=expired|idle`.

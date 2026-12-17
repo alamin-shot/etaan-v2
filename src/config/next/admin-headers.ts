@@ -1,9 +1,11 @@
-// Extra headers for the admin host only (D-147). Full admin CSP lands in milestone 7 (A1).
+import { adminContentSecurityPolicy } from "./admin-csp";
+import { securityHeaders } from "./security-headers";
+
+// Headers for the admin host only (D-147): the shop's headers with the admin CSP in place of the
+// shop's, never indexed, never cached.
 export const adminHeaders = [
+  ...securityHeaders.filter(({ key }) => key !== "Content-Security-Policy"),
+  { key: "Content-Security-Policy", value: adminContentSecurityPolicy },
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-  },
   { key: "Cache-Control", value: "no-store" },
 ];

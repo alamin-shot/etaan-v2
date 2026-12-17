@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+
+import type { Staff } from "@/types/api/admin/auth";
+
+// `admin/session` (STATE.md): the signed-in staff member and the idle warning. Per-request
+// (§10.7): created from the server's staff profile, never a module singleton. No tokens.
+export type AdminSessionState = {
+  staff: Staff;
+  /** Seconds until the idle logout while the warning shows; null = no warning. */
+  idleSecondsLeft: number | null;
+};
+
+export type AdminSessionActions = {
+  setStaff: (staff: Staff) => void;
+  setIdleSecondsLeft: (seconds: number | null) => void;
+};
+
+export type AdminSessionStore = AdminSessionState & AdminSessionActions;
+
+export type AdminSessionProviderProps = { init: Staff; children: ReactNode };
+
+// `admin/ui`: client-only shell state, no user data. Only `navCollapsed` is persisted.
+export type AdminUiState = {
+  navCollapsed: boolean;
+  navOpen: boolean;
+  paletteOpen: boolean;
+};
+
+export type AdminUiActions = {
+  toggleNavCollapsed: () => void;
+  setNavOpen: (open: boolean) => void;
+  setPaletteOpen: (open: boolean) => void;
+};
+
+export type AdminUiStore = AdminUiState & AdminUiActions;
+
+export type PersistedAdminUi = Pick<AdminUiState, "navCollapsed">;

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { LoginNotice } from "./sections/LoginNotice";
 import { OauthButtonList } from "./sections/OauthButtonList";
 import { OauthButtons } from "./sections/OauthButtons";
+import { LoginGate } from "./forms/LoginGate";
 import { OtpLoginForm } from "./forms/OtpLoginForm";
 import { AuthCard } from "@/components/features/auth";
 import { Accordion } from "@/components/ui/accordion";
@@ -23,7 +24,9 @@ export async function LoginView({ searchParams }: LoginViewProps) {
       <Suspense fallback={null}>
         <LoginNotice t={t} searchParams={searchParams} />
       </Suspense>
-      <OtpLoginForm t={t} />
+      <LoginGate>
+        <OtpLoginForm t={t} />
+      </LoginGate>
       {providers.length > 0 && (
         <Accordion
           items={[

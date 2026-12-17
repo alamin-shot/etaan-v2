@@ -28,3 +28,9 @@
     }
   }
 }
+
+/* D-249: a session stamp exists → the /login form stays invisible (space kept) until the silent
+   renewal ends; LoginGate sets data-ready when the visitor turns out to be signed out. */
+html[data-session] [data-login-form]:not([data-ready]) {
+  visibility: hidden;
+}

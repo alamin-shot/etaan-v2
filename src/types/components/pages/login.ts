@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SubmitHandler, UseFormReturn } from "react-hook-form";
 
 import type { OtpChannel } from "@/types/api/auth";
@@ -31,3 +32,6 @@ export type OauthButtonsProps = {
   providers: OauthProvider[];
   searchParams: Promise<RawSearchParams>;
 };
+
+// Holds the sign-in form while a silent renewal decides (D-248, D-249).
+export type LoginGateProps = { children: ReactNode };

@@ -12,6 +12,7 @@ function emptyValues(value: unknown): string[] {
 
 describe("dictionaries", () => {
   const namespaces: Namespace[] = [
+    "admin",
     "auth",
     "catalog",
     "common",

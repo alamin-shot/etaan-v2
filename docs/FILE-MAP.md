@@ -246,3 +246,21 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/services/account/{update-profile,contact}.ts`; hooks `src/hooks/account/{use-account-user,use-name-edit,use-add-contact,use-logout}.ts`.
 - Mock: `src/mocks/handlers/account/{profile,contact}.ts`, `src/mocks/helpers/{bearer-user,contact-owner}.ts`, `src/mocks/routes-auth.ts` (auth/account/demo routes split out of `routes.ts`).
 - Tests: `tests/unit/proxy/auth-gate.test.ts`, `tests/unit/security/{refresh-redirect-handler,account-handlers}.test.ts`, `tests/unit/mocks/mock-account.test.ts`, `tests/unit/auth/{oauth-redirect-origin,oauth-enabled}.test.ts`, `tests/e2e/account{,-protection}.spec.ts`, helper `tests/helpers/account-e2e.ts`.
+## Batch 8 fixes + CSP (2026-12-17, D-248, D-249)
+- `src/config/next/csp.ts` — storefront CSP (D-086 A), added in `security-headers.ts`; `src/instrumentation-client.ts` sets Zod `jitless` (no `new Function` probe under the CSP).
+- `src/constants/theme/theme-script.ts` also marks `<html data-session>` (D-249); CSS rule in `src/styles/base.css`.
+- `src/components/pages/login/forms/LoginGate.tsx` + `src/hooks/auth/use-login-continue.ts` — /login with a live session moves on to returnTo (or /account).
+- `src/components/features/session/PrivateArea.tsx` + `src/hooks/auth/use-private-visible.ts` — private page content hidden once signed out; `src/lib/auth/is-private-path.ts` (proxy + broadcast); `use-broadcast-auth.ts` sends private pages to login on another tab's logout.
+- `src/lib/auth/broadcast.ts` — one BroadcastChannel per tab (a tab never hears its own messages); `end-expired-session.ts` keeps /login's own returnTo.
+- Tests: `tests/unit/config/csp.test.ts`, theme-script session test, `tests/e2e/{csp,account-session}.spec.ts`.
+
+## Admin A1 (2026-12-17, D-250–D-253)
+- Constants/config: `src/constants/admin/*`, `src/config/admin/{role-matrix,cookies,nav}.ts`, `src/config/next/admin-{csp,headers}.ts`.
+- Proxy: `src/lib/proxy/{admin-proxy,admin-gate,admin-ip-allowed,is-internal-admin-status-page}.ts`; `not-found-response.ts` gains `{ admin }`.
+- Lib: `src/lib/admin/*` (cookies, permissions, require-staff/permission, overview period, formatting), `src/lib/admin/http/*` (axios + refresh with Web Lock), `src/lib/admin/session/*`, `src/lib/api-handlers/admin/*`.
+- Routes: `src/app/admin/{(auth),(console),page-not-found,robots.txt}`, `src/app/api/admin/*`.
+- Mocks: `src/mocks/admin/{staff,auth,audit,overview}/*`, `src/mocks/routes-admin.ts`.
+- UI: `src/components/{layout/admin,shared/admin,pages/admin-login,pages/admin-errors,pages/admin-overview}`, `shared/form/PasswordField.tsx`.
+- State: `src/store/admin/{session,ui}`, `src/store/provider/AdminSessionProvider.tsx`; hooks `src/hooks/admin/*`.
+- Types: `src/types/{admin,api/admin}/*`, `src/types/{forms,hooks,store}/admin.ts`. Validations: `src/validations/{admin,api/admin}/*`. Text: `src/messages/en/admin.json`.
+- Tests: `tests/unit/{admin,mocks,proxy,config}/*admin*`, `tests/e2e/admin-{auth,roles,shell,hosts}.spec.ts`, helpers `tests/helpers/{mock-admin,admin-e2e}.ts`.

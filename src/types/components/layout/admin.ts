@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+
+import type { AdminNavItem } from "@/types/admin/nav";
+import type { Staff } from "@/types/api/admin/auth";
+import type { AdminMessages } from "@/types/forms/admin";
+
+export type AdminShellProps = {
+  staff: Staff;
+  t: AdminMessages;
+  closeLabel: string;
+  children: ReactNode;
+};
+
+/** The pages this staff member may open (already filtered on the server). */
+export type AdminNavProps = {
+  t: AdminMessages;
+  items: readonly AdminNavItem[];
+};
+
+export type AdminNavListProps = AdminNavProps & {
+  pathname: string;
+  collapsed: boolean;
+  onNavigate?: () => void;
+};
+
+export type AdminTopbarProps = AdminNavProps;
+
+export type AdminTextProps = { t: AdminMessages };
+
+export type StaffConsoleProps = { children: ReactNode };

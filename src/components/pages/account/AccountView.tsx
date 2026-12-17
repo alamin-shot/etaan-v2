@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { AccountDetails } from "./sections/AccountDetails";
 import { AuthCard } from "@/components/features/auth";
+import { PrivateArea } from "@/components/features/session";
 import { Loader } from "@/components/shared/loader";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 
@@ -11,9 +12,11 @@ export async function AccountView() {
   const t = await getDictionary("auth");
   return (
     <AuthCard title={t.accountTitle}>
-      <Suspense fallback={<Loader variant="section" />}>
-        <AccountDetails t={t} />
-      </Suspense>
+      <PrivateArea>
+        <Suspense fallback={<Loader variant="section" />}>
+          <AccountDetails t={t} />
+        </Suspense>
+      </PrivateArea>
     </AuthCard>
   );
 }

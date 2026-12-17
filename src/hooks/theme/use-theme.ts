@@ -29,6 +29,7 @@ export function useTheme() {
     const next = theme === "dark" ? "light" : "dark";
     applyTheme(next);
     setTheme(next);
+    return next;
   };
 
   return { theme, isDark: theme === "dark", toggle };

@@ -30,3 +30,20 @@ describe("theme script", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 });
+
+describe("theme script: session mark (D-249)", () => {
+  afterEach(() => {
+    document.cookie = "sx=; max-age=0";
+    document.cookie = "xsx=; max-age=0";
+    document.documentElement.removeAttribute("data-session");
+  });
+
+  it("marks <html data-session> only when the sx cookie exists", () => {
+    document.cookie = "xsx=1";
+    runScript();
+    expect(document.documentElement.hasAttribute("data-session")).toBe(false);
+    document.cookie = "sx=123";
+    runScript();
+    expect(document.documentElement.hasAttribute("data-session")).toBe(true);
+  });
+});

@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+import {
+  KPI_FORMATS,
+  OVERVIEW_KPIS,
+  OVERVIEW_RANGES,
+} from "@/constants/admin/overview";
+import { auditEntrySchema } from "@/validations/api/admin/audit-schemas";
+
+const isoDate = z.iso.date();
+
+// GET /admin/overview?range&from&to (plan 16 §6). `from`/`to` only with range=custom.
+export const overviewQuerySchema = z
+  .object({
+    range: z.enum(OVERVIEW_RANGES).default("7d"),
+    from: isoDate.optional(),
+    to: isoDate.optional(),
+  })
+  .refine((q) => q.range !== "custom" || (q.from && q.to && q.from <= q.to), {
+    path: ["to"],
+    message: "RANGE_INVALID",
+  });
+
+// Money values are integer poisha (D-029); percent is a number with one decimal.
+const kpiSchema = z.object({
+  key: z.enum(OVERVIEW_KPIS),
+  format: z.enum(KPI_FORMATS),
+  value: z.number().nonnegative(),
+  previous: z.number().nonnegative(),
+  count: z.int().nonnegative().optional(),
+});
+
+export const overviewSchema = z.object({
+  period: z.object({ from: isoDate, to: isoDate }),
+  kpis: z.array(kpiSchema),
+  revenue: z.array(
+    z.object({
+      date: isoDate,
+      value: z.int().nonnegative(),
+      previous: z.int().nonnegative(),
+    }),
+  ),
+  topProducts: z.array(
+    z.object({ id: z.string(), name: z.string(), sold: z.int().nonnegative() }),
+  ),
+  lowStock: z.array(
+    z.object({ id: z.string(), name: z.string(), left: z.int().nonnegative() }),
+  ),
+  recentActivity: z.array(auditEntrySchema),
+});

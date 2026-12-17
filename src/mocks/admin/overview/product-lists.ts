@@ -1,0 +1,39 @@
+import { MOCK_PRODUCTS } from "@/mocks/data/catalog/products";
+import { hash } from "@/mocks/helpers/hash";
+import { stockQty } from "@/mocks/helpers/stock";
+
+const LIST_SIZE = 5;
+
+// Top sellers of a period: a stable pick per period start, most sold first.
+export function topProducts(seed: string, days: number) {
+  return [...MOCK_PRODUCTS]
+    .sort((a, b) => hash(`${seed}|${a.id}`) - hash(`${seed}|${b.id}`))
+    .slice(0, LIST_SIZE)
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      sold: days * (2 + (hash(`sold|${seed}|${product.id}`) % 6)),
+    }))
+    .sort((a, b) => b.sold - a.sold);
+}
+
+// Sizes with 1–3 left, from the same stock numbers the shop shows.
+export function lowStock() {
+  const items: { id: string; name: string; left: number }[] = [];
+  for (const product of MOCK_PRODUCTS) {
+    for (const size of product.sizes) {
+      const colour = product.colours[0];
+      const left = colour ? stockQty(product, colour, size) : 0;
+      if (left > 0 && left <= 3) {
+        items.push({
+          id: `${product.id}:${size}`,
+          name: `${product.name} · ${size}`,
+          left,
+        });
+        break;
+      }
+    }
+    if (items.length === LIST_SIZE) break;
+  }
+  return items.sort((a, b) => a.left - b.left);
+}

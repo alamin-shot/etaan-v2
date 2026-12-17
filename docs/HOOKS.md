@@ -131,3 +131,14 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `useAccountUser()` → `(user) => void`: store `setUser` + `router.refresh()` — used by the two above.
 - `useLogout()` → `() => Promise<void>`: logout `{reason:"user"}`, store anonymous, broadcast, full load of `/` — LogoutButton.
 - `useContactForm(t, channel = "sms")` now takes the first channel and maps 409 `CONTACT_IN_USE` to the field.
+## Batch 8 fixes (D-248)
+- `useLoginContinue()` → `boolean` (form may show): first check finds a live session → `location.replace(returnTo ?? "/account")` — LoginGate.
+- `usePrivateVisible()` → `boolean`: false once anonymous with no `sx` stamp — PrivateArea.
+- `useBroadcastAuth` now: another tab's "logout" on a private page → `/login?returnTo=…`.
+
+## Admin A1 (D-250)
+- auth: `useStaffLogin` (form, demo fill), `useTwoFactor` (code form) → StaffLoginForm, TwoFactorForm.
+- session: `useStaffLogout`, `useAdminBroadcast`, `useActivityClock`, `useIdleLogout` → AdminSessionWatcher, IdleWarning.
+- shell: `useAdminNav`, `useStaffTheme`, `useAdminUserMenu` → sidebar, mobile nav, user menu.
+- palette: `usePaletteShortcut`, `useCommandPalette` → CommandPalette.
+- overview: `useOverviewRange` → RangePicker, CustomRangeForm. Also `useAdminErrorText`, `common/useIsMac`.

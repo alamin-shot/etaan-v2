@@ -1,0 +1,30 @@
+import { formatMoney } from "@/lib/money/format-money";
+import { INTL_LOCALE } from "@/lib/date/format-date";
+import { fill } from "@/lib/text/fill";
+import type { OverviewKpi } from "@/types/api/admin/overview";
+import type { AdminOverviewText } from "@/types/components/shared/admin";
+
+const count = new Intl.NumberFormat(INTL_LOCALE);
+const percent = new Intl.NumberFormat(INTL_LOCALE, {
+  maximumFractionDigits: 1,
+});
+
+export function formatKpiValue({ format, value }: OverviewKpi) {
+  if (format === "money") return formatMoney(Math.round(value / 100) * 100);
+  if (format === "percent") return `${percent.format(value)}%`;
+  return count.format(value);
+}
+
+// "Up 12% vs previous period" (D-250 Q5); no previous value counts as no change.
+export function kpiDelta(
+  { value, previous }: OverviewKpi,
+  t: AdminOverviewText,
+) {
+  const change = previous ? ((value - previous) / previous) * 100 : 0;
+  const rounded = Math.round(Math.abs(change));
+  if (rounded === 0) return { direction: "flat" as const, text: t.deltaFlat };
+  const text = fill(change > 0 ? t.deltaUp : t.deltaDown, {
+    percent: `${rounded}%`,
+  });
+  return { direction: change > 0 ? ("up" as const) : ("down" as const), text };
+}

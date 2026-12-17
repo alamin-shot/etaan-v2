@@ -13,4 +13,8 @@ export const RATE_LIMITS = {
   otpVerify: { name: "otp-verify", tokens: 5, window: "10 m" },
   // Google/Facebook start + callback together, per IP (approved, D-244).
   oauth: { name: "oauth", tokens: 20, window: "10 m" },
+  // Staff sign-in (D-250 Q6): per account, per IP and site-wide; plus the D-121 delay (backend).
+  staffLoginAccount: { name: "staff-login-account", tokens: 5, window: "15 m" },
+  staffLoginIp: { name: "staff-login-ip", tokens: 20, window: "1 h" },
+  staffLoginGlobal: { name: "staff-login-global", tokens: 200, window: "1 h" },
 } as const;

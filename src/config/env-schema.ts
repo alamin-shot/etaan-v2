@@ -26,6 +26,8 @@ export const serverEnvObject = z.object({
     .regex(/^\d{6}$/)
     .optional(),
   ADMIN_IP_ALLOWLIST: z.string().optional(),
+  // Plain staff cookie names on http://admin.localhost only (D-250); refused on Vercel.
+  ADMIN_DEV_COOKIES: booleanFlag.optional(),
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   ...mockEnvFields,
   ...rateLimitEnvFields,

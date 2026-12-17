@@ -24,14 +24,15 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/register", destination: "/login", permanent: true }];
   },
+  // One CSP per host: the shop's never reaches the admin host and the other way round.
   async headers() {
+    const adminHost = {
+      type: "host",
+      value: hostnameOf(env.ADMIN_HOST),
+    } as const;
     return [
-      { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: hostnameOf(env.ADMIN_HOST) }],
-        headers: adminHeaders,
-      },
+      { source: "/:path*", missing: [adminHost], headers: securityHeaders },
+      { source: "/:path*", has: [adminHost], headers: adminHeaders },
     ];
   },
 };

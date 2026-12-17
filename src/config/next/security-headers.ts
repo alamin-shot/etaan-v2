@@ -1,5 +1,8 @@
-// Storefront headers. The Content-Security-Policy is added in milestone 5 (Part 3).
+import { contentSecurityPolicy } from "./csp";
+
+// Storefront headers, Content-Security-Policy included (D-086, option A).
 export const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },

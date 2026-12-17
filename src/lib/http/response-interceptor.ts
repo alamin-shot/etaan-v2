@@ -1,21 +1,13 @@
 import type { AxiosResponse } from "axios";
 
 import { UNBUCKETED_AUTH_PATHS } from "@/constants/auth/session";
+import { errorCodeOf } from "@/lib/http/error-code-of";
 import { addToBucket, flushBucket } from "@/lib/http/refresh/bucket";
 import { canReplay, notReplayed } from "@/lib/http/refresh/replay-guard";
 import { readSessionStamp } from "@/lib/http/refresh/session-stamp";
 import { refreshOnce } from "@/lib/http/refresh/single-flight";
 import { markExpired } from "@/store/session/session-outside";
 import type { ReplayRequest } from "@/types/http/refresh";
-
-const errorCode = (body: unknown) => {
-  if (typeof body !== "object" || body === null || !("error" in body))
-    return "";
-  const { error } = body;
-  if (typeof error !== "object" || error === null || !("code" in error))
-    return "";
-  return String(error.code);
-};
 
 const isAuthPath = (url: string | undefined) =>
   UNBUCKETED_AUTH_PATHS.some((path) => (url ?? "").startsWith(path));
@@ -30,7 +22,7 @@ export function createResponseInterceptor(replay: ReplayRequest) {
     if (response.status !== 401 || isAuthPath(response.config.url)) {
       return response;
     }
-    const code = errorCode(response.data);
+    const code = errorCodeOf(response.data);
     if (code === "UNAUTHENTICATED") {
       if (readSessionStamp() !== null) markExpired();
       return response;

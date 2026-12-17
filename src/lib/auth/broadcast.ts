@@ -4,25 +4,31 @@ import type { AuthMessage } from "@/types/auth/broadcast";
 const isAuthMessage = (value: unknown): value is AuthMessage =>
   AUTH_MESSAGES.some((message) => message === value);
 
-const hasChannel = () => typeof BroadcastChannel !== "undefined";
+// One channel per tab, for sending and listening alike: BroadcastChannel never delivers a message
+// to the object that sent it, so a tab never hears its own login/logout (D-248). Two objects in the
+// same tab would hear each other.
+let tabChannel: BroadcastChannel | null = null;
 
-// Tells the other tabs about login, logout or a finished refresh (§12.10). This tab is not
-// notified of its own messages (BroadcastChannel never echoes to the sender).
+function channel() {
+  if (typeof BroadcastChannel === "undefined") return null;
+  tabChannel ??= new BroadcastChannel(AUTH_CHANNEL_NAME);
+  return tabChannel;
+}
+
+// Tells the other tabs about login, logout or a finished refresh (§12.10).
 export function postAuthMessage(message: AuthMessage) {
-  if (!hasChannel()) return;
-  const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
-  channel.postMessage(message);
-  channel.close();
+  channel()?.postMessage(message);
 }
 
 // Listens for auth messages from other tabs; returns the unsubscribe function.
 export function subscribeAuthMessages(
   onMessage: (message: AuthMessage) => void,
 ) {
-  if (!hasChannel()) return () => undefined;
-  const channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
-  channel.onmessage = (event: MessageEvent<unknown>) => {
+  const shared = channel();
+  if (!shared) return () => undefined;
+  const listener = (event: MessageEvent<unknown>) => {
     if (isAuthMessage(event.data)) onMessage(event.data);
   };
-  return () => channel.close();
+  shared.addEventListener("message", listener);
+  return () => shared.removeEventListener("message", listener);
 }
