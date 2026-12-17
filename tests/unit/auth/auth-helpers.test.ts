@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { parseLoginReason } from "@/lib/auth/parse-login-reason";
-import { readLinkToken } from "@/lib/auth/read-link-token";
 import { safeReturnTo } from "@/lib/auth/safe-return-to";
 import { toBdPhone, toLocalPhone } from "@/lib/auth/to-bd-phone";
 
@@ -36,15 +35,9 @@ describe("auth helpers (M5 batch 5)", () => {
 
   it("only listed login reasons are accepted", () => {
     expect(parseLoginReason("expired")).toBe("expired");
-    expect(parseLoginReason("password-reset")).toBe("password-reset");
-    expect(parseLoginReason("email-confirmed")).toBe("email-confirmed");
+    expect(parseLoginReason("password-reset")).toBeNull();
+    expect(parseLoginReason("email-confirmed")).toBeNull();
     expect(parseLoginReason("hacked")).toBeNull();
     expect(parseLoginReason(["expired"])).toBeNull();
-  });
-
-  it("link tokens need a plausible length", () => {
-    expect(readLinkToken(`?token=${"a".repeat(43)}`)).toHaveLength(43);
-    expect(readLinkToken("?token=short")).toBeNull();
-    expect(readLinkToken("")).toBeNull();
   });
 });

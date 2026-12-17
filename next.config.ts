@@ -15,14 +15,14 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   images,
-  // The common-password list is read from disk by the auth handlers (D-094); make sure it ships.
-  outputFileTracingIncludes: {
-    "/api/auth/**": ["./src/lib/security/data/common-passwords.txt"],
-  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },
     },
+  },
+  // No registration page: an unknown phone or email gets an account at sign-in (D-240).
+  async redirects() {
+    return [{ source: "/register", destination: "/login", permanent: true }];
   },
   async headers() {
     return [

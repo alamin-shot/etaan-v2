@@ -7,13 +7,10 @@ export const RATE_LIMITS = {
   // Search and suggestions together, per IP (Part 6 §3.7).
   search: { name: "search", tokens: 60, window: "1 m" },
   revalidate: { name: "revalidate", tokens: 60, window: "1 m" },
-  // Login: 5 tries per 15 minutes per IP + email/phone (D-090).
-  login: { name: "login", tokens: 5, window: "15 m" },
-  // Plan 03 §6 table (D-090): OTP send per phone + IP, OTP verify per phone, forgot password and
-  // resend verification per IP, register per IP. Reset and verify-email links share one IP limit.
+  // Sign-in codes (D-090, D-240): send per phone/email + IP, verify per phone/email. The
+  // site-wide caps per channel come from env (otp-global-limits).
   otpSend: { name: "otp-send", tokens: 3, window: "10 m" },
   otpVerify: { name: "otp-verify", tokens: 5, window: "10 m" },
-  emailLink: { name: "email-link", tokens: 5, window: "1 h" },
-  register: { name: "register", tokens: 10, window: "1 h" },
-  linkUse: { name: "link-use", tokens: 10, window: "1 h" },
+  // Google/Facebook start + callback together, per IP (batch 7, for review).
+  oauth: { name: "oauth", tokens: 20, window: "10 m" },
 } as const;

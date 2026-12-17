@@ -1,92 +1,66 @@
 import { describe, expect, it } from "vitest";
 
+import { logoutRequestSchema } from "@/validations/api/auth/logout-schema";
 import {
-  loginRequestSchema,
-  registerRequestSchema,
-} from "@/validations/api/auth/login-schemas";
-import {
+  browserOtpSendSchema,
   otpSendRequestSchema,
   otpVerifyRequestSchema,
 } from "@/validations/api/auth/otp-schemas";
-import { resetPasswordRequestSchema } from "@/validations/api/auth/password-schemas";
 import { meResponseSchema } from "@/validations/api/auth/user-schema";
 
-describe("auth contract schemas", () => {
-  it("login takes email or phone (not both, not neither); remember defaults on", () => {
-    const byEmail = loginRequestSchema.parse({
-      email: "a@example.com",
-      password: "x",
-    });
-    expect(byEmail.remember).toBe(true);
-    expect(
-      loginRequestSchema.safeParse({ phone: "+8801711000001", password: "x" })
-        .success,
-    ).toBe(true);
-    expect(loginRequestSchema.safeParse({ password: "x" }).success).toBe(false);
-    expect(
-      loginRequestSchema.safeParse({
-        email: "a@example.com",
-        phone: "+8801711000001",
-        password: "x",
-      }).success,
-    ).toBe(false);
-  });
+const phone = "+8801711000001";
 
+describe("auth contract schemas (D-240)", () => {
   it("accepts Bangladesh mobile numbers only (E.164)", () => {
-    const ok = (phone: string) =>
-      otpSendRequestSchema.safeParse({ phone, purpose: "login" }).success;
-    expect(ok("+8801711000001")).toBe(true);
+    const ok = (value: string) =>
+      otpSendRequestSchema.safeParse({
+        channel: "sms",
+        phone: value,
+        purpose: "login",
+      }).success;
+    expect(ok(phone)).toBe(true);
     expect(ok("+8801911000001")).toBe(true);
     expect(ok("01711000001")).toBe(false);
     expect(ok("+8801211000001")).toBe(false);
     expect(ok("+447911123456")).toBe(false);
   });
 
-  it("register: names, email or phone, password 8–128 (D-092, D-141)", () => {
-    const base = {
-      firstName: "A",
-      lastName: "B",
-      password: "longenough",
-      acceptTerms: true,
-    };
+  it("send: the channel decides the field; the browser may only ask for login", () => {
+    const email = { channel: "email", email: "a@example.com" };
     expect(
-      registerRequestSchema.safeParse({ ...base, email: "a@example.com" })
-        .success,
+      browserOtpSendSchema.safeParse({ ...email, purpose: "login" }).success,
     ).toBe(true);
-    expect(registerRequestSchema.safeParse(base).success).toBe(false);
     expect(
-      registerRequestSchema.safeParse({
-        ...base,
-        email: "a@example.com",
-        password: "short",
-      }).success,
+      browserOtpSendSchema.safeParse({ ...email, purpose: "cod" }).success,
     ).toBe(false);
     expect(
-      registerRequestSchema.safeParse({
-        ...base,
-        email: "a@example.com",
-        password: "x".repeat(129),
-      }).success,
-    ).toBe(false);
-  });
-
-  it("OTP codes are 6 digits; reset tokens are long", () => {
+      otpSendRequestSchema.safeParse({ ...email, purpose: "cod" }).success,
+    ).toBe(true);
     expect(
-      otpVerifyRequestSchema.safeParse({
-        phone: "+8801711000001",
-        code: "12345",
+      otpSendRequestSchema.safeParse({
+        channel: "email",
+        phone,
         purpose: "login",
       }).success,
     ).toBe(false);
+  });
+
+  it("verify: 6-digit code; remember defaults on", () => {
+    const sms = { channel: "sms", phone };
+    expect(otpVerifyRequestSchema.parse({ ...sms, code: "123456" })).toEqual({
+      ...sms,
+      code: "123456",
+      remember: true,
+    });
     expect(
-      resetPasswordRequestSchema.safeParse({
-        token: "short",
-        password: "longenough",
-      }).success,
+      otpVerifyRequestSchema.safeParse({ ...sms, code: "12345" }).success,
     ).toBe(false);
   });
 
-  it("me: a user with its session, or nulls when signed out", () => {
+  it("logout reasons and the signed-out me answer", () => {
+    expect(logoutRequestSchema.safeParse({ reason: "expired" }).success).toBe(
+      true,
+    );
     expect(
       meResponseSchema.safeParse({ user: null, session: null }).success,
     ).toBe(true);

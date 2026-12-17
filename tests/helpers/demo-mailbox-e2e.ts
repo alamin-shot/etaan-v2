@@ -1,22 +1,19 @@
 import { expect, type BrowserContext } from "@playwright/test";
 
-// Reads the newest message of this browser's demo mailbox (D-229) in a second tab.
+// Reads the newest sign-in code of this browser's demo mailbox (D-229, D-240) in a second tab.
 export async function latestMailbox(context: BrowserContext) {
   const page = await context.newPage();
   await page.goto("/demo/mailbox");
   const row = page.locator("tbody tr").first();
   await expect(row).toBeVisible();
-  const codeCell = row.getByTestId("mailbox-code");
-  const linkCell = row.getByRole("link");
-  const code = (await codeCell.count())
-    ? ((await codeCell.textContent()) ?? "").trim()
-    : null;
-  const link = (await linkCell.count())
-    ? await linkCell.getAttribute("href")
-    : null;
-  const type = ((await row.locator("td").nth(1).textContent()) ?? "").trim();
+  const cell = (index: number) => row.locator("td").nth(index).textContent();
+  const code = (
+    (await row.getByTestId("mailbox-code").textContent()) ?? ""
+  ).trim();
+  const to = ((await cell(0)) ?? "").trim();
+  const type = ((await cell(1)) ?? "").trim();
   await page.close();
-  return { code, link, type };
+  return { code, to, type };
 }
 
 // A fresh Bangladesh mobile number in local form (01XXXXXXXXX), different for every test.

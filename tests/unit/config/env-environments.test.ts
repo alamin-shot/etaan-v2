@@ -12,7 +12,12 @@ const upstash = {
   UPSTASH_REDIS_REST_URL: "https://x.upstash.io",
   UPSTASH_REDIS_REST_TOKEN: "t",
 };
-const otpBudget = { OTP_DAILY_BUDGET: "500", OTP_GLOBAL_PER_HOUR: "60" };
+const smsBudget = { OTP_DAILY_BUDGET: "500", OTP_GLOBAL_PER_HOUR: "60" };
+const emailBudget = {
+  OTP_EMAIL_DAILY_BUDGET: "2000",
+  OTP_EMAIL_GLOBAL_PER_HOUR: "300",
+};
+const otpBudget = { ...smsBudget, ...emailBudget };
 const real = {
   MOCK_BACKEND: "false",
   BACKEND_API_URL: "https://api.example.com",
@@ -82,12 +87,11 @@ describe("environments", () => {
     ).toThrow(/MOCK_ACCESS_TTL_S: not allowed in production/);
   });
 
-  it("production needs both SMS caps; elsewhere they are optional (D-237)", () => {
+  it("production needs the SMS and email caps; elsewhere optional (D-237, D-241)", () => {
     const prod = { ...shop, ...real, ...upstash, VERCEL_ENV: "production" };
-    expect(() => parseServerEnv(prod)).toThrow(/OTP_DAILY_BUDGET: required/);
-    expect(() => parseServerEnv({ ...prod, OTP_DAILY_BUDGET: "500" })).toThrow(
-      /OTP_GLOBAL_PER_HOUR: required/,
-    );
+    const fails = (env: object) => () => parseServerEnv({ ...prod, ...env });
+    expect(fails(emailBudget)).toThrow(/DAILY_BUDGET.*GLOBAL_PER_HOUR/);
+    expect(fails(smsBudget)).toThrow(/EMAIL_DAILY_BUDGET.*EMAIL_GLOBAL/);
     expect(() => parseServerEnv({ ...prod, ...otpBudget })).not.toThrow();
     expect(() => parseServerEnv({ ...shop, ...real })).not.toThrow();
   });

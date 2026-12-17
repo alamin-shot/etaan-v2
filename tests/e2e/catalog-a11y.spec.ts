@@ -13,6 +13,7 @@ for (const path of [
   "/size-guide",
   "/faq",
   "/shipping",
+  "/login",
 ]) {
   for (const theme of ["light", "dark"]) {
     test(`${path || "home"} is accessible (${theme})`, async ({ page }) => {

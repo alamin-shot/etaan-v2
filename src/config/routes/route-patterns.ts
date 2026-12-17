@@ -12,11 +12,7 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "account",
   "account/*",
   "login",
-  "register",
   "otp",
-  "forgot-password",
-  "reset-password",
-  "verify-email",
   "gift-cards",
   "faq",
   "size-guide",
@@ -28,6 +24,7 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "contact",
   "dev/*",
   "demo/mailbox",
+  "demo/oauth/(google|facebook)",
 ] as const;
 
 // Root files and handlers that must never be treated as unknown pages.

@@ -4,6 +4,8 @@ import { NextRequest } from "next/server";
 export const authState = {
   bot: false,
   limited: false,
+  // Only these rule names say no (e.g. a site-wide cap), when `limited` is false.
+  limitedRules: [] as string[],
   result: { ok: true, data: undefined } as unknown,
   calls: [] as unknown[],
 };
@@ -12,8 +14,9 @@ export const fakes = {
   publicEnv: { publicEnv: { NEXT_PUBLIC_SITE_URL: "https://etaan.test" } },
   botCheck: { isBotRequest: async () => authState.bot },
   rateLimiter: {
-    rateLimit: async () => ({
-      allowed: !authState.limited,
+    rateLimit: async (rule: { name: string }) => ({
+      allowed:
+        !authState.limited && !authState.limitedRules.includes(rule.name),
       retryAfterSeconds: 60,
     }),
   },
@@ -41,6 +44,7 @@ export const backendFailure = (status: number, code: string) => ({
 export function resetAuthState(result: unknown) {
   authState.bot = false;
   authState.limited = false;
+  authState.limitedRules = [];
   authState.calls = [];
   authState.result = result;
 }

@@ -1,6 +1,5 @@
 import { hashKey } from "@/lib/security/hash-key";
 import { DEMO_USERS } from "@/mocks/data/users";
-import { hashPassword } from "@/mocks/helpers/password-hash";
 import { newId } from "@/mocks/helpers/secure-token";
 import { idSchema, userRecordSchema } from "@/mocks/store/record-schemas";
 import type { User } from "@/types/api/auth";
@@ -8,7 +7,7 @@ import type { MockUserRecord } from "@/types/mocks/auth";
 import type { MockStore } from "@/types/mocks/store";
 
 // Users are shared by every session; emails and phones are indexed by hash (no plain value in keys).
-const SEED_KEY = "auth/seed-v1";
+const SEED_KEY = "auth/seed-v2";
 const userKey = (id: string) => `auth/users/${id}`;
 const emailKey = async (email: string) => `auth/email/${await hashKey(email)}`;
 const phoneKey = async (phone: string) => `auth/phone/${await hashKey(phone)}`;
@@ -22,14 +21,11 @@ export async function saveUser(store: MockStore, user: MockUserRecord) {
 // Seeds the demo accounts once per store (again after the 7-day expiry on a preview).
 export async function ensureDemoUsers(store: MockStore) {
   if ((await store.get(SEED_KEY)) === true) return;
-  for (const { password, ...demo } of DEMO_USERS) {
-    const passwordHash = password ? await hashPassword(password) : null;
-    await saveUser(store, { ...demo, passwordHash });
-  }
+  for (const demo of DEMO_USERS) await saveUser(store, demo);
   await store.set(SEED_KEY, true);
 }
 
-// A new customer account (register or first phone sign-in, D-091).
+// A new customer account: the first sign-in with an unknown phone or email (D-091, D-240).
 export async function createUser(
   store: MockStore,
   fields: Omit<MockUserRecord, "id" | "createdAt">,
@@ -58,7 +54,7 @@ export async function findUserByPhone(store: MockStore, phone: string) {
   return findByIndex(store, await phoneKey(phone));
 }
 
-// The browser-safe view of a user (contract `User`): no hash, no internal fields.
+// The browser-safe view of a user (contract `User`): no internal fields.
 export function toPublicUser(record: MockUserRecord): User {
   const name = [record.firstName, record.lastName].filter(Boolean).join(" ");
   return {

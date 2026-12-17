@@ -20,6 +20,7 @@ const paths = [
   "/returns-policy",
   "/privacy",
   "/terms",
+  "/login",
 ];
 
 const median = (minScore) => [
@@ -27,7 +28,8 @@ const median = (minScore) => [
   { minScore, aggregationMethod: "median" },
 ];
 
-// Every page: Accessibility and Best Practices ≥ 90. SEO 100 except search, which is noindex on purpose.
+// Every page: Accessibility and Best Practices ≥ 90. SEO 100 except search and login, which are noindex on
+// purpose (§3.7).
 const common = [
   {
     matchingUrlPattern: ".*",
@@ -37,12 +39,13 @@ const common = [
     },
   },
   {
-    matchingUrlPattern: "^(?!.*/search).*$",
+    matchingUrlPattern: "^(?!.*/(search|login)).*$",
     assertions: { "categories:seo": median(1) },
   },
 ];
 
-function config({ preset, assertMatrix }) {
+// Each gate writes to its own folder (D-242), so a desktop run never overwrites the mobile reports.
+function config({ preset, assertMatrix, outputDir }) {
   return {
     ci: {
       collect: {
@@ -57,7 +60,7 @@ function config({ preset, assertMatrix }) {
         },
       },
       assert: { assertMatrix: [...common, ...assertMatrix] },
-      upload: { target: "filesystem", outputDir: ".lighthouseci/reports" },
+      upload: { target: "filesystem", outputDir },
     },
   };
 }

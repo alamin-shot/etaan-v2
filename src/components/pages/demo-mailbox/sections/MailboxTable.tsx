@@ -3,32 +3,27 @@ import type { MailboxTableProps } from "@/types/components/pages/demo-mailbox";
 
 const CELL = "border-b border-border px-3 py-2 text-left align-top";
 
-// The fake messages, newest first: who it went to, what kind, when, and its link or code.
-// Links are plain anchors: a full load, like opening a link from a real email.
+// The fake messages, newest first: who it went to (phone or email), what kind, when, and the code.
 export function MailboxTable({ t, messages }: MailboxTableProps) {
   if (messages.length === 0)
     return <p className="text-fg-muted">{t.mailboxEmpty}</p>;
-  const typeLabel = {
-    "verify-email": t.mailboxVerifyEmail,
-    "reset-password": t.mailboxResetPassword,
-    "sign-in-code": t.mailboxSignInCode,
-    "sign-up-attempt": t.mailboxSignUpAttempt,
-  };
+  const typeLabel = { "sign-in-code": t.mailboxSignInCode };
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr>
-            {[
-              t.mailboxTo,
-              t.mailboxMessage,
-              t.mailboxSent,
-              t.mailboxLinkOrCode,
-            ].map((heading) => (
-              <th key={heading} scope="col" className={`${CELL} font-semibold`}>
-                {heading}
-              </th>
-            ))}
+            {[t.mailboxTo, t.mailboxMessage, t.mailboxSent, t.mailboxCode].map(
+              (heading) => (
+                <th
+                  key={heading}
+                  scope="col"
+                  className={`${CELL} font-semibold`}
+                >
+                  {heading}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody>
@@ -38,18 +33,12 @@ export function MailboxTable({ t, messages }: MailboxTableProps) {
               <td className={CELL}>{typeLabel[message.type]}</td>
               <td className={CELL}>{formatDateTime(message.sentAt)}</td>
               <td className={CELL}>
-                {message.link ? (
-                  <a href={message.link} className="font-semibold underline">
-                    {t.mailboxOpenLink}
-                  </a>
-                ) : (
-                  <span
-                    className="font-mono text-base"
-                    data-testid="mailbox-code"
-                  >
-                    {message.code}
-                  </span>
-                )}
+                <span
+                  className="font-mono text-base"
+                  data-testid="mailbox-code"
+                >
+                  {message.code}
+                </span>
               </td>
             </tr>
           ))}

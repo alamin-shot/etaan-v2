@@ -59,7 +59,7 @@ describe("refresh bucket + single flight (§12.2–12.4)", () => {
 
   it("auth endpoints are never bucketed", async () => {
     const result = await clientRequest(
-      { method: "POST", url: "/auth/login", data: {} },
+      { method: "POST", url: "/auth/otp/verify", data: {} },
       z.undefined(),
     );
     expect(result.ok).toBe(false);

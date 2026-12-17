@@ -57,7 +57,6 @@ Plan (applies only to future NON-personal drafts; checkout drafts are server-sid
 | `/order/[orderId]/*` | `orderId` path | id format | — | — |
 | `/account/orders`, `/account/returns` | `page` | int ≥ 1 | 1 | push |
 | auth pages | `returnTo` | same-origin relative path only | `/` | — |
-| `/reset-password`, `/verify-email` | `token` | string | — | — |
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).
 
@@ -97,7 +96,10 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 ## M5 batch 4 as built
 - `ui` store: `toasts[]` (`pushToast`, `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
 - `auth` store: `status: unknown|anonymous|authenticated`, `user`; actions `setUser`, `setAnonymous`. Never tokens.
-## M5 batch 5 (D-239)
-- No new store. The sign-in/sign-up code step (number + resend seconds) lives in hook memory only: a phone number never goes into the URL or storage. Form values stay in react-hook-form (§7.6); nothing persisted.
-- URL params: `/login?returnTo=<path+query>&reason=expired|password-reset|email-confirmed` (returnTo checked by `safeReturnTo` and read when used; `reason` read by a small server hole); `/reset-password?token=…`, `/verify-email?token=…` (read from `window.location` when used, so these pages stay static).
+## M5 batch 5 + passwordless rework (D-239, D-240)
+- No new store. The sign-in code step (phone or email + resend seconds) lives in hook memory only: a phone number or email never goes into the URL or storage. The SMS/email choice is a form value. Form values stay in react-hook-form (§7.6); nothing persisted.
+- URL params: `/login?returnTo=<path+query>&reason=expired` (returnTo checked by `safeReturnTo` and read when used; `reason` read by a small server hole; other reasons ignored). `/register?…` → 308 `/login?…` (query kept).
 - Cookie `demo_mbx` (httpOnly, mocks outside production only): the demo mailbox id of this browser (D-229).
+## M5 batch 7 — Google / Facebook (D-243)
+- No new store. URL params: `/login?error=oauth|oauth-unverified|oauth-no-email&provider=google|facebook&returnTo=` (read by `parse-oauth-notice` in the notice hole; unknown values ignored).
+- Cookie `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min): `{ provider, state, verifier, returnTo }`; cleared on every callback.

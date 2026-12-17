@@ -1,38 +1,30 @@
-import { z } from "zod";
-
 import { clientRequest } from "@/lib/http/client-request";
-import { otpSendResponseSchema } from "@/validations/api/auth/otp-schemas";
-import { userResponseSchema } from "@/validations/api/auth/user-schema";
-import type { BrowserOtpPurpose } from "@/types/api/auth";
+import {
+  otpSendResponseSchema,
+  otpVerifyResponseSchema,
+} from "@/validations/api/auth/otp-schemas";
+import type { OtpTarget } from "@/types/api/auth";
 
-// Browser: POST /api/auth/otp/send → { resendAfter } (seconds).
-export function sendOtp(phone: string, purpose: BrowserOtpPurpose) {
+// Browser: POST /api/auth/otp/send → { resendAfter } (seconds). SMS or email (D-240).
+export function sendOtp(target: OtpTarget) {
   return clientRequest(
-    { method: "POST", url: "/auth/otp/send", data: { phone, purpose } },
+    {
+      method: "POST",
+      url: "/auth/otp/send",
+      data: { ...target, purpose: "login" },
+    },
     otpSendResponseSchema,
   );
 }
 
-// Browser: POST /api/auth/otp/verify for a phone sign-in → { user } + cookies.
-export function verifyLoginOtp(phone: string, code: string, remember: boolean) {
+// Browser: POST /api/auth/otp/verify → { user, isNew } + cookies (a new account when unknown).
+export function verifyOtp(target: OtpTarget, code: string, remember: boolean) {
   return clientRequest(
     {
       method: "POST",
       url: "/auth/otp/verify",
-      data: { phone, code, purpose: "login", remember },
+      data: { ...target, code, remember },
     },
-    userResponseSchema,
-  );
-}
-
-// Browser: POST /api/auth/otp/verify to finish a phone sign-up → 204, nobody signed in (D-237).
-export function verifyRegisterOtp(phone: string, code: string) {
-  return clientRequest(
-    {
-      method: "POST",
-      url: "/auth/otp/verify",
-      data: { phone, code, purpose: "register" },
-    },
-    z.undefined(),
+    otpVerifyResponseSchema,
   );
 }

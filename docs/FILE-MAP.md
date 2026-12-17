@@ -178,18 +178,18 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 ## M5 batch 1 (2026-12-15, D-226–D-228)
 - `src/config/env-rules.ts` — rules between env vars (production refuses mocks; preview on mocks needs Upstash; dev-only mock knobs); `src/types/config/env.ts`. New env: `MOCK_OTP_CODE`, `MOCK_ACCESS_TTL_S` (`env-fields.ts`, `.env.example`).
 - Mock store: `src/mocks/store/{mock-store,file-store,redis-store,store-key,record-schemas}.ts`; types `src/types/mocks/{store,auth}.ts`. Resolver passes the store config (`resolve-data-source.ts`); handlers get `store` and `settings` in their context.
-- Mock auth helpers: `src/mocks/helpers/{password-hash,secure-token,tokens,token-rotation,users,device-session}.ts`; demo accounts `src/mocks/data/users.ts`.
-- Auth contract: `src/validations/api/auth/{fields,user-schema,login-schemas,otp-schemas,password-schemas}.ts`; `src/types/api/auth.ts`.
+- Mock auth helpers: `src/mocks/helpers/{secure-token,tokens,token-rotation,users,device-session}.ts` (`password-hash` removed, D-240); demo accounts `src/mocks/data/users.ts`.
+- Auth contract: `src/validations/api/auth/{fields,user-schema,logout-schema,otp-schemas}.ts` (login/password schemas removed, D-240); `src/types/api/auth.ts`.
 - Tests: `tests/unit/config/env-environments.test.ts`, `tests/unit/mocks/{mock-store,mock-users,mock-tokens}.test.ts`, `tests/unit/data/auth-contract.test.ts`; `tests/helpers/mock-router.ts` uses a temp-folder store.
 - Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/demo/`; test `tests/unit/config/demo-gate.test.ts`.
 
 ## M5 batch 2 (2026-12-15)
-- Routes: `src/app/api/auth/{login,logout,refresh,me}/route.ts` → logic in `src/lib/api-handlers/auth/{login,logout,refresh,me}.ts`.
+- Routes: `src/app/api/auth/{logout,refresh,me}/route.ts` → logic in `src/lib/api-handlers/auth/{logout,refresh,me}.ts` (password `login` removed, D-240).
 - Cookies: `src/constants/auth/cookie-names.ts` (`at`, `rt`, `sx`), `src/config/auth/cookies.ts` (attributes; Secure from the site URL), `src/lib/auth/{set-auth-cookies,clear-auth-cookies,read-auth-cookies,backend-auth-headers}.ts`.
 - Shared handler pieces: `src/lib/api-proxy/{guard-state-change,validation-failed}.ts` (origin + BotID; 422 shape), also used by the newsletter handler.
-- Backend ↔ BFF contract: `src/validations/api/auth/token-schemas.ts`, `src/types/api/auth-backend.ts`. Login rate limit in `RATE_LIMITS.login`; BotID Deep route in `bot-protected-routes.ts`.
-- Mock: `src/mocks/handlers/auth/{login,refresh,logout,me}.ts`, `src/mocks/helpers/dummy-password.ts`; `revokeByRefreshToken` in `token-rotation.ts`.
-- Tests: `tests/unit/mocks/mock-auth-handlers.test.ts`, `tests/unit/security/{auth-login-handler,auth-session-handlers}.test.ts`, helper `tests/helpers/auth-handler-mocks.ts`; e2e `tests/e2e/auth-api.spec.ts`.
+- Backend ↔ BFF contract: `src/validations/api/auth/token-schemas.ts`, `src/types/api/auth-backend.ts`. BotID Deep route in `bot-protected-routes.ts` (the password-login limit and route were removed, D-240).
+- Mock: `src/mocks/handlers/auth/{refresh,logout,me}.ts` (`login`, `dummy-password` removed, D-240); `revokeByRefreshToken` in `token-rotation.ts`.
+- Tests: `tests/unit/mocks/mock-auth-handlers.test.ts`, `tests/unit/security/{auth-otp-verify-handler,auth-session-handlers}.test.ts`, helper `tests/helpers/auth-handler-mocks.ts`; e2e `tests/e2e/auth-api.spec.ts`.
 
 ## M5 batch 3 (2026-12-16)
 - Refresh layer: `src/lib/http/response-interceptor.ts` (401 TOKEN_EXPIRED → bucket; UNAUTHENTICATED with `sx` → expired), `src/lib/http/refresh/{bucket,single-flight,refresh-call,cross-tab-lock,session-stamp}.ts`; `client-http.ts` wires the interceptor. Axios `retried` flag: `src/types/http/axios.d.ts`; `src/types/http/refresh.ts`.
@@ -212,18 +212,27 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/lib/proxy/legacy-locale-redirect.ts` — `/en/*`, `/bn/*` → 308 to the same path without the prefix, query kept.
 - Tests: `tests/unit/proxy/legacy-locale-redirect.test.ts`, `tests/unit/lib/reserved-route-names.test.ts` (content slugs vs top-level routes), `tests/e2e/redirects.spec.ts`, `tests/e2e/not-found.spec.ts` (replaces `i18n-404.spec.ts`).
 - Removed: `src/messages/bn/`, `shared/locale-switcher/`, `constants/{locales,locale-names}.ts`, `constants/dev-ui/{preview-copy,preview-copy-bn,preview-more,preview-more-bn}.ts`, `hooks/i18n/use-locale-options.ts`, `lib/i18n/{get-locale,negotiate-locale,switch-locale-path,is-locale}.ts`, `lib/text/local-digits.ts`, `mocks/helpers/localize.ts`, `types/i18n/locale.ts`, `types/routes/category.ts`, `types/components/shared/locale-switcher.ts`, `validations/api/locale-schema.ts`, `tests/unit/i18n/negotiate-locale.test.ts`, `tests/e2e/i18n-404.spec.ts`.
-## M5 batch 5 (2026-12-17, D-239)
-- `src/app/(shop)/{login,register,forgot-password,reset-password,verify-email,demo/mailbox}/page.tsx` — auth pages (noindex); mailbox demo-only.
-- `src/app/api/auth/{register,otp/send,otp/verify,password/forgot,password/reset,email/verify,email/resend}/route.ts` — BFF handlers.
-- `src/lib/api-handlers/auth/` — `forward-auth-action.ts` (check → limit → common password → backend → 204), `email-actions.ts` (register, forgot, reset, verify, resend), `otp-send.ts`, `otp-verify.ts`, `check-limits.ts`, `limit-keys.ts`, `otp-global-limits.ts`, `password-too-common.ts`.
-- `src/lib/auth/` — `auth-forward-headers.ts` (adds the demo mailbox id), `safe-return-to.ts`, `parse-login-reason.ts`, `to-bd-phone.ts`, `read-link-token.ts`, `auth-error-text.ts`, `schema-loaders.ts`.
-- `src/lib/security/is-common-password.ts` + `data/common-passwords.txt` (SecLists, MIT) + `data/common-passwords.NOTICE.txt`.
+## M5 batch 5 + passwordless rework (2026-12-17, D-239, D-240)
+- `src/app/(shop)/{login,demo/mailbox}/page.tsx` — sign-in (noindex) and the demo mailbox (mocks outside production only). `/register` → 308 `/login` in `next.config.ts`.
+- `src/app/api/auth/otp/{send,verify}/route.ts` → `src/lib/api-handlers/auth/{otp-send,otp-verify,check-limits,limit-keys,otp-global-limits}.ts` (SMS and email caps apart; used-up cap → 503 `OTP_UNAVAILABLE`).
+- `src/lib/auth/` — `auth-forward-headers.ts` (adds the demo mailbox id), `safe-return-to.ts`, `parse-login-reason.ts`, `to-bd-phone.ts`, `to-otp-target.ts`, `otp-address-of.ts` (phone or lower-case email), `auth-error-text.ts`, `schema-loaders.ts`.
+- `src/lib/security/is-common-password.ts` + `data/common-passwords.txt` (SecLists, MIT) + `data/common-passwords.NOTICE.txt` — kept for the future admin login only (D-241); no caller yet.
 - `src/lib/proxy/demo-mailbox-cookie.ts`; `src/constants/demo/demo-mailbox.ts`.
-- `src/mocks/handlers/auth/{otp,otp-finish,register,password,email}.ts`; `src/mocks/helpers/{mailbox,one-time-links,otp-codes,pending-registration,user-sessions}.ts`; `src/mocks/store/flow-schemas.ts`.
-- `src/services/auth/{login,otp,account-actions}.ts`; `src/services/demo/get-demo-mailbox.ts` (server).
-- `src/validations/auth/{login-form-schemas,register-form-schema}.ts`; `src/validations/api/auth/mailbox-schemas.ts`.
-- `src/hooks/auth/` — `use-phone-login`, `use-phone-form`, `use-code-form`, `use-otp-step`, `use-email-login`, `use-email-action-form`, `use-forgot-password`, `use-resend-verification`, `use-reset-password`, `use-verify-email`, `use-register`, `use-register-form`, `use-after-login`, `use-account-link`; `src/hooks/form/{use-lazy-zod-resolver,use-password-visibility}.ts`.
-- `src/components/shared/form/{CheckboxField,PasswordField,PhoneField,OtpField,FormAlert,EmailActionFields}.tsx`; `src/components/features/auth/{AuthCard,AuthDone,AuthAltLink,CodeStep}.tsx`; `src/components/layout/header/AccountLink.tsx`.
-- `src/components/pages/{login,register,forgot-password,reset-password,verify-email,demo-mailbox}/…`.
-- Types: `src/types/forms/auth.ts`, `src/types/api-handlers/auth-action.ts`, `src/types/mocks/auth-flows.ts`, `src/types/components/{features/auth,pages/auth,pages/login,pages/register,pages/demo-mailbox,layout/header}.ts`.
-- Tests: `tests/unit/mocks/mock-auth-{email,otp}-flows.test.ts`, `tests/unit/security/{auth-action-handlers,common-password,otp-global-limits}.test.ts`, `tests/unit/auth/{auth-helpers,register-form-schema}.test.ts`, `tests/unit/proxy/demo-mailbox-cookie.test.ts`, `tests/e2e/auth-{login,register}.spec.ts`, helpers `tests/helpers/{mock-mailbox,demo-mailbox-e2e}.ts`.
+- Mock: `src/mocks/handlers/auth/{otp,otp-finish}.ts`, `src/mocks/handlers/demo/get-mailbox.ts`; `src/mocks/helpers/{mailbox,otp-codes,user-sessions}.ts`; `src/mocks/store/flow-schemas.ts`.
+- `src/services/auth/otp.ts` (`sendOtp`, `verifyOtp`); `src/services/demo/get-demo-mailbox.ts` (server).
+- `src/validations/auth/login-form-schemas.ts` (contact + code); `src/validations/api/auth/{otp-schemas,logout-schema,mailbox-schemas}.ts`.
+- `src/hooks/auth/` — `use-otp-login` (super), `use-contact-form`, `use-code-form`, `use-otp-step`, `use-after-login`, `use-account-link`; `src/hooks/form/use-lazy-zod-resolver.ts`.
+- `src/components/shared/form/{CheckboxField,PhoneField,OtpField,FormAlert}.tsx`; `src/components/features/auth/{AuthCard,CodeStep}.tsx`; `src/components/layout/header/AccountLink.tsx`.
+- `src/components/pages/login/` — `LoginView`, `forms/{OtpLoginForm,ContactStep,ChannelTabs}`, `sections/{LoginNotice,TermsNotice}`; `src/components/pages/demo-mailbox/…`.
+- Types: `src/types/forms/auth.ts`, `src/types/api-handlers/auth-action.ts`, `src/types/mocks/auth-flows.ts`, `src/types/components/{features/auth,pages/auth,pages/login,pages/demo-mailbox,layout/header}.ts`.
+- `/dev/ui` fix: `src/components/pages/dev-ui/demos/DateDemos.tsx` reads "today" only after hydration (`useHydrated`).
+- Tests: `tests/unit/mocks/mock-auth-otp-flows.test.ts`, `tests/unit/security/{auth-action-handlers,auth-otp-verify-handler,common-password,otp-global-limits}.test.ts`, `tests/unit/auth/{auth-helpers,contact-form-schema}.test.ts`, `tests/unit/proxy/demo-mailbox-cookie.test.ts`, `tests/e2e/auth-{login,login-page,api}.spec.ts`, helpers `tests/helpers/{mock-mailbox,demo-mailbox-e2e,otp-api-e2e}.ts`.
+- Removed (D-240): pages `register`, `forgot-password`, `reset-password`, `verify-email`; routes `api/auth/{login,register,password/*,email/*}`; handlers `forward-auth-action`, `email-actions`, `login`, `password-too-common`; mocks `handlers/auth/{login,register,password,email}`, `helpers/{password-hash,dummy-password,one-time-links,pending-registration}`; `PasswordField`, `EmailActionFields`, `AuthDone`, `AuthAltLink`, `EmailLoginForm`, `OtherWays`, `PhoneStep`, `PhoneLoginForm`; hooks `use-phone-login`, `use-phone-form`, `use-email-login`, `use-email-action-form`, `use-forgot-password`, `use-reset-password`, `use-resend-verification`, `use-verify-email`, `use-register`, `use-register-form`, `use-password-visibility`; `services/auth/{login,account-actions}`, `lib/auth/read-link-token`, `validations/api/auth/password-schemas`, `validations/auth/register-form-schema`; tests `mock-auth-email-flows`, `register-form-schema`, `auth-login-handler` (now `auth-otp-verify-handler`), `e2e/auth-register.spec.ts`.
+## M5 batch 7 — Google / Facebook (2026-12-17, D-243)
+- `src/app/api/auth/oauth/[provider]/{start,callback}/route.ts` → `src/lib/api-handlers/auth/{oauth-guard,oauth-start,oauth-callback,oauth-outcome,oauth-rejected}.ts`.
+- `src/lib/auth/{pkce,oauth-enabled,oauth-redirect-uri,oauth-tx-cookie,oauth-login-url,oauth-start-href,parse-oauth-notice}.ts`.
+- `src/constants/auth/oauth.ts`; `src/types/auth/oauth.ts`; `src/validations/api/auth/oauth-schemas.ts`; `oauthTx` in `src/config/auth/cookies.ts`; `oauthEnvFields` in `src/config/env-fields.ts`; `oauth` rule in `src/constants/security/rate-limits.ts`.
+- Mock: `src/mocks/handlers/auth/{oauth,oauth-finish}.ts`, `src/mocks/handlers/demo/get-oauth-choices.ts`, `src/mocks/helpers/oauth-codes.ts`, `src/types/mocks/oauth.ts`; user records gain `providers`.
+- `src/app/(shop)/demo/oauth/[provider]/page.tsx` + `src/components/pages/demo-oauth/` + `src/services/demo/get-demo-oauth-choices.ts` (server) — demo provider page, mocks outside production only.
+- `src/components/pages/login/sections/{OauthButtons,OauthButtonList}.tsx`; `LoginNotice` shows OAuth notices; types in `src/types/components/pages/{login,demo-oauth}.ts`.
+- Tests: `tests/unit/mocks/mock-auth-oauth.test.ts`, `tests/unit/auth/oauth-helpers.test.ts`, `tests/unit/security/oauth-{start,callback}-handler.test.ts`, helper `tests/helpers/oauth-handler-requests.ts`, `tests/e2e/auth-oauth.spec.ts`.

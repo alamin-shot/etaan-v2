@@ -3,6 +3,7 @@ import { z } from "zod";
 // Relative on purpose: next.config.ts loads this file without the @/ alias.
 import {
   mockEnvFields,
+  oauthEnvFields,
   otpBudgetEnvFields,
   rateLimitEnvFields,
 } from "./env-fields";
@@ -29,6 +30,7 @@ export const serverEnvObject = z.object({
   ...mockEnvFields,
   ...rateLimitEnvFields,
   ...otpBudgetEnvFields,
+  ...oauthEnvFields,
 });
 
 export const serverEnvSchema = serverEnvObject.superRefine(checkEnvRules);

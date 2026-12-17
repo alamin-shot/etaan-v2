@@ -50,6 +50,8 @@ describe("server env rules", () => {
       VERCEL_ENV: "production",
       OTP_DAILY_BUDGET: "500",
       OTP_GLOBAL_PER_HOUR: "60",
+      OTP_EMAIL_DAILY_BUDGET: "2000",
+      OTP_EMAIL_GLOBAL_PER_HOUR: "300",
     };
     expect(() => parseServerEnv(prod)).toThrow(/Upstash/);
     expect(() =>

@@ -76,19 +76,14 @@ Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` �
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auth/login` **RL** | `{ email \| phone, password, remember? }` (exactly one of email/phone; remember default true, D-228) → sets cookies, `data: { user }` |
-| POST | `/auth/register` **RL** | `{ firstName, lastName, email \| phone, password, acceptTerms: true }` (exactly one of email/phone) → always 204, never signed in **(changed, pending backend agreement, D-237, D-239)** |
 | POST | `/auth/logout` | `{ reason: user\|expired }` (D-020: drafts kept when `expired`) → 204 |
 | POST | `/auth/refresh` | cookie only → 204 / 401 |
 | GET | `/auth/me` | `data: { user \| null, session: { expiresAt } }` |
-| POST | `/auth/otp/send` **RL** | `{ phone, purpose: login\|register\|cod\|verify }` → `{ resendAfter }` (browser: login, register only) |
-| POST | `/auth/otp/verify` **RL** | `{ phone, code, purpose, remember? }`: login → `{ user }` + cookies (unknown phone = new account, D-091); register → 204, no sign-in (D-237) · 422 `OTP_INCORRECT`, 422 `OTP_INVALIDATED` (5 wrong tries or no code) |
-| POST | `/auth/password/forgot` **RL** | `{ email }` → always 204 (no enumeration, §12.13) |
-| POST | `/auth/password/reset` **RL** | `{ token, password }` → 204; ends every sign-in, marks the email confirmed · 400 `TOKEN_INVALID` (used/expired link), 422 `PASSWORD_TOO_COMMON` |
+| POST | `/auth/otp/send` **RL** | `{ channel: "sms" \| "email", phone \| email, purpose: login\|cod\|verify }` → `{ resendAfter }` (browser: `login` only). Same answer for known and unknown addresses. 503 `OTP_UNAVAILABLE` when a site-wide cap is used up (BFF, D-241) **(changed, pending backend agreement, D-240)** |
+| POST | `/auth/otp/verify` **RL** | `{ channel, phone \| email, code, remember? }` → `{ user, isNew }` + cookies; an unknown phone/email becomes a new account (D-091, D-240); an email code confirms the email · 422 `OTP_INCORRECT`, 422 `OTP_INVALIDATED` (5 wrong tries or no code) **(changed, pending backend agreement, D-240)** |
 
-**Password policy (D-092, D-094) — backend MUST enforce the same:** length 8–128, no forced symbols, reject passwords in the common-password list (SecLists `10k-most-common.txt`, case-insensitive) on register, reset and change → `422 VALIDATION_FAILED` with `fieldErrors.password = ["PASSWORD_TOO_COMMON"]`. OTP: code invalidated after 5 wrong attempts → `OTP_INVALIDATED` (D-090). Refresh TTL 30 d with remember-me, else session cookie (D-088).
+**Customers have no password (D-240).** Removed for customers: `POST /auth/login` (password), `/auth/register`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/email/verify`, `/auth/email/resend`, and the error codes `EMAIL_NOT_VERIFIED`, `TOKEN_INVALID`, `TERMS_NOT_ACCEPTED`, `PASSWORD_TOO_COMMON`. The common-password rule (D-092, D-094) now applies to admin staff passwords only (D-148). OTP: code invalidated after 5 wrong attempts → `OTP_INVALIDATED` (D-090). Refresh TTL 30 d with remember-me, else session cookie (D-088).
 
-| POST | `/auth/email/verify` · `/auth/email/resend` **RL** | `{ token }` → 204 / 400 `TOKEN_INVALID` · `{ email }` → always 204 **(changed, pending backend agreement, D-237)** |
 | GET | `/auth/oauth/{google\|facebook}/start` · `/callback` | redirect flow through BFF (D-032) |
 
 ## Checkout (G; reservation D-050; steps D-035)
@@ -122,6 +117,8 @@ Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
 | Method | Path | Request | Response `data` |
 |---|---|---|---|
 | GET/PATCH | `/account/profile` | `{ name, email?, phone? }` | `User` |
+| POST | `/account/contact/send` **RL** | `{ channel: "sms" \| "email", phone \| email }` | `{ resendAfter }` · 409 `CONTACT_IN_USE` (belongs to another account; accounts are never merged) — batch 8, **pending backend agreement (D-240, D-241)** |
+| POST | `/account/contact/verify` **RL** | `{ channel, phone \| email, code }` | `User` (the phone/email is added and verified) · 422 `OTP_INCORRECT` / `OTP_INVALIDATED`, 409 `CONTACT_IN_USE` — batch 8 |
 | GET/POST | `/account/addresses` | `Address` | `Address[]` |
 | PATCH/DELETE | `/account/addresses/{id}` | `Address` | `Address[]` |
 | GET | `/account/loyalty` | `page` | `{ balance, usable, pending, expiringSoon[], history[] }` (D-052, D-063) |
@@ -162,7 +159,7 @@ Delivery: email only (SMS later). Payment flow: Part 4.
   - request `{ email }`, response 204 **(changed, pending backend agreement, D-238)**;
   - the backend sends double opt-in;
   - the response is the same whether or not the email exists (no enumeration).
-- **`POST /auth/register`:**
+- **`POST /auth/register`** (removed by D-240; kept as history):
   - request becomes `{ firstName, lastName, email?, phone?, password, acceptTerms: true }`;
   - `acceptTerms` must be `true`, otherwise `422 TERMS_NOT_ACCEPTED`;
   - the server stores `acceptedTermsAt`;
@@ -189,11 +186,11 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
 - `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.
 
-## Auth contract (M5 batch 1, D-228) — mock: login, refresh, logout, me (batch 2); OTP, register, password, email (batch 5, D-239) done; OAuth pending
-- Schemas: `src/validations/api/auth/` (fields, user, login/register/logout, otp, password); types `src/types/api/auth.ts`.
+## Auth contract (M5 batch 1, D-228) — mock: refresh, logout, me (batch 2); OTP sign-in by SMS or email (D-240) done; OAuth pending
+- Schemas: `src/validations/api/auth/` (fields, user, logout, otp, mailbox, token); types `src/types/api/auth.ts`.
 - `User` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`. `GET /auth/me` → `{ user|null, session: { expiresAt }|null }`.
 - Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
-- Demo accounts (mock only, password `etaan-demo-2026`): `demo@example.com` (verified), `unverified@example.com`, phone `+8801711000001` (OTP account, no name).
+- Demo accounts (mock only, no passwords, D-240): `demo@example.com`, phone `+8801711000001` (no name yet). Sign in with the code shown in `/demo/mailbox`.
 
 ## Backend ↔ BFF auth (M5 batch 2) — PROPOSED, pending backend agreement (D-233); mock done
 
@@ -203,7 +200,8 @@ httpOnly cookies. All bodies are JSON; success bodies are wrapped as `{ "data": 
 
 | Endpoint | Request | Success | Errors |
 |---|---|---|---|
-| `POST /auth/login` | `{ email \| phone, password, remember }` (exactly one of email/phone; phone `+8801[3-9]XXXXXXXX`) | 200 `{ user, tokens }` | 401 `UNAUTHENTICATED` (same answer for unknown account and wrong password), 422 `VALIDATION_FAILED` |
+| `POST /auth/otp/send` | `{ channel: "sms" \| "email", phone \| email, purpose: "login" }` (phone `+8801[3-9]XXXXXXXX`) | 200 `{ resendAfter }` (seconds; same answer whether the address has an account or not) | 422 `VALIDATION_FAILED` |
+| `POST /auth/otp/verify` | `{ channel, phone \| email, code, remember }` | 200 `{ user, isNew, tokens }`: signs in; creates the account first when the phone/email is new (`isNew: true`, no name yet); marks that phone/email verified | 422 `OTP_INCORRECT`, 422 `OTP_INVALIDATED` (5 wrong tries, expired or no code), 422 `VALIDATION_FAILED` |
 | `POST /auth/refresh` | `{ refreshToken }` | 200 `{ tokens }` (new pair; the old refresh token is used up) | 401 `UNAUTHENTICATED` (invalid, expired or reused) |
 | `POST /auth/logout` | `{ refreshToken?, reason: "user" \| "expired" }` | 204 | — |
 | `GET /auth/me` | header `Authorization: Bearer <accessToken>` | 200 `{ user, session: { expiresAt } }` | 401 `TOKEN_EXPIRED` (access token expired), 401 `UNAUTHENTICATED` (unknown or revoked) |
@@ -220,6 +218,11 @@ httpOnly cookies. All bodies are JSON; success bodies are wrapped as `{ "data": 
 - **Errors** use `{ "error": { status, code, message, fieldErrors?, requestId } }`. Codes we rely on: `UNAUTHENTICATED`,
   `TOKEN_EXPIRED`, `VALIDATION_FAILED`, `RATE_LIMITED`, `UNAVAILABLE`.
 - We send `x-request-id` on every call (no `Accept-Language`: English only, D-238).
+- **Passwordless (D-240):** customers have no password and there is no register, forgot/reset password or email-confirm
+  endpoint. Codes are 6 digits, live 10 minutes, may be resent after 60 s, and die after 5 wrong tries. One account per
+  phone and per email (emails compared in lower case). Adding a phone or email to an account comes in batch 8
+  (`/account/contact/*`); two existing accounts are never merged automatically. We rate-limit before calling you:
+  send 3/10 min per phone or email + IP, verify 5/10 min per phone or email, plus site-wide caps for SMS and email.
 
 ### Details
 Server to server only; the browser never sees these bodies (§11.9). Schemas `src/validations/api/auth/token-schemas.ts`,
@@ -227,12 +230,13 @@ types `src/types/api/auth-backend.ts`. `Tokens` = `{ accessToken, refreshToken, 
 
 | Method | Backend path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/auth/login` | browser body as-is | `{ user, tokens }` | 401 UNAUTHENTICATED (one generic answer for unknown account / wrong password) |
+| POST | `/auth/otp/send` | browser body as-is | `{ resendAfter }` | 422 VALIDATION_FAILED |
+| POST | `/auth/otp/verify` | browser body as-is | `{ user, isNew, tokens }` | 422 OTP_INCORRECT · 422 OTP_INVALIDATED |
 | POST | `/auth/refresh` | `{ refreshToken }` | `{ tokens }` (rotated) | 401 UNAUTHENTICATED (invalid, expired, or reused → the whole sign-in is revoked) |
 | POST | `/auth/logout` | `{ refreshToken?, reason }` | 204 | — |
 | GET | `/auth/me` | header `Authorization: Bearer <access token>` | `{ user, session: { expiresAt } }` | 401 TOKEN_EXPIRED · 401 UNAUTHENTICATED |
 
-BFF (browser-facing) behaviour: login → `Set-Cookie` `at`/`rt`/`sx`, body `{ user }`; refresh → 204 + new cookies, 401/403
+BFF (browser-facing) behaviour: OTP verify → `Set-Cookie` `at`/`rt`/`sx`, body `{ user, isNew }`; refresh → 204 + new cookies, 401/403
 clears cookies, network/5xx keeps them; logout → always 204 + cookies cleared; `GET /api/auth/me` with no cookies → 200
 `{ user: null, session: null }` (no backend call), only `rt` → 401 TOKEN_EXPIRED (client refreshes), else backend answer.
 Login is rate-limited 5 / 15 min per IP + email/phone (D-090) and BotID Deep (D-117).
@@ -275,9 +279,23 @@ Aggregates only, no personal data; small groups folded into "Other".
 
 ## Guest order linking (D-230) — pending (M8)
 | POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }`: the just-placed order plus every other guest order with the same verified phone (D-232) |
-## M5 batch 5 additions (D-239) — mock done; pending backend agreement
+## M5 batch 5 additions (D-239) — SUPERSEDED by D-240 (passwordless); kept as history
 - `POST /auth/login`: right password but email not confirmed → **403 `EMAIL_NOT_VERIFIED`**, and a new confirm link is sent (D-237). Wrong details stay one 401.
 - `POST /auth/register`: `acceptTerms: false` → 422 `TERMS_NOT_ACCEPTED`; common password → 422 `fieldErrors.password: ["PASSWORD_TOO_COMMON"]`. Email: new address → confirm link; known address → a "someone tried to sign up" email. Phone: an SMS code (purpose `register`) for new and known numbers alike; the account is created by `otp/verify`; a known number gets a "sign-up attempt" text instead.
 - One-time links: confirm 24 h, reset 1 h, each works once. OTP: 6 digits, 10 min, resend after 60 s, 5 wrong tries.
 - BFF limits (D-090): OTP send 3/10 min per phone + IP, verify 5/10 min per phone, forgot + resend 5/h per IP, register 10/h per IP, reset/confirm links 10/h per IP; SMS caps `OTP_GLOBAL_PER_HOUR`, `OTP_DAILY_BUDGET` (required in production). BotID Deep: login, OTP send; Basic: register, forgot, resend.
 - **Mock only, never on a real backend:** `GET /demo/mailbox` with header `x-demo-mailbox: <uuid>` → `{ messages: [{ id, type: verify-email|reset-password|sign-in-code|sign-up-attempt, to, sentAt, link|null, code|null }] }`. The BFF adds the header from the `demo_mbx` cookie, which `proxy.ts` sets only on mocks outside production.
+## Passwordless rework (D-240, D-241) — mock done; pending backend agreement
+- Sign-in = `POST /auth/otp/send` + `POST /auth/otp/verify` only (rows above). The `login` purpose covers new and returning customers.
+- BFF limits: send 3/10 min per phone or email + IP, verify 5/10 min per phone or email (D-090); BotID Deep on send. Site-wide caps: SMS `OTP_DAILY_BUDGET` + `OTP_GLOBAL_PER_HOUR`, email `OTP_EMAIL_DAILY_BUDGET` (2000) + `OTP_EMAIL_GLOBAL_PER_HOUR` (300), all required in production; a used-up cap → 503 `OTP_UNAVAILABLE` + `Retry-After`.
+- **Mock only, never on a real backend:** `GET /demo/mailbox` with header `x-demo-mailbox: <uuid>` → `{ messages: [{ id, type: sign-in-code, to (phone or email), sentAt, code }] }`, newest first, at most 50, kept one day.
+## Google / Facebook sign-in (M5 batch 7, D-243) — mock done; pending backend agreement
+### Summary for the backend developer
+- `POST /auth/oauth/{google|facebook}/start` body `{ redirectUri, state, codeChallenge, codeChallengeMethod: "S256" }` → `{ url }` (the provider's sign-in URL, built by the backend). All client IDs and secrets stay on the backend; Etaan only has the on/off switches `OAUTH_GOOGLE_ENABLED` / `OAUTH_FACEBOOK_ENABLED`.
+- `POST /auth/oauth/{google|facebook}/callback` body `{ code, codeVerifier, redirectUri }` → same success shape as `POST /auth/otp/verify` (tokens for the BFF cookies + user).
+- Linking rule (D-243): a provider-**verified** email equal to an account's email signs in to that account and adds the provider as a sign-in method (not a merge of two accounts). No matching account → new account. Phone-only accounts are never linked automatically (D-095).
+- Errors: 422 `OAUTH_EMAIL_UNVERIFIED` (email not verified by the provider), 422 `OAUTH_NO_EMAIL` (provider gave no email, e.g. Facebook), 400 `OAUTH_FAILED` (bad code / PKCE / provider).
+### BFF (Etaan)
+- `GET /api/auth/oauth/{p}/start?returnTo=` → creates `state` + PKCE verifier, sets `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min), 302 to `url`. Unknown or switched-off provider → 404; 20 per 10 min per IP → 429; backend failure → `/login?error=oauth`.
+- `GET /api/auth/oauth/{p}/callback?code&state` → state/provider must match `oauth_tx` (else `/login?error=oauth&provider=`); provider `error` (cancel) → `/login?returnTo=` with no notice; success → auth cookies + 303 to safe `returnTo`. `oauth_tx` is cleared every time. `redirectUri` = request origin + `/api/auth/oauth/{p}/callback`.
+- **Mock only, never on a real backend:** `GET /demo/oauth/{p}?state&redirect_uri&code_challenge` → `{ choices: [{ choice: verified|unverified|no-email, href }], cancelHref }` for the `/demo/oauth/[provider]` page.

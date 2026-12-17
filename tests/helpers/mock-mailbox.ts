@@ -16,12 +16,7 @@ export function mailboxBrowser(id = crypto.randomUUID()) {
     return (res.body as { data: { messages: MailboxMessage[] } }).data.messages;
   };
   const latest = async () => (await messages())[0];
-  // The token of the newest message's link (/verify-email?token=… or /reset-password?token=…).
-  const latestToken = async () =>
-    new URL((await latest())?.link ?? "/", "http://x").searchParams.get(
-      "token",
-    ) ?? "";
-  return { post, messages, latest, latestToken };
+  return { post, messages, latest };
 }
 
 export const errorOf = (body: unknown) =>

@@ -75,12 +75,12 @@ Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
   separate tasks, Zod/axios on first use.
 - Fonts: Inter only (basic-Latin cut preloaded); English only (D-238).
 - Measured and gated over HTTP/2 like production: `scripts/lighthouse/serve-h2.mjs` + `lighthouse/*.cjs` + GitHub workflow.
-## Auth pages (M5 batch 5, D-239) — all noindex, under `src/app/(shop)/`
+## Auth pages (M5 batch 5 + passwordless rework, D-239, D-240) — all noindex, under `src/app/(shop)/`
 | Route | Rendering | Client JS |
 |---|---|---|
-| `/login` | static shell + small server hole for the `?reason=` notice (D-067 pattern) | phone form (Zod + services load on first use); email form inside the closed "Other ways" disclosure |
-| `/register`, `/forgot-password`, `/reset-password` | static | the form leaf |
-| `/verify-email` | static; the leaf posts the token once | small leaf |
+| `/login` | static shell + small server hole for the `?reason=expired` notice (D-067 pattern) | the sign-in leaf: SMS/email tabs → code step (Zod + services load on first use) |
+| `/register` | 308 → `/login` (`next.config.ts` redirect, query kept) | — |
+| `/demo/oauth/[provider]` | SSG (google, facebook) + per-request hole; 404 unless mocks outside production | none |
 | `/demo/mailbox` | static frame + per-request hole (cookie); 404 unless mocks outside production | none |
 Header account icon: server HTML links to `/login`; a client leaf under `<Suspense>` adds `returnTo` or switches to `/account` (D-236).
-Flow: form → super hook → `services/auth/*` → `/api/auth/*` (origin, BotID, Zod, limits, common password) → resolver → mock/real.
+Flow: form → `useOtpLogin` → `services/auth/otp` → `/api/auth/otp/*` (origin, BotID Deep on send, Zod, per-address limits, SMS/email caps) → resolver → mock/real.

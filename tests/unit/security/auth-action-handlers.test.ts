@@ -3,26 +3,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   authRequest,
   authState,
-  backendFailure,
-  cookieLine,
   resetAuthState,
-  testTokens,
 } from "../../helpers/auth-handler-mocks";
 import { DEMO_MAILBOX_HEADER } from "@/constants/demo/demo-mailbox";
-import {
-  forgotPassword,
-  register,
-  resetPassword,
-} from "@/lib/api-handlers/auth/email-actions";
 import { otpSend } from "@/lib/api-handlers/auth/otp-send";
-import { otpVerify } from "@/lib/api-handlers/auth/otp-verify";
 
 vi.mock(
   "@/config/env-public",
   async () =>
     (await import("../../helpers/auth-handler-mocks")).fakes.publicEnv,
 );
-vi.mock("@/config/env", () => ({ env: {} }));
+vi.mock("@/config/env", () => ({
+  env: {
+    OTP_DAILY_BUDGET: 500,
+    OTP_GLOBAL_PER_HOUR: 60,
+    OTP_EMAIL_DAILY_BUDGET: 2000,
+    OTP_EMAIL_GLOBAL_PER_HOUR: 300,
+  },
+}));
 vi.mock(
   "@/lib/security/bot-check",
   async () => (await import("../../helpers/auth-handler-mocks")).fakes.botCheck,
@@ -38,102 +36,59 @@ vi.mock(
     (await import("../../helpers/auth-handler-mocks")).fakes.callDataSource,
 );
 
-const person = { firstName: "A", lastName: "B", acceptTerms: true };
-const signUp = {
-  ...person,
-  email: "a@example.com",
-  password: "quiet-river-42",
-};
-const phone = "+8801712345678";
+const sms = { channel: "sms", phone: "+8801712345678", purpose: "login" };
+const email = { channel: "email", email: "a@example.com", purpose: "login" };
 const mailbox = "0b6f4a52-3c1e-4b8a-9d2f-7e5c1a0b9d33";
+const send = (body: unknown, init: { origin?: string; cookie?: string } = {}) =>
+  otpSend(authRequest("otp/send", { body, ...init }));
 
-beforeEach(() => resetAuthState({ ok: true, data: undefined }));
+beforeEach(() => resetAuthState({ ok: true, data: { resendAfter: 60 } }));
 
-describe("auth action handlers (M5 batch 5)", () => {
-  it("register: 204 after the backend; the demo mailbox id is passed on", async () => {
-    const res = await register(
-      authRequest("register", { body: signUp, cookie: `demo_mbx=${mailbox}` }),
-    );
-    expect(res.status).toBe(204);
+describe("POST /api/auth/otp/send (D-240)", () => {
+  it("SMS and email both reach the backend; the demo mailbox id is passed on", async () => {
+    const first = await send(sms, { cookie: `demo_mbx=${mailbox}` });
+    expect(first.status).toBe(200);
+    expect((await send(email)).status).toBe(200);
     expect(authState.calls[0]).toMatchObject({
-      path: "/auth/register",
+      path: "/auth/otp/send",
+      body: sms,
       headers: { [DEMO_MAILBOX_HEADER]: mailbox },
     });
-  });
-
-  it("register: a common password is refused before the backend (D-094)", async () => {
-    const res = await register(
-      authRequest("register", { body: { ...signUp, password: "Password1" } }),
-    );
-    expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({
-      error: { fieldErrors: { password: ["PASSWORD_TOO_COMMON"] } },
-    });
-    expect(authState.calls).toHaveLength(0);
+    expect(authState.calls[1]).toMatchObject({ body: email });
   });
 
   it("cross-origin → 403, bot → 403, limited → 429 with Retry-After", async () => {
-    const other = await forgotPassword(
-      authRequest("password/forgot", {
-        body: { email: "a@example.com" },
-        origin: "https://evil.test",
-      }),
-    );
-    expect(other.status).toBe(403);
+    expect((await send(sms, { origin: "https://evil.test" })).status).toBe(403);
     authState.bot = true;
-    expect(
-      (await register(authRequest("register", { body: signUp }))).status,
-    ).toBe(403);
+    expect((await send(email)).status).toBe(403);
     authState.bot = false;
     authState.limited = true;
-    const limited = await otpSend(
-      authRequest("otp/send", { body: { phone, purpose: "login" } }),
-    );
+    const limited = await send(email);
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toBe("60");
     expect(authState.calls).toHaveLength(0);
   });
 
-  it("reset: the backend's TOKEN_INVALID passes through", async () => {
-    resetAuthState(backendFailure(400, "TOKEN_INVALID"));
-    const res = await resetPassword(
-      authRequest("password/reset", {
-        body: { token: "t".repeat(43), password: "quiet-river-42" },
-      }),
-    );
-    expect(res.status).toBe(400);
-  });
-
-  it("otp send: only BD numbers and the browser purposes", async () => {
-    for (const body of [
-      { phone: "+14155550100", purpose: "login" },
-      { phone, purpose: "cod" },
-    ]) {
-      expect((await otpSend(authRequest("otp/send", { body }))).status).toBe(
-        422,
-      );
-    }
-  });
-
-  it("otp verify: login sets cookies, register answers 204 without them", async () => {
-    resetAuthState({
-      ok: true,
-      data: { user: { id: "u_1" }, tokens: testTokens },
+  it("a used-up site-wide cap → 503 OTP_UNAVAILABLE, for its own channel only (D-241)", async () => {
+    authState.limitedRules = ["otp-sms-day"];
+    const capped = await send(sms);
+    expect(capped.status).toBe(503);
+    expect(await capped.json()).toMatchObject({
+      error: { code: "OTP_UNAVAILABLE" },
     });
-    const login = await otpVerify(
-      authRequest("otp/verify", {
-        body: { phone, code: "123456", purpose: "login" },
-      }),
-    );
-    expect(await login.json()).toEqual({ data: { user: { id: "u_1" } } });
-    expect(cookieLine(login, "at")).toMatch(/^at=access-token/);
-    resetAuthState({ ok: true, data: undefined });
-    const done = await otpVerify(
-      authRequest("otp/verify", {
-        body: { phone, code: "123456", purpose: "register" },
-      }),
-    );
-    expect(done.status).toBe(204);
-    expect(cookieLine(done, "at")).toBe("");
+    expect((await send(email)).status).toBe(200);
+    expect(authState.calls).toHaveLength(1);
+  });
+
+  it("only BD numbers, valid emails and the login purpose", async () => {
+    for (const body of [
+      { ...sms, phone: "+14155550100" },
+      { ...sms, purpose: "cod" },
+      { ...email, email: "not-an-email" },
+      { channel: "fax", phone: sms.phone, purpose: "login" },
+    ]) {
+      expect((await send(body)).status).toBe(422);
+    }
+    expect(authState.calls).toHaveLength(0);
   });
 });

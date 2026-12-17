@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { oauthProviderSchema } from "@/validations/api/auth/oauth-schemas";
 import type {
   AccessTokenRecord,
   MockUserRecord,
@@ -16,8 +17,8 @@ export const userRecordSchema: z.ZodType<MockUserRecord> = z.object({
   phone: z.string().nullable(),
   emailVerified: z.boolean(),
   phoneVerified: z.boolean(),
-  passwordHash: z.string().nullable(),
-  acceptedTermsAt: z.string().nullable(),
+  // Older stored users have no list yet.
+  providers: z.array(oauthProviderSchema).default([]),
   createdAt: z.string(),
 });
 

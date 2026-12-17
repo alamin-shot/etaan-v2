@@ -1,32 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { errorCode, me, post, signIn, tokensOf } from "../../helpers/mock-auth";
-import { DEMO_PASSWORD } from "@/mocks/data/users";
 
 describe("mock auth handlers (M5 batch 2)", () => {
-  it("login returns the public user and tokens", async () => {
-    const res = await post("/auth/login", {
-      email: "demo@example.com",
-      password: DEMO_PASSWORD,
-    });
-    const data = (res.body as { data: { user: Record<string, unknown> } }).data;
-    expect(data.user).toMatchObject({
-      id: "u_demo_email",
-      roles: ["customer"],
-    });
-    expect(data.user).not.toHaveProperty("passwordHash");
+  it("a code sign-in returns the public user and tokens, no internal fields", async () => {
+    const tokens = await signIn();
+    expect(tokens.accessToken).toEqual(expect.any(String));
+    const res = await me(tokens.accessToken);
+    const user = (res.body as { data: { user: Record<string, unknown> } }).data
+      .user;
+    expect(user).toMatchObject({ id: "u_demo_email", roles: ["customer"] });
+    expect(user).not.toHaveProperty("createdAt");
   });
 
-  it("wrong password, unknown email and password-less phone all answer the same 401", async () => {
-    const answers = await Promise.all([
-      post("/auth/login", { email: "demo@example.com", password: "nope-nope" }),
-      post("/auth/login", { email: "who@example.com", password: "nope-nope" }),
-      post("/auth/login", { phone: "+8801711000001", password: "nope-nope" }),
-    ]);
-    for (const res of answers) {
-      expect(res.status).toBe(401);
-      expect(errorCode(res.body)).toBe("UNAUTHENTICATED");
-    }
+  it("there is no password login any more (D-240)", async () => {
+    const res = await post("/auth/login", {
+      email: "demo@example.com",
+      password: "anything-1",
+    });
+    expect(res.status).toBe(404);
   });
 
   it("me answers for a valid access token, 401 without one", async () => {

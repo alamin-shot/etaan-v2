@@ -1,31 +1,48 @@
 import { Suspense } from "react";
 
 import { LoginNotice } from "./sections/LoginNotice";
-import { OtherWays } from "./sections/OtherWays";
-import { PhoneLoginForm } from "./forms/PhoneLoginForm";
+import { OauthButtonList } from "./sections/OauthButtonList";
+import { OauthButtons } from "./sections/OauthButtons";
+import { OtpLoginForm } from "./forms/OtpLoginForm";
 import { AuthCard } from "@/components/features/auth";
 import { Accordion } from "@/components/ui/accordion";
+import { OAUTH_PROVIDERS } from "@/constants/auth/oauth";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { oauthEnabled } from "@/lib/auth/oauth-enabled";
 import type { LoginViewProps } from "@/types/components/pages/auth";
 
-// /login (D-230): phone first; email + password behind "Other ways to sign in" (closed).
+// /login (D-230, D-240): one passwordless sign-in for new and returning customers; Google and
+// Facebook under "Other ways to sign in" (closed), only when switched on (D-243).
 export async function LoginView({ searchParams }: LoginViewProps) {
   const t = await getDictionary("auth");
+  const providers = OAUTH_PROVIDERS.filter(oauthEnabled);
+  const fallback = <OauthButtonList t={t} providers={providers} />;
   return (
     <AuthCard title={t.loginHeading}>
+      <p className="text-fg-muted">{t.loginSubtitle}</p>
       <Suspense fallback={null}>
         <LoginNotice t={t} searchParams={searchParams} />
       </Suspense>
-      <PhoneLoginForm t={t} />
-      <Accordion
-        items={[
-          {
-            id: "other-ways",
-            title: t.otherWays,
-            content: <OtherWays t={t} />,
-          },
-        ]}
-      />
+      <OtpLoginForm t={t} />
+      {providers.length > 0 && (
+        <Accordion
+          items={[
+            {
+              id: "other-ways",
+              title: t.otherWays,
+              content: (
+                <Suspense fallback={fallback}>
+                  <OauthButtons
+                    t={t}
+                    providers={providers}
+                    searchParams={searchParams}
+                  />
+                </Suspense>
+              ),
+            },
+          ]}
+        />
+      )}
     </AuthCard>
   );
 }

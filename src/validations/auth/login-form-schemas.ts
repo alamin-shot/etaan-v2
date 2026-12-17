@@ -4,14 +4,28 @@ import { toBdPhone } from "@/lib/auth/to-bd-phone";
 import type { AuthMessages } from "@/types/forms/auth";
 
 // Client-side form rules (§7.2); the /api handlers validate again with the contract schemas.
-export const createPhoneSchema = (t: AuthMessages) =>
-  z.object({
-    phone: z
-      .string()
-      .trim()
-      .min(1, t.required)
-      .refine((value) => toBdPhone(value) !== null, t.phoneInvalid),
-  });
+// The contact form holds both fields; only the one for the chosen channel is checked (D-240).
+export const createContactSchema = (t: AuthMessages) =>
+  z
+    .object({
+      channel: z.enum(["sms", "email"]),
+      phone: z.string().trim(),
+      email: z.string().trim(),
+    })
+    .superRefine(({ channel, phone, email }, ctx) => {
+      const value = channel === "sms" ? phone : email;
+      const path = [channel === "sms" ? "phone" : "email"];
+      if (!value)
+        return ctx.addIssue({ code: "custom", path, message: t.required });
+      const valid =
+        channel === "sms"
+          ? toBdPhone(value) !== null
+          : z.email().max(254).safeParse(value).success;
+      if (!valid) {
+        const message = channel === "sms" ? t.phoneInvalid : t.emailInvalid;
+        ctx.addIssue({ code: "custom", path, message });
+      }
+    });
 
 export const createCodeSchema = (t: AuthMessages) =>
   z.object({
@@ -21,24 +35,3 @@ export const createCodeSchema = (t: AuthMessages) =>
       .regex(/^\d{6}$/, t.codeInvalid),
     remember: z.boolean(),
   });
-
-const emailField = (t: AuthMessages) =>
-  z.string().trim().min(1, t.required).pipe(z.email(t.emailInvalid).max(254));
-
-export const createEmailLoginSchema = (t: AuthMessages) =>
-  z.object({
-    email: emailField(t),
-    password: z.string().min(1, t.required).max(128),
-    remember: z.boolean(),
-  });
-
-export const createEmailOnlySchema = (t: AuthMessages) =>
-  z.object({ email: emailField(t) });
-
-export const newPasswordField = (t: AuthMessages) =>
-  z.string().min(1, t.required).min(8, t.passwordShort).max(128);
-
-export const createNewPasswordSchema = (t: AuthMessages) =>
-  z.object({ password: newPasswordField(t) });
-
-export { emailField };

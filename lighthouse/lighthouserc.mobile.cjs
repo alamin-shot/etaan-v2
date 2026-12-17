@@ -3,6 +3,7 @@
 const { config, median } = require("./shared.cjs");
 
 module.exports = config({
+  outputDir: ".lighthouseci/mobile",
   assertMatrix: [
     {
       matchingUrlPattern: ".*",

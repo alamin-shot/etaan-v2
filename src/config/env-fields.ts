@@ -42,14 +42,24 @@ export const mockEnvFields = {
   MOCK_ACCESS_TTL_S: optionalInt(10, 86_400),
 };
 
-// Site-wide SMS caps (D-090, D-237): required in production, unset elsewhere = no global cap.
+// Site-wide sign-in code caps, SMS and email apart (D-090, D-237, D-241): required in
+// production, unset elsewhere = no global cap.
 export const otpBudgetEnvFields = {
   OTP_DAILY_BUDGET: optionalInt(1, 1_000_000),
   OTP_GLOBAL_PER_HOUR: optionalInt(1, 100_000),
+  OTP_EMAIL_DAILY_BUDGET: optionalInt(1, 1_000_000),
+  OTP_EMAIL_GLOBAL_PER_HOUR: optionalInt(1, 100_000),
 };
 
 // Rate limiting (D-047, D-056): both set = Upstash; both empty = no-op limiter (local only).
 export const rateLimitEnvFields = {
   UPSTASH_REDIS_REST_URL: z.preprocess(blankToUndefined, z.url().optional()),
   UPSTASH_REDIS_REST_TOKEN: optionalString,
+};
+
+// Google / Facebook sign-in on or off (D-227 Q6, D-243): ids and secrets live on the backend.
+// Unset = off. On mocks the buttons always show, with the demo provider page.
+export const oauthEnvFields = {
+  OAUTH_GOOGLE_ENABLED: z.enum(["true", "false"]).optional(),
+  OAUTH_FACEBOOK_ENABLED: z.enum(["true", "false"]).optional(),
 };

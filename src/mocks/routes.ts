@@ -1,12 +1,5 @@
-import {
-  getMailbox,
-  resendVerification,
-  verifyEmail,
-} from "@/mocks/handlers/auth/email";
-import { loginUser } from "@/mocks/handlers/auth/login";
+import { callbackOauth, startOauth } from "@/mocks/handlers/auth/oauth";
 import { sendOtp, verifyOtp } from "@/mocks/handlers/auth/otp";
-import { forgotPassword, resetPassword } from "@/mocks/handlers/auth/password";
-import { registerUser } from "@/mocks/handlers/auth/register";
 import { logoutSession } from "@/mocks/handlers/auth/logout";
 import { getMe } from "@/mocks/handlers/auth/me";
 import { refreshSession } from "@/mocks/handlers/auth/refresh";
@@ -14,6 +7,8 @@ import { getAvailability } from "@/mocks/handlers/catalog/get-availability";
 import { getCategory } from "@/mocks/handlers/catalog/get-category";
 import { getCategoryTree } from "@/mocks/handlers/catalog/get-category-tree";
 import { getProduct } from "@/mocks/handlers/catalog/get-product";
+import { getMailbox } from "@/mocks/handlers/demo/get-mailbox";
+import { getOauthChoices } from "@/mocks/handlers/demo/get-oauth-choices";
 import { getProductIndex } from "@/mocks/handlers/catalog/get-product-index";
 import { getRelated } from "@/mocks/handlers/catalog/get-related";
 import { listProducts } from "@/mocks/handlers/catalog/list-products";
@@ -76,20 +71,21 @@ export const MOCK_ROUTES: MockRoute[] = [
     pattern: "/newsletter/subscribe",
     handler: subscribeNewsletter,
   },
-  { method: "POST", pattern: "/auth/login", handler: loginUser },
   { method: "POST", pattern: "/auth/refresh", handler: refreshSession },
   { method: "POST", pattern: "/auth/logout", handler: logoutSession },
   { method: "GET", pattern: "/auth/me", handler: getMe },
-  { method: "POST", pattern: "/auth/register", handler: registerUser },
   { method: "POST", pattern: "/auth/otp/send", handler: sendOtp },
   { method: "POST", pattern: "/auth/otp/verify", handler: verifyOtp },
-  { method: "POST", pattern: "/auth/password/forgot", handler: forgotPassword },
-  { method: "POST", pattern: "/auth/password/reset", handler: resetPassword },
-  { method: "POST", pattern: "/auth/email/verify", handler: verifyEmail },
   {
     method: "POST",
-    pattern: "/auth/email/resend",
-    handler: resendVerification,
+    pattern: "/auth/oauth/:provider/start",
+    handler: startOauth,
+  },
+  {
+    method: "POST",
+    pattern: "/auth/oauth/:provider/callback",
+    handler: callbackOauth,
   },
   { method: "GET", pattern: "/demo/mailbox", handler: getMailbox },
+  { method: "GET", pattern: "/demo/oauth/:provider", handler: getOauthChoices },
 ];

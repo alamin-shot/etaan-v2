@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 
 import type { OtpStep } from "@/types/hooks/auth";
 
-// The code step's own state: the number the code went to (E.164, kept only in memory, never in
+// The code step's own state: where the code went (phone or email, kept only in memory, never in
 // the URL or storage) and the seconds until "Resend code" opens again.
 export function useOtpStep(): OtpStep {
-  const [phone, setPhone] = useState<string | null>(null);
+  const [target, setTarget] = useState<OtpStep["target"]>(null);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     if (seconds <= 0) return;
@@ -15,15 +15,15 @@ export function useOtpStep(): OtpStep {
     return () => clearTimeout(timer);
   }, [seconds]);
   return {
-    phone,
+    target,
     seconds,
     start: (next, resendAfter) => {
-      setPhone(next);
+      setTarget(next);
       setSeconds(resendAfter);
     },
     restart: setSeconds,
     clear: () => {
-      setPhone(null);
+      setTarget(null);
       setSeconds(0);
     },
   };

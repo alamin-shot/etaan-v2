@@ -3,6 +3,7 @@ const { config, median } = require("./shared.cjs");
 
 module.exports = config({
   preset: "desktop",
+  outputDir: ".lighthouseci/desktop",
   assertMatrix: [
     {
       matchingUrlPattern: ".*",

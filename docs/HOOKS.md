@@ -8,7 +8,7 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 
 | Super hook | Composes (one file each) | Returns (summary) | Called by (client leaf) |
 |---|---|---|---|
-| `useAuth` | `use-auth-store` selectors, `use-login`, `use-logout`, `use-register` | `user, status, isAuthenticated, login(), logout(), register()` | `AccountButton`, auth forms |
+| `useAuth` | `use-auth-store` selectors, `use-login`, `use-logout` (no register: passwordless, D-240) | `user, status, isAuthenticated, login(), logout()` | `AccountButton`, auth forms |
 | `useHydrateAuth` | **built (M5 batch 4)**: `use-auth-store`, `readSessionStamp`, `getMe` | `void`: no `sx` → anonymous (no request); else `GET /api/auth/me` (D-227 Q1 B) | `useAuthSync` → `AuthSync` |
 | `useSessionWatcher` | **built (M5 batch 3)**: `useSessionStore(selectSessionStatus)` + `endExpiredSession` (`src/lib/auth/`) | `void`: once per page, `logout({reason:"expired"})` then full navigation to `/login?returnTo=…&reason=expired` (D-020, D-236, D-238). Toast added in batch 4 | `SessionWatcher` (batch 4) |
 | `useRefreshOverlay` | **built (M5 batch 4)**: `use-session-store`, `use-delayed-flag` (400 ms) | `visible` | `RefreshOverlay` |
@@ -36,7 +36,7 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | `useErrorMessages` (M2, `hooks/i18n`) | the English errors dictionary (D-238) | `t` | `error.tsx`, `global-error.tsx` |
 | `useCountdown` | `use-server-time` | `remaining, isOver` | `Countdown` |
 | `useConsent` · `useAnalytics` | consent state, analytics service (D-046) | `consent, accept(), reject()`, `track()` | `ConsentBanner`, `AnalyticsLoader` |
-| Auth forms: `useLoginForm`, `useRegisterForm`, `useOtp`, `usePasswordReset`, `useEmailVerification` | RHF + Zod + services | form API, cooldowns | auth page leaves (Part 3 details) |
+| Auth forms: built as `useOtpLogin` (D-240; no register, reset or email-verify forms) | RHF + Zod + services | form API, cooldowns | auth page leaves (Part 3 details) |
 
 Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `use-media-query`, `use-server-time`,
 `use-delayed-flag`, `use-rehydrate-persisted`, `use-abortable`, `use-click-outside`, `use-escape-key`.
@@ -116,14 +116,12 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 | `usePromptClaim(id, allowed)` | `use-ui-store`, `rehydratePromptDismissals`, `isPromptDismissed` | `void` | `useLoginPrompt` |
 | `useToasts` | `use-ui-store` | `{ toasts, dismiss }` | `Toaster` |
 | `useDelayedFlag`, `useTextFieldFocus`, `useEscapeKey` (common) | — | `boolean` / `boolean` / `void` | overlay, prompts |
-## M5 batch 5 (built, D-239)
+## M5 batch 5 + passwordless rework (built, D-239, D-240)
 | Hook | Returns | Used by |
 |---|---|---|
-| `usePhoneLogin(t)` (super) | `{ phoneForm, codeForm, step, onSendCode, onVerify, resend, changeNumber }` | login `PhoneLoginForm` |
-| `useRegister(t)` (super) | `{ form, onSubmit, codeForm, onVerify, step, resend, done }` | `RegisterForm` |
-| `useEmailLogin(t)` | `{ form, onSubmit }` (generic wrong-details text; `EMAIL_NOT_VERIFIED` text) | `EmailLoginForm` |
-| `useForgotPassword(t)`, `useResendVerification(t)` | `{ form, onSubmit, done }` via `useEmailActionForm` | forgot page, verify page |
-| `useResetPassword(t)` | `{ form, onSubmit, linkInvalid }` → `/login?reason=password-reset` | `ResetPasswordForm` |
-| `useVerifyEmail()` | `"checking" \| "invalid"`; success → `/login?reason=email-confirmed` | `VerifyEmailStatus` |
+| `useOtpLogin(t)` (super) | `{ contactForm, codeForm, step, channel, setChannel, onSendCode, onVerify, resend, changeContact }` | login `OtpLoginForm` |
 | `useAccountLink()` | `/account`, `/login` or `/login?returnTo=…` | header `AccountLink` |
-| sub-hooks | `usePhoneForm`, `useCodeForm` (focus on open), `useOtpStep` (number + resend seconds, memory only), `useRegisterFields`, `useAfterLogin` (store, broadcast "login", full load of safe `returnTo`), `useLazyZodResolver`, `usePasswordVisibility` | the above |
+| sub-hooks | `useContactForm` (channel + phone/email, 422 → field text), `useCodeForm` (focus on open), `useOtpStep` (target + resend seconds, memory only), `useAfterLogin` (store, broadcast "login", full load of safe `returnTo`), `useLazyZodResolver` | the above |
+Removed (D-240): `usePhoneLogin`, `usePhoneForm`, `useRegister`, `useRegisterForm`, `useEmailLogin`, `useEmailActionForm`, `useForgotPassword`, `useResendVerification`, `useResetPassword`, `useVerifyEmail`, `usePasswordVisibility`.
+## M5 batch 7 (D-243)
+No new hooks: the Google / Facebook buttons are plain links rendered on the server.

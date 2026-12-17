@@ -57,6 +57,8 @@ Sources:
 **The risk.** Suppose we auto-link "any login with the same email address". Then someone who controls an unverified email at a provider could take over an existing account. This is called account takeover.
 
 **The plan.** It runs on the backend, and the mock simulates it:
+**Superseded by D-243 (2026-12-17):** a provider-verified email equal to our account's email signs in and adds the provider; unverified → refused, link later from /account; phone-only accounts never auto-linked.
+
 1. Auto-link only when the provider says the email is **verified**, and our account's email is also verified.
 2. Otherwise show "An account with this email exists. Sign in with your password to connect Google." The user links it from inside the account.
 3. A phone OTP never links to an email account automatically.

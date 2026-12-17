@@ -10,8 +10,8 @@ import type { AppError } from "@/types/api/result";
 import type { AuthMessages, CodeFormValues } from "@/types/forms/auth";
 
 // The 6-digit code form ("Keep me signed in" on by default, D-237) and its error texts. When the
-// code step opens (`phone` set), focus moves to the code field: the button that was focused is gone.
-export function useCodeForm(t: AuthMessages, phone: string | null) {
+// code step opens (`open`), focus moves to the code field: the button that was focused is gone.
+export function useCodeForm(t: AuthMessages, open: boolean) {
   const resolver = useLazyZodResolver(loadCodeSchema, t);
   const form = useForm<CodeFormValues>({
     resolver,
@@ -19,8 +19,8 @@ export function useCodeForm(t: AuthMessages, phone: string | null) {
   });
   const { setFocus } = form;
   useEffect(() => {
-    if (phone) setFocus("code");
-  }, [phone, setFocus]);
+    if (open) setFocus("code");
+  }, [open, setFocus]);
   const showError = (error: AppError) => {
     if (error.code === "OTP_INCORRECT") {
       return form.setError("code", { message: t.codeWrong });

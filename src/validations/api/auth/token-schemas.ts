@@ -14,9 +14,10 @@ export const backendTokensSchema = z.object({
   remember: z.boolean(),
 });
 
-// POST /auth/login (backend) → user + tokens.
+// POST /auth/otp/verify (backend) → user + tokens; isNew = the account was created now (D-240).
 export const backendLoginResponseSchema = z.object({
   user: userSchema,
+  isNew: z.boolean(),
   tokens: backendTokensSchema,
 });
 

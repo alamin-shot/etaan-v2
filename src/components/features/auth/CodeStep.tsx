@@ -10,22 +10,25 @@ import { Button } from "@/components/ui/button";
 import { fill } from "@/lib/text/fill";
 import type { CodeStepProps } from "@/types/components/features/auth";
 
-// Enter the 6-digit code; resend after the cooldown; optionally change the number (D-230).
+// Enter the 6-digit code; "Keep me signed in"; resend after the cooldown; change where it went.
 export function CodeStep({
   t,
   form,
   onVerify,
-  intro,
+  sentText,
+  label,
+  help,
   seconds,
   onResend,
-  onChangeNumber,
-  showRemember,
+  changeLabel,
+  onChange,
 }: CodeStepProps) {
   const { isSubmitting, errors } = form.formState;
   return (
     <Form form={form} onSubmit={onVerify} className="flex flex-col gap-4">
-      <OtpField name="code" label={intro} />
-      {showRemember && <CheckboxField name="remember" label={t.keepSignedIn} />}
+      <FormAlert tone="info">{sentText}</FormAlert>
+      <OtpField name="code" label={label} hint={help} />
+      <CheckboxField name="remember" label={t.keepSignedIn} />
       {errors.root?.message && (
         <FormAlert tone="error">{errors.root.message}</FormAlert>
       )}
@@ -46,11 +49,9 @@ export function CodeStep({
         >
           {seconds > 0 ? fill(t.resendIn, { seconds }) : t.resend}
         </Button>
-        {onChangeNumber && (
-          <Button variant="ghost" size="sm" onClick={onChangeNumber}>
-            {t.changeNumber}
-          </Button>
-        )}
+        <Button variant="ghost" size="sm" onClick={onChange}>
+          {changeLabel}
+        </Button>
       </div>
     </Form>
   );

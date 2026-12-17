@@ -144,3 +144,29 @@ Median of 3 runs, HTTP/2 local server, all mobile pages gated at Performance 90.
 | `/terms` | 99/100/100/100 | 100/100/100/100 | OK |
 
 **Result: every page meets its gate.** Mobile Performance 94–99, desktop 100; Accessibility and Best Practices 100; SEO 100 on every indexable page.
+
+## Passwordless rework (D-240, D-242) — 2026-12-17
+
+Mobile re-run on its own (reports in `.lighthouseci/mobile/`, desktop in `.lighthouseci/desktop/`, D-242). Desktop from the
+rework run the same day. Median of 3 runs, HTTP/2 local server, every page gated at Performance 90. `/login` joins the gate.
+
+| Page | Mobile P/A/BP/SEO | Desktop P/A/BP/SEO | Result |
+|---|---|---|---|
+| `/` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/about` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/c/juniors` | 97/100/100/100 | 100/100/100/100 | OK |
+| `/c/men` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/men/shirts` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/c/men/topwear` | 95/100/100/100 | 100/100/100/100 | OK |
+| `/c/sale` | 95/100/100/100 | 100/100/100/100 | OK |
+| `/c/women` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/contact` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/faq` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/login` | 99/100/100/66 | 100/100/100/66 | OK; SEO 66 = `noindex` on purpose (§3.7) |
+| `/p/oxford-shirt` | 96/100/100/100 | 100/100/100/100 | OK |
+| `/privacy` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/returns-policy` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/search?q=shirt` | 95/100/100/69 | 100/100/100/69 | OK; SEO 69 = `noindex` on purpose |
+| `/shipping` | 99/100/100/100 | 100/100/100/100 | OK |
+| `/size-guide` | 98/100/100/100 | 100/100/100/100 | OK |
+| `/terms` | 99/100/100/100 | 100/100/100/100 | OK |

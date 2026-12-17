@@ -6,34 +6,62 @@ import { TEST_MOCK_SETTINGS } from "../../helpers/mock-router";
 const CODE = TEST_MOCK_SETTINGS.otpCode ?? "";
 const newPhone = () =>
   `+88017${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+const newEmail = () => `m-${crypto.randomUUID().slice(0, 8)}@example.com`;
+const login = { purpose: "login" };
 
-describe("mock phone sign-in and sign-up (M5 batch 5)", () => {
+describe("mock code sign-in, SMS and email (D-240)", () => {
   it("an unknown phone signs in with its code and becomes a new account (D-091)", async () => {
     const box = mailboxBrowser();
-    const phone = newPhone();
-    const sent = await box.post("/auth/otp/send", { phone, purpose: "login" });
+    const target = { channel: "sms", phone: newPhone() };
+    const sent = await box.post("/auth/otp/send", { ...target, ...login });
     expect(sent.body).toEqual({ data: { resendAfter: 60 } });
     expect(await box.latest()).toMatchObject({
       type: "sign-in-code",
-      to: phone,
+      to: target.phone,
       code: CODE,
     });
-    const res = await box.post("/auth/otp/verify", {
-      phone,
-      code: CODE,
-      purpose: "login",
-    });
+    const res = await box.post("/auth/otp/verify", { ...target, code: CODE });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      data: { user: { phone, phoneVerified: true, profileComplete: false } },
+      data: {
+        isNew: true,
+        user: {
+          phone: target.phone,
+          phoneVerified: true,
+          profileComplete: false,
+        },
+      },
+    });
+  });
+
+  it("an unknown email becomes a new account with the email confirmed", async () => {
+    const box = mailboxBrowser();
+    const email = newEmail();
+    const target = { channel: "email", email };
+    await box.post("/auth/otp/send", { ...target, ...login });
+    expect(await box.latest()).toMatchObject({ to: email, code: CODE });
+    const res = await box.post("/auth/otp/verify", { ...target, code: CODE });
+    expect(res.body).toMatchObject({
+      data: { isNew: true, user: { email, emailVerified: true, phone: null } },
+    });
+  });
+
+  it("a known email signs in to the same account, whatever the case", async () => {
+    const box = mailboxBrowser();
+    const target = { channel: "email", email: "Demo@Example.com" };
+    await box.post("/auth/otp/send", { ...target, ...login });
+    expect(await box.latest()).toMatchObject({ to: "demo@example.com" });
+    const res = await box.post("/auth/otp/verify", { ...target, code: CODE });
+    expect(res.body).toMatchObject({
+      data: { isNew: false, user: { id: "u_demo_email" } },
     });
   });
 
   it("wrong codes: OTP_INCORRECT, then OTP_INVALIDATED on the fifth (D-090)", async () => {
     const box = mailboxBrowser();
-    const phone = newPhone();
-    await box.post("/auth/otp/send", { phone, purpose: "login" });
-    const wrong = { phone, code: "000000", purpose: "login" };
+    const target = { channel: "email", email: newEmail() };
+    await box.post("/auth/otp/send", { ...target, ...login });
+    const wrong = { ...target, code: "000000" };
     for (let i = 0; i < 4; i += 1) {
       expect(
         errorOf((await box.post("/auth/otp/verify", wrong)).body).code,
@@ -42,53 +70,20 @@ describe("mock phone sign-in and sign-up (M5 batch 5)", () => {
     expect(errorOf((await box.post("/auth/otp/verify", wrong)).body).code).toBe(
       "OTP_INVALIDATED",
     );
-    const right = { phone, code: CODE, purpose: "login" };
+    const right = { ...target, code: CODE };
     expect(errorOf((await box.post("/auth/otp/verify", right)).body).code).toBe(
       "OTP_INVALIDATED",
     );
   });
 
-  it("register by phone: code first, then the account exists; no sign-in (D-237)", async () => {
+  it("a phone code does not work for an email, and a bad email is refused", async () => {
     const box = mailboxBrowser();
     const phone = newPhone();
-    const password = "quiet-river-42";
-    const body = {
-      firstName: "Mita",
-      lastName: "Das",
-      phone,
-      password,
-      acceptTerms: true,
-    };
-    expect((await box.post("/auth/register", body)).status).toBe(204);
-    expect(await box.latest()).toMatchObject({
-      type: "sign-in-code",
-      code: CODE,
-    });
-    expect((await box.post("/auth/login", { phone, password })).status).toBe(
-      401,
-    );
-    const verify = { phone, code: CODE, purpose: "register" };
-    const done = await box.post("/auth/otp/verify", verify);
-    expect(done.status).toBe(204);
-    expect((await box.post("/auth/login", { phone, password })).status).toBe(
-      200,
-    );
-    // Same phone again: same answers, and a sign-up-attempt text instead of a second account.
-    expect((await box.post("/auth/register", body)).status).toBe(204);
-    expect((await box.post("/auth/otp/verify", verify)).status).toBe(204);
-    expect(await box.latest()).toMatchObject({
-      type: "sign-up-attempt",
-      to: phone,
-    });
-  });
-
-  it("a sign-up code is only resent while that sign-up waits", async () => {
-    const box = mailboxBrowser();
-    const res = await box.post("/auth/otp/send", {
-      phone: newPhone(),
-      purpose: "register",
-    });
-    expect(res.body).toEqual({ data: { resendAfter: 60 } });
-    expect(await box.messages()).toEqual([]);
+    await box.post("/auth/otp/send", { channel: "sms", phone, ...login });
+    const other = { channel: "email", email: newEmail(), code: CODE };
+    const res = await box.post("/auth/otp/verify", other);
+    expect(errorOf(res.body).code).toBe("OTP_INVALIDATED");
+    const bad = { channel: "email", email: "not-an-email", ...login };
+    expect((await box.post("/auth/otp/send", bad)).status).toBe(422);
   });
 });

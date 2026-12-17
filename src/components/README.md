@@ -99,12 +99,10 @@ SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, hea
 | Component | Purpose | Props |
 |---|---|---|
 | shared/form/CheckboxField (C) | checkbox wired to `<Form>` (label may hold links) | `CheckboxFieldProps` |
-| shared/form/PasswordField (C) | password + show/hide eye button | `PasswordFieldProps` (`showPasswordLabel`, `hidePasswordLabel`) |
 | shared/form/PhoneField (C) | BD mobile number, visible `+880` prefix, `tel` keyboard | `PhoneFieldProps` |
 | shared/form/OtpField (C) | 6-digit code, `one-time-code` autofill, numeric keyboard | `OtpFieldProps` |
 | shared/form/FormAlert | the form's message line: `error` (alert) or `info` (status) | `FormAlertProps` |
-| shared/form/EmailActionFields (C) | "enter your email" form with a same-answer done text | `EmailActionFieldsProps` |
 | features/auth/AuthCard | auth page frame: narrow column + h1 | `title, children` |
-| features/auth/AuthDone | end-of-flow panel (heading, text, optional link button) | `AuthDoneProps` |
-| features/auth/AuthAltLink | quiet "go elsewhere" line under a form | `text?, label, href` |
-| features/auth/CodeStep (C) | SMS code step: field, keep-signed-in?, Continue, resend countdown, change number? | `CodeStepProps` |
+| features/auth/CodeStep (C) | sign-in code step (SMS or email): "sent to" line, code field, hint?, keep signed in, Continue, resend countdown, change number/email | `CodeStepProps` |
+## Auth: Google / Facebook (M5 batch 7, D-243)
+No new shared components. `ui/button` now also exports `buttonClasses` so plain links (the OAuth buttons) look like the outline Button.

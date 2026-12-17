@@ -1,1 +1,0 @@
-export { ResetPasswordView } from "./ResetPasswordView";

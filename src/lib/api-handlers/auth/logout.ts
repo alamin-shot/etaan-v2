@@ -12,7 +12,7 @@ import { validationFailed } from "@/lib/api-proxy/validation-failed";
 import { clearAuthCookies } from "@/lib/auth/clear-auth-cookies";
 import { readAuthCookies } from "@/lib/auth/read-auth-cookies";
 import { callDataSource } from "@/lib/data-source/call-data-source";
-import { logoutRequestSchema } from "@/validations/api/auth/login-schemas";
+import { logoutRequestSchema } from "@/validations/api/auth/logout-schema";
 
 // POST /api/auth/logout { reason }: the backend ends the sign-in, then cookies are cleared.
 // Always 204 once the request is valid: even if the backend call fails, this browser is signed
