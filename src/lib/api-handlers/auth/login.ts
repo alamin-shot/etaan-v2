@@ -3,7 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
-import { forwardHeaders } from "@/lib/api-proxy/forward-headers";
+import { authForwardHeaders } from "@/lib/auth/auth-forward-headers";
 import { guardStateChange } from "@/lib/api-proxy/guard-state-change";
 import { jsonData, jsonError } from "@/lib/api-proxy/json-response";
 import { readJsonBody } from "@/lib/api-proxy/read-json-body";
@@ -38,7 +38,7 @@ export async function login(request: NextRequest) {
       method: "POST",
       path: "/auth/login",
       body: parsed.data,
-      headers: forwardHeaders(request, requestId),
+      headers: authForwardHeaders(request, requestId),
     },
     backendLoginResponseSchema,
   );

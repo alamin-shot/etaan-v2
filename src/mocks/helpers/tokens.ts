@@ -15,6 +15,17 @@ export const keys = {
   family: (familyId: string) => `auth/family/${familyId}`,
 };
 
+// A new sign-in ("family"): every token rotated from it shares the id (revoked together).
+export async function createFamily(
+  store: MockStore,
+  userId: string,
+  familyId = newId("fam"),
+) {
+  const family: TokenFamilyRecord = { userId, revoked: false };
+  await store.set(keys.family(familyId), family, REFRESH_TTL_S);
+  return familyId;
+}
+
 // Session times use the real clock, not MOCK_NOW: MOCK_NOW is for shop logic (flash sales), and
 // a moved clock must not log everyone out.
 export async function issueTokens(
@@ -35,10 +46,7 @@ export async function issueTokens(
     refreshExpiresAt: now + REFRESH_TTL_S * 1000,
     remember: input.remember,
   };
-  if (!input.familyId) {
-    const family: TokenFamilyRecord = { userId: input.userId, revoked: false };
-    await store.set(keys.family(familyId), family, REFRESH_TTL_S);
-  }
+  if (!input.familyId) await createFamily(store, input.userId, familyId);
   await store.set(
     keys.access(tokens.accessToken),
     { userId: input.userId, familyId, expiresAt: tokens.accessExpiresAt },

@@ -6,6 +6,7 @@ import type {
   registerRequestSchema,
 } from "@/validations/api/auth/login-schemas";
 import type {
+  browserOtpPurposeSchema,
   otpPurposeSchema,
   otpSendRequestSchema,
   otpSendResponseSchema,
@@ -13,9 +14,14 @@ import type {
 } from "@/validations/api/auth/otp-schemas";
 import type {
   forgotPasswordRequestSchema,
+  resendVerificationRequestSchema,
   resetPasswordRequestSchema,
   verifyEmailRequestSchema,
 } from "@/validations/api/auth/password-schemas";
+import type {
+  mailboxMessageSchema,
+  mailboxMessageTypeSchema,
+} from "@/validations/api/auth/mailbox-schemas";
 import type {
   meResponseSchema,
   userSchema,
@@ -34,3 +40,9 @@ export type OtpVerifyRequest = z.input<typeof otpVerifyRequestSchema>;
 export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
 export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;
 export type VerifyEmailRequest = z.infer<typeof verifyEmailRequestSchema>;
+export type ResendVerificationRequest = z.infer<
+  typeof resendVerificationRequestSchema
+>;
+export type BrowserOtpPurpose = z.infer<typeof browserOtpPurposeSchema>;
+export type MailboxMessage = z.infer<typeof mailboxMessageSchema>;
+export type MailboxMessageType = z.infer<typeof mailboxMessageTypeSchema>;

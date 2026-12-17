@@ -5,6 +5,7 @@ import { isAdminHost } from "@/config/hosts";
 import { DEMO_ROUTE_SEGMENT } from "@/constants/demo/demo-routes";
 import { DEV_ROUTE_SEGMENT } from "@/constants/dev-ui/dev-routes";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
+import { demoMailboxCookie } from "@/lib/proxy/demo-mailbox-cookie";
 import { isMissingItem } from "@/lib/proxy/is-missing-item";
 import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
 import {
@@ -25,14 +26,14 @@ function isDevPath(pathname: string) {
 }
 
 // Demo pages (D-229): only on mocks outside production, previews included.
+const demoEnabled = () =>
+  isDemoEnabled({
+    MOCK_BACKEND: process.env.MOCK_BACKEND,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+  });
+
 function isClosedDemoPath(pathname: string) {
-  return (
-    pathname.split("/")[1] === DEMO_ROUTE_SEGMENT &&
-    !isDemoEnabled({
-      MOCK_BACKEND: process.env.MOCK_BACKEND,
-      VERCEL_ENV: process.env.VERCEL_ENV,
-    })
-  );
+  return pathname.split("/")[1] === DEMO_ROUTE_SEGMENT && !demoEnabled();
 }
 
 // Host split (D-147), old language URLs (D-238), real 404s (D-181). Auth checks arrive in batch 8.
@@ -67,7 +68,8 @@ export async function proxy(request: NextRequest) {
   }
   if (await isMissingItem(request)) return notFoundResponse(request);
 
-  return NextResponse.next();
+  // Demo mailbox id for this browser (D-229, D-237); mocks outside production only.
+  return (demoEnabled() && demoMailboxCookie(request)) || NextResponse.next();
 }
 
 export const config = {

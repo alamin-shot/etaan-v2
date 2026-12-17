@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). **English-only refactor (D-238) built and checked; waiting for user review, then batch 5.**
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). **M5 batch 5 built (D-239); waiting for user review.**
 
 ## Done
+- **M5 batch 5** (2026-12-17, D-239): header account link (returnTo / `/account`), phone-first `/login` with notices, email login under "Other ways", `/register` (email or phone + SMS code), `/forgot-password`, `/reset-password`, `/verify-email` + resend `{ email }`, `/demo/mailbox`; OTP/register/password/email BFF handlers + mocks; common-password list; OTP SMS caps env. Unit 372/372, e2e 170/170 (prod + dev), build OK.
 - **English-only refactor** (2026-12-15, D-238): `(shop)` route group, no locale prefix, `/en|bn/*` → 308 `/*`, Bangla removed, 3 language packages uninstalled. tsc 0, lint clean, unit 326/326, e2e 153/153 (prod + dev), build OK, Lighthouse mobile + desktop all gates met (AUDITS.md).
 - **M5 batch 4** (2026-12-16): replay safety + BroadcastChannel lock fallback (D-235); `auth` store + AuthSync (Q1 B), SessionWatcher + expiry toast + Toaster, RefreshOverlay (400 ms), cross-tab logout/login, LoginPrompt + useLoginPrompt. Unit 308/308; e2e prod 111/111 (dev projects not run: your dev server was on 3000).
 - **M5 batch 3** (2026-12-16): client refresh bucket + single flight + Web Lock + BroadcastChannel "refreshed", `session` store, `useSessionWatcher` logic (toast/overlay UI in batch 4, user choice). Unit 291/291, e2e 190/190.
@@ -50,6 +51,9 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
+- Batch 5 review (D-239): contract changes (item 3), the new link-use limit (item 5), and one unapproved screen-reader text: the register contact tabs' label "How should we contact you?".
+- `/account` arrives in batch 8: until then a signed-in header icon leads to the 404 page.
+- OTP daily-budget alert (D-115) waits for the alert email transport.
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.
 - Backend developer to confirm the Backend ↔ BFF auth contract (D-233).
 - M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.

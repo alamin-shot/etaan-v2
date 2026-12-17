@@ -1,4 +1,12 @@
+import {
+  getMailbox,
+  resendVerification,
+  verifyEmail,
+} from "@/mocks/handlers/auth/email";
 import { loginUser } from "@/mocks/handlers/auth/login";
+import { sendOtp, verifyOtp } from "@/mocks/handlers/auth/otp";
+import { forgotPassword, resetPassword } from "@/mocks/handlers/auth/password";
+import { registerUser } from "@/mocks/handlers/auth/register";
 import { logoutSession } from "@/mocks/handlers/auth/logout";
 import { getMe } from "@/mocks/handlers/auth/me";
 import { refreshSession } from "@/mocks/handlers/auth/refresh";
@@ -72,4 +80,16 @@ export const MOCK_ROUTES: MockRoute[] = [
   { method: "POST", pattern: "/auth/refresh", handler: refreshSession },
   { method: "POST", pattern: "/auth/logout", handler: logoutSession },
   { method: "GET", pattern: "/auth/me", handler: getMe },
+  { method: "POST", pattern: "/auth/register", handler: registerUser },
+  { method: "POST", pattern: "/auth/otp/send", handler: sendOtp },
+  { method: "POST", pattern: "/auth/otp/verify", handler: verifyOtp },
+  { method: "POST", pattern: "/auth/password/forgot", handler: forgotPassword },
+  { method: "POST", pattern: "/auth/password/reset", handler: resetPassword },
+  { method: "POST", pattern: "/auth/email/verify", handler: verifyEmail },
+  {
+    method: "POST",
+    pattern: "/auth/email/resend",
+    handler: resendVerification,
+  },
+  { method: "GET", pattern: "/demo/mailbox", handler: getMailbox },
 ];

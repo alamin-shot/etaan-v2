@@ -34,6 +34,11 @@ export function checkEnvRules(env: ServerEnvInput, ctx: z.RefinementCtx) {
       "set both Upstash variables: a preview on mocks keeps its mock store in Upstash (D-226)",
     );
   }
+  for (const budget of ["OTP_DAILY_BUDGET", "OTP_GLOBAL_PER_HOUR"] as const) {
+    if (production && env[budget] === undefined) {
+      issue(budget, "required in production (D-237)");
+    }
+  }
   for (const devOnly of [
     "MOCK_TOTP_CODE",
     "MOCK_OTP_CODE",

@@ -77,18 +77,18 @@ Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` �
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/auth/login` **RL** | `{ email \| phone, password, remember? }` (exactly one of email/phone; remember default true, D-228) → sets cookies, `data: { user }` |
-| POST | `/auth/register` **RL** | `{ name, email?, phone?, password }` |
+| POST | `/auth/register` **RL** | `{ firstName, lastName, email \| phone, password, acceptTerms: true }` (exactly one of email/phone) → always 204, never signed in **(changed, pending backend agreement, D-237, D-239)** |
 | POST | `/auth/logout` | `{ reason: user\|expired }` (D-020: drafts kept when `expired`) → 204 |
 | POST | `/auth/refresh` | cookie only → 204 / 401 |
 | GET | `/auth/me` | `data: { user \| null, session: { expiresAt } }` |
-| POST | `/auth/otp/send` **RL** | `{ phone, purpose: login\|cod\|verify }` → `{ resendAfter }` |
-| POST | `/auth/otp/verify` **RL** | `{ phone, code, purpose }` |
+| POST | `/auth/otp/send` **RL** | `{ phone, purpose: login\|register\|cod\|verify }` → `{ resendAfter }` (browser: login, register only) |
+| POST | `/auth/otp/verify` **RL** | `{ phone, code, purpose, remember? }`: login → `{ user }` + cookies (unknown phone = new account, D-091); register → 204, no sign-in (D-237) · 422 `OTP_INCORRECT`, 422 `OTP_INVALIDATED` (5 wrong tries or no code) |
 | POST | `/auth/password/forgot` **RL** | `{ email }` → always 204 (no enumeration, §12.13) |
-| POST | `/auth/password/reset` **RL** | `{ token, password }` |
+| POST | `/auth/password/reset` **RL** | `{ token, password }` → 204; ends every sign-in, marks the email confirmed · 400 `TOKEN_INVALID` (used/expired link), 422 `PASSWORD_TOO_COMMON` |
 
 **Password policy (D-092, D-094) — backend MUST enforce the same:** length 8–128, no forced symbols, reject passwords in the common-password list (SecLists `10k-most-common.txt`, case-insensitive) on register, reset and change → `422 VALIDATION_FAILED` with `fieldErrors.password = ["PASSWORD_TOO_COMMON"]`. OTP: code invalidated after 5 wrong attempts → `OTP_INVALIDATED` (D-090). Refresh TTL 30 d with remember-me, else session cookie (D-088).
 
-| POST | `/auth/email/verify` · `/auth/email/resend` **RL** | `{ token }` · — |
+| POST | `/auth/email/verify` · `/auth/email/resend` **RL** | `{ token }` → 204 / 400 `TOKEN_INVALID` · `{ email }` → always 204 **(changed, pending backend agreement, D-237)** |
 | GET | `/auth/oauth/{google\|facebook}/start` · `/callback` | redirect flow through BFF (D-032) |
 
 ## Checkout (G; reservation D-050; steps D-035)
@@ -189,7 +189,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
 - `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.
 
-## Auth contract (M5 batch 1, D-228) — mock: login, refresh, logout, me done (batch 2); OTP, register, password, email, OAuth pending
+## Auth contract (M5 batch 1, D-228) — mock: login, refresh, logout, me (batch 2); OTP, register, password, email (batch 5, D-239) done; OAuth pending
 - Schemas: `src/validations/api/auth/` (fields, user, login/register/logout, otp, password); types `src/types/api/auth.ts`.
 - `User` = `{ id, firstName, lastName, name, email|null, phone|null, emailVerified, phoneVerified, profileComplete, roles: ["customer"] }`. `GET /auth/me` → `{ user|null, session: { expiresAt }|null }`.
 - Phones: E.164 Bangladesh mobiles `+8801[3-9]XXXXXXXX`. OTP code 6 digits. `POST /auth/otp/verify` adds `remember` (default true).
@@ -275,3 +275,9 @@ Aggregates only, no personal data; small groups folded into "Other".
 
 ## Guest order linking (D-230) — pending (M8)
 | POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }`: the just-placed order plus every other guest order with the same verified phone (D-232) |
+## M5 batch 5 additions (D-239) — mock done; pending backend agreement
+- `POST /auth/login`: right password but email not confirmed → **403 `EMAIL_NOT_VERIFIED`**, and a new confirm link is sent (D-237). Wrong details stay one 401.
+- `POST /auth/register`: `acceptTerms: false` → 422 `TERMS_NOT_ACCEPTED`; common password → 422 `fieldErrors.password: ["PASSWORD_TOO_COMMON"]`. Email: new address → confirm link; known address → a "someone tried to sign up" email. Phone: an SMS code (purpose `register`) for new and known numbers alike; the account is created by `otp/verify`; a known number gets a "sign-up attempt" text instead.
+- One-time links: confirm 24 h, reset 1 h, each works once. OTP: 6 digits, 10 min, resend after 60 s, 5 wrong tries.
+- BFF limits (D-090): OTP send 3/10 min per phone + IP, verify 5/10 min per phone, forgot + resend 5/h per IP, register 10/h per IP, reset/confirm links 10/h per IP; SMS caps `OTP_GLOBAL_PER_HOUR`, `OTP_DAILY_BUDGET` (required in production). BotID Deep: login, OTP send; Basic: register, forgot, resend.
+- **Mock only, never on a real backend:** `GET /demo/mailbox` with header `x-demo-mailbox: <uuid>` → `{ messages: [{ id, type: verify-email|reset-password|sign-in-code|sign-up-attempt, to, sentAt, link|null, code|null }] }`. The BFF adds the header from the `demo_mbx` cookie, which `proxy.ts` sets only on mocks outside production.

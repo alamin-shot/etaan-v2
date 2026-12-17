@@ -116,3 +116,14 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 | `usePromptClaim(id, allowed)` | `use-ui-store`, `rehydratePromptDismissals`, `isPromptDismissed` | `void` | `useLoginPrompt` |
 | `useToasts` | `use-ui-store` | `{ toasts, dismiss }` | `Toaster` |
 | `useDelayedFlag`, `useTextFieldFocus`, `useEscapeKey` (common) | — | `boolean` / `boolean` / `void` | overlay, prompts |
+## M5 batch 5 (built, D-239)
+| Hook | Returns | Used by |
+|---|---|---|
+| `usePhoneLogin(t)` (super) | `{ phoneForm, codeForm, step, onSendCode, onVerify, resend, changeNumber }` | login `PhoneLoginForm` |
+| `useRegister(t)` (super) | `{ form, onSubmit, codeForm, onVerify, step, resend, done }` | `RegisterForm` |
+| `useEmailLogin(t)` | `{ form, onSubmit }` (generic wrong-details text; `EMAIL_NOT_VERIFIED` text) | `EmailLoginForm` |
+| `useForgotPassword(t)`, `useResendVerification(t)` | `{ form, onSubmit, done }` via `useEmailActionForm` | forgot page, verify page |
+| `useResetPassword(t)` | `{ form, onSubmit, linkInvalid }` → `/login?reason=password-reset` | `ResetPasswordForm` |
+| `useVerifyEmail()` | `"checking" \| "invalid"`; success → `/login?reason=email-confirmed` | `VerifyEmailStatus` |
+| `useAccountLink()` | `/account`, `/login` or `/login?returnTo=…` | header `AccountLink` |
+| sub-hooks | `usePhoneForm`, `useCodeForm` (focus on open), `useOtpStep` (number + resend seconds, memory only), `useRegisterFields`, `useAfterLogin` (store, broadcast "login", full load of safe `returnTo`), `useLazyZodResolver`, `usePasswordVisibility` | the above |

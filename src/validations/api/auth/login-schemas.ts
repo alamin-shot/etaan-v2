@@ -19,7 +19,7 @@ export const loginRequestSchema = z
     path: ["email"],
   });
 
-// POST /auth/register (D-141): terms must be accepted; email or phone (or both).
+// POST /auth/register (D-141, D-237): terms must be accepted; exactly one of email or phone.
 export const registerRequestSchema = z
   .object({
     firstName: z.string().trim().min(1).max(80),
@@ -29,7 +29,7 @@ export const registerRequestSchema = z
     password: passwordSchema,
     acceptTerms: z.boolean(),
   })
-  .refine((v) => Boolean(v.email || v.phone), {
+  .refine((v) => Boolean(v.email) !== Boolean(v.phone), {
     message: "EMAIL_OR_PHONE",
     path: ["email"],
   });

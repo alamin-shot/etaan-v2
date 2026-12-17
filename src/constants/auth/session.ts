@@ -8,8 +8,24 @@ export const REFRESH_RETRY_DELAYS_MS = [500, 1000, 2000] as const;
 // The refresh overlay appears only when a refresh takes longer than this (§12.5, no flicker).
 export const REFRESH_OVERLAY_DELAY_MS = 400;
 
-// Login page notice reasons accepted from `?reason=` (anything else is ignored).
-export const LOGIN_REASONS = ["expired"] as const;
+// Login page notice reasons accepted from `?reason=` (anything else is ignored, D-236, D-237).
+export const LOGIN_REASONS = [
+  "expired",
+  "password-reset",
+  "email-confirmed",
+] as const;
+
+// First wait before a sign-up code may be sent again (the register answer is a plain 204).
+export const REGISTER_RESEND_AFTER_S = 60;
+
+// Auth pages: the header account link points at plain /login there (no returnTo back to them).
+export const AUTH_PAGE_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+] as const;
 
 // Cross-tab coordination (§12.10): one Web Lock for refresh, one channel for auth events.
 export const AUTH_LOCK_NAME = "auth-refresh";

@@ -48,6 +48,8 @@ describe("server env rules", () => {
       MOCK_BACKEND: "false",
       BACKEND_API_URL: "https://api.example.com",
       VERCEL_ENV: "production",
+      OTP_DAILY_BUDGET: "500",
+      OTP_GLOBAL_PER_HOUR: "60",
     };
     expect(() => parseServerEnv(prod)).toThrow(/Upstash/);
     expect(() =>

@@ -1,6 +1,7 @@
 import { hashKey } from "@/lib/security/hash-key";
 import { DEMO_USERS } from "@/mocks/data/users";
 import { hashPassword } from "@/mocks/helpers/password-hash";
+import { newId } from "@/mocks/helpers/secure-token";
 import { idSchema, userRecordSchema } from "@/mocks/store/record-schemas";
 import type { User } from "@/types/api/auth";
 import type { MockUserRecord } from "@/types/mocks/auth";
@@ -26,6 +27,17 @@ export async function ensureDemoUsers(store: MockStore) {
     await saveUser(store, { ...demo, passwordHash });
   }
   await store.set(SEED_KEY, true);
+}
+
+// A new customer account (register or first phone sign-in, D-091).
+export async function createUser(
+  store: MockStore,
+  fields: Omit<MockUserRecord, "id" | "createdAt">,
+  now: Date,
+) {
+  const user = { ...fields, id: newId("u"), createdAt: now.toISOString() };
+  await saveUser(store, user);
+  return user;
 }
 
 export async function findUserById(store: MockStore, id: string) {

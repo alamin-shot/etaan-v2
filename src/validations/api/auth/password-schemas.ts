@@ -17,3 +17,6 @@ export const resetPasswordRequestSchema = z.object({
 
 // POST /auth/email/verify.
 export const verifyEmailRequestSchema = z.object({ token: tokenSchema });
+
+// POST /auth/email/resend { email }: always 204 (D-237, changed, pending backend agreement).
+export const resendVerificationRequestSchema = z.object({ email: emailSchema });

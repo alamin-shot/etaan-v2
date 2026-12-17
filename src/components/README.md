@@ -94,3 +94,17 @@ SearchLauncher (C, in `launcher/`, imported from `features/search/launcher`, hea
 | shared/login-prompt/LoginPrompt                                       | non-blocking login banner (never a modal): title?, text, action link?, "Not now", ✕, `children` slot; pair with `useLoginPrompt` in a client leaf | `LoginPromptProps`                           |
 | features/session/SessionLayer                                         | server: loads `auth`/`common` text, renders AuthSync, SessionWatcher, RefreshOverlay, Toaster (shop layout)                                       | —                                            |
 | features/session/AuthSync (C), SessionWatcher (C), RefreshOverlay (C) | render nothing / the shared fullscreen Loader after 400 ms of refresh                                                                             | `SessionWatcherProps`, `RefreshOverlayProps` |
+## Auth (M5 batch 5, D-239)
+
+| Component | Purpose | Props |
+|---|---|---|
+| shared/form/CheckboxField (C) | checkbox wired to `<Form>` (label may hold links) | `CheckboxFieldProps` |
+| shared/form/PasswordField (C) | password + show/hide eye button | `PasswordFieldProps` (`showPasswordLabel`, `hidePasswordLabel`) |
+| shared/form/PhoneField (C) | BD mobile number, visible `+880` prefix, `tel` keyboard | `PhoneFieldProps` |
+| shared/form/OtpField (C) | 6-digit code, `one-time-code` autofill, numeric keyboard | `OtpFieldProps` |
+| shared/form/FormAlert | the form's message line: `error` (alert) or `info` (status) | `FormAlertProps` |
+| shared/form/EmailActionFields (C) | "enter your email" form with a same-answer done text | `EmailActionFieldsProps` |
+| features/auth/AuthCard | auth page frame: narrow column + h1 | `title, children` |
+| features/auth/AuthDone | end-of-flow panel (heading, text, optional link button) | `AuthDoneProps` |
+| features/auth/AuthAltLink | quiet "go elsewhere" line under a form | `text?, label, href` |
+| features/auth/CodeStep (C) | SMS code step: field, keep-signed-in?, Continue, resend countdown, change number? | `CodeStepProps` |

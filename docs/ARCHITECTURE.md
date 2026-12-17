@@ -75,3 +75,12 @@ Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
   separate tasks, Zod/axios on first use.
 - Fonts: Inter only (basic-Latin cut preloaded); English only (D-238).
 - Measured and gated over HTTP/2 like production: `scripts/lighthouse/serve-h2.mjs` + `lighthouse/*.cjs` + GitHub workflow.
+## Auth pages (M5 batch 5, D-239) — all noindex, under `src/app/(shop)/`
+| Route | Rendering | Client JS |
+|---|---|---|
+| `/login` | static shell + small server hole for the `?reason=` notice (D-067 pattern) | phone form (Zod + services load on first use); email form inside the closed "Other ways" disclosure |
+| `/register`, `/forgot-password`, `/reset-password` | static | the form leaf |
+| `/verify-email` | static; the leaf posts the token once | small leaf |
+| `/demo/mailbox` | static frame + per-request hole (cookie); 404 unless mocks outside production | none |
+Header account icon: server HTML links to `/login`; a client leaf under `<Suspense>` adds `returnTo` or switches to `/account` (D-236).
+Flow: form → super hook → `services/auth/*` → `/api/auth/*` (origin, BotID, Zod, limits, common password) → resolver → mock/real.

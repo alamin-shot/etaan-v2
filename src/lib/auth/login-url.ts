@@ -9,5 +9,6 @@ export function loginUrl(
 ) {
   const params = new URLSearchParams({ returnTo: `${pathname}${search}` });
   if (reason) params.set("reason", reason);
-  return `/login?${params.toString()}`;
+  const url: `/login?${string}` = `/login?${params.toString()}`;
+  return url;
 }

@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 // Relative on purpose: next.config.ts loads this file without the @/ alias.
-import { mockEnvFields, rateLimitEnvFields } from "./env-fields";
+import {
+  mockEnvFields,
+  otpBudgetEnvFields,
+  rateLimitEnvFields,
+} from "./env-fields";
 import { checkEnvRules } from "./env-rules";
 
 const booleanFlag = z.enum(["true", "false"]);
@@ -24,6 +28,7 @@ export const serverEnvObject = z.object({
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   ...mockEnvFields,
   ...rateLimitEnvFields,
+  ...otpBudgetEnvFields,
 });
 
 export const serverEnvSchema = serverEnvObject.superRefine(checkEnvRules);

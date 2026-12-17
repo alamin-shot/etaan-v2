@@ -1,4 +1,8 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type {
+  ComponentProps,
+  ComponentPropsWithoutRef,
+  ReactNode,
+} from "react";
 
 import type {
   RADIO_GROUP_VARIANTS,
@@ -8,8 +12,10 @@ import type {
 
 type NativeCheck = Omit<ComponentPropsWithoutRef<"input">, "type" | "size">;
 
-export type CheckboxProps = NativeCheck & {
-  label: string;
+// Includes `ref` (React 19 prop) so react-hook-form register() can attach (CheckboxField).
+export type CheckboxProps = Omit<ComponentProps<"input">, "type" | "size"> & {
+  /** May hold links (register terms, D-141). */
+  label: ReactNode;
   description?: string;
   error?: string;
 };
@@ -73,7 +79,7 @@ export type QuantityStepperProps = {
 };
 
 export type ChoiceTextProps = {
-  label: string;
+  label: ReactNode;
   labelId: string;
   description?: string;
   descriptionId?: string;

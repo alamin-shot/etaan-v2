@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// Server-only modules (e.g. the common-password list the mock backend checks) load in tests too.
+vi.mock("server-only", () => ({}));
 
 afterEach(() => {
   cleanup();

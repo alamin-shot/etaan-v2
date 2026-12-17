@@ -42,6 +42,12 @@ export const mockEnvFields = {
   MOCK_ACCESS_TTL_S: optionalInt(10, 86_400),
 };
 
+// Site-wide SMS caps (D-090, D-237): required in production, unset elsewhere = no global cap.
+export const otpBudgetEnvFields = {
+  OTP_DAILY_BUDGET: optionalInt(1, 1_000_000),
+  OTP_GLOBAL_PER_HOUR: optionalInt(1, 100_000),
+};
+
 // Rate limiting (D-047, D-056): both set = Upstash; both empty = no-op limiter (local only).
 export const rateLimitEnvFields = {
   UPSTASH_REDIS_REST_URL: z.preprocess(blankToUndefined, z.url().optional()),

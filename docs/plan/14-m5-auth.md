@@ -1,7 +1,7 @@
 # M5 PLAN — AUTH AND SESSION
 > **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
-Status: **APPROVED (D-227), answers in D-226/D-227.** Batch 1 built (D-228). Builds on Plan Part 3 (`03-auth-security.md`, approved D-096,
+Status: **APPROVED (D-227), answers in D-226/D-227.** Batches 1–4 built; batch 5 (plan batches 5 + 6: login, register, forgot/reset, verify, mailbox) built (D-239), waiting for review. Builds on Plan Part 3 (`03-auth-security.md`, approved D-096,
 answers D-086–D-095, D-141), Part 2b/2c (HTTP layer, stores, hooks), Part 6 (bots, D-115–D-121), D-015, D-020, D-025,
 D-026, D-032, D-075–D-078, D-082, D-117, D-215. Where this file and Part 3 differ, the questions at the end decide.
 

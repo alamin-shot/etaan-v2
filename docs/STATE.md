@@ -97,3 +97,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 ## M5 batch 4 as built
 - `ui` store: `toasts[]` (`pushToast`, `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
 - `auth` store: `status: unknown|anonymous|authenticated`, `user`; actions `setUser`, `setAnonymous`. Never tokens.
+## M5 batch 5 (D-239)
+- No new store. The sign-in/sign-up code step (number + resend seconds) lives in hook memory only: a phone number never goes into the URL or storage. Form values stay in react-hook-form (§7.6); nothing persisted.
+- URL params: `/login?returnTo=<path+query>&reason=expired|password-reset|email-confirmed` (returnTo checked by `safeReturnTo` and read when used; `reason` read by a small server hole); `/reset-password?token=…`, `/verify-email?token=…` (read from `window.location` when used, so these pages stay static).
+- Cookie `demo_mbx` (httpOnly, mocks outside production only): the demo mailbox id of this browser (D-229).
