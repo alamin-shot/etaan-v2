@@ -94,3 +94,41 @@ unless noted.
 9. Tailwind v4: CSS-first config (`@import 'tailwindcss'`, theme via CSS); plugin depends on bundler (see table).
 10. React 19.2 features bundled with Next 16 (per upgrade guide). React 19.3 specifics: unverified.
 11. Zod 4, Zustand 5.1, TS 7 API-level changes: unverified (not yet read from official release notes).
+
+## Demo accounts (mock only)
+Only with `MOCK_BACKEND=true`: locally and on the Vercel preview (`main` deploys as Preview, D-254). Never in production (the build refuses mocks there).
+
+**Admin** (etaan-admin-demo.vercel.app; locally admin.localhost:3000): email + password + 2FA code (D-250). The demo panel on /login lists every account: "Use {role}" fills in the email and password, and the panel shows the code.
+
+| Role | Email |
+|---|---|
+| Owner | owner@staff.test |
+| Admin | admin@staff.test |
+| Catalog manager | catalog@staff.test |
+| Order manager | orders@staff.test |
+| Support | support@staff.test |
+| Content editor | content@staff.test |
+| Viewer | viewer@staff.test |
+
+- Password (every account): `Staff-demo-2026` (`src/mocks/admin/staff/data.ts`).
+- 2FA code: the value of `MOCK_TOTP_CODE`; when it is empty, `246810` (`DEFAULT_MOCK_TOTP`).
+
+**Shop customer** (etaan-shop-demo.vercel.app; locally localhost:3000): phone + sign-in code, no password (D-240).
+- Phone `01700000000`, code `123456` (`MOCK_OTP_CODE=123456`). The first sign-in creates the account (D-091). Without `MOCK_OTP_CODE` the code is random and shown in /demo/mailbox.
+- Seeded accounts too: `demo@example.com` (email code) and `01711000001`.
+
+### Vercel Preview env (admin + shop on mocks, D-254)
+| Variable | Example |
+|---|---|
+| MOCK_BACKEND | `true` |
+| SHOP_HOST | `etaan-shop-demo.vercel.app` |
+| ADMIN_HOST | `etaan-admin-demo.vercel.app` (exact host, no port, no https://) |
+| NEXT_PUBLIC_SITE_URL | `https://etaan-shop-demo.vercel.app` |
+| UPSTASH_REDIS_REST_URL | `https://<your-db>.upstash.io` (required: the mock store, staff included) |
+| UPSTASH_REDIS_REST_TOKEN | `<token from Upstash>` |
+| MOCK_TOTP_CODE | `246810` (optional) |
+| MOCK_OTP_CODE | `123456` (optional) |
+| ADMIN_IP_ALLOWLIST | empty (= off), or your IPs comma-separated |
+| REVALIDATE_SECRET | 32+ random characters (optional) |
+
+Do NOT set on Preview: `ADMIN_DEV_COOKIES` (the build refuses it on Vercel; previews use `__Host-` cookies over HTTPS), `BACKEND_API_URL` (not needed on mocks). Optional mock tuning: `MOCK_LATENCY_MIN_MS`, `MOCK_LATENCY_MAX_MS`, `MOCK_FAULT_RATE`, `MOCK_NOW`, `MOCK_ACCESS_TTL_S`. `NEXT_PUBLIC_*` values are fixed at build time: redeploy after changing them.

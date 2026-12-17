@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   adminUrl,
+  DEMO_PASSWORD,
   fillPassword,
   pageFetch,
   staffSignIn,
@@ -27,6 +28,20 @@ test.describe("admin sign-in", () => {
     ).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("img", { name: "Revenue" })).toBeVisible();
     expect(csp).toEqual([]);
+  });
+
+  test("the demo panel fills in a staff account (mocks only)", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(adminUrl(baseURL, "/login"));
+    await page.getByRole("button", { name: "Use Viewer" }).click();
+    await expect(page.getByLabel("Work email")).toHaveValue(
+      "viewer@staff.test",
+    );
+    await expect(
+      page.getByRole("textbox", { name: "Password", exact: true }),
+    ).toHaveValue(DEMO_PASSWORD);
   });
 
   test("a wrong password gets the one generic message", async ({
