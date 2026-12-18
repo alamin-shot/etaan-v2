@@ -2,6 +2,7 @@ import { overviewPeriod } from "@/lib/admin/overview-period";
 import { todayInDhaka } from "@/lib/date/iso-date";
 import { requireStaffPermission } from "@/mocks/admin/auth/bearer-staff";
 import { readAudit } from "@/mocks/admin/audit/store";
+import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import {
   dayStats,
   periodDates,
@@ -25,6 +26,7 @@ export const getOverview: MockHandler = async (request, { store, now }) => {
     input.value,
     todayInDhaka(now),
   );
+  const { products } = await loadCatalog(store);
   const thisPeriod = periodTotals(current);
   const before = periodTotals(previous);
   const kpi = (
@@ -51,8 +53,8 @@ export const getOverview: MockHandler = async (request, { store, now }) => {
       value: dayStats(date).sales,
       previous: dayStats(addDays(date, -days)).sales,
     })),
-    topProducts: topProducts(current.from, days),
-    lowStock: lowStock(),
+    topProducts: topProducts(products, current.from, days),
+    lowStock: lowStock(products),
     recentActivity: (await readAudit(store, now)).slice(0, 5),
   };
   return ok(overview);

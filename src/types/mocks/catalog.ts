@@ -1,4 +1,5 @@
 import type { AudienceId } from "@/types/api/content";
+import type { ProductStatus } from "@/types/catalog/product-status";
 import type { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
 import type { MeasurePoint, SizeDiagram } from "@/types/catalog/size-guide";
 
@@ -55,7 +56,25 @@ export type MockProduct = Omit<
   flashPrice?: number; // poisha
   publishedAt: string;
   salesRank: number;
+  status: ProductStatus;
+  version: number; // +1 on every admin save (stale-edit check, D-257)
+  // Stock set by the admin, per "colour|size"; anything missing uses the seed formula.
+  stock?: Record<string, number>;
 };
+
+// The catalogue a handler reads (A2): seed + the admin overlay from the mock store.
+// `all` includes drafts and archived products; `products` is what the shop shows.
+export type MockCatalog = {
+  all: MockProduct[];
+  products: MockProduct[];
+  categories: MockCategory[];
+  // Rule collections over `products` (D-213), worked out once per load.
+  newIds: ReadonlySet<string>;
+  bestSellerIds: ReadonlySet<string>;
+};
+
+// SKU id → quantity, as the admin saves it (A2).
+export type MockStockOverlay = Record<string, number>;
 
 // A product as a listing sees it at a given time: the price after any running flash sale.
 export type MockPricedProduct = MockProduct & {

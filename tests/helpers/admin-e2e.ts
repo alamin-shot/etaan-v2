@@ -56,7 +56,20 @@ export async function staffSignIn(page: Page, email = "owner@staff.test") {
   await expect(
     page.getByRole("heading", { level: 1, name: "Overview" }),
   ).toBeVisible();
+  await consoleReady(page);
   return code;
+}
+
+// The overview HTML shows before its scripts run. Ctrl+K opens the palette only once they do (the
+// idle clock starts in the same pass), so a test never acts on a page that cannot answer yet.
+async function consoleReady(page: Page) {
+  const input = page.getByRole("combobox", { name: "Search admin pages" });
+  await expect(async () => {
+    await page.keyboard.press("Control+K");
+    await expect(input).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await input.press("Escape");
+  await expect(input).toBeHidden();
 }
 
 // A same-origin fetch from inside the page: Node cannot resolve admin.localhost on every OS, the

@@ -323,3 +323,6 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `GET /api/admin/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
 - `GET /api/admin/audit` → recent activity (audit.view). `PATCH /api/admin/me/preferences` {theme}.
 - Demo accounts list (mocks only, never production).
+
+## Catalogue reads and product status (A2, D-258)
+- Shop catalogue endpoints (`/catalog/products*`, `/catalog/product-index`, `/catalog/categories*`, `/search*`) return **active** products only; drafts and archived products answer 404 like a missing product. Backend: same rule.

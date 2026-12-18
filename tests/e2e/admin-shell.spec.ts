@@ -60,7 +60,12 @@ test.describe("admin shell", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
-  for (const theme of ["light", "dark"]) {
+  // Each run has its own account: the staff theme is saved per account, so two runs side by side
+  // on one account would overwrite each other's choice.
+  for (const [theme, email] of [
+    ["light", "catalog@staff.test"],
+    ["dark", "content@staff.test"],
+  ] as const) {
     test(`sign-in and overview are accessible (${theme})`, async ({
       page,
       baseURL,
@@ -72,7 +77,7 @@ test.describe("admin shell", () => {
           .violations,
       ).toEqual([]);
       await page.goto(adminUrl(baseURL, "/"));
-      await staffSignIn(page);
+      await staffSignIn(page, email);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       expect(
         (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze())

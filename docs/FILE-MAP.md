@@ -265,3 +265,10 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - State: `src/store/admin/{session,ui}`, `src/store/provider/AdminSessionProvider.tsx`; hooks `src/hooks/admin/*`.
 - Types: `src/types/{admin,api/admin}/*`, `src/types/{forms,hooks,store}/admin.ts`. Validations: `src/validations/{admin,api/admin}/*`. Text: `src/messages/en/admin.json`.
 - Tests: `tests/unit/{admin,mocks,proxy,config}/*admin*`, `tests/e2e/admin-{auth,roles,shell,hosts}.spec.ts`, helpers `tests/helpers/{mock-admin,admin-e2e}.ts`.
+
+## A2 batch 1 (2026-12-18, D-258)
+- `src/mocks/catalog/{load-catalog,save-catalog,catalog-schemas}.ts` — seed + overlay catalogue in the mock store; serialized writes; Zod checks on every read.
+- `src/mocks/helpers/sku-id.ts` — SKU id and per-product stock key. Helpers `find-category`, `category-products`, `category-tile`, `collection-sets`, `to-product-card`, `to-product-detail`, `stock` now take the loaded catalogue.
+- `src/constants/catalog/product-status.ts` (statuses, store keys), `src/types/catalog/product-status.ts`, `src/types/cache/catalog-tags.ts`.
+- `src/lib/cache/{catalog-tags,refresh-tags}.ts` — tag lists per admin change; refresh by tag (used by /api/revalidate too).
+- Tests: `tests/unit/mocks/catalog-overlay-{shop,store}.test.ts`, `tests/unit/cache/catalog-tags.test.ts`, helper `tests/helpers/mock-catalog.ts`.

@@ -1,4 +1,4 @@
-import { MOCK_PRODUCTS } from "@/mocks/data/catalog/products";
+import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { categoryProducts } from "@/mocks/helpers/category-products";
 import { filterProducts } from "@/mocks/helpers/filter-products";
 import { findCategory } from "@/mocks/helpers/find-category";
@@ -12,23 +12,26 @@ import { productListQuerySchema } from "@/validations/api/catalog/product-query-
 import type { MockHandler } from "@/types/mocks/handler";
 
 // GET /catalog/products: category (optional) → filters → sort → page (max 48).
-export const listProducts: MockHandler = (request, { now }) => {
+export const listProducts: MockHandler = async (request, { now, store }) => {
   const input = validateInput(productListQuerySchema, request.query);
   if (!input.ok) return input.response;
   const query = input.value;
-  const category = query.category ? findCategory(query.category) : undefined;
+  const catalog = await loadCatalog(store);
+  const category = query.category
+    ? findCategory(catalog.categories, query.category)
+    : undefined;
   if (query.category && !category)
     return fail(404, "NOT_FOUND", "Category not found.");
   const base = category
-    ? categoryProducts(category, now)
-    : MOCK_PRODUCTS.map((product) => priceAt(product, now));
+    ? categoryProducts(catalog, category, now)
+    : catalog.products.map((product) => priceAt(product, now));
   const inSale = query.flashSale
     ? base.filter((product) => product.flashSaleId === query.flashSale)
     : base;
   const sorted = sortProducts(filterProducts(inSale, query), query.sort);
   const { items, pagination } = paginate(sorted, query.page, query.pageSize);
   return ok(
-    items.map((product) => toProductCard(product)),
+    items.map((product) => toProductCard(product, catalog)),
     { pagination },
   );
 };

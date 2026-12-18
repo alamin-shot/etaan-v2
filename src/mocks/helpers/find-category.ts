@@ -1,16 +1,12 @@
-import { MOCK_CATEGORIES } from "@/mocks/data/catalog/categories";
 import type { MockCategory } from "@/types/mocks/catalog";
 
-const BY_ID = new Map(
-  MOCK_CATEGORIES.map((category) => [category.id, category]),
-);
-
-export function findCategory(id: string) {
-  return BY_ID.get(id);
+// Category lookups over the loaded catalogue (A2: the admin can edit categories).
+export function findCategory(categories: MockCategory[], id: string) {
+  return categories.find((category) => category.id === id);
 }
 
-export function childrenOf(id: string) {
-  return MOCK_CATEGORIES.filter((category) => category.parentId === id);
+export function childrenOf(categories: MockCategory[], id: string) {
+  return categories.filter((category) => category.parentId === id);
 }
 
 // CategorySummary in one language; the id is the path ("men/shirts").
@@ -27,11 +23,14 @@ export function toCategorySummary(category: MockCategory) {
 }
 
 // Audience → … → this category, as links.
-export function breadcrumbsOf(category: MockCategory) {
+export function breadcrumbsOf(
+  categories: MockCategory[],
+  category: MockCategory,
+) {
   const chain: MockCategory[] = [];
   for (let node: MockCategory | undefined = category; node;) {
     chain.unshift(node);
-    node = node.parentId ? BY_ID.get(node.parentId) : undefined;
+    node = node.parentId ? findCategory(categories, node.parentId) : undefined;
   }
   return chain.map((node) => ({
     label: node.name,

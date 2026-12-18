@@ -9,12 +9,16 @@ import { productImage } from "@/mocks/helpers/product-image";
 import { sizeGuideIdOf } from "@/mocks/helpers/size-guide-id";
 import { badgesOf } from "@/mocks/helpers/to-product-card";
 import type { ProductDetail } from "@/types/api/catalog";
-import type { MockPricedProduct } from "@/types/mocks/catalog";
+import { skuId } from "@/mocks/helpers/sku-id";
+import type { MockCatalog, MockPricedProduct } from "@/types/mocks/catalog";
 
 // Mock record → ProductDetail (no prices or stock: those come from /availability, D-068).
-export function toProductDetail(product: MockPricedProduct): ProductDetail {
+export function toProductDetail(
+  product: MockPricedProduct,
+  catalog: MockCatalog,
+): ProductDetail {
   const [primary = ""] = product.categories;
-  const category = findCategory(primary);
+  const category = findCategory(catalog.categories, primary);
   return {
     id: product.id,
     slug: product.slug,
@@ -41,14 +45,14 @@ export function toProductDetail(product: MockPricedProduct): ProductDetail {
     sizes: product.sizes.map((size) => ({ code: size, label: size })),
     skus: product.colours.flatMap((colour) =>
       product.sizes.map((size) => ({
-        id: `${product.id}-${colour}-${size}`,
+        id: skuId(product.id, colour, size),
         colour,
         size,
       })),
     ),
-    badges: badgesOf(product),
+    badges: badgesOf(product, catalog),
     sizeGuideId: sizeGuideIdOf(product),
     categoryPaths: product.categories.map((id) => id.split("/")),
-    breadcrumbs: category ? breadcrumbsOf(category) : [],
+    breadcrumbs: category ? breadcrumbsOf(catalog.categories, category) : [],
   };
 }

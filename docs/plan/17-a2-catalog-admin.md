@@ -1,6 +1,6 @@
 # A2 — Catalogue admin: products, categories, inventory (PLAN, waiting for approval)
 
-Status: **PLAN, no code.** Builds on Part 7 (`07-admin-dashboard.md` §4, §5 rows 2–4, §9, §16.10) and A1 (plan 16).
+Status: **APPROVED (D-257).** Batch 1 built (D-258). Builds on Part 7 (`07-admin-dashboard.md` §4, §5 rows 2–4, §9, §16.10) and A1 (plan 16).
 User scope (2026-12-17): products, categories, inventory. Media library, collections, navigation editor, content, size guides: later (see Q1, Q3).
 
 ## 1. What staff can do

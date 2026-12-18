@@ -39,6 +39,8 @@ export function buildProducts(groups: MockProductGroup[]): MockProduct[] {
           NEWEST - ((index * 37) % 180) * DAY_MS,
         ).toISOString(),
         salesRank: hash(seed.slug) % 1000,
+        status: "active" as const,
+        version: 1,
       };
     });
   });

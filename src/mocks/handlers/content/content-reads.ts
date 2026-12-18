@@ -1,3 +1,4 @@
+import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { homeContent } from "@/mocks/data/content/home";
 import {
   MOCK_CONTENT_PAGES,
@@ -8,7 +9,8 @@ import { samplePage } from "@/mocks/helpers/sample-page";
 import type { MockHandler } from "@/types/mocks/handler";
 
 // GET /content/home (D-139)
-export const getHome: MockHandler = (_request, { now }) => ok(homeContent(now));
+export const getHome: MockHandler = async (_request, { now, store }) =>
+  ok(homeContent(await loadCatalog(store), now));
 
 // GET /content/pages/{slug}
 export const getContentPage: MockHandler = (_request, { params }) => {

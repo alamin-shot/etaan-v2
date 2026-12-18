@@ -2,6 +2,7 @@ import { HOME_COPY as T } from "@/mocks/data/content/home-copy";
 import { bannerImages } from "@/mocks/helpers/banner-image";
 import { categoryTile } from "@/mocks/helpers/category-tile";
 import type { HomeContent } from "@/types/api/content";
+import type { MockCatalog } from "@/types/mocks/catalog";
 
 const TILE_CATEGORIES = [
   "men/shirts",
@@ -13,7 +14,7 @@ const TILE_CATEGORIES = [
 ];
 
 // GET /content/home sections (D-139).
-export function homeContent(now: Date): HomeContent {
+export function homeContent(catalog: MockCatalog, now: Date): HomeContent {
   const newIn = (audience: "men" | "women" | "juniors") => ({
     label: T[audience],
     query: {
@@ -34,7 +35,7 @@ export function homeContent(now: Date): HomeContent {
       {
         type: "tileGrid",
         title: T.byCategory,
-        tiles: TILE_CATEGORIES.map((id) => categoryTile(id, now)),
+        tiles: TILE_CATEGORIES.flatMap((id) => categoryTile(catalog, id, now)),
       },
       {
         type: "tabbedRail",

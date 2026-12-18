@@ -88,3 +88,6 @@ Header account icon: server HTML links to `/login`; a client leaf under `<Suspen
 Flow: form → `useOtpLogin` → `services/auth/otp` → `/api/auth/otp/*` (origin, BotID Deep on send, Zod, per-address limits, SMS/email caps) → resolver → mock/real.
 
 CSP (D-086 option A): static header from `src/config/next/csp.ts` on every storefront response; `'unsafe-inline'` scripts/styles, no eval in production (dev adds `'unsafe-eval'` + `ws:`), GA4/Meta domains, `form-action` self + SSLCommerz; BotID same-origin. Zod runs jitless in the browser.
+
+## Mock catalogue (A2, D-258)
+Catalogue mock handlers (shop and admin) call `loadCatalog(store)`: the seed in `src/mocks/data/catalog/` merged with the admin overlay in the mock store (file store locally, Upstash on a preview). Only `active` products reach the shop. Admin writes go through `save-catalog.ts`, then refresh shop caches with `refreshTags(catalog-tags…)`.
