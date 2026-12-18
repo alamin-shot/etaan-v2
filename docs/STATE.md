@@ -119,3 +119,8 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 ## A2 batch 2 (D-259)
 - `adminUi` gains `selection: string[]` (ticked rows of the current list; not persisted; cleared when the list's page/filter/sort key changes) + `toggleSelected`, `setSelection`.
 - Admin list URL params: `q`, `sort` (`name` / `-name`), `page`, plus each list's own filters (batch 3+).
+
+## A2 batch 3 (D-260)
+- `adminUi` gains `density: "comfortable" | "compact"` + `setDensity`; persisted with `navCollapsed` (`adm-ui`, version 2; version 1 data gets "comfortable").
+- `/products` URL: `q`, `status`, `category`, `type`, `season`, `fit`, `stock` (in_stock|low|out), `sort` (name|-name|price|-price|updated|-updated; default -updated left out of links), `page`. Bad values are dropped one by one.
+- Bulk dialog, chosen category and the result message: state inside `useProductBulk` (one leaf, not shared).

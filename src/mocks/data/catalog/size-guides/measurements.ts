@@ -1,5 +1,5 @@
 import type { MeasurePoint } from "@/types/catalog/size-guide";
-import type { MockMeasurement } from "@/types/mocks/catalog";
+import type { MockMeasurement } from "@/types/mocks/catalog-content";
 
 // Names and how-to-measure notes shared by the guides (sample text, D-033). The garment lies flat.
 export const MOCK_MEASUREMENTS: Record<MeasurePoint, MockMeasurement> = {

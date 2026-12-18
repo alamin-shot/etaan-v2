@@ -5,8 +5,8 @@ import { ADMIN_UI_STORAGE_KEY } from "@/constants/admin/ui";
 import { persistedAdminUiSchema } from "@/validations/store/persisted-admin-ui-schema";
 import type { AdminUiStore, PersistedAdminUi } from "@/types/store/admin";
 
-// Module-level store (§10.7): client-only shell state, never user data. Only the collapsed
-// sidebar is persisted (localStorage, version 1); skipHydration so the first render matches the
+// Module-level store (§10.7): client-only shell state, never user data. The collapsed sidebar
+// and table density persist (localStorage, version 2); skipHydration so the first render matches the
 // server, useAdminNav rehydrates after mount. Bad stored data is dropped.
 export const useAdminUiStoreBase = create<AdminUiStore>()(
   devtools(
@@ -16,6 +16,7 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         navOpen: false,
         paletteOpen: false,
         selection: [],
+        density: "comfortable",
         toggleNavCollapsed: () =>
           set(
             (state) => ({ navCollapsed: !state.navCollapsed }),
@@ -37,18 +38,22 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
           ),
         setSelection: (selection) =>
           set({ selection }, false, "admin/setSelection"),
+        setDensity: (density) => set({ density }, false, "admin/setDensity"),
       }),
       {
         name: ADMIN_UI_STORAGE_KEY,
-        version: 1,
+        version: 2,
         storage: createJSONStorage(() => localStorage),
         skipHydration: true,
         partialize: (state): PersistedAdminUi => ({
           navCollapsed: state.navCollapsed,
+          density: state.density,
         }),
         migrate: (stored): PersistedAdminUi => {
           const parsed = persistedAdminUiSchema.safeParse(stored);
-          return parsed.success ? parsed.data : { navCollapsed: false };
+          return parsed.success
+            ? parsed.data
+            : { navCollapsed: false, density: "comfortable" };
         },
         merge: (stored, current) => {
           const parsed = persistedAdminUiSchema.safeParse(stored);

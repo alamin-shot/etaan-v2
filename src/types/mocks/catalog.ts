@@ -1,7 +1,6 @@
 import type { AudienceId } from "@/types/api/content";
 import type { ProductStatus } from "@/types/catalog/product-status";
 import type { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
-import type { MeasurePoint, SizeDiagram } from "@/types/catalog/size-guide";
 
 // Seed data shapes for the mock catalogue only (never used by the app).
 
@@ -58,6 +57,7 @@ export type MockProduct = Omit<
   salesRank: number;
   status: ProductStatus;
   version: number; // +1 on every admin save (stale-edit check, D-257)
+  updatedAt?: string; // last admin save; the seed uses publishedAt
   // Stock set by the admin, per "colour|size"; anything missing uses the seed formula.
   stock?: Record<string, number>;
 };
@@ -88,19 +88,3 @@ export type MockProductCompare = (
   a: MockPricedProduct,
   b: MockPricedProduct,
 ) => number;
-
-export type MockMeasurement = { label: string; howTo: string };
-
-export type MockSizeGuide = {
-  id: string;
-  title: string;
-  diagram: SizeDiagram;
-  points: MeasurePoint[]; // in letter order A, B, C…
-  sizes: Record<string, number[]>; // size code → cm per point
-};
-
-export type MockContentPage = {
-  slug: string;
-  title: string;
-  faq?: boolean;
-};

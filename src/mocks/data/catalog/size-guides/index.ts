@@ -1,6 +1,6 @@
 import { SIZE_TABLES } from "@/mocks/data/catalog/size-guides/size-tables";
 import type { MeasurePoint, SizeDiagram } from "@/types/catalog/size-guide";
-import type { MockSizeGuide } from "@/types/mocks/catalog";
+import type { MockSizeGuide } from "@/types/mocks/catalog-content";
 
 const POINTS: Record<SizeDiagram, MeasurePoint[]> = {
   top: ["chest", "length", "shoulder", "sleeve"],

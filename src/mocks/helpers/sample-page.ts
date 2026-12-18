@@ -1,5 +1,5 @@
 import type { ContentPage } from "@/types/api/content";
-import type { MockContentPage } from "@/types/mocks/catalog";
+import type { MockContentPage } from "@/types/mocks/catalog-content";
 
 const TEXT = {
   intro:

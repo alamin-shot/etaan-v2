@@ -17,4 +17,6 @@ export const RATE_LIMITS = {
   staffLoginAccount: { name: "staff-login-account", tokens: 5, window: "15 m" },
   staffLoginIp: { name: "staff-login-ip", tokens: 20, window: "1 h" },
   staffLoginGlobal: { name: "staff-login-global", tokens: 200, window: "1 h" },
+  // Admin catalogue writes (bulk actions, later saves), per staff member (D-260).
+  adminCatalogWrite: { name: "admin-catalog-write", tokens: 60, window: "1 m" },
 } as const;

@@ -1,4 +1,4 @@
-import type { MockContentPage } from "@/types/mocks/catalog";
+import type { MockContentPage } from "@/types/mocks/catalog-content";
 
 // Content pages the mock serves at GET /content/pages/{slug}; slugs = the storefront routes in
 // route-patterns.ts. The text is generated sample text.

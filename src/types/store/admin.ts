@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TableDensity } from "@/types/components/shared/admin-list";
 
 import type { Staff } from "@/types/api/admin/auth";
 
@@ -19,11 +20,13 @@ export type AdminSessionStore = AdminSessionState & AdminSessionActions;
 
 export type AdminSessionProviderProps = { init: Staff; children: ReactNode };
 
-// `admin/ui`: client-only shell state, no user data. Only `navCollapsed` is persisted.
+// `admin/ui`: client-only shell state, no user data. `navCollapsed` and `density` persist.
 export type AdminUiState = {
   navCollapsed: boolean;
   navOpen: boolean;
   paletteOpen: boolean;
+  // Row height of admin tables (D-260).
+  density: TableDensity;
   // Row ids ticked in the current admin list (never persisted; cleared when the list changes).
   selection: string[];
 };
@@ -34,8 +37,9 @@ export type AdminUiActions = {
   setPaletteOpen: (open: boolean) => void;
   toggleSelected: (id: string) => void;
   setSelection: (ids: string[]) => void;
+  setDensity: (density: TableDensity) => void;
 };
 
 export type AdminUiStore = AdminUiState & AdminUiActions;
 
-export type PersistedAdminUi = Pick<AdminUiState, "navCollapsed">;
+export type PersistedAdminUi = Pick<AdminUiState, "navCollapsed" | "density">;

@@ -33,6 +33,7 @@ export const mockProductSchema: z.ZodType<MockProduct> = z.object({
   salesRank: z.number(),
   status: z.enum(PRODUCT_STATUSES),
   version: z.number().int().positive(),
+  updatedAt: z.string().optional(),
   stock: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 

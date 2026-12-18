@@ -154,3 +154,27 @@ In `src/messages/en/admin.json`. `{…}` are filled in by code.
 | confirm.cancel | Cancel |
 | confirm.typeToConfirm | Type {word} to confirm |
 | productStatus.draft / active / archived | Draft · Active · Archived |
+
+## Appendix B — new admin text (batch 3, waiting for approval)
+In `src/messages/en/admin.json`. `{…}` are filled in by code.
+
+| Key | English |
+|---|---|
+| productsTitle | Products (browser tab) |
+| products.heading | Products |
+| products.export / exportSelected | Export CSV · Export selected |
+| products.columns.* | Photo · Name · Status · Category · Price · Stock · Updated |
+| products.filters.* | Search name or slug · Status · Category · Type · Season · Fit · Stock |
+| products.stock.in_stock / low / out | In stock · Low stock · Out of stock |
+| products.skus | {count} SKUs |
+| products.density.label / comfortable / compact | Row height · Comfortable · Compact |
+| products.bulk.publish / archive / setCategory | Publish · Archive · Change category |
+| products.confirm.publishTitle | Publish {count} products? |
+| products.confirm.publishMessage | They will show in the shop straight away. |
+| products.confirm.archiveTitle | Archive {count} products? |
+| products.confirm.archiveMessage | They will be hidden from the shop. You can publish them again later. |
+| products.confirm.categoryTitle | Change category of {count} products |
+| products.confirm.categoryLabel / apply / saving | New category · Apply · Saving… |
+| products.done | {count} products updated. |
+| products.unchanged | Nothing changed: these products were already like that. |
+| products.failed | Could not save the change. Please try again. |

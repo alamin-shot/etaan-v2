@@ -1,4 +1,10 @@
 import { z } from "zod";
 
-// The persisted admin shell preference, checked before it is used (version 1).
-export const persistedAdminUiSchema = z.object({ navCollapsed: z.boolean() });
+import { TABLE_DENSITIES } from "@/constants/admin/list";
+
+// The persisted admin shell preferences, checked before use (version 2 added `density`; a
+// version 1 value gets the default).
+export const persistedAdminUiSchema = z.object({
+  navCollapsed: z.boolean(),
+  density: z.enum(TABLE_DENSITIES).catch("comfortable"),
+});

@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { fill } from "@/lib/text/fill";
 import type { BulkActionBarProps } from "@/types/components/shared/admin-list";
 
@@ -19,16 +19,31 @@ export function BulkActionBar({
       <p role="status" className="me-auto text-sm font-medium">
         {fill(t.selected, { count: String(count) })}
       </p>
-      {actions.map((action) => (
-        <Button
-          key={action.id}
-          size="sm"
-          variant={action.danger ? "danger" : "secondary"}
-          onClick={action.onSelect}
-        >
-          {action.label}
-        </Button>
-      ))}
+      {actions.map((action) =>
+        action.href ? (
+          <a
+            key={action.id}
+            href={action.href}
+            download
+            className={buttonClasses({
+              variant: "secondary",
+              size: "sm",
+              fullWidth: false,
+            })}
+          >
+            {action.label}
+          </a>
+        ) : (
+          <Button
+            key={action.id}
+            size="sm"
+            variant={action.danger ? "danger" : "secondary"}
+            onClick={action.onSelect}
+          >
+            {action.label}
+          </Button>
+        ),
+      )}
       <Button size="sm" variant="ghost" onClick={onClear}>
         {t.clearSelection}
       </Button>

@@ -324,5 +324,11 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `GET /api/admin/audit` → recent activity (audit.view). `PATCH /api/admin/me/preferences` {theme}.
 - Demo accounts list (mocks only, never production).
 
+## Admin products list (A2 batch 3, D-260) — mock done; pending backend agreement
+- `GET /api/admin/products?q&status&category&type&season&fit&stock&sort&page` (products.view) → `{ items: [{ id, slug, name, status, price {amount,currency}, image, category {id,name}, stock in_stock|low|out, skuCount, updatedAt }], page, pageSize 50, total }`. Every status. `sort` = name|-name|price|-price|updated|-updated (default -updated). Bad value → 422.
+- `GET /api/admin/products/options` (products.view) → `{ categories, types, seasons, fits }` as `{ value, label }` (categories: leaf categories, label "Men · Shirts").
+- `POST /api/admin/products/bulk` (products.edit; same-origin; 60/min per staff member) `{ action: publish|archive|setCategory, ids (1–100), categoryId? }` → `{ updated: [{ id, slug }] }` (only products that changed). Unknown category → 422. Each change: version+1, updatedAt, one audit entry; the BFF refreshes shop cache tags.
+- `GET /api/admin/products/export?…filters | ids=a,b` (products.export) → CSV file (BFF builds it from the backend's JSON `{ items }`, max 5,000 rows): id, slug, name, status, category, type, fit, season, price_taka, compare_at_taka, colours, sizes (joined by `|`), stock, updated_at.
+
 ## Catalogue reads and product status (A2, D-258)
 - Shop catalogue endpoints (`/catalog/products*`, `/catalog/product-index`, `/catalog/categories*`, `/search*`) return **active** products only; drafts and archived products answer 404 like a missing product. Backend: same rule.

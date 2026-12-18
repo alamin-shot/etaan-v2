@@ -27,13 +27,13 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `next/images.ts` — AVIF/WebP, empty `remotePatterns`.
 - `site/site.ts` — placeholder brand name (D-030).
 
-## src/constants/
+## src/constants/
 - `theme/themes.ts`, `theme/theme-script.ts` — theme names, default, storage key; the fixed no-flash script (D-186).
 - `ui/variants.ts` — every `as const` variant list; `ui/icon-shapes.ts` — the 24 icon paths (D-196, D-203).
 - `errors/error-copy.ts` — English error/404/loading text until the M2 dictionaries.
 - `dev-ui/` — preview route segment, preview copy (`preview-copy-en`, `preview-more-en`), token list.
 
-## src/lib/
+## src/lib/
 - `cn.ts` — clsx + tailwind-merge. `money/` — `formatMoney`, `warnIfPaisa` (D-197, D-202). `pricing/round-down-to-taka.ts` — server rounding, always down, refunds too (D-204).
 - `a11y/` — `fieldIds`, `describedBy`, `moveFocus`. `dom/` — scroll lock, wait for animations, popover support, floating placement.
 - `ui/` — `isIconName`, `pageRange`, `pageRangeCompact`. `date/` — ISO date maths (UTC), `todayInDhaka`, week start, month grid, `formatIsoDate`.
@@ -281,3 +281,12 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/lib/admin/list/parse-sort.ts` (sort param, page range), `src/lib/money/taka-input.ts` (whole Taka ⇄ poisha).
 - `src/constants/admin/list.ts`; types `src/types/components/shared/{admin-list,admin-filters,confirm-dialog}.ts`, `src/types/components/ui/money-input.ts`, `src/types/hooks/admin-list.ts`.
 - Tests: `tests/unit/admin/{list-helpers,list-hooks,use-permission}.test.ts(x)`, `tests/unit/ui/{data-table,admin-list-blocks,money-input}.test.tsx`.
+
+## A2 batch 3 — products list (D-260)
+- Page: `src/app/admin/(console)/products/page.tsx`; `src/components/pages/admin-products/` — ProductsView, ProductsPager, header/{ProductsHeader, DensityToggle (C)}, filters/ProductFilters, table/{ProductsTable (C), product-columns, ProductThumb, ProductNameCell}, dialogs/ProductBulkDialogs.
+- BFF: `src/app/api/admin/products/{route,options/route,export/route,bulk/route}.ts` → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
+- Lib: `src/lib/admin/products/{parse-product-params,products-href,display-rows,products-csv,csv-safe}.ts`.
+- Mocks: `src/mocks/admin/products/{rows,list,bulk,bulk-change,options}.ts` (registered in `routes-admin.ts`).
+- Service `src/services/admin/products.ts`; hooks `src/hooks/admin/products/use-{products-table,product-bulk,table-density}.ts`.
+- Constants `src/constants/admin/products.ts`, rate limit `adminCatalogWrite`; validations `src/validations/api/admin/{product-schemas,product-bulk-schemas}.ts`; types `src/types/api/admin/products.ts`, `src/types/components/pages/admin-products.ts`, `src/types/hooks/admin-products.ts`, `src/types/mocks/catalog-content.ts` (split from catalog.ts).
+- Tests: `tests/unit/mocks/mock-admin-products{,-bulk}.test.ts`, `tests/unit/admin/products-list-helpers.test.ts`, `tests/e2e/admin-products.spec.ts`, helper `tests/helpers/mock-admin-products.ts`.

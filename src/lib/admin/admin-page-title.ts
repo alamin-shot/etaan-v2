@@ -12,6 +12,7 @@ export async function adminPageTitle(
     | "loginTitle"
     | "twoFactorTitle"
     | "overviewTitle"
+    | "productsTitle"
     | "forbiddenTitle"
     | "notFoundTitle"
   >,

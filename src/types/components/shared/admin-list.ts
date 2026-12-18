@@ -40,12 +40,14 @@ export type DataTableProps<T extends RowData> = {
   density?: TableDensity;
 };
 
+// A button, or with `href` a file download link (e.g. export the ticked rows).
 export type BulkAction = {
   id: string;
   label: string;
-  onSelect: () => void;
   danger?: boolean;
-};
+} & (
+  { onSelect: () => void; href?: never } | { href: string; onSelect?: never }
+);
 
 export type BulkActionBarProps = {
   count: number;

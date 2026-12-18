@@ -151,3 +151,8 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `admin/common/useDataTable(rows, columns, rowId)` → rows with rendered cells (tanstack core). DataTable.
 - `common/useConfirmText(open, word?)` → `{ typed, setTyped, allowed }`. ConfirmDialog.
 - `common/useMoneyInput(value, onChange)` → `{ text, onChange, onBlur }`. MoneyInput. `form/useFormMoneyField(name)`. MoneyField.
+
+## A2 batch 3 — products list (D-260)
+- `admin/products/useProductsTable(t)` (super hook) → `{ list (useListParams), bulk (useProductBulk), density (useTableDensity), can (usePermission), exportHref }`. Used by ProductsTable.
+- `admin/products/useProductBulk(resetKey, t)` → `{ selection, dialog, open(action), close, categoryId, setCategoryId, pending, notice, confirm }`; calls `services/admin/products.bulkProducts`, then `router.refresh()`.
+- `admin/products/useTableDensity()` → `{ density, setDensity }` (admin ui store). DensityToggle, useProductsTable.

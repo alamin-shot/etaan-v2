@@ -3,6 +3,7 @@
   "loginTitle": "Sign in",
   "twoFactorTitle": "Two-step check",
   "overviewTitle": "Overview",
+  "productsTitle": "Products",
   "forbiddenTitle": "No access",
   "notFoundTitle": "Page not found",
   "login": {
@@ -179,5 +180,57 @@
     "draft": "Draft",
     "active": "Active",
     "archived": "Archived"
+  },
+  "products": {
+    "heading": "Products",
+    "export": "Export CSV",
+    "exportSelected": "Export selected",
+    "columns": {
+      "image": "Photo",
+      "name": "Name",
+      "status": "Status",
+      "category": "Category",
+      "price": "Price",
+      "stock": "Stock",
+      "updated": "Updated"
+    },
+    "filters": {
+      "q": "Search name or slug",
+      "status": "Status",
+      "category": "Category",
+      "type": "Type",
+      "season": "Season",
+      "fit": "Fit",
+      "stock": "Stock"
+    },
+    "stock": {
+      "in_stock": "In stock",
+      "low": "Low stock",
+      "out": "Out of stock"
+    },
+    "skus": "{count} SKUs",
+    "density": {
+      "label": "Row height",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "bulk": {
+      "publish": "Publish",
+      "archive": "Archive",
+      "setCategory": "Change category"
+    },
+    "confirm": {
+      "publishTitle": "Publish {count} products?",
+      "publishMessage": "They will show in the shop straight away.",
+      "archiveTitle": "Archive {count} products?",
+      "archiveMessage": "They will be hidden from the shop. You can publish them again later.",
+      "categoryTitle": "Change category of {count} products",
+      "categoryLabel": "New category",
+      "apply": "Apply",
+      "saving": "Saving…"
+    },
+    "done": "{count} products updated.",
+    "unchanged": "Nothing changed: these products were already like that.",
+    "failed": "Could not save the change. Please try again."
   }
 }

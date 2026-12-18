@@ -43,6 +43,7 @@ export async function adminProxy(request: NextRequest) {
     pathname.startsWith(ADMIN_API_PREFIX) ||
     pathname.startsWith(BOTID_PATH_PREFIX) ||
     pathname.startsWith("/_next/") ||
+    pathname.startsWith("/mock/") || // demo product photos (mock backend only)
     pathname.startsWith("/__nextjs")
   ) {
     return NextResponse.next();

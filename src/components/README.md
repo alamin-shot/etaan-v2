@@ -46,7 +46,7 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 | ---------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
 | loader/Loader                | the ONLY loader (§6); pure CSS                                                  | `fullscreen`, `section`, `inline` | `variant, label?` (translated), `className`                                     |
 | theme-script/ThemeScript     | no-flash theme script in `<head>` of both root layouts                          | —                                 | —                                                                               |
-| theme-toggle/ThemeToggle (C) | light/dark switch (D-182, D-187)                                                | `icon`, `row`                     | `labels { toDark, toLight, row }, variant?, onChange?(next)`                     |
+| theme-toggle/ThemeToggle (C) | light/dark switch (D-182, D-187)                                                | `icon`, `row`                     | `labels { toDark, toLight, row }, variant?, onChange?(next)`                    |
 | skeleton/*                   | ProductCard, ProductGrid, ProductDetail, Cart, List skeletons (no layout shift) | —                                 | `count?` (grid, cart, list), `className`                                        |
 | error-view/ErrorView         | one error look for error / global-error / not-found / failed sections           | `page`, `section`                 | `title, description?, action?`                                                  |
 | nav-link/NavLink             | text link for header/menu/footer, hover 70% opacity                             | —                                 | `href, children, className?, aria-current?`                                     |
@@ -115,13 +115,15 @@ No new shared components. `ui/button` now also exports `buttonClasses` so plain 
 No new shared components. `features/auth/CodeStep` gained `showRemember?` (default true) and `verifyingLabel?` (default "Signing in…"), used by the add-phone/email flow on /account.
 
 ## Admin (A1, D-250)
+
 - `shared/form/PasswordField` — password input with show/hide; props as TextField.
 - `shared/admin/`: AdminErrorView, StatCard (KPI + change), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/LineChart (server SVG, d3) + ChartTable.
 - `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminNavList, AdminMobileNav, AdminTopbar, AdminUserMenu, PaletteButton, AdminSessionWatcher.
 
 ## Admin lists (A2 batch 2, D-259)
+
 - `ui/money-input/MoneyInput` (C) — whole-Taka price box with ৳ prefix; `value`/`onChange` in poisha (null = empty); other Input props.
 - `shared/form/MoneyField` (C) — MoneyInput wired to the surrounding Form; `name, label, hint?, required?`.
 - `shared/confirm-dialog/ConfirmDialog` (C) — Modal with Cancel + danger confirm; `open, title, message, confirmLabel, closeLabel, onConfirm, onCancel, t, requireText?, pending?, pendingLabel?`.
 - `shared/admin/data-table/DataTable` (C) — server-sorted admin table, sticky header, sr caption, optional tick boxes; `caption, rows, columns, rowId, rowName, t, sort?, onSort?, selection?, density?`.
-- `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, t`. `BulkActionBar` — `count, actions, onClear, t`. `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`.
+- `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, t`. `BulkActionBar` — `count, actions, onClear, t` (an action is a button `onSelect`, or a download link `href`). `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`.

@@ -19,3 +19,7 @@ export const selectToggleSelected = (state: AdminUiStore) =>
   state.toggleSelected;
 
 export const selectSetSelection = (state: AdminUiStore) => state.setSelection;
+
+export const selectDensity = (state: AdminUiStore) => state.density;
+
+export const selectSetDensity = (state: AdminUiStore) => state.setDensity;

@@ -4,4 +4,10 @@ import type { AdminNavItem } from "@/types/admin/nav";
 // roles with its permission (a UI hint; the page checks again on the server, D-149).
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { id: "overview", href: "/", icon: "view-grid", permission: "overview.view" },
+  {
+    id: "products",
+    href: "/products",
+    icon: "bag",
+    permission: "products.view",
+  },
 ];
