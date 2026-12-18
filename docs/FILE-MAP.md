@@ -255,6 +255,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/config/csp.test.ts`, theme-script session test, `tests/e2e/{csp,account-session}.spec.ts`.
 
 ## Admin A1 (2026-12-17, D-250–D-253)
+- `tests/helpers/e2e-spec-groups.ts` — which specs run in the admin / dev Playwright projects (D-256); `tests/unit/config/{admin-preview,env-empty}.test.ts` (D-254, D-255).
 - Constants/config: `src/constants/admin/*`, `src/config/admin/{role-matrix,cookies,nav}.ts`, `src/config/next/admin-{csp,headers}.ts`.
 - Proxy: `src/lib/proxy/{admin-proxy,admin-gate,admin-ip-allowed,is-internal-admin-status-page}.ts`; `not-found-response.ts` gains `{ admin }`.
 - Lib: `src/lib/admin/*` (cookies, permissions, require-staff/permission, overview period, formatting), `src/lib/admin/http/*` (axios + refresh with Web Lock), `src/lib/admin/session/*`, `src/lib/api-handlers/admin/*`.

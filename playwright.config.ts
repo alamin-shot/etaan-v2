@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { ADMIN_SPECS, DEV_SPECS } from "./tests/helpers/e2e-spec-groups";
+
 // Most specs run against a fresh production build (fast, no on-demand compiling, like real users).
 // Specs that open the dev-only UI preview (D-193), or tests tagged @dev-only because they use the
 // dev-only x-mock-fault header, run against next dev. The production server is always our own
@@ -15,17 +17,6 @@ export const STUB_URL = `http://localhost:${STUB_PORT}`;
 export const REAL_URL = `http://localhost:${REAL_PORT}`;
 
 export const E2E_REVALIDATE_SECRET = "e2e-only-revalidate-secret-0123456789";
-
-const DEV_SPECS = [
-  "dev-ui-a11y.spec.ts",
-  "drawer.spec.ts",
-  "mobile-width.spec.ts",
-  "motion.spec.ts",
-  "overlays.spec.ts",
-  "sheet-swipe.spec.ts",
-  "tabs-accordion.spec.ts",
-  "theme.spec.ts",
-];
 
 const chrome = devices["Desktop Chrome"];
 const prodURL = `http://localhost:${PROD_PORT}`;
@@ -50,8 +41,14 @@ export default defineConfig({
   projects: [
     {
       name: "prod",
-      testIgnore: DEV_SPECS,
+      testIgnore: [...DEV_SPECS, ADMIN_SPECS],
       grepInvert: /@dev-only/,
+      use: { ...chrome, baseURL: prodURL },
+    },
+    {
+      name: "admin",
+      testMatch: ADMIN_SPECS,
+      workers: 2,
       use: { ...chrome, baseURL: prodURL },
     },
     {
@@ -85,7 +82,11 @@ export default defineConfig({
       command: `npx next start --port ${REAL_PORT}`,
       url: `${REAL_URL}/robots.txt`,
       reuseExistingServer: false,
-      env: { ...envFor(REAL_PORT), MOCK_BACKEND: "false", BACKEND_API_URL: STUB_URL },
+      env: {
+        ...envFor(REAL_PORT),
+        MOCK_BACKEND: "false",
+        BACKEND_API_URL: STUB_URL,
+      },
     },
     {
       command: `npx next dev --port ${DEV_PORT}`,

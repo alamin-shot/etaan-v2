@@ -35,7 +35,18 @@ export const serverEnvObject = z.object({
   ...oauthEnvFields,
 });
 
-export const serverEnvSchema = serverEnvObject.superRefine(checkEnvRules);
+// An empty value (`NAME=` in an env file, or empty in a host's settings) counts as not set, for
+// every variable: copying .env.example as it is must never break the build.
+const withoutEmpty = (source: unknown) =>
+  typeof source === "object" && source !== null
+    ? Object.fromEntries(
+        Object.entries(source).filter(([, value]) => value !== ""),
+      )
+    : source;
+
+export const serverEnvSchema = z
+  .preprocess(withoutEmpty, serverEnvObject)
+  .superRefine(checkEnvRules);
 
 export function parseServerEnv(source: NodeJS.ProcessEnv) {
   const result = serverEnvSchema.safeParse(source);

@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 committed. **Vercel preview demo (D-254): waiting for review.** Batch 9 and M6 skipped for now.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. **A2 plan (docs/plan/17-a2-catalog-admin.md): waiting for approval.** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Empty env + admin e2e** (2026-12-17, D-255, D-256): tests `tests/unit/config/env-empty.test.ts`; admin Playwright project; 3 full runs 190/190; unit 460/460.
 - **Preview demo** (2026-12-17, D-254): demo accounts + Preview env in PROJECT.md; tests for preview + mocks + admin host, production refusals, demo panel fill; `.env.example` notes; `.env.local`.
 - **Admin A1** (2026-12-17, D-250–D-253): admin host (admin.localhost) with IP allowlist, own CSP, noindex; staff sign-in (email + password + 2FA code), rate limits, D-121 delay; 7 roles + permission matrix; staff session (8 h cap, 30 min idle with warning, refresh with Web Lock, sign-out in every tab); LEDGER shell (sidebar, mobile nav, ⌘K, theme, user menu); overview (5 KPIs, ranges, revenue chart, lists, recent activity); audit log base; 403/404. tsc 0, lint clean, unit 450/450, e2e 189/189, build OK.
 - **Batch 8 fixes + CSP** (2026-12-17, D-248, D-249): /login with a live session moves on (no form flash); other-tab logout clears private pages → login; one BroadcastChannel per tab; storefront CSP (option A) with Zod jitless; tests. tsc 0, lint clean, unit 400/400, e2e 177/177, build OK.
@@ -57,7 +58,8 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- Preview demo review (D-254).
+- A2 plan approval (plan 17 questions).
+- "Logged in but no admin dashboard": waiting for details (URL, steps).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.

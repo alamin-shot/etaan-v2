@@ -25,8 +25,20 @@ export async function fillPassword(
   await page
     .getByRole("textbox", { name: "Password", exact: true })
     .fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await clickForApi(page, "Sign in", "/api/admin/auth/login");
 }
+
+// Under full parallel load the server can take longer than an assertion's 5 s: wait for the
+// real answer of the API the button calls, then assert on what it changed.
+export async function clickForApi(page: Page, button: string, api: string) {
+  await Promise.all([
+    page.waitForResponse((res) => new URL(res.url()).pathname === api),
+    page.getByRole("button", { name: button }).click(),
+  ]);
+}
+
+export const verifyCode = (page: Page) =>
+  clickForApi(page, "Verify", "/api/admin/auth/verify-2fa");
 
 // From any admin page that sent us to /login: password, then the code → back to returnTo.
 export async function staffSignIn(page: Page, email = "owner@staff.test") {
@@ -39,7 +51,8 @@ export async function staffSignIn(page: Page, email = "owner@staff.test") {
     page.getByRole("heading", { name: "Enter your code" }),
   ).toBeVisible();
   await page.getByLabel("6-digit code").fill(code);
-  await page.getByRole("button", { name: "Verify" }).click();
+  await verifyCode(page);
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
   await expect(
     page.getByRole("heading", { level: 1, name: "Overview" }),
   ).toBeVisible();
