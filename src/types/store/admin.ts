@@ -24,12 +24,16 @@ export type AdminUiState = {
   navCollapsed: boolean;
   navOpen: boolean;
   paletteOpen: boolean;
+  // Row ids ticked in the current admin list (never persisted; cleared when the list changes).
+  selection: string[];
 };
 
 export type AdminUiActions = {
   toggleNavCollapsed: () => void;
   setNavOpen: (open: boolean) => void;
   setPaletteOpen: (open: boolean) => void;
+  toggleSelected: (id: string) => void;
+  setSelection: (ids: string[]) => void;
 };
 
 export type AdminUiStore = AdminUiState & AdminUiActions;

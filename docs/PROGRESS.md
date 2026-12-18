@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). **A2 batch 1 (catalogue overlay + cache tags, D-258): waiting for review.** Batch 9 and M6 skipped for now.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. **A2 batch 2 (shared list blocks, D-259): waiting for review + approval of the new text (plan 17 Appendix A).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **A2 batch 2** (2026-12-18, D-259): DataTable, FilterBar, BulkActionBar, ListSummary, StatusBadge, ConfirmDialog, MoneyInput/MoneyField + hooks; `@tanstack/react-table` 9.3.1. tsc 0, lint clean, unit 485/485, e2e 190/190, build OK.
 - **A2 batch 1** (2026-12-18, D-258): seed + overlay mock catalogue, product status/version, cache-tag helpers; tests. tsc 0, lint clean, unit 471/471, e2e 190/190 ×3, build OK.
 - **Empty env + admin e2e** (2026-12-17, D-255, D-256): tests `tests/unit/config/env-empty.test.ts`; admin Playwright project; 3 full runs 190/190; unit 460/460.
 - **Preview demo** (2026-12-17, D-254): demo accounts + Preview env in PROJECT.md; tests for preview + mocks + admin host, production refusals, demo panel fill; `.env.example` notes; `.env.local`.
@@ -59,7 +60,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - After approval: M5 (plan 05 §6).
 
 ## Open questions
-- A2 batch 1 review; next batch 2 (DataTable, FilterBar, BulkActionBar, ConfirmDialog, MoneyInput, StatusBadge + common hooks).
+- A2 batch 2 review + text approval; next batch 3 (products list, bulk, CSV export).
 - "Logged in but no admin dashboard": waiting for details (URL, steps).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).

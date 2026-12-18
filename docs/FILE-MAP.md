@@ -272,3 +272,12 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/constants/catalog/product-status.ts` (statuses, store keys), `src/types/catalog/product-status.ts`, `src/types/cache/catalog-tags.ts`.
 - `src/lib/cache/{catalog-tags,refresh-tags}.ts` — tag lists per admin change; refresh by tag (used by /api/revalidate too).
 - Tests: `tests/unit/mocks/catalog-overlay-{shop,store}.test.ts`, `tests/unit/cache/catalog-tags.test.ts`, helper `tests/helpers/mock-catalog.ts`.
+
+## A2 batch 2 (2026-12-18, D-259)
+- `src/components/shared/admin/data-table/` — DataTable (C), DataTableHead, DataTableBody, SelectBox.
+- `src/components/shared/admin/list/` — FilterBar (C), SearchFilter (C), BulkActionBar, ListSummary, StatusBadge.
+- `src/components/shared/confirm-dialog/ConfirmDialog.tsx` (C); `src/components/ui/money-input/MoneyInput.tsx` (C); `src/components/shared/form/MoneyField.tsx` (C).
+- Hooks: `src/hooks/admin/common/use-{list-params,list-search,bulk-selection,permission,data-table}.ts`, `src/hooks/common/use-{confirm-text,money-input}.ts`, `src/hooks/form/use-form-money-field.ts`.
+- `src/lib/admin/list/parse-sort.ts` (sort param, page range), `src/lib/money/taka-input.ts` (whole Taka ⇄ poisha).
+- `src/constants/admin/list.ts`; types `src/types/components/shared/{admin-list,admin-filters,confirm-dialog}.ts`, `src/types/components/ui/money-input.ts`, `src/types/hooks/admin-list.ts`.
+- Tests: `tests/unit/admin/{list-helpers,list-hooks,use-permission}.test.ts(x)`, `tests/unit/ui/{data-table,admin-list-blocks,money-input}.test.tsx`.

@@ -15,6 +15,7 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         navCollapsed: false,
         navOpen: false,
         paletteOpen: false,
+        selection: [],
         toggleNavCollapsed: () =>
           set(
             (state) => ({ navCollapsed: !state.navCollapsed }),
@@ -24,6 +25,18 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         setNavOpen: (navOpen) => set({ navOpen }, false, "admin/setNavOpen"),
         setPaletteOpen: (paletteOpen) =>
           set({ paletteOpen }, false, "admin/setPaletteOpen"),
+        toggleSelected: (id) =>
+          set(
+            ({ selection }) => ({
+              selection: selection.includes(id)
+                ? selection.filter((item) => item !== id)
+                : [...selection, id],
+            }),
+            false,
+            "admin/toggleSelected",
+          ),
+        setSelection: (selection) =>
+          set({ selection }, false, "admin/setSelection"),
       }),
       {
         name: ADMIN_UI_STORAGE_KEY,

@@ -5,3 +5,4 @@ export { OtpField } from "./OtpField";
 export { PasswordField } from "./PasswordField";
 export { PhoneField } from "./PhoneField";
 export { TextField } from "./TextField";
+export { MoneyField } from "./MoneyField";

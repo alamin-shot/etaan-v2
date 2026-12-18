@@ -5,6 +5,7 @@ import type {
   SubmitHandler,
   UseFormReturn,
 } from "react-hook-form";
+import type { MoneyInputProps } from "@/types/components/ui/money-input";
 
 export type FormProps<T extends FieldValues> = {
   form: UseFormReturn<T>;
@@ -65,3 +66,16 @@ export type FormField = {
   field: ReturnType<UseFormReturn["register"]>;
   error?: string;
 };
+
+export type FormMoneyField = {
+  name: string;
+  value: number | null;
+  onChange: (poisha: number | null) => void;
+  onBlur: () => void;
+  error?: string;
+};
+
+export type MoneyFieldProps = Omit<
+  MoneyInputProps,
+  "value" | "onChange" | "onBlur" | "error" | "name"
+> & { name: string };

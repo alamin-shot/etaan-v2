@@ -142,3 +142,12 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - shell: `useAdminNav`, `useStaffTheme`, `useAdminUserMenu` → sidebar, mobile nav, user menu.
 - palette: `usePaletteShortcut`, `useCommandPalette` → CommandPalette.
 - overview: `useOverviewRange` → RangePicker, CustomRangeForm. Also `useAdminErrorText`, `common/useIsMac`.
+
+## A2 batch 2 — admin list blocks (D-259)
+- `admin/common/useListParams` → `{ pending, sort, value(name), set(name, value), toggleSort(id), clear(names) }`; URL only, router.replace, page reset. Used by FilterBar (and the lists from batch 3).
+- `admin/common/useListSearch(initial, commit)` → `{ text, onChange }`, 300 ms debounce. SearchFilter.
+- `admin/common/useBulkSelection(resetKey)` → `{ selected, count, toggle, toggleAll(ids), clear }`; admin ui store; empty on a new key.
+- `admin/common/usePermission()` → `(code) => boolean`; UI hint only.
+- `admin/common/useDataTable(rows, columns, rowId)` → rows with rendered cells (tanstack core). DataTable.
+- `common/useConfirmText(open, word?)` → `{ typed, setTyped, allowed }`. ConfirmDialog.
+- `common/useMoneyInput(value, onChange)` → `{ text, onChange, onBlur }`. MoneyInput. `form/useFormMoneyField(name)`. MoneyField.

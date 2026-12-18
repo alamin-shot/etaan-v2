@@ -1,6 +1,6 @@
 # A2 — Catalogue admin: products, categories, inventory (PLAN, waiting for approval)
 
-Status: **APPROVED (D-257).** Batch 1 built (D-258). Builds on Part 7 (`07-admin-dashboard.md` §4, §5 rows 2–4, §9, §16.10) and A1 (plan 16).
+Status: **APPROVED (D-257).** Batch 1 built (D-258). Batch 2 built (D-259). Builds on Part 7 (`07-admin-dashboard.md` §4, §5 rows 2–4, §9, §16.10) and A1 (plan 16).
 User scope (2026-12-17): products, categories, inventory. Media library, collections, navigation editor, content, size guides: later (see Q1, Q3).
 
 ## 1. What staff can do
@@ -133,3 +133,24 @@ The §14.7 review (maintainers, install scripts) runs again before install.
 6. **Reserved stock and back-in-stock requests** (D-170): cart holds and the "notify me" form are not built yet, so there is no data. Leave both views out until they exist, or build the screens on seeded mock data now?
 7. **Two staff editing the same product:** refuse a save made from an old version ("This product was changed by someone else. Reload to see the changes.")? Or the last save wins?
 8. **Slug change on a published product:** keep the old URL working with a 301 redirect to the new one (needs a redirect list in the backend contract), or let the old URL return 404?
+
+## Appendix A — new admin text (batch 2, waiting for approval)
+In `src/messages/en/admin.json`. `{…}` are filled in by code.
+
+| Key | English |
+|---|---|
+| list.showing | Showing {from}–{to} of {total} |
+| list.noResults | Nothing matches these filters. |
+| list.clearFilters | Clear filters |
+| list.search | Search |
+| list.all | All |
+| list.selectAll | Select all on this page (screen readers) |
+| list.selectRow | Select {name} (screen readers) |
+| list.selected | {count} selected |
+| list.clearSelection | Clear selection |
+| list.sortBy | Sort by {column} (screen readers) |
+| list.bulkActions | Bulk actions (screen readers: name of the bar) |
+| list.pagination / previous / next / page / pageStatus | Pagination · Previous · Next · Page {n} · Page {n} of {total} |
+| confirm.cancel | Cancel |
+| confirm.typeToConfirm | Type {word} to confirm |
+| productStatus.draft / active / archived | Draft · Active · Archived |

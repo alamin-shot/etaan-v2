@@ -152,5 +152,32 @@
     "notFoundHeading": "Page not found",
     "errorHeading": "Something went wrong",
     "errorText": "Please try again. If it keeps happening, tell the Owner."
+  },
+  "list": {
+    "showing": "Showing {from}–{to} of {total}",
+    "noResults": "Nothing matches these filters.",
+    "clearFilters": "Clear filters",
+    "search": "Search",
+    "all": "All",
+    "selectAll": "Select all on this page",
+    "selectRow": "Select {name}",
+    "selected": "{count} selected",
+    "clearSelection": "Clear selection",
+    "sortBy": "Sort by {column}",
+    "bulkActions": "Bulk actions",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {n}",
+    "pageStatus": "Page {n} of {total}"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "typeToConfirm": "Type {word} to confirm"
+  },
+  "productStatus": {
+    "draft": "Draft",
+    "active": "Active",
+    "archived": "Archived"
   }
 }

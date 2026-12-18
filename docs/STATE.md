@@ -115,3 +115,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `adminSession` (per-request provider `AdminSessionProvider`): staff profile, permissions, status. SSR-safe factory.
 - `adminUi` (module-level, persisted `adm-ui`, no user data): sidebar collapsed, palette open (not persisted).
 - URL: overview `?range=today|7d|30d|custom&from=&to=`; login `?returnTo=&reason=expired|idle`.
+
+## A2 batch 2 (D-259)
+- `adminUi` gains `selection: string[]` (ticked rows of the current list; not persisted; cleared when the list's page/filter/sort key changes) + `toggleSelected`, `setSelection`.
+- Admin list URL params: `q`, `sort` (`name` / `-name`), `page`, plus each list's own filters (batch 3+).

@@ -12,3 +12,10 @@ export const selectAdminUiActions = (state: AdminUiStore) => ({
 
 export const selectSetPaletteOpen = (state: AdminUiStore) =>
   state.setPaletteOpen;
+
+export const selectSelection = (state: AdminUiStore) => state.selection;
+
+export const selectToggleSelected = (state: AdminUiStore) =>
+  state.toggleSelected;
+
+export const selectSetSelection = (state: AdminUiStore) => state.setSelection;

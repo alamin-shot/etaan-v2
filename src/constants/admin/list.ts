@@ -1,0 +1,13 @@
+// Admin lists (plan 17 §1, §7): server pages of 50, two row densities, URL param names.
+export const ADMIN_PAGE_SIZE = 50;
+export const TABLE_DENSITIES = ["comfortable", "compact"] as const;
+export const LIST_PARAM = { page: "page", sort: "sort", query: "q" } as const;
+// "-name" = name descending, "name" = ascending (one param, readable in links).
+export const SORT_DESC_PREFIX = "-";
+
+// Product status → Badge variant (plan 07 §4: a Badge variant, not a new component look).
+export const PRODUCT_STATUS_BADGE = {
+  draft: "neutral",
+  active: "success",
+  archived: "out-of-stock",
+} as const;

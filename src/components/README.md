@@ -118,3 +118,10 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `shared/form/PasswordField` — password input with show/hide; props as TextField.
 - `shared/admin/`: AdminErrorView, StatCard (KPI + change), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/LineChart (server SVG, d3) + ChartTable.
 - `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminNavList, AdminMobileNav, AdminTopbar, AdminUserMenu, PaletteButton, AdminSessionWatcher.
+
+## Admin lists (A2 batch 2, D-259)
+- `ui/money-input/MoneyInput` (C) — whole-Taka price box with ৳ prefix; `value`/`onChange` in poisha (null = empty); other Input props.
+- `shared/form/MoneyField` (C) — MoneyInput wired to the surrounding Form; `name, label, hint?, required?`.
+- `shared/confirm-dialog/ConfirmDialog` (C) — Modal with Cancel + danger confirm; `open, title, message, confirmLabel, closeLabel, onConfirm, onCancel, t, requireText?, pending?, pendingLabel?`.
+- `shared/admin/data-table/DataTable` (C) — server-sorted admin table, sticky header, sr caption, optional tick boxes; `caption, rows, columns, rowId, rowName, t, sort?, onSort?, selection?, density?`.
+- `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, t`. `BulkActionBar` — `count, actions, onClear, t`. `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`.
