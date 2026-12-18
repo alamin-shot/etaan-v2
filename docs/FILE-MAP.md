@@ -290,3 +290,4 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Service `src/services/admin/products.ts`; hooks `src/hooks/admin/products/use-{products-table,product-bulk,table-density}.ts`.
 - Constants `src/constants/admin/products.ts`, rate limit `adminCatalogWrite`; validations `src/validations/api/admin/{product-schemas,product-bulk-schemas}.ts`; types `src/types/api/admin/products.ts`, `src/types/components/pages/admin-products.ts`, `src/types/hooks/admin-products.ts`, `src/types/mocks/catalog-content.ts` (split from catalog.ts).
 - Tests: `tests/unit/mocks/mock-admin-products{,-bulk}.test.ts`, `tests/unit/admin/products-list-helpers.test.ts`, `tests/e2e/admin-products.spec.ts`, helper `tests/helpers/mock-admin-products.ts`.
+- D-261: `tests/helpers/e2e-servers.ts` (Playwright servers, incl. the isolated admin-data server), `tests/e2e/admin-products-bulk.spec.ts`; icon `tag` in `src/constants/ui/icon-shapes.ts`.

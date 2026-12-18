@@ -40,6 +40,15 @@ export const mockEnvFields = {
       .optional(),
   ),
   MOCK_ACCESS_TTL_S: optionalInt(10, 86_400),
+  // A sub-folder of the gitignored .mock-store, e.g. for e2e runs whose demo edits must not reach
+  // other test servers (D-261). Empty = .mock-store itself.
+  MOCK_STORE_DIR: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .regex(/^\.mock-store(\/[a-z0-9-]+)?$/)
+      .optional(),
+  ),
 };
 
 // Site-wide sign-in code caps, SMS and email apart (D-090, D-237, D-241): required in

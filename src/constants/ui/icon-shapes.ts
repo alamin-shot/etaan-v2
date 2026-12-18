@@ -23,6 +23,10 @@ export const ICON_SHAPES = {
   plus: { paths: ["M12 5v14M5 12h14"] },
   minus: { paths: ["M5 12h14"] },
   check: { paths: ["M5 12.5l4.5 4.5L19 7.5"] },
+  tag: {
+    paths: ["M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9-8-8Z"],
+    circles: [[8.5, 8.5, 1.5]],
+  },
   trash: { paths: ["M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"] },
   menu: { paths: ["M4 7h16M4 12h16M4 17h16"] },
   filter: { paths: ["M4 6h16M7 12h10M10 18h4"] },

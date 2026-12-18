@@ -7,7 +7,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   {
     id: "products",
     href: "/products",
-    icon: "bag",
+    icon: "tag",
     permission: "products.view",
   },
 ];

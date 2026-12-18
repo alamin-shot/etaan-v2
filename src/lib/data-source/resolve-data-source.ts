@@ -29,7 +29,7 @@ function mockStoreConfig(): MockStoreConfig {
   if (env.VERCEL_ENV === "preview" && url && token) {
     return { kind: "redis", url, token };
   }
-  return { kind: "file", dir: MOCK_STORE_DIR };
+  return { kind: "file", dir: env.MOCK_STORE_DIR ?? MOCK_STORE_DIR };
 }
 
 // The ONLY mock/real switch in the app (D-001, §11.7). Deleting src/mocks means deleting the branch below.
