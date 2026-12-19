@@ -16,7 +16,7 @@ export const BOT_PROTECTED_ROUTES: BotProtectedRoute[] = [
   },
   // Staff sign-in, step 1 (plan 16 §3).
   {
-    path: "/api/admin/auth/login",
+    path: "/admin/api/auth/login",
     method: "POST",
     advancedOptions: { checkLevel: "deepAnalysis" },
   },

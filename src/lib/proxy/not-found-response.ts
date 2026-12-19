@@ -7,8 +7,8 @@ import type { StatusPageOptions } from "@/types/proxy/status-page";
 // proxy fetches the prerendered page and returns its HTML with the status. A plain rewrite cannot
 // do this: NextResponse.rewrite ignores `status` (tested, 200), and notFound() in the catch-all
 // sends an empty shell that only fills in with JavaScript.
-// The admin's status pages are fetched with the value "admin": inside the proxy request.url names
-// the server, not the admin host, and fetch cannot change the Host header (plan 16 §2).
+// The admin's status pages (/admin/403, /admin/page-not-found) are fetched with the value "admin",
+// so the admin branch of proxy.ts lets them through (plan 19).
 export const INTERNAL_HEADER = "x-internal-status-page";
 const STATUS_PAGES = ["/page-not-found", "/forbidden"];
 
@@ -21,8 +21,7 @@ export async function statusPageResponse(
   const target = new URL(pagePath, request.url);
   // Client data requests (RSC) for the same URL get the page's data; only HTML needs the status.
   if (request.headers.has("rsc")) {
-    const route = options.admin ? `/admin${pagePath}` : pagePath;
-    return NextResponse.rewrite(new URL(route, request.url));
+    return NextResponse.rewrite(new URL(pagePath, request.url));
   }
   // The admin 403 page names the staff member's role, so it reads their cookies.
   const cookie = options.admin ? request.headers.get("cookie") : null;

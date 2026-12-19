@@ -16,7 +16,7 @@ import {
   productBulkResultSchema,
 } from "@/validations/api/admin/product-bulk-schemas";
 
-// POST /api/admin/products/bulk { action, ids, categoryId? }: products.edit, 60/min per staff
+// POST /admin/api/products/bulk { action, ids, categoryId? }: products.edit, 60/min per staff
 // member. Each changed product's shop pages refresh at once (plan 17 §4).
 export async function staffProductBulk(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

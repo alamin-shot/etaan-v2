@@ -11,7 +11,7 @@ import type {
   StockUpdate,
 } from "@/types/api/admin/products";
 
-// Product services (plan 17 §3, D-262): /api/admin/products/* only.
+// Product services (plan 17 §3, D-262): /admin/api/products/* only.
 export const bulkProducts = (body: ProductBulkRequest) =>
   adminRequest(
     { method: "POST", url: "/products/bulk", data: body },

@@ -36,7 +36,7 @@ export async function rotateStaffTokens(
   );
 }
 
-// POST /api/admin/auth/refresh → 204 + new cookies. 401/403 = the session is over (idle, 8 h
+// POST /admin/api/auth/refresh → 204 + new cookies. 401/403 = the session is over (idle, 8 h
 // cap or revoked): cookies cleared, no retry. Network/5xx keep the cookies (§12.6).
 export async function staffRefresh(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

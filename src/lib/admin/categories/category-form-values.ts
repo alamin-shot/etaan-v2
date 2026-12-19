@@ -7,7 +7,7 @@ import type { CategoryFormValues } from "@/types/forms/admin-category";
 
 // The category editor's address as staff see it (L3).
 export const categoryEditorHref = (path: string) =>
-  `/categories/${path}` as const;
+  `/admin/categories/${path}` as const;
 
 export const emptyCategoryForm = (): CategoryFormValues => ({
   parentId: "",

@@ -1,11 +1,13 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-// The admin host of the server under test: http://admin.localhost:<same port> (D-147).
+// An admin page of the server under test (D-269): "/" is /admin, "/products" is /admin/products;
+// a path that already starts with /admin is kept.
 export const adminUrl = (baseURL: string | undefined, path = "/") => {
-  const url = new URL(path, baseURL);
-  url.hostname = "admin.localhost";
-  return url.toString();
+  const full = /^\/admin(?:[/?]|$)/.test(path)
+    ? path
+    : `/admin${path.startsWith("/?") || path === "/" ? path.slice(1) : path}`;
+  return new URL(full, baseURL).toString();
 };
 
 export const DEMO_PASSWORD = "Staff-demo-2026";
@@ -25,7 +27,7 @@ export async function fillPassword(
   await page
     .getByRole("textbox", { name: "Password", exact: true })
     .fill(password);
-  await clickForApi(page, "Sign in", "/api/admin/auth/login");
+  await clickForApi(page, "Sign in", "/admin/api/auth/login");
 }
 
 // Under full parallel load the server can take longer than an assertion's 5 s: wait for the
@@ -38,9 +40,9 @@ export async function clickForApi(page: Page, button: string, api: string) {
 }
 
 export const verifyCode = (page: Page) =>
-  clickForApi(page, "Verify", "/api/admin/auth/verify-2fa");
+  clickForApi(page, "Verify", "/admin/api/auth/verify-2fa");
 
-// From any admin page that sent us to /login: password, then the code → back to returnTo.
+// From any admin page that sent us to /admin/login: password, then the code → back to returnTo.
 export async function staffSignIn(page: Page, email = "owner@staff.test") {
   await expect(
     page.getByRole("heading", { name: "Staff sign-in" }),
@@ -52,7 +54,7 @@ export async function staffSignIn(page: Page, email = "owner@staff.test") {
   ).toBeVisible();
   await page.getByLabel("6-digit code").fill(code);
   await verifyCode(page);
-  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+  await page.waitForURL((url) => !url.pathname.startsWith("/admin/login"));
   await expect(
     page.getByRole("heading", { level: 1, name: "Overview" }),
   ).toBeVisible();
@@ -72,8 +74,8 @@ async function consoleReady(page: Page) {
   await expect(input).toBeHidden();
 }
 
-// A same-origin fetch from inside the page: Node cannot resolve admin.localhost on every OS, the
-// browser can. Returns the status and the body text.
+// A same-origin fetch from inside the page, so the staff cookies (Path=/admin) go with it.
+// Returns the status and the body text.
 export const pageFetch = (
   page: Page,
   path: string,

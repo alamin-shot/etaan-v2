@@ -4,9 +4,11 @@ import type { Page } from "@playwright/test";
 import { adminUrl } from "../helpers/admin-e2e";
 import { choose, openAs } from "../helpers/admin-editor-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
+import { prerenderErrors } from "../helpers/server-log";
 
 // Categories minimum (L3, D-268) on the isolated admin-data server: create (hidden), show in the
-// menu, change the web address (old one → 308), then delete it while empty.
+// menu, change the web address (old one → 308 at once), then delete it while empty. A category
+// added after the build answers 200 with no prerender error logged (plan 19).
 test.use({ baseURL: ADMIN_DATA_URL });
 
 const text = (page: Page, name: string) =>
@@ -42,6 +44,10 @@ test("create, show, re-address and delete a category", async ({
     const men = await page.request.get(`${baseURL}/c/men`);
     expect(await men.text()).toContain('href="/c/men/e2e-linen"');
   }).toPass({ timeout: 15_000 });
+  const first = await page.request.get(`${baseURL}/c/men/e2e-linen`);
+  expect(first.status()).toBe(200);
+  expect(await first.text()).toContain("E2E linen");
+  expect(prerenderErrors()).toEqual([]);
 
   await text(page, "Web address").fill("e2e-linen-2");
   await page.getByRole("button", { name: "Save changes" }).click();

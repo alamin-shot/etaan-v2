@@ -20,7 +20,7 @@ export function TwoFactorForm({ t, returnTo }: TwoFactorFormProps) {
         <FormAlert tone="error">{errors.root.message}</FormAlert>
       )}
       {ended ? (
-        <Button href="/login" variant="primary" fullWidth>
+        <Button href="/admin/login" variant="primary" fullWidth>
           {t.twoFactor.backToSignIn}
         </Button>
       ) : (
@@ -33,7 +33,7 @@ export function TwoFactorForm({ t, returnTo }: TwoFactorFormProps) {
           >
             {t.twoFactor.verify}
           </Button>
-          <Button href="/login" variant="link">
+          <Button href="/admin/login" variant="link">
             {t.twoFactor.backToSignIn}
           </Button>
         </>

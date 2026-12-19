@@ -9,6 +9,10 @@ import { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
 import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
 
 export const categoryPathSchema = z.string().refine(isCategoryPath);
+// "admin" is the staff console's address (D-269): never a category's web address.
+const categorySlugSchema = z
+  .string()
+  .refine((slug) => isSlug(slug) && slug !== "admin");
 const option = z.object({ value: z.string(), label: z.string() });
 
 // What every category has staff-editable text for (L3, D-268). Empty SEO = name/description.
@@ -22,13 +26,13 @@ const categoryTextSchema = z.object({
 // POST /admin/categories: a shop category under a group; starts hidden from the menu.
 export const categoryCreateSchema = categoryTextSchema.extend({
   parentId: categoryPathSchema,
-  slug: z.string().refine(isSlug),
+  slug: categorySlugSchema,
   sizeSet: z.string().min(1).max(40),
 });
 
 // PATCH /admin/categories/{path}: slug and hidden only change on "full" rows.
 export const categoryUpdateSchema = categoryTextSchema.extend({
-  slug: z.string().refine(isSlug),
+  slug: categorySlugSchema,
   hidden: z.boolean(),
   version: z.int().positive(),
 });

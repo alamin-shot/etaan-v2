@@ -1,4 +1,6 @@
 # PLAN — PART 7: ADMIN DASHBOARD (proposal, NOT approved, NO code)
+
+> **D-269 (2026-12-19): the admin moved to `<domain>/admin`.** Wherever this plan says `admin.<domain>`, `admin.localhost` or "admin host", read `/admin` on the shop's domain; staff cookies are `__Secure-adm_*` with Path=/admin and SameSite=Strict; the staff API is `/admin/api/*`. Details: `docs/plan/19-admin-path-move.md`.
 > **D-238 (2026-12-16): English-only store.** Routes live in `src/app/(shop)/` with no language prefix; Bangla is removed. This plan is updated to match; the original bilingual reasoning is kept in DECISIONS (D-031, D-066, D-071, marked superseded).
 
 - **Status:** waiting for approval. Nothing is installed or created.
@@ -25,7 +27,7 @@
 | D-154 admin performance | **Yes** (budgets = §10, still to approve) | — |
 | **D-147** `/admin` in the same project, no language prefix | **NO, held** | **C-1:** D-066 (then) put a language prefix on *every* URL (superseded by D-238: no prefixes now). **C-2:** a strong security reason to use a separate origin (see §2). |
 | **D-152** business settings admin-editable | **NO, held** | **C-3:** some of the listed numbers are **security limits our own BFF enforces** (OTP caps D-120, rate limits D-090, lockouts D-122, login delays D-121). Making them editable in a web form means a stolen staff account can switch protections off. See §8. |
-| **D-153** `updateTag`/`revalidateTag` within seconds | **NO, held** | **C-4:** `updateTag` **only works inside Server Actions** **[V]** (next@16.4.6 `dist/docs/.../functions/updateTag.md`: "can only be called from within Server Actions. It cannot be used in Route Handlers"). D-151 sends every admin write through `/api/admin/*` route handlers, so `updateTag` is impossible there. The fix is in §9. |
+| **D-153** `updateTag`/`revalidateTag` within seconds | **NO, held** | **C-4:** `updateTag` **only works inside Server Actions** **[V]** (next@16.4.6 `dist/docs/.../functions/updateTag.md`: "can only be called from within Server Actions. It cannot be used in Route Handlers"). D-151 sends every admin write through `/admin/api/*` route handlers, so `updateTag` is impossible there. The fix is in §9. |
 
 **Small citation slips in the prompt** (I used the correct ids; nothing to decide):
 
@@ -75,7 +77,7 @@ Full create/read/update/delete for everything the storefront shows, plus the own
 Today the storefront runs **third-party scripts** (GA4, Meta Pixel; D-046) and a CSP with `'unsafe-inline'` (D-086).
 
 If the admin shares the storefront's **origin** (same domain):
-- any script that runs on a storefront page (a compromised third-party script, or one XSS bug) can send `fetch('/api/admin/...')` requests;
+- any script that runs on a storefront page (a compromised third-party script, or one XSS bug) can send `fetch('/admin/api/...')` requests;
 - the browser **automatically attaches the staff cookies** to those requests;
 - `httpOnly` stops the script from **reading** the cookies, but not from **using** them;
 - cookie `Path` is **not** a security boundary inside one origin.
@@ -235,7 +237,7 @@ Every list:
 - uses `router.replace` for filter changes;
 - has a "Showing 1–50 of 1,284" count.
 
-| # | Module | Screens | Filters | Bulk actions | Endpoints (`/api/admin/...`) | Super hook(s) |
+| # | Module | Screens | Filters | Bulk actions | Endpoints (`/admin/api/...`) | Super hook(s) |
 |---|---|---|---|---|---|---|
 | 1 | **Overview** | dashboard | date range + compare | — | `GET stats/overview?from&to&compare` | `useAdminOverview` |
 | 2 | **Products** | list, new, edit (basics, media, variants size×colour + per-SKU price/stock, SEO, fit, type, season, model info, size-guide link, status draft/active/archived), duplicate, CSV import (upload → preview → confirm), export | status, category, type, season, fit, stock (in/low/out), price range, updated | publish, archive, change category, add/remove tags, price ± %, export selected | `GET/POST products`, `GET/PATCH/DELETE products/{id}`, `POST products/{id}/duplicate`, `POST products/bulk`, `POST products/import` (dry-run, then commit), `GET products/export` | `useAdminProductList`, `useProductEditor`, `useProductImport` |
@@ -267,13 +269,13 @@ Every list:
 ## 6. Security plan
 
 **Staff auth: separate from customers (D-148)**
-- Separate backend realm, separate BFF routes `/api/admin/auth/*`, separate cookies.
+- Separate backend realm, separate BFF routes `/admin/api/auth/*`, separate cookies.
 - **Option B cookies** are host-only, so the shop cannot see them:
 
   | Cookie | Attributes | Holds |
   |---|---|---|
-  | `__Host-adm_at` | httpOnly, Secure, SameSite=Strict, Path=/ | access token |
-  | `__Host-adm_rt` | the same | refresh token |
+  | `__Secure-adm_at` | httpOnly, Secure, SameSite=Strict, Path=/ | access token |
+  | `__Secure-adm_rt` | the same | refresh token |
 
   Path scoping is not possible with the `__Host-` prefix, which is acceptable on a dedicated host **[U]**: verify the browser rules for the `__Host-` prefix at A1.
 - **Login flow:**
@@ -304,12 +306,12 @@ Every list:
 1. `proxy.ts`: cheap check only (admin host + `adm_at` present, otherwise 302 to `/login`).
 2. Admin layout DAL `requireStaff()` inside `<Suspense>` (the Part 3 pattern).
 3. **Every** page: `requirePermission('orders.view')`.
-4. **Every** `/api/admin` handler: `assertPermission()` **before** calling the backend.
+4. **Every** `/admin/api` handler: `assertPermission()` **before** calling the backend.
 
 The **backend enforces the same matrix** (defence in depth; our check is not trusted alone). `PermissionGate` in the UI only hides buttons.
 
 **CSRF (§12.13):**
-- every state-changing `/api/admin` handler checks `Origin` equals the admin host;
+- every state-changing `/admin/api` handler checks `Origin` equals the admin host;
 - `SameSite=Strict` cookies;
 - JSON-only bodies (`Content-Type: application/json`, except uploads, which go straight to storage, §5.10).
 
@@ -565,7 +567,7 @@ src/
 │   │                  StateTransitionMenu, PermissionGate, AuditTimeline, IdleWarning, PrintLayout)
 │   └── pages/admin-<module>/…           # one folder per admin page (§1A)
 ├── store/admin/{session,ui,selection,product-draft}/  # see §13
-├── services/admin/<module>/…            # axios → /api/admin
+├── services/admin/<module>/…            # axios → /admin/api
 ├── lib/admin/{assert-permission.ts, require-staff.ts, csv-escape.ts, audit-diff.ts}
 ├── config/admin/{permissions.ts, roles.ts, nav.ts, session.ts}
 ├── constants/admin/{permission-codes.ts, actions.ts}
@@ -663,11 +665,11 @@ All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritte
 ### 16.1 Host routing (D-147), verified in next 16.4.6 docs
 - Admin pages live under a real segment `src/app/admin/...` with **its own root layout** (multiple root layouts are supported; the storefront root layout is `app/(shop)/layout.tsx`, D-238).
 - `proxy.ts` checks the host:
-  - admin host → rewrite `/:path*` to `/admin/:path*`; allow only admin pages, `/api/admin/*`, `/api/revalidate` and static assets; everything else 404. So storefront pages (with GA4) never load on the admin origin.
-  - shop host → `/admin/*` and `/api/admin/*` return 404.
+  - admin host → rewrite `/:path*` to `/admin/:path*`; allow only admin pages, `/admin/api/*`, `/api/revalidate` and static assets; everything else 404. So storefront pages (with GA4) never load on the admin origin.
+  - shop host → `/admin/*` and `/admin/api/*` return 404.
   - admin-host `/robots.txt` → rewritten to an admin route that returns `Disallow: /`; `X-Robots-Tag: noindex, nofollow` on every admin response; admin is not in the sitemap.
 - Stricter admin CSP (headers with `has: [{ type: 'host' }]`, verified): no third-party origins at all, `frame-ancestors 'none'`.
-- Cookies: `__Host-adm_at` / `__Host-adm_rt`, httpOnly, Secure, SameSite=Strict, host-only (no `Domain`), so they never reach the shop host. **[U]** Whether the browser accepts `__Host-`/Secure cookies on `http://admin.localhost` is checked at A1; fallback: env-driven names in dev (as Part 3 `cookies.ts`).
+- Cookies: `__Secure-adm_at` / `__Secure-adm_rt`, httpOnly, Secure, SameSite=Strict, host-only (no `Domain`), so they never reach the shop host. **[U]** Whether the browser accepts `__Host-`/Secure cookies on `http://admin.localhost` is checked at A1; fallback: env-driven names in dev (as Part 3 `cookies.ts`).
 - English only, no language prefix (D-238).
 
 ### 16.2 Local development (verified)
@@ -686,7 +688,7 @@ All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritte
 - Both themes' tokens checked for contrast (Accessibility ≥ 90).
 
 ### 16.5 Command palette (D-155)
-- ⌘K / Ctrl+K opens a modal combobox: search orders, products, customers and admin pages; arrow keys, Enter, Esc; results filtered by role (D-149). Calls `GET /api/admin/search?q=` (debounced, rate-limited). Custom-built (D-008).
+- ⌘K / Ctrl+K opens a modal combobox: search orders, products, customers and admin pages; arrow keys, Enter, Esc; results filtered by role (D-149). Calls `GET /admin/api/search?q=` (debounced, rate-limited). Custom-built (D-008).
 
 ### 16.6 Refunds, roles, 2FA (D-157, D-158, D-159, D-167)
 - Refund above the commerce setting (default ৳10,000) → status `awaiting_second_approval`; a different Owner/Admin must approve; both steps audit-logged.
@@ -718,7 +720,7 @@ All of batches G, S and P are answered. Decisions: D-147, D-152, D-153 (rewritte
 **Tiptap note:** individual extensions instead of `@tiptap/starter-kit`, because starter-kit adds code, strike, underline, blockquote, code block and horizontal rule, which the restricted schema forbids. Storefront renderer: our own server component mapping the JSON nodes to elements; unknown nodes dropped; links checked (http/https/relative only).
 
 ### 16.11 Media (D-168)
-- Contract: `POST /api/admin/media/upload-target` → upload → `POST /api/admin/media/confirm`. Mock writes to `.mock-store/media/` (gitignored). Provider chosen later.
+- Contract: `POST /admin/api/media/upload-target` → upload → `POST /admin/api/media/confirm`. Mock writes to `.mock-store/media/` (gitignored). Provider chosen later.
 
 ### 16.12 Still open
 - `__Host-` cookies on `admin.localhost` and the theme-param approach: checked at A1.
@@ -739,7 +741,7 @@ words; a "how to fix" link from every warning to the right editor.
 
 ### 18.1 Module 16: SEO & GEO center
 
-| Screen | What it shows / does | Endpoints (`/api/admin/seo/...`) | Super hook |
+| Screen | What it shows / does | Endpoints (`/admin/api/seo/...`) | Super hook |
 |---|---|---|---|
 | Page SEO editor (product, category, collection, content page, home; English only, D-238) | meta title (counter, ~30–60 chars green), meta description (~70–160), live Google result preview, canonical (default = itself), index/noindex toggle (warning text), OG image + title with share preview, image alt-text check | `GET/PUT pages/{type}/{id}` | `useSeoPageEditor` |
 | SEO health | score per page + site checklist: missing/duplicate titles and descriptions, missing alt text, broken internal links, noindex pages, sitemap errors; each with "how to fix" + link | `GET health?type&status&page`, `GET health/summary` | `useSeoHealth` |
@@ -764,7 +766,7 @@ The backend provides the data (from GA4 and our RUM, D-108). Until then the mock
 only `MOCK_BACKEND=false`. All screens: date range + "compare to previous period" in the URL (`?from&to&compare`),
 CSV export per table, our own lazy-loaded SVG charts (D-164), TanStack Table (D-163).
 
-| Screen | Contents | Endpoint (`/api/admin/analytics/...`) | Super hook |
+| Screen | Contents | Endpoint (`/admin/api/analytics/...`) | Super hook |
 |---|---|---|---|
 | Overview | visitors, sessions, page views, bounce rate, average session time + trend | `GET overview` | `useTrafficOverview` |
 | Real-time | visitors now, top active pages (polls every 30 s while visible) | `GET realtime` | `useRealtimeVisitors` |

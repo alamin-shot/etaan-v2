@@ -22,7 +22,7 @@ import {
 const queryOf = (request: NextRequest) =>
   Object.fromEntries(request.nextUrl.searchParams);
 
-// GET /api/admin/products?q&status&category&type&season&fit&stock&sort&page: products.view.
+// GET /admin/api/products?q&status&category&type&season&fit&stock&sort&page: products.view.
 export async function staffProducts(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "products.view");
@@ -43,7 +43,7 @@ export async function staffProducts(request: NextRequest) {
     : jsonError(result.error, requestId);
 }
 
-// GET /api/admin/products/options: filter and category choices. products.view.
+// GET /admin/api/products/options: filter and category choices. products.view.
 export async function staffProductOptions(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "products.view");
@@ -61,7 +61,7 @@ export async function staffProductOptions(request: NextRequest) {
     : jsonError(result.error, requestId);
 }
 
-// GET /api/admin/products/export?…filters | ids → CSV download. products.export.
+// GET /admin/api/products/export?…filters | ids → CSV download. products.export.
 export async function staffProductExport(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "products.export");

@@ -1,24 +1,27 @@
-// Admin host pages (A1, plan 16 §2), as staff see them (proxy.ts adds the /admin prefix).
-export const ADMIN_PUBLIC_PAGES = ["/login", "/login/2fa"] as const;
-export const ADMIN_PRIVATE_PAGES = [
-  "/",
-  "/403",
-  "/products",
-  "/categories",
-] as const;
-// Admin pages with an id in the path (D-262, L3): /products/new, /products/{id},
-// /categories/new and /categories/{path} (one to three slug segments).
-export const ADMIN_PAGE_PATTERNS = [
-  /^\/products\/[a-z0-9_-]{1,80}$/,
-  /^\/categories(\/[a-z0-9-]{1,120}){1,3}$/,
-] as const;
-export const ADMIN_STATUS_PAGES = ["/403", "/page-not-found"] as const;
-
-export const ADMIN_API_PREFIX = "/api/admin/";
+// Admin pages (plan 19, D-269): everything lives under /admin on the shop's own domain.
 export const ADMIN_ROUTE_PREFIX = "/admin";
+export const ADMIN_HOME = "/admin";
+export const ADMIN_PUBLIC_PAGES = ["/admin/login", "/admin/login/2fa"] as const;
+export const ADMIN_PRIVATE_PAGES = [
+  "/admin",
+  "/admin/403",
+  "/admin/products",
+  "/admin/categories",
+] as const;
+// Admin pages with an id in the path (D-262, L3): /admin/products/new, /admin/products/{id},
+// /admin/categories/new and /admin/categories/{path} (one to three slug segments).
+export const ADMIN_PAGE_PATTERNS = [
+  /^\/admin\/products\/[a-z0-9_-]{1,80}$/,
+  /^\/admin\/categories(\/[a-z0-9-]{1,120}){1,3}$/,
+] as const;
+export const ADMIN_STATUS_PAGES = [
+  "/admin/403",
+  "/admin/page-not-found",
+] as const;
 
-// Same-origin BotID script paths added by withBotId (next.config.ts); passed through untouched.
-export const BOTID_PATH_PREFIX = "/149e9513-01fa-4fb0-aad4-566afd725d1b/";
+// The staff BFF. Admin cookies are limited to Path=/admin, so they reach only these handlers and
+// the admin pages, never the shop.
+export const ADMIN_API_PREFIX = "/admin/api/";
 
-// Set by proxy.ts on every admin page request: the staff URL (path + query).
+// Set by proxy.ts on every admin page request: the page's path + query (layouts get no pathname).
 export const ADMIN_PATH_HEADER = "x-admin-path";

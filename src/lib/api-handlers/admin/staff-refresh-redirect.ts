@@ -7,18 +7,20 @@ import { adminLoginUrl } from "@/lib/admin/admin-login-url";
 import { clearAdminCookies, setAdminCookies } from "@/lib/admin/admin-cookies";
 import { rotateStaffTokens } from "@/lib/api-handlers/admin/staff-refresh";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
-import { safeReturnTo } from "@/lib/auth/safe-return-to";
+import { safeAdminReturnTo } from "@/lib/admin/safe-admin-return-to";
 
 const go = (request: NextRequest, path: string) =>
   NextResponse.redirect(new URL(path, request.url), 303);
 
-// GET /api/admin/auth/refresh?returnTo= (D-234 pattern): proxy.ts sends a page here when
+// GET /admin/api/auth/refresh?returnTo= (D-234 pattern): proxy.ts sends a page here when
 // `adm_at` is gone but the `adm_sx` stamp exists. New tokens → back to returnTo; session over →
-// cookies cleared, /login?reason=expired; a passing failure → /login, nothing cleared. Safe as a
+// cookies cleared, /admin/login?reason=expired; a passing failure → /admin/login, nothing cleared. Safe as a
 // GET: `adm_rt` is SameSite=Strict, so another site cannot start a rotation.
 export async function staffRefreshRedirect(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
-  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
+  const returnTo = safeAdminReturnTo(
+    request.nextUrl.searchParams.get("returnTo"),
+  );
   const result = await rotateStaffTokens(request, requestId);
   if (!result) return go(request, adminLoginUrl(returnTo));
   if (result.ok)

@@ -20,7 +20,9 @@ test.describe("admin sign-in", () => {
       if (/Content Security Policy/i.test(msg.text())) csp.push(msg.text());
     });
     await page.goto(adminUrl(baseURL, "/?range=30d"));
-    await expect(page).toHaveURL(/\/login\?returnTo=%2F%3Frange%3D30d$/);
+    await expect(page).toHaveURL(
+      /\/admin\/login\?returnTo=%2Fadmin%3Frange%3D30d$/,
+    );
     await expect(page).toHaveTitle(/^Sign in · .+ Admin$/);
     await staffSignIn(page);
     await expect(page).toHaveURL(adminUrl(baseURL, "/?range=30d"));
@@ -76,7 +78,7 @@ test.describe("admin sign-in", () => {
       "Too many wrong codes. Sign in again.",
     );
     await expect(code).toHaveCount(0);
-    const sixth = await pageFetch(page, "/api/admin/auth/verify-2fa", {
+    const sixth = await pageFetch(page, "/admin/api/auth/verify-2fa", {
       method: "POST",
       body: JSON.stringify({ code: "000000" }),
     });

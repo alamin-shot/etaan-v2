@@ -49,4 +49,21 @@ describe("checkCatalogItem (D-219, D-262)", () => {
     );
     expect(await check("/p/unknown-now")).toEqual({ kind: "exists" });
   });
+
+  it("an address that existed a moment ago is 'moved' at once after a change (plan 19)", async () => {
+    reply(new Response(null, { status: 204 }));
+    expect(await check("/p/was-here")).toEqual({ kind: "exists" });
+    reply(Response.json({ redirectTo: "/p/now-here" }));
+    expect(await check("/p/was-here")).toEqual({
+      kind: "moved",
+      to: "/p/now-here",
+    });
+    reply(new Response(null, { status: 204 }));
+    expect(await check("/c/men/was")).toEqual({ kind: "exists" });
+    reply(Response.json({ redirectTo: "/c/men/now" }));
+    expect(await check("/c/men/was")).toEqual({
+      kind: "moved",
+      to: "/c/men/now",
+    });
+  });
 });

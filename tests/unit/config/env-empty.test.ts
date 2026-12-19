@@ -17,14 +17,12 @@ const local = {
   NODE_ENV: "development" as const,
   MOCK_BACKEND: "true",
   SHOP_HOST: "localhost:3000",
-  ADMIN_HOST: "admin.localhost:3000",
 };
 
 describe("empty env values are not set (D-255)", () => {
   it(".env.example copied as it is, plus the required values, parses", () => {
     expect(exampleKeys.length).toBeGreaterThan(10);
     const env = parseServerEnv(local);
-    expect(env.ADMIN_DEV_COOKIES).toBeUndefined();
     expect(env.OAUTH_GOOGLE_ENABLED).toBeUndefined();
     expect(env.MOCK_TOTP_CODE).toBeUndefined();
     expect(env.UPSTASH_REDIS_REST_URL).toBeUndefined();
@@ -48,8 +46,8 @@ describe("empty env values are not set (D-255)", () => {
   });
 
   it("a required variable left empty is still missing", () => {
-    expect(() => parseServerEnv({ ...local, ADMIN_HOST: "" })).toThrow(
-      /ADMIN_HOST/,
+    expect(() => parseServerEnv({ ...local, SHOP_HOST: "" })).toThrow(
+      /SHOP_HOST/,
     );
     expect(() => parseServerEnv({ ...local, MOCK_BACKEND: "" })).toThrow(
       /MOCK_BACKEND/,
@@ -58,7 +56,7 @@ describe("empty env values are not set (D-255)", () => {
 
   it("a set value is still checked", () => {
     expect(() =>
-      parseServerEnv({ ...local, ADMIN_DEV_COOKIES: "yes" }),
-    ).toThrow(/ADMIN_DEV_COOKIES/);
+      parseServerEnv({ ...local, OAUTH_GOOGLE_ENABLED: "yes" }),
+    ).toThrow(/OAUTH_GOOGLE_ENABLED/);
   });
 });

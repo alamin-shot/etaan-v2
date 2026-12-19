@@ -21,7 +21,7 @@ const demo = () =>
 export async function OverviewView({ searchParams }: OverviewViewProps) {
   const params = await searchParams;
   const query = parseOverviewParams(params);
-  const returnTo = `/?${new URLSearchParams(Object.entries(query).filter(([, v]) => v)).toString()}`;
+  const returnTo = `/admin?${new URLSearchParams(Object.entries(query).filter(([, v]) => v)).toString()}`;
   const [, t] = await Promise.all([
     requirePermission("overview.view", returnTo),
     getDictionary("admin"),

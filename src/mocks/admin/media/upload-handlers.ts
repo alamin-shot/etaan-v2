@@ -44,7 +44,7 @@ export const createUploadTarget: MockHandler = async (
   return ok({
     mediaId,
     upload: {
-      url: `/api/admin/media/${mediaId}/upload`,
+      url: `/admin/api/media/${mediaId}/upload`,
       method: "PUT",
       headers: { "Content-Type": PHOTO_UPLOAD_TYPE },
     },

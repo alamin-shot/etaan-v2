@@ -13,7 +13,7 @@ import { validationFailed } from "@/lib/api-proxy/validation-failed";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { staffLogoutRequestSchema } from "@/validations/api/admin/auth-schemas";
 
-// POST /api/admin/auth/logout { reason }: the backend ends the sign-in (and logs it), then the
+// POST /admin/api/auth/logout { reason }: the backend ends the sign-in (and logs it), then the
 // cookies are cleared. Always 204 once valid: this browser is signed out either way.
 export async function staffLogout(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

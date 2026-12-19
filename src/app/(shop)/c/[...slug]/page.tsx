@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+
 import { CategoryView } from "@/components/pages/category";
+import { ProductGridSkeleton } from "@/components/shared/skeleton";
 import { categoryPaths } from "@/lib/catalog/category-paths";
 import { buildMetadata } from "@/lib/seo/build-metadata";
 import { getCategoryCached } from "@/services/catalog/get-category-cached";
@@ -28,10 +31,21 @@ export async function generateMetadata({
   });
 }
 
-export default async function CategoryPage({
+// The path is read inside Suspense so a category added after the build gets the prebuilt page
+// frame at once and its own cached page afterwards (ISR with Cache Components, plan 19).
+export default function CategoryPage({
   params,
   searchParams,
 }: PageProps<"/c/[...slug]">) {
-  const { slug } = await params;
-  return <CategoryView path={slug.join("/")} searchParams={searchParams} />;
+  return (
+    <Suspense
+      fallback={
+        <ProductGridSkeleton className="mx-auto max-w-page px-gutter py-section" />
+      }
+    >
+      {params.then(({ slug }) => (
+        <CategoryView path={slug.join("/")} searchParams={searchParams} />
+      ))}
+    </Suspense>
+  );
 }

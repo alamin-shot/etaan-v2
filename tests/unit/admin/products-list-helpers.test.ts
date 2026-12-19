@@ -53,11 +53,13 @@ describe("products list helpers (A2 batch 3)", () => {
       sort: "-updated",
       page: 1,
     });
-    expect(productsHref(query, 1)).toBe("/products?q=shirt&status=active");
-    expect(productsHref({ sort: "price" }, 3)).toBe(
-      "/products?sort=price&page=3",
+    expect(productsHref(query, 1)).toBe(
+      "/admin/products?q=shirt&status=active",
     );
-    expect(productsHref({}, 1)).toBe("/products");
+    expect(productsHref({ sort: "price" }, 3)).toBe(
+      "/admin/products?sort=price&page=3",
+    );
+    expect(productsHref({}, 1)).toBe("/admin/products");
   });
 
   it("a version 1 saved admin preference gets the default row height", () => {

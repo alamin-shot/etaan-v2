@@ -44,9 +44,6 @@ export function checkEnvRules(env: ServerEnvInput, ctx: z.RefinementCtx) {
       issue(budget, "required in production (D-237, D-241)");
     }
   }
-  if (env.VERCEL_ENV && env.ADMIN_DEV_COOKIES === "true") {
-    issue("ADMIN_DEV_COOKIES", "local development only (D-250)");
-  }
   for (const devOnly of [
     "MOCK_TOTP_CODE",
     "MOCK_OTP_CODE",

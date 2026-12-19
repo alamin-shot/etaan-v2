@@ -10,7 +10,7 @@ test.describe("admin roles and logout", () => {
   }) => {
     await page.goto(adminUrl(baseURL, "/"));
     await staffSignIn(page, "viewer@staff.test");
-    expect((await pageFetch(page, "/api/admin/audit")).status).toBe(403);
+    expect((await pageFetch(page, "/admin/api/audit")).status).toBe(403);
     const forbidden = await page.goto(adminUrl(baseURL, "/403"));
     expect(forbidden?.status()).toBe(403);
     await expect(

@@ -21,7 +21,7 @@ import {
 } from "@/validations/api/admin/auth-schemas";
 import type { StaffLoginRequest } from "@/types/api/admin/auth";
 
-// POST /api/admin/auth/login { email, password } (plan 16 §3): origin → BotID Deep → Zod →
+// POST /admin/api/auth/login { email, password } (plan 16 §3): origin → BotID Deep → Zod →
 // limits (D-250 Q6) → backend (which adds the D-121 delay). A challenge → httpOnly `adm_2fa`
 // cookie and { next: "2fa" }; the browser never sees the challenge id.
 export async function staffLogin(request: NextRequest) {

@@ -6,8 +6,8 @@ export type AdminNavId = keyof (typeof admin)["nav"];
 
 export type AdminNavItem = {
   id: AdminNavId;
-  /** Path on the admin host (proxy.ts adds /admin). */
-  href: `/${string}`;
+  /** The admin page: /admin or /admin/… (D-269). */
+  href: "/admin" | `/admin/${string}`;
   icon: IconName;
   permission: PermissionCode;
 };

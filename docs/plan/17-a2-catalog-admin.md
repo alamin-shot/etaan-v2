@@ -1,5 +1,7 @@
 # A2 — Catalogue admin: products, categories, inventory (PLAN, waiting for approval)
 
+> **D-269 (2026-12-19): the admin moved to `<domain>/admin`.** Wherever this plan says `admin.<domain>`, `admin.localhost` or "admin host", read `/admin` on the shop's domain; staff cookies are `__Secure-adm_*` with Path=/admin and SameSite=Strict; the staff API is `/admin/api/*`. Details: `docs/plan/19-admin-path-move.md`.
+
 Status: **APPROVED (D-257).** Batch 1 built (D-258). Batch 2 built (D-259). Builds on Part 7 (`07-admin-dashboard.md` §4, §5 rows 2–4, §9, §16.10) and A1 (plan 16).
 User scope (2026-12-17): products, categories, inventory. Media library, collections, navigation editor, content, size guides: later (see Q1, Q3).
 
@@ -51,7 +53,7 @@ Today the catalogue mock is **static** (`MOCK_PRODUCTS`, `MOCK_CATEGORIES` in co
 - A demo "Reset catalogue" stays out of A2 (deleting `.mock-store/` resets locally).
 - Deleting `src/mocks/` still breaks nothing (§11.7).
 
-## 3. Endpoints (`/api/admin/...` → resolver → mock / backend; contracts in API-CONTRACTS.md)
+## 3. Endpoints (`/admin/api/...` → resolver → mock / backend; contracts in API-CONTRACTS.md)
 
 | Method + path | Permission | Notes |
 |---|---|---|

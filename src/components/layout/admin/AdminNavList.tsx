@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Icon } from "@/components/ui/icon";
+import { ADMIN_HOME } from "@/constants/admin/routes";
 import { cn } from "@/lib/cn";
 import type { AdminNavListProps } from "@/types/components/layout/admin";
 
@@ -17,8 +18,7 @@ export function AdminNavList({
       {items.map((item) => {
         const current =
           pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
-          pathname === `/admin${item.href === "/" ? "" : item.href}`;
+          (item.href !== ADMIN_HOME && pathname.startsWith(`${item.href}/`));
         return (
           <li key={item.id}>
             <Link

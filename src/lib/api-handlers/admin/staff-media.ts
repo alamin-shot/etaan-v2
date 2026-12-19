@@ -30,7 +30,7 @@ export const staffMediaWrite = (request: NextRequest, requestId: string) =>
     RATE_LIMITS.adminMediaUpload,
   );
 
-// POST /api/admin/media/upload-url { contentType, bytes, width, height }: where to send one
+// POST /admin/api/media/upload-url { contentType, bytes, width, height }: where to send one
 // shrunk photo (D-168, D-264). products.edit.
 export async function staffUploadTarget(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
@@ -52,7 +52,7 @@ export async function staffUploadTarget(request: NextRequest) {
     : jsonError(result.error, requestId);
 }
 
-// POST /api/admin/media/{id}/confirm: the server checks the stored photo.
+// POST /admin/api/media/{id}/confirm: the server checks the stored photo.
 export async function staffConfirmUpload(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
   const auth = await staffMediaWrite(request, requestId);

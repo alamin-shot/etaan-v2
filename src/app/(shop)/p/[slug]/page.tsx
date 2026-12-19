@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+
 import { ProductView } from "@/components/pages/product";
+import { ProductDetailSkeleton } from "@/components/shared/skeleton";
 import { buildMetadata } from "@/lib/seo/build-metadata";
 import { getProductCached } from "@/services/catalog/get-product-cached";
 import { getProductIndexCached } from "@/services/catalog/get-product-index-cached";
@@ -25,7 +28,18 @@ export async function generateMetadata({
   });
 }
 
-export default async function ProductPage({ params }: PageProps<"/p/[slug]">) {
-  const { slug } = await params;
-  return <ProductView slug={slug} />;
+// The slug is read inside Suspense so a product added after the build gets the prebuilt page
+// frame at once and its own cached page afterwards (ISR with Cache Components, plan 19).
+export default function ProductPage({ params }: PageProps<"/p/[slug]">) {
+  return (
+    <Suspense
+      fallback={
+        <ProductDetailSkeleton className="mx-auto max-w-page px-gutter pt-4 pb-section" />
+      }
+    >
+      {params.then(({ slug }) => (
+        <ProductView slug={slug} />
+      ))}
+    </Suspense>
+  );
 }

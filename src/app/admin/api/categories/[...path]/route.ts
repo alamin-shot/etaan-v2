@@ -10,21 +10,21 @@ import {
 // ("men/shirts") and checked there.
 export async function GET(
   request: NextRequest,
-  { params }: RouteContext<"/api/admin/categories/[...path]">,
+  { params }: RouteContext<"/admin/api/categories/[...path]">,
 ) {
   return staffCategory(request, (await params).path.join("/"));
 }
 
 export async function PATCH(
   request: NextRequest,
-  { params }: RouteContext<"/api/admin/categories/[...path]">,
+  { params }: RouteContext<"/admin/api/categories/[...path]">,
 ) {
   return staffCategoryUpdate(request, (await params).path.join("/"));
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: RouteContext<"/api/admin/categories/[...path]">,
+  { params }: RouteContext<"/admin/api/categories/[...path]">,
 ) {
   return staffCategoryDelete(request, (await params).path.join("/"));
 }

@@ -1,5 +1,7 @@
 # PLAN — PART 3: AUTH & SECURITY
 
+> **D-269 (2026-12-19): the admin moved to `<domain>/admin`.** Wherever this plan says `admin.<domain>`, `admin.localhost` or "admin host", read `/admin` on the shop's domain; staff cookies are `__Secure-adm_*` with Path=/admin and SameSite=Strict; the staff API is `/admin/api/*`. Details: `docs/plan/19-admin-path-move.md`.
+
 Status: **APPROVED (D-096).** Answers D-086–D-095 below override the draft text above where they differ. No code, no installs. Builds on D-001–D-085.
 Sources are linked inline; anything not checked against a source is marked **(unverified)**.
 
@@ -266,7 +268,7 @@ Source (D-094): https://github.com/danielmiessler/SecLists/blob/master/LICENSE (
 - The backend stores `acceptedTermsAt`.
 - OTP-created accounts (D-091) collect the first and last name later in the account area, where terms are accepted at first sign-in.
 
-> **Staff sessions (D-162):** separate `__Host-adm_*` cookies on the admin host; 15 min access, 8 h max, 30 min idle. See Part 7 §16.7.
+> **Staff sessions (D-162):** separate `__Secure-adm_*` cookies on the admin host; 15 min access, 8 h max, 30 min idle. See Part 7 §16.7.
 
 ## Launch status (D-263)
 DONE: passwordless customer sign-in, session + refresh bucket, route protection, CSRF, rate limits, CSP (M5). LAUNCH: COD phone OTP (`purpose: cod`) in checkout (L8); BotID + rate limits on cart/checkout/place-order/track (L12). POSTPONED: Google/Facebook (D-245), sign-in method linking.

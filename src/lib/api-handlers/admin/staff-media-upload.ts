@@ -15,7 +15,7 @@ import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { mediaIdSchema } from "@/validations/api/admin/media-schemas";
 
-// PUT /api/admin/media/{id}/upload (raw WebP bytes): the mock backend's upload target. A real
+// PUT /admin/api/media/{id}/upload (raw WebP bytes): the mock backend's upload target. A real
 // backend hands out its own storage address instead, so browsers never send photos here.
 export async function staffMediaUpload(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);

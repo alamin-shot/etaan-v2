@@ -26,7 +26,7 @@ export function useOverviewRange(
     defaultValues: { from: value.from ?? "", to: value.to ?? "" },
   });
   const go = (params: Record<string, string>) =>
-    router.replace(`/?${new URLSearchParams(params).toString()}`, {
+    router.replace(`/admin?${new URLSearchParams(params).toString()}`, {
       scroll: false,
     });
   return {

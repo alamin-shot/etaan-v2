@@ -80,4 +80,5 @@ export const toEditable = (values: ProductFormValues): ProductEditable => ({
 });
 
 // The editor of one product, as staff see the address (no /admin prefix).
-export const productEditorHref = (id: string) => `/products/${id}` as const;
+export const productEditorHref = (id: string) =>
+  `/admin/products/${id}` as const;

@@ -78,6 +78,8 @@
 **What the business owner must get (online payment):** for each provider a live merchant account (trade licence, bank account, NID, a live website showing prices, contact details and refund/privacy/terms pages are typically required — confirm with each provider). Then give **you** (never the frontend): SSLCommerz store ID + store password (sandbox and live); bKash tokenized-checkout app key, app secret, username, password; Nagad merchant ID + merchant private key + Nagad public key. You set the IPN/callback URLs in each merchant panel and tell us which provider hosts to allow in our CSP.
 
 ## 8. Admin (staff)
+**Admin address (2026-12-19, D-269):** the staff console moved from `admin.<domain>` to `<domain>/admin`, and our staff BFF from `/api/admin/*` to `/admin/api/*`. **No backend contract changes:** we call the same `/admin/*` paths on `BACKEND_API_URL`, with the same bodies and tokens. Our staff cookies are now `__Secure-adm_*` with Path=/admin and SameSite=Strict; you never see them (we forward the tokens as a Bearer header, as before). If you allow-list our admin's origin anywhere, it is now the shop's origin.
+
 | Endpoint | Status |
 |---|---|
 | Staff sign-in + 2FA + session + permissions (A1) | Proposed |

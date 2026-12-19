@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
-import { hostnameOf } from "./src/config/hosts";
 import { parseServerEnv } from "./src/config/env-schema";
 import { adminHeaders } from "./src/config/next/admin-headers";
 import { images } from "./src/config/next/images";
@@ -24,19 +23,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/register", destination: "/login", permanent: true }];
   },
-  // One CSP per host: the shop's never reaches the admin host and the other way round.
+  // The shop's headers everywhere; /admin and /admin/* then get the admin CSP, noindex and
+  // no-store in their place (the last match wins for the same header, D-269).
   async headers() {
-    const adminHost = {
-      type: "host",
-      value: hostnameOf(env.ADMIN_HOST),
-    } as const;
+    const admin = adminHeaders(env.MEDIA_UPLOAD_ORIGIN);
     return [
-      { source: "/:path*", missing: [adminHost], headers: securityHeaders },
-      {
-        source: "/:path*",
-        has: [adminHost],
-        headers: adminHeaders(env.MEDIA_UPLOAD_ORIGIN),
-      },
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/admin", headers: admin },
+      { source: "/admin/:path*", headers: admin },
     ];
   },
 };

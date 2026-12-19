@@ -177,7 +177,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `POST /api/stock-alerts` — body `{ skuId: string, email?: string }` (email required for guests, ignored when logged in; Zod). Rate limit per D-047 (IP + email + global), BotID Basic, origin check. Response `202 { ok: true }` always on valid input (no enumeration; duplicates are silent). Errors: `400` validation, `429` rate limit (standard error shape).
 - `GET /api/stock-alerts/me` — logged-in user's active alerts `{ items: { skuId, createdAt }[] }` (so the button shows "We'll notify you"). `401` when logged out.
 - `DELETE /api/stock-alerts/:skuId` — logged-in user cancels. `204`.
-- Admin: `GET /api/admin/inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).
+- Admin: `GET /admin/api/inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).
 
 ## M3 status (2026-12-06, D-214)
 - Every read endpoint above has a done mock, checked against the Zod contract schemas in unit tests. Mock store (writes) is M5.
@@ -244,7 +244,7 @@ Login is rate-limited 5 / 15 min per IP + email/phone (D-090) and BotID Deep (D-
 ## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2)
 Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 401/403/404/409 (version)/422.
 
-| Method | Path (`/api/admin/seo/...`) | Request | Response `data` |
+| Method | Path (`/admin/api/seo/...`) | Request | Response `data` |
 |---|---|---|---|
 | GET | `pages/{type}/{id}` (type `product\|category\|collection\|page\|home`) | — | `{ seo: SeoFields, canonical, index: boolean, ogImage?, version }` (English only, D-238); `SeoFields = { title, description, ogTitle? }` |
 | PUT | `pages/{type}/{id}` | same + `version` | same; tags of that record invalidated |
@@ -264,7 +264,7 @@ Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 
 Permission `analytics.view` / `analytics.export`. Every request: `from, to` (ISO dates), `compare?: previous`.
 Aggregates only, no personal data; small groups folded into "Other".
 
-| Method | Path (`/api/admin/analytics/...`) | Extra request | Response `data` |
+| Method | Path (`/admin/api/analytics/...`) | Extra request | Response `data` |
 |---|---|---|---|
 | GET | `overview` | `interval: day\|week` | `{ totals{ visitors, sessions, pageViews, bounceRate, avgSessionSeconds }, previous?, series[{ date, visitors, sessions, pageViews }] }` |
 | GET | `realtime` | — | `{ visitorsNow, pages[{ path, visitors }] }` |
@@ -317,18 +317,18 @@ Aggregates only, no personal data; small groups folded into "Other".
 Sign-in and add-contact share the same buckets (same rule names), so adding a phone cannot be used to get extra codes.
 
 ## Admin A1 (plan 16, D-250) — mock done; pending backend agreement
-- `POST /api/admin/auth/login` {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
-- `POST /api/admin/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Host-adm_at/rt/sx`.
-- `POST|GET /api/admin/auth/refresh` (rotate; 8 h cap), `POST /api/admin/auth/logout`, `GET /api/admin/auth/me`.
-- `GET /api/admin/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
-- `GET /api/admin/audit` → recent activity (audit.view). `PATCH /api/admin/me/preferences` {theme}.
+- `POST /admin/api/auth/login` {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
+- `POST /admin/api/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
+- `POST|GET /admin/api/auth/refresh` (rotate; 8 h cap), `POST /admin/api/auth/logout`, `GET /admin/api/auth/me`.
+- `GET /admin/api/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
+- `GET /admin/api/audit` → recent activity (audit.view). `PATCH /admin/api/me/preferences` {theme}.
 - Demo accounts list (mocks only, never production).
 
 ## Admin products list (A2 batch 3, D-260) — mock done; pending backend agreement
-- `GET /api/admin/products?q&status&category&type&season&fit&stock&sort&page` (products.view) → `{ items: [{ id, slug, name, status, price {amount,currency}, image, category {id,name}, stock in_stock|low|out, skuCount, updatedAt }], page, pageSize 50, total }`. Every status. `sort` = name|-name|price|-price|updated|-updated (default -updated). Bad value → 422.
-- `GET /api/admin/products/options` (products.view) → `{ categories, types, seasons, fits }` as `{ value, label }` (categories: leaf categories, label "Men · Shirts").
-- `POST /api/admin/products/bulk` (products.edit; same-origin; 60/min per staff member) `{ action: publish|archive|setCategory, ids (1–100), categoryId? }` → `{ updated: [{ id, slug }] }` (only products that changed). Unknown category → 422. Each change: version+1, updatedAt, one audit entry; the BFF refreshes shop cache tags.
-- `GET /api/admin/products/export?…filters | ids=a,b` (products.export) → CSV file (BFF builds it from the backend's JSON `{ items }`, max 5,000 rows): id, slug, name, status, category, type, fit, season, price_taka, compare_at_taka, colours, sizes (joined by `|`), stock, updated_at.
+- `GET /admin/api/products?q&status&category&type&season&fit&stock&sort&page` (products.view) → `{ items: [{ id, slug, name, status, price {amount,currency}, image, category {id,name}, stock in_stock|low|out, skuCount, updatedAt }], page, pageSize 50, total }`. Every status. `sort` = name|-name|price|-price|updated|-updated (default -updated). Bad value → 422.
+- `GET /admin/api/products/options` (products.view) → `{ categories, types, seasons, fits }` as `{ value, label }` (categories: leaf categories, label "Men · Shirts").
+- `POST /admin/api/products/bulk` (products.edit; same-origin; 60/min per staff member) `{ action: publish|archive|setCategory, ids (1–100), categoryId? }` → `{ updated: [{ id, slug }] }` (only products that changed). Unknown category → 422. Each change: version+1, updatedAt, one audit entry; the BFF refreshes shop cache tags.
+- `GET /admin/api/products/export?…filters | ids=a,b` (products.export) → CSV file (BFF builds it from the backend's JSON `{ items }`, max 5,000 rows): id, slug, name, status, category, type, fit, season, price_taka, compare_at_taka, colours, sizes (joined by `|`), stock, updated_at.
 
 ## Catalogue reads and product status (A2, D-258)
 - Shop catalogue endpoints (`/catalog/products*`, `/catalog/product-index`, `/catalog/categories*`, `/search*`) return **active** products only; drafts and archived products answer 404 like a missing product. Backend: same rule.
@@ -345,7 +345,7 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 
 ## Product photos (L1, D-266) — mock done; pending backend agreement
 - `POST /admin/media/upload-url` (products.edit; same-origin; 200/min `adminMediaUpload`) `{ contentType: "image/webp", bytes (≤3 MB), width, height (≤2000) }` → 201 `{ mediaId (med_…), upload { url, method: "PUT", headers }, expiresAt }` (15 min). Bad body → 422.
-- PUT raw bytes to `upload.url` with `upload.headers` (production: the storage host, `MEDIA_UPLOAD_ORIGIN`; mock: `/api/admin/media/{id}/upload`). Not the announced size/type → 422.
+- PUT raw bytes to `upload.url` with `upload.headers` (production: the storage host, `MEDIA_UPLOAD_ORIGIN`; mock: `/admin/api/media/{id}/upload`). Not the announced size/type → 422.
 - `POST /admin/media/{id}/confirm` (products.edit) → `{ mediaId, url, width, height }`; unknown or expired → 404.
 - Product editable fields add `photos: [{ mediaId, colour, alt (1–200) }]`, max 8 per colour, 48 total, order = display order, first per colour = main. Detail returns each with `url, width, height`. Active (create, update, bulk publish) needs ≥1 photo per chosen colour, every photo's colour chosen; else 422 field `photos` (bulk publish leaves such products unchanged). Unknown or not-confirmed mediaId → 422 `photos`.
 - Admin list row `image` may be `null`. Shop card/detail images come from the photos (alt = staff alt text).

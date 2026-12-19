@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site/site";
 import { ADMIN_IDLE_MINUTES } from "@/constants/admin/session";
 import { loadDemoStaff } from "@/lib/admin/load-demo-staff";
 import { parseAdminLoginReason } from "@/lib/admin/parse-admin-login-reason";
-import { safeReturnTo } from "@/lib/auth/safe-return-to";
+import { safeAdminReturnTo } from "@/lib/admin/safe-admin-return-to";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { fill } from "@/lib/text/fill";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
@@ -22,7 +22,7 @@ export async function StaffLoginView({ searchParams }: StaffAuthViewProps) {
     getDictionary("admin"),
     loadDemoStaff(),
   ]);
-  const returnTo = safeReturnTo(String(params.returnTo ?? "/"));
+  const returnTo = safeAdminReturnTo(String(params.returnTo ?? ""));
   const reason = parseAdminLoginReason(params.reason);
   const query = new URLSearchParams({ returnTo }).toString();
   return (
@@ -37,7 +37,11 @@ export async function StaffLoginView({ searchParams }: StaffAuthViewProps) {
             : t.login.sessionEnded}
         </FormAlert>
       )}
-      <StaffLoginForm t={t} twoFactorUrl={`/login/2fa?${query}`} demo={demo} />
+      <StaffLoginForm
+        t={t}
+        twoFactorUrl={`/admin/login/2fa?${query}`}
+        demo={demo}
+      />
       {demo && <DemoNotice t={t} demo={demo} />}
     </AuthCard>
   );

@@ -3,10 +3,12 @@ import sharp from "sharp";
 
 import { choose, openAs, tab } from "../helpers/admin-editor-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
+import { prerenderErrors } from "../helpers/server-log";
 
 // Product photos (L1, D-264) on the isolated admin-data server: a big PNG is shrunk in the
 // browser, uploaded, given alt text, and the published product shows it in the shop; the rest
-// of the shop keeps answering 200 (D-265).
+// of the shop keeps answering 200 (D-265). A product added after the build gets no prerender error
+// logged, and a new web address sends the old one on at once (plan 19).
 test.use({ baseURL: ADMIN_DATA_URL });
 
 const bigPng = () =>
@@ -61,6 +63,7 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
   await alt.fill("White linen shirt, front");
   await page.getByRole("button", { name: "Create product" }).click();
   await expect(page).toHaveURL(/\/products\/prd_[a-z0-9]+/);
+  const editor = page.url();
 
   // Regression (D-265): publishing must not break other shop pages (it once made all 500).
   for (const path of [
@@ -78,4 +81,17 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
     .first();
   await expect(photo).toBeVisible();
   expect(await photo.getAttribute("src")).toContain("%2Fapi%2Fmedia%2Fmed_");
+  expect(prerenderErrors()).toEqual([]);
+
+  await page.goto(editor);
+  const address = page.getByRole("textbox", { name: "Web address" });
+  await expect(address).toHaveValue("e2e-photo-shirt");
+  await address.fill("e2e-photo-shirt-2");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+  const old = await page.request.get(`${baseURL}/p/e2e-photo-shirt`, {
+    maxRedirects: 0,
+  });
+  expect(old.status()).toBe(308);
+  expect(old.headers().location).toContain("/p/e2e-photo-shirt-2");
 });

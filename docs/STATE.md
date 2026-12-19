@@ -114,6 +114,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 ## Admin A1 (D-250)
 - `adminSession` (per-request provider `AdminSessionProvider`): staff profile, permissions, status. SSR-safe factory.
 - `adminUi` (module-level, persisted `adm-ui`, no user data): sidebar collapsed, palette open (not persisted).
+- Since D-269 the admin shares the shop's origin, so localStorage/sessionStorage are shared: admin keys (`adm-ui`, `theme`) never hold user data or tokens. Staff cookies are Path=/admin, so shop pages never see them.
 - URL: overview `?range=today|7d|30d|custom&from=&to=`; login `?returnTo=&reason=expired|idle`.
 
 ## A2 batch 2 (D-259)

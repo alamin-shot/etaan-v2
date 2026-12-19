@@ -17,14 +17,14 @@ import { productOptionsSchema } from "@/validations/api/admin/product-bulk-schem
 import { adminProductDetailSchema } from "@/validations/api/admin/product-editor-schemas";
 import type { ProductEditorViewProps } from "@/types/components/pages/admin-product-editor";
 
-// New (`/products/new`) or edit (`/products/{id}`) a product (plan 17 §1, D-262). Data loads on
+// New (`/admin/products/new`) or edit (`/admin/products/{id}`) a product (plan 17 §1, D-262). Data loads on
 // the server in parallel; the form is one client leaf. History needs audit.view.
 export async function ProductEditorView({ params }: ProductEditorViewProps) {
   const id = params ? (await params).id : null;
   const [staff, t] = await Promise.all([
     requirePermission(
       id ? "products.view" : "products.create",
-      id ? productEditorHref(id) : "/products/new",
+      id ? productEditorHref(id) : "/admin/products/new",
     ),
     getDictionary("admin"),
   ]);

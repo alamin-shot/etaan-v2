@@ -16,4 +16,4 @@ export function productsSearch(query: Partial<AdminProductQuery>, page = 1) {
 
 // Staff URL of a products list page (the admin host has no /admin prefix).
 export const productsHref = (query: Partial<AdminProductQuery>, page = 1) =>
-  `/products${productsSearch(query, page)}` as const;
+  `/admin/products${productsSearch(query, page)}` as const;

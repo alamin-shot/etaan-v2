@@ -1,5 +1,7 @@
 # PLAN — ENGLISH-ONLY STORE (refactor before M5 batch 5)
 
+> **D-269 (2026-12-19): the admin moved to `<domain>/admin`.** Wherever this plan says `admin.<domain>`, `admin.localhost` or "admin host", read `/admin` on the shop's domain; staff cookies are `__Secure-adm_*` with Path=/admin and SameSite=Strict; the staff API is `/admin/api/*`. Details: `docs/plan/19-admin-path-move.md`.
+
 Status: **APPROVED (D-238) and built 2026-12-16.** Requested by the user (2026-12-16). Supersedes D-031, D-066, D-071
 and every Bangla decision (list in §7). Batch 5 (header account link, login page …) follows this refactor.
 

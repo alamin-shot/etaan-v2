@@ -98,7 +98,7 @@ unless noted.
 ## Demo accounts (mock only)
 Only with `MOCK_BACKEND=true`: locally and on the Vercel preview (`main` deploys as Preview, D-254). Never in production (the build refuses mocks there).
 
-**Admin** (etaan-admin-demo.vercel.app; locally admin.localhost:3000): email + password + 2FA code (D-250). The demo panel on /login lists every account: "Use {role}" fills in the email and password, and the panel shows the code.
+**Admin** (https://etaan-shop-demo.vercel.app/admin; locally http://localhost:3000/admin, D-269): email + password + 2FA code (D-250). The demo panel on /admin/login lists every account: "Use {role}" fills in the email and password, and the panel shows the code.
 
 | Role | Email |
 |---|---|
@@ -117,12 +117,11 @@ Only with `MOCK_BACKEND=true`: locally and on the Vercel preview (`main` deploys
 - Phone `01700000000`, code `123456` (`MOCK_OTP_CODE=123456`). The first sign-in creates the account (D-091). Without `MOCK_OTP_CODE` the code is random and shown in /demo/mailbox.
 - Seeded accounts too: `demo@example.com` (email code) and `01711000001`.
 
-### Vercel Preview env (admin + shop on mocks, D-254)
+### Vercel Preview env (admin + shop on mocks, D-254, D-269)
 | Variable | Example |
 |---|---|
 | MOCK_BACKEND | `true` |
 | SHOP_HOST | `etaan-shop-demo.vercel.app` |
-| ADMIN_HOST | `etaan-admin-demo.vercel.app` (exact host, no port, no https://) |
 | NEXT_PUBLIC_SITE_URL | `https://etaan-shop-demo.vercel.app` |
 | UPSTASH_REDIS_REST_URL | `https://<your-db>.upstash.io` (required: the mock store, staff included) |
 | UPSTASH_REDIS_REST_TOKEN | `<token from Upstash>` |
@@ -131,4 +130,4 @@ Only with `MOCK_BACKEND=true`: locally and on the Vercel preview (`main` deploys
 | ADMIN_IP_ALLOWLIST | empty (= off), or your IPs comma-separated |
 | REVALIDATE_SECRET | 32+ random characters (optional) |
 
-Do NOT set on Preview: `ADMIN_DEV_COOKIES` (the build refuses it on Vercel; previews use `__Host-` cookies over HTTPS), `BACKEND_API_URL` (not needed on mocks). Optional mock tuning: `MOCK_LATENCY_MIN_MS`, `MOCK_LATENCY_MAX_MS`, `MOCK_FAULT_RATE`, `MOCK_NOW`, `MOCK_ACCESS_TTL_S`. `NEXT_PUBLIC_*` values are fixed at build time: redeploy after changing them.
+Do NOT set on Preview: `BACKEND_API_URL` (not needed on mocks). `ADMIN_HOST` and `ADMIN_DEV_COOKIES` no longer exist (D-269): remove them from Vercel. Optional mock tuning: `MOCK_LATENCY_MIN_MS`, `MOCK_LATENCY_MAX_MS`, `MOCK_FAULT_RATE`, `MOCK_NOW`, `MOCK_ACCESS_TTL_S`. `NEXT_PUBLIC_*` values are fixed at build time: redeploy after changing them.

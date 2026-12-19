@@ -9,7 +9,7 @@ import { callDataSource } from "@/lib/data-source/call-data-source";
 import { staffMeResponseSchema } from "@/validations/api/admin/staff-schemas";
 import type { PermissionCode } from "@/types/admin/staff";
 
-// The signed-in staff member of an /api/admin call, or the error to send: no `adm_at` but a
+// The signed-in staff member of an /admin/api call, or the error to send: no `adm_at` but a
 // refresh token → 401 TOKEN_EXPIRED (the client refreshes); none → 401 UNAUTHENTICATED.
 // With `code`, a missing permission → 403 before any backend data call (D-149 layer 4).
 export async function assertStaff(

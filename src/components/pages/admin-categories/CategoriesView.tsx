@@ -9,7 +9,7 @@ import { adminCategoryListSchema } from "@/validations/api/admin/category-schema
 // delete) are a small client leaf. A failed load throws to the console error page.
 export async function CategoriesView() {
   const [staff, t] = await Promise.all([
-    requirePermission("categories.view", "/categories"),
+    requirePermission("categories.view", "/admin/categories"),
     getDictionary("admin"),
   ]);
   const list = await staffData(

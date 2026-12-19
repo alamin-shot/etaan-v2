@@ -1,19 +1,12 @@
-import {
-  ADMIN_COOKIE_BASE,
-  HOST_COOKIE_PREFIX,
-} from "@/constants/admin/cookie-names";
+import { ADMIN_COOKIE } from "@/constants/admin/cookie-names";
 
-// The readable staff expiry stamp (access-token end, epoch ms), under either cookie name
-// (`__Host-` in production, plain only in local development, D-250). Null when signed out.
+// The readable staff expiry stamp (access-token end, epoch ms). Null when signed out. The cookie
+// is Path=/admin, so only admin pages can see it.
 export function readStaffStamp(): number | null {
   if (typeof document === "undefined") return null;
-  const names = [
-    `${HOST_COOKIE_PREFIX}${ADMIN_COOKIE_BASE.expiry}`,
-    ADMIN_COOKIE_BASE.expiry,
-  ];
   for (const part of document.cookie.split("; ")) {
     const [name, value] = part.split("=");
-    if (name && names.includes(name) && value) {
+    if (name === ADMIN_COOKIE.expiry && value) {
       const stamp = Number(value);
       return Number.isFinite(stamp) ? stamp : null;
     }

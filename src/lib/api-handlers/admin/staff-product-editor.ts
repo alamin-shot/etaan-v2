@@ -27,7 +27,7 @@ import {
 const notFound = (requestId: string) =>
   jsonErrorOf(404, "NOT_FOUND", "This product does not exist.", requestId);
 
-// GET /api/admin/products/{id}: products.view.
+// GET /admin/api/products/{id}: products.view.
 export async function staffProduct(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "products.view");
@@ -46,7 +46,7 @@ export async function staffProduct(request: NextRequest, id: string) {
     : jsonError(result.error, requestId);
 }
 
-// PATCH /api/admin/products/{id} { …fields, version }: products.edit. 409 VERSION_CONFLICT when
+// PATCH /admin/api/products/{id} { …fields, version }: products.edit. 409 VERSION_CONFLICT when
 // someone saved first (D-257 Q7), 409 SLUG_TAKEN.
 export async function staffProductUpdate(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
@@ -71,7 +71,7 @@ export async function staffProductUpdate(request: NextRequest, id: string) {
   return jsonData(result.data, undefined, requestId);
 }
 
-// DELETE /api/admin/products/{id}: products.delete; only never-published drafts (409 otherwise).
+// DELETE /admin/api/products/{id}: products.delete; only never-published drafts (409 otherwise).
 export async function staffProductDelete(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
   const auth = await staffCatalogWrite(request, requestId, "products.delete");

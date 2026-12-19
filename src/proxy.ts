@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
 import type { NextRequest } from "next/server";
-import { isAdminHost } from "@/config/hosts";
-import { ADMIN_API_PREFIX, ADMIN_ROUTE_PREFIX } from "@/constants/admin/routes";
+import { ADMIN_ROUTE_PREFIX } from "@/constants/admin/routes";
 import { DEMO_ROUTE_SEGMENT } from "@/constants/demo/demo-routes";
 import { DEV_ROUTE_SEGMENT } from "@/constants/dev-ui/dev-routes";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
@@ -42,21 +41,14 @@ function isClosedDemoPath(pathname: string) {
   return pathname.split("/")[1] === DEMO_ROUTE_SEGMENT && !demoEnabled();
 }
 
-// Host split (D-147), old language URLs (D-238), real 404s (D-181), 403 page and route
+// The admin under /admin (D-269), old language URLs (D-238), real 404s (D-181), 403 page and route
 // protection (D-087, D-234).
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (
-    isAdminHost(request.headers.get("host")) ||
-    isInternalAdminStatusPage(request)
-  ) {
+  // Admin pages and the staff API: their own branch, never the shop's catalogue or sign-in checks.
+  if (isAdminPath(pathname) || isInternalAdminStatusPage(request)) {
     return adminProxy(request);
-  }
-
-  // Admin pages and the staff BFF exist only on the admin host (D-147).
-  if (isAdminPath(pathname) || pathname.startsWith(ADMIN_API_PREFIX)) {
-    return new NextResponse(null, { status: 404 });
   }
 
   // Old /en and /bn URLs → the same page without the prefix, before any 404 logic (D-238).

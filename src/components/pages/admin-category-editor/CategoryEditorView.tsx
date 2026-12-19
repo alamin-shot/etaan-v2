@@ -17,14 +17,14 @@ import {
 } from "@/validations/api/admin/category-schemas";
 import type { CategoryEditorViewProps } from "@/types/components/pages/admin-category-editor";
 
-// New (`/categories/new`) or edit (`/categories/{path}`) a category (L3, D-268). Loads on the
+// New (`/admin/categories/new`) or edit (`/admin/categories/{path}`) a category (L3, D-268). Loads on the
 // server in parallel; the form is one client leaf.
 export async function CategoryEditorView({ params }: CategoryEditorViewProps) {
   const path = params ? (await params).path.join("/") : null;
   const [staff, t] = await Promise.all([
     requirePermission(
       path ? "categories.view" : "categories.create",
-      path ? categoryEditorHref(path) : "/categories/new",
+      path ? categoryEditorHref(path) : "/admin/categories/new",
     ),
     getDictionary("admin"),
   ]);

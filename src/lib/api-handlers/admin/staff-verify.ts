@@ -25,7 +25,7 @@ import {
 
 const ENDED = new Set(["CODE_TOO_MANY", "CHALLENGE_EXPIRED"]);
 
-// POST /api/admin/auth/verify-2fa { code }: the challenge id comes from the `adm_2fa` cookie.
+// POST /admin/api/auth/verify-2fa { code }: the challenge id comes from the `adm_2fa` cookie.
 // Success → staff cookies + { staff }. A used-up or expired challenge clears the cookie, so the
 // next step is a fresh sign-in (5 tries per challenge, D-250 Q6).
 export async function staffVerify(request: NextRequest) {

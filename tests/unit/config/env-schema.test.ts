@@ -6,7 +6,6 @@ const base = {
   NODE_ENV: "test" as const,
   MOCK_BACKEND: "true",
   SHOP_HOST: "localhost:3000",
-  ADMIN_HOST: "admin.localhost:3000",
 };
 
 describe("server env rules", () => {

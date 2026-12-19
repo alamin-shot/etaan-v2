@@ -6,7 +6,6 @@ import { parseServerEnv } from "@/config/env-schema";
 const shop = {
   NODE_ENV: "production" as const,
   SHOP_HOST: "shop.example.com",
-  ADMIN_HOST: "admin.example.com",
 };
 const upstash = {
   UPSTASH_REDIS_REST_URL: "https://x.upstash.io",

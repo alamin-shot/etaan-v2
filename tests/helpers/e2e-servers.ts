@@ -9,6 +9,8 @@ const REAL_PORT = 3103;
 // run, so their changes never reach the shop specs (D-261).
 const ADMIN_DATA_PORT = 3104;
 const ADMIN_DATA_STORE = ".mock-store/e2e-admin";
+// Everything the admin-data server prints, for the "no bailout logged" checks (plan 19).
+export const ADMIN_DATA_LOG = ".mock-store/e2e-admin.log";
 
 export const prodURL = `http://localhost:${PROD_PORT}`;
 export const devURL = `http://localhost:${DEV_PORT}`;
@@ -53,7 +55,7 @@ export const E2E_SERVERS = [
     },
   },
   {
-    command: `${wipeAdminStore} && npx next start --port ${ADMIN_DATA_PORT}`,
+    command: `${wipeAdminStore} && node tests/stubs/logged-server.mjs ${ADMIN_DATA_LOG} npx next start --port ${ADMIN_DATA_PORT}`,
     url: `${ADMIN_DATA_URL}/robots.txt`,
     reuseExistingServer: false,
     env: { ...envFor(ADMIN_DATA_PORT), MOCK_STORE_DIR: ADMIN_DATA_STORE },

@@ -17,7 +17,7 @@ import {
   overviewSchema,
 } from "@/validations/api/admin/overview-schemas";
 
-// GET /api/admin/auth/me → { staff, session }.
+// GET /admin/api/auth/me → { staff, session }.
 export async function staffMe(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId);
@@ -27,7 +27,7 @@ export async function staffMe(request: NextRequest) {
 const queryOf = (request: NextRequest) =>
   Object.fromEntries(request.nextUrl.searchParams);
 
-// GET /api/admin/overview?range&from&to: overview.view (plan 16 §6).
+// GET /admin/api/overview?range&from&to: overview.view (plan 16 §6).
 export async function staffOverview(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "overview.view");
@@ -48,7 +48,7 @@ export async function staffOverview(request: NextRequest) {
     : jsonError(result.error, requestId);
 }
 
-// GET /api/admin/audit?page&pageSize&entity&actor: audit.view (D-150).
+// GET /admin/api/audit?page&pageSize&entity&actor: audit.view (D-150).
 export async function staffAudit(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "audit.view");

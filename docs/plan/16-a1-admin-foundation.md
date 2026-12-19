@@ -1,5 +1,7 @@
 # A1 — Admin foundation (PLAN, waiting for approval)
 
+> **D-269 (2026-12-19): the admin moved to `<domain>/admin`.** Wherever this plan says `admin.<domain>`, `admin.localhost` or "admin host", read `/admin` on the shop's domain; staff cookies are `__Secure-adm_*` with Path=/admin and SameSite=Strict; the staff API is `/admin/api/*`. Details: `docs/plan/19-admin-path-move.md`.
+
 Status: **BUILT (D-250–D-253), waiting for review.** It builds on Part 7 (`07-admin-dashboard.md`) and on decisions D-147–D-171, D-231 and D-248.
 Scope (D-248): admin host + LEDGER shell + ⌘K, light/dark, staff login (email + password + mandatory 2FA), 7 roles + permission checks, audit log base, overview dashboard on mock data.
 Out of A1: every module page (products, orders, …: A2–A5), staff management screens, and settings.
@@ -40,13 +42,13 @@ Every admin route is **dynamic per request**: the shell is a Server Component, a
 | `/403` | static | none |
 | `not-found`, `error` | as storefront (§4.6) | error wrapper only |
 | `/robots.txt` | route handler: `Disallow: /` | — |
-| `/api/admin/auth/{login,verify-2fa,refresh,logout,me}` | route handlers | — |
-| `/api/admin/{overview,search}` | route handlers, `assertPermission` | — |
+| `/admin/api/auth/{login,verify-2fa,refresh,logout,me}` | route handlers | — |
+| `/admin/api/{overview,search}` | route handlers, `assertPermission` | — |
 
 **Proxy (admin host):**
 - Rewrite to `/admin/*`; anything else → 404.
 - `ADMIN_IP_ALLOWLIST` check (D-171).
-- No `adm_at` cookie → `/login?returnTo=` (or `GET /api/admin/auth/refresh?returnTo=` while a session stamp exists, the same pattern as D-234).
+- No `adm_at` cookie → `/login?returnTo=` (or `GET /admin/api/auth/refresh?returnTo=` while a session stamp exists, the same pattern as D-234).
 
 **URL params:**
 
@@ -71,17 +73,17 @@ Every admin route is **dynamic per request**: the shell is a Server Component, a
 
 **Flow (BFF, same pattern as customers):**
 ```
-POST /api/admin/auth/login {email,password}
+POST /admin/api/auth/login {email,password}
   origin check → BotID Deep → Zod → limits (Q6) + D-121 delay → backend
   backend 200 {challengeId}  → httpOnly `adm_2fa` cookie (5 min) → client goes to /login/2fa
   backend 200 {enrolment}    → (invite / no 2FA yet) → /setup-2fa (Q2)
   wrong email or password    → one generic message (no enumeration)
-POST /api/admin/auth/verify-2fa {code | recoveryCode}
-  5 tries per challenge, then start again → backend → tokens → cookies `__Host-adm_at` (15 min),
-  `__Host-adm_rt` (8 h absolute, no remember-me), `adm_sx` stamp (readable, expiry only)
-POST /api/admin/auth/refresh  → the same single-flight bucket + Web Lock, lock name `adm-refresh`
-POST /api/admin/auth/logout   → cookies cleared, BroadcastChannel "logout" (admin channel name)
-GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, session }
+POST /admin/api/auth/verify-2fa {code | recoveryCode}
+  5 tries per challenge, then start again → backend → tokens → cookies `__Secure-adm_at` (15 min),
+  `__Secure-adm_rt` (8 h absolute, no remember-me), `adm_sx` stamp (readable, expiry only)
+POST /admin/api/auth/refresh  → the same single-flight bucket + Web Lock, lock name `adm-refresh`
+POST /admin/api/auth/logout   → cookies cleared, BroadcastChannel "logout" (admin channel name)
+GET  /admin/api/auth/me       → { staff: {id,name,email,role,permissions[]}, session }
 ```
 
 **Mock (D-167):**
@@ -106,7 +108,7 @@ GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, s
 1. `proxy.ts`: the admin host and the cookie only.
 2. Admin layout: `requireStaff()` inside `<Suspense>`.
 3. Every page: `requirePermission("overview.view")`; otherwise `/403` (status 403, as `/forbidden`).
-4. Every `/api/admin` handler: `assertPermission()` before the backend. The backend checks again (defence in depth).
+4. Every `/admin/api` handler: `assertPermission()` before the backend. The backend checks again (defence in depth).
 
 `PermissionGate` in the UI only hides controls.
 
@@ -117,7 +119,7 @@ GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, s
 
 ## 5. Audit log base (D-150)
 
-- **Contract:** `GET /api/admin/audit?page&entity&actor` → `{ items: [{ id, at, actor{id,name,role}, action, entity{type,id,label}, changes:[{field,before,after}], ip, userAgent }], page, pageSize, total }`.
+- **Contract:** `GET /admin/api/audit?page&entity&actor` → `{ items: [{ id, at, actor{id,name,role}, action, entity{type,id,label}, changes:[{field,before,after}], ip, userAgent }], page, pageSize, total }`.
 - The backend writes entries. The mock writes them on every mock admin write and on staff login/logout.
 - No secrets, tokens, passwords or codes are ever logged.
 - A1 builds:
@@ -132,7 +134,7 @@ GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, s
 - **RevenueChart:** daily line, this period vs the previous one; our own SVG with `d3-scale` + `d3-shape` (D-164, Q1). It is a lazy client leaf, with a table fallback for screen readers.
 - **Top products** (5) and **Low stock** (5): small server-rendered lists (no table package in A1).
 - **Recent activity:** the last 5 audit entries.
-- **Contract:** `GET /api/admin/overview?range&from&to` → `{ kpis[{key,value,previous,format}], revenue[{date,value,previous}], topProducts[], lowStock[], recentActivity[] }`. Mock numbers come from a seeded generator, so they are stable per day.
+- **Contract:** `GET /admin/api/overview?range&from&to` → `{ kpis[{key,value,previous,format}], revenue[{date,value,previous}], topProducts[], lowStock[], recentActivity[] }`. Mock numbers come from a seeded generator, so they are stable per day.
 
 ## 7. LEDGER shell and ⌘K (D-155, D-156)
 
@@ -145,10 +147,10 @@ GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, s
 **Command palette:**
 - a Modal + combobox (WAI-ARIA pattern) with arrow keys, Enter and Esc;
 - opened with ⌘K / Ctrl+K, and from a topbar button for touch;
-- A1 searches admin pages (filtered by permission) plus mock orders/products/customers through `GET /api/admin/search?q=` (debounced 200 ms, 60/min per staff member) (Q4).
+- A1 searches admin pages (filtered by permission) plus mock orders/products/customers through `GET /admin/api/search?q=` (debounced 200 ms, 60/min per staff member) (Q4).
 
 **Theme:**
-- the same no-flash script (D-185); the theme is also saved per staff user on the backend (`PATCH /api/admin/me/preferences`);
+- the same no-flash script (D-185); the theme is also saved per staff user on the backend (`PATCH /admin/api/me/preferences`);
 - the script's `sx` check (D-249) does nothing on the admin host.
 
 **Admin CSP (D-147):**
@@ -192,7 +194,7 @@ GET  /api/admin/auth/me       → { staff: {id,name,email,role,permissions[]}, s
 
 | Area | Files |
 |---|---|
-| Routes | `app/admin/{login,login/2fa,setup-2fa,403}/page.tsx`, `app/admin/page.tsx`, `app/admin/{loading,error}.tsx`, `app/admin/robots.txt/route.ts`, `app/api/admin/{auth/*,overview,search,audit,me/preferences}/route.ts` |
+| Routes | `app/admin/{login,login/2fa,setup-2fa,403}/page.tsx`, `app/admin/page.tsx`, `app/admin/{loading,error}.tsx`, `app/admin/robots.txt/route.ts`, `app/admin/api/{auth/*,overview,search,audit,me/preferences}/route.ts` |
 | Lib | `lib/admin/{require-staff,require-permission,assert-permission,admin-cookies,…}.ts`; `lib/proxy/admin-gate.ts` |
 | Config and constants | `config/admin/{roles,nav,session}.ts`, `config/next/admin-csp.ts`, `constants/admin/*` |
 | Types and validations | `types/admin/*`, `types/api/admin/*`, `validations/admin/*` |

@@ -36,6 +36,8 @@ describe("categories minimum (L3, D-268)", () => {
       false,
     );
     expect(codeOf((await create(t, "shirts")).body)).toBe("SLUG_TAKEN");
+    // "admin" is the staff console's address (D-269).
+    expect((await create(t, "admin")).status).toBe(422);
     const badParent = await adminCall("POST", "/admin/categories", t, {
       ...text,
       parentId: "men/shirts",

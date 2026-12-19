@@ -41,7 +41,7 @@ export async function ProductsView({ searchParams }: ProductsViewProps) {
     <div className="flex flex-col gap-5">
       <ProductsHeader
         t={t.products}
-        exportHref={`/api/admin/products/export${productsSearch(query)}`}
+        exportHref={`/admin/api/products/export${productsSearch(query)}`}
         canExport={staff.permissions.includes("products.export")}
         canCreate={staff.permissions.includes("products.create")}
       />

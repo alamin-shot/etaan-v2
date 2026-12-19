@@ -10,7 +10,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `.gitattributes` — `* text=auto eol=lf` (M0-5).
 - `.env.example` — every variable, empty, one comment each.
 - `tsconfig.json` — strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `@/*` alias.
-- `next.config.ts` — validates env, Cache Components + Partial Prefetching, typedRoutes, Tailwind Turbopack loader, headers (storefront + admin host).
+- `next.config.ts` — validates env, Cache Components + Partial Prefetching, typedRoutes, Tailwind Turbopack loader, headers (storefront everywhere; admin headers on /admin and /admin/*, D-269).
 - `eslint.config.mjs` — next core-web-vitals + TS + full jsx-a11y recommended; no-console, consistent type imports, import order, `no-restricted-imports` (`@/app/*` and `../*` banned).
 - `prettier.config.mjs`, `.prettierignore` — Prettier defaults + Tailwind class sorting; docs excluded.
 
@@ -21,7 +21,6 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `env-schema.ts` — Zod schema for server env + production rules; no `server-only` so `next.config.ts` can use it.
 - `env.ts` — `server-only` parsed server env for app code.
 - `env-public.ts` — validated `NEXT_PUBLIC_` values.
-- `hosts.ts` — `hostnameOf`, `adminHostname`, `isAdminHost`.
 - `next/security-headers.ts` — storefront headers (CSP in M5).
 - `next/admin-headers.ts` — admin-only headers: noindex, frame-ancestors none, no-store.
 - `next/images.ts` — AVIF/WebP, empty `remotePatterns`.
@@ -259,7 +258,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Constants/config: `src/constants/admin/*`, `src/config/admin/{role-matrix,cookies,nav}.ts`, `src/config/next/admin-{csp,headers}.ts`.
 - Proxy: `src/lib/proxy/{admin-proxy,admin-gate,admin-ip-allowed,is-internal-admin-status-page}.ts`; `not-found-response.ts` gains `{ admin }`.
 - Lib: `src/lib/admin/*` (cookies, permissions, require-staff/permission, overview period, formatting), `src/lib/admin/http/*` (axios + refresh with Web Lock), `src/lib/admin/session/*`, `src/lib/api-handlers/admin/*`.
-- Routes: `src/app/admin/{(auth),(console),page-not-found,robots.txt}`, `src/app/api/admin/*`.
+- Routes: `src/app/admin/{(auth),(console),page-not-found,api}` (staff API at `/admin/api/*`, D-269; the admin robots.txt is gone).
 - Mocks: `src/mocks/admin/{staff,auth,audit,overview}/*`, `src/mocks/routes-admin.ts`.
 - UI: `src/components/{layout/admin,shared/admin,pages/admin-login,pages/admin-errors,pages/admin-overview}`, `shared/form/PasswordField.tsx`.
 - State: `src/store/admin/{session,ui}`, `src/store/provider/AdminSessionProvider.tsx`; hooks `src/hooks/admin/*`.
@@ -284,7 +283,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## A2 batch 3 — products list (D-260)
 - Page: `src/app/admin/(console)/products/page.tsx`; `src/components/pages/admin-products/` — ProductsView, ProductsPager, header/{ProductsHeader, DensityToggle (C)}, filters/ProductFilters, table/{ProductsTable (C), product-columns, ProductThumb, ProductNameCell}, dialogs/ProductBulkDialogs.
-- BFF: `src/app/api/admin/products/{route,options/route,export/route,bulk/route}.ts` → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
+- BFF: `src/app/admin/api/products/{route,options/route,export/route,bulk/route}.ts` → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
 - Lib: `src/lib/admin/products/{parse-product-params,products-href,display-rows,products-csv,csv-safe}.ts`.
 - Mocks: `src/mocks/admin/products/{rows,list,bulk,bulk-change,options}.ts` (registered in `routes-admin.ts`).
 - Service `src/services/admin/products.ts`; hooks `src/hooks/admin/products/use-{products-table,product-bulk,table-density}.ts`.
@@ -293,7 +292,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - D-261: `tests/helpers/e2e-servers.ts` (Playwright servers, incl. the isolated admin-data server), `tests/e2e/admin-products-bulk.spec.ts`; icon `tag` in `src/constants/ui/icon-shapes.ts`.
 
 ## A2 batch 4 — product editor (D-262)
-- Routes: `src/app/admin/(console)/products/{new,[id]}/page.tsx`; BFF `src/app/api/admin/products/route.ts` (GET list, POST create), `[id]/route.ts` (GET, PATCH, DELETE), `[id]/duplicate/route.ts` (POST).
+- Routes: `src/app/admin/(console)/products/{new,[id]}/page.tsx`; BFF `src/app/admin/api/products/route.ts` (GET list, POST create), `[id]/route.ts` (GET, PATCH, DELETE), `[id]/duplicate/route.ts` (POST).
 - BFF handlers `src/lib/api-handlers/admin/`: `staff-catalog-write.ts` (origin + staff + 60/min, shared with bulk), `staff-product-editor.ts`, `staff-product-create.ts`, `product-refresh.ts` (shop cache tags incl. former slugs).
 - Pages `src/components/pages/admin-product-editor/`: `ProductEditorView`, `EditorHeader`, `editor/{ProductEditor,EditorActions,EditorDialogs}`, `tabs/{BasicsTab,VariantsTab,SeoTab}`, `fields/{ColoursField,SizesField,SkuGrid}`, `index.ts`.
 - Shared form: `src/components/shared/form/{SelectField,TextareaField}.tsx`; hooks `src/hooks/form/use-form-{select,textarea}-field.ts`; types `src/types/components/shared/form-fields.ts`.
@@ -304,7 +303,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/mocks/mock-admin-editor{,-remove}.test.ts`, `tests/unit/admin/product-editor-form.test.ts`, `tests/unit/proxy/check-catalog-item.test.ts`, `tests/e2e/admin-product-editor.spec.ts`; helpers `tests/helpers/{mock-admin-editor,admin-editor-e2e}.ts`.
 
 ## L1 — product photos (D-265, D-266)
-- Routes: `src/app/api/admin/media/{upload-url,[id]/upload,[id]/confirm}/route.ts`, `src/app/api/media/[id]/route.ts` (mock photo bytes).
+- Routes: `src/app/admin/api/media/{upload-url,[id]/upload,[id]/confirm}/route.ts`, `src/app/api/media/[id]/route.ts` (mock photo bytes).
 - BFF: `src/lib/api-handlers/admin/{staff-media,staff-media-upload}.ts`, `src/lib/api-handlers/media-file.ts`; `read-json-body.ts` takes a size cap; `/api/revalidate` refuses immediate content tags.
 - Lib: `src/lib/media/{webp-size,check-photo-file,prepare-photo}.ts`, `src/lib/http/upload-http.ts`; service `src/services/admin/media.ts`.
 - Hooks: `src/hooks/admin/products/use-{photo-uploads,photos-field}.ts`.
@@ -315,7 +314,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/helpers/mock-media.ts`, `tests/unit/media/webp-size.test.ts`, `tests/unit/mocks/mock-{media,photo-rules}.test.ts`, `tests/e2e/admin-product-photos.spec.ts`.
 
 ## L2 — stock per SKU (D-267)
-- Route `src/app/api/admin/products/[id]/stock/route.ts` → `src/lib/api-handlers/admin/staff-product-stock.ts`; service `updateStock` in `src/services/admin/products.ts`.
+- Route `src/app/admin/api/products/[id]/stock/route.ts` → `src/lib/api-handlers/admin/staff-product-stock.ts`; service `updateStock` in `src/services/admin/products.ts`.
 - Validations `src/validations/api/admin/product-stock-schemas.ts`; types `StockLine`, `StockUpdate`, `StockResult` (`src/types/api/admin/products.ts`), `src/types/hooks/admin-product-stock.ts`, `src/types/components/pages/admin-product-variants.ts`.
 - Lib `src/lib/admin/products/stock-changes.ts`; hook `src/hooks/admin/products/use-stock-save.ts`.
 - Components `src/components/pages/admin-product-editor/editor/{VariantsPanel,SaveAlerts}.tsx`, `fields/StockCell.tsx`; `SkuGrid` now edits stock.
@@ -324,8 +323,14 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## L3 — categories minimum (D-268)
 - Pages `src/app/admin/(console)/categories/{page,new/page,[...path]/page}.tsx`; components `src/components/pages/admin-categories/{CategoriesView,CategoriesTable,CategoryRowActions}.tsx`, `src/components/pages/admin-category-editor/{CategoryEditorView,CategoryForm,CategoryFields}.tsx`.
-- BFF `src/app/api/admin/categories/{route,move/route,[...path]/route}.ts` → `src/lib/api-handlers/admin/{staff-categories,staff-category-call}.ts`; service `src/services/admin/categories.ts`.
+- BFF `src/app/admin/api/categories/{route,move/route,[...path]/route}.ts` → `src/lib/api-handlers/admin/{staff-categories,staff-category-call}.ts`; service `src/services/admin/categories.ts`.
 - Hooks `src/hooks/admin/categories/use-category-{editor,row}.ts`; lib `src/lib/admin/categories/category-form-values.ts`, `src/lib/catalog/moved-category.ts`.
 - Constants `src/constants/admin/categories.ts`; validations `src/validations/api/admin/category-schemas.ts`, `src/validations/admin/category-form-schema.ts`; types `src/types/api/admin/categories.ts`, `src/types/forms/admin-category.ts`, `src/types/hooks/admin-categories.ts`, `src/types/components/pages/admin-categor{ies,y-editor}.ts`, `src/types/admin/category-call.ts`, `src/types/mocks/category.ts`.
 - Mocks `src/mocks/admin/categories/{category-info,detail,audit-category,list,read,create,update,remove,move}.ts`, `src/mocks/routes-categories.ts`, `src/mocks/helpers/menu-links.ts`; navigation data files no longer list Clothing links or groups.
 - Tests `tests/helpers/mock-admin-categories.ts`, `tests/unit/mocks/mock-admin-categories{,-edit}.test.ts`, `tests/e2e/admin-categories.spec.ts`.
+
+## Plan 19 (2026-12-19, D-269–D-271)
+- Proxy: `src/lib/proxy/admin-same-site-reload.ts` (one same-site reload for links from other sites); `admin-proxy.ts`, `admin-gate.ts` on /admin paths; `check-catalog-item.ts` without the 60 s memory.
+- Lib: `src/lib/admin/safe-admin-return-to.ts` (returnTo = admin pages only). `src/constants/admin/cookie-names.ts` = `__Secure-` names + Path=/admin; `src/config/admin/cookies.ts` attributes. Removed: `src/config/hosts.ts`, `src/lib/admin/admin-cookie-names.ts`, `src/types/admin/cookies.ts`, `src/app/admin/robots.txt`.
+- Pages: `src/app/(shop)/p/[slug]/page.tsx`, `src/app/(shop)/c/[...slug]/page.tsx` read params inside Suspense (fix A).
+- Tests: `tests/e2e/admin-{isolation,cookies}.spec.ts` (replace `admin-hosts.spec.ts`), `tests/helpers/server-log.ts` + `tests/stubs/logged-server.mjs` (admin-data server log), `tests/unit/admin/safe-admin-return-to.test.ts`; `tests/unit/proxy/admin-gate.test.ts`, `tests/unit/admin/cookie-names.test.ts` rewritten.

@@ -12,7 +12,7 @@ import { checkEnvRules } from "./env-rules";
 
 const booleanFlag = z.enum(["true", "false"]);
 
-// Host names may include a port (e.g. "admin.localhost:3000").
+// Host names may include a port (e.g. "localhost:3000").
 const host = z.string().min(1);
 
 // Field shapes; the rules between them live in env-rules.ts.
@@ -20,15 +20,12 @@ export const serverEnvObject = z.object({
   MOCK_BACKEND: booleanFlag,
   BACKEND_API_URL: z.url().optional(),
   SHOP_HOST: host,
-  ADMIN_HOST: host,
   REVALIDATE_SECRET: z.string().min(32).optional(),
   MOCK_TOTP_CODE: z
     .string()
     .regex(/^\d{6}$/)
     .optional(),
   ADMIN_IP_ALLOWLIST: z.string().optional(),
-  // Plain staff cookie names on http://admin.localhost only (D-250); refused on Vercel.
-  ADMIN_DEV_COOKIES: booleanFlag.optional(),
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   ...mockEnvFields,
   ...rateLimitEnvFields,
