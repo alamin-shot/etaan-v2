@@ -28,16 +28,17 @@ export const updateStaffPreferences: MockHandler = async (
   return ok({ staff: { ...auth.staff, theme: input.value.theme } });
 };
 
-// GET /admin/audit?page&pageSize&entity&actor (D-150): needs audit.view.
+// GET /admin/audit?page&pageSize&entity&entityId&actor (D-150): needs audit.view.
 export const listAudit: MockHandler = async (request, { store, now }) => {
   const auth = await requireStaffPermission(store, request, "audit.view");
   if (!auth.ok) return auth.response;
   const input = validateInput(auditQuerySchema, request.query);
   if (!input.ok) return input.response;
-  const { page, pageSize, entity, actor } = input.value;
+  const { page, pageSize, entity, entityId, actor } = input.value;
   const all = (await readAudit(store, now)).filter(
     (item) =>
       (!entity || item.entity.type === entity) &&
+      (!entityId || item.entity.id === entityId) &&
       (!actor || item.actor.id === actor),
   );
   const items = all.slice((page - 1) * pageSize, page * pageSize);

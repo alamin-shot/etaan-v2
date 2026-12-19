@@ -16,6 +16,13 @@ import {
   exportAdminProducts,
   listAdminProducts,
 } from "@/mocks/admin/products/list";
+import { createAdminProduct } from "@/mocks/admin/products/editor-create";
+import { getAdminProduct } from "@/mocks/admin/products/editor-read";
+import {
+  deleteAdminProduct,
+  duplicateAdminProduct,
+} from "@/mocks/admin/products/editor-remove";
+import { updateAdminProduct } from "@/mocks/admin/products/editor-update";
 import { getProductOptions } from "@/mocks/admin/products/options";
 import type { MockRoute } from "@/types/mocks/handler";
 
@@ -48,6 +55,23 @@ export const ADMIN_ROUTES: MockRoute[] = [
     method: "POST",
     pattern: "/admin/products/bulk",
     handler: bulkAdminProducts,
+  },
+  { method: "POST", pattern: "/admin/products", handler: createAdminProduct },
+  {
+    method: "POST",
+    pattern: "/admin/products/:id/duplicate",
+    handler: duplicateAdminProduct,
+  },
+  { method: "GET", pattern: "/admin/products/:id", handler: getAdminProduct },
+  {
+    method: "PATCH",
+    pattern: "/admin/products/:id",
+    handler: updateAdminProduct,
+  },
+  {
+    method: "DELETE",
+    pattern: "/admin/products/:id",
+    handler: deleteAdminProduct,
   },
   {
     method: "GET",

@@ -98,3 +98,6 @@ URL restore, 404 for unknown slugs, axe in both languages and themes, JSON-LD fi
 6. Refresh/shared link with `?page=3`: render pages 1–3 (exact view restore, §13.5; parallel fetches, capped at page 5 = 120 cards) or only page 3 with a "Load previous" link?
 7. Header search in M4: (a) results page only, header search icon links to it, or (b) also the suggestions UI (mobile modal / desktop inline, D-140) using `/search/suggest`?
 8. Product gallery: show only the selected colour's images (switch on swatch), or all colours' images in one gallery?
+
+## Launch status (D-263)
+DONE: all catalogue pages. LAUNCH: add-to-bag + quick add wired to the cart (L5); wishlist hearts and gift-card links hidden by switch (L12). POSTPONED: wishlist, back-in-stock form.

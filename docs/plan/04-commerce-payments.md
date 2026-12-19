@@ -235,3 +235,6 @@ paid|delivered ──dispute─▶ disputed ──won─▶ (previous) ; ──l
 ## Guest-first (D-230, Prompt 12)
 - No login wall anywhere in cart → checkout → payment; checkout shows "No account needed. You can check out as a guest." COD phone OTP (D-049) verifies the phone for that order only.
 - Cart drawer and checkout: one quiet `cart-points` line (M6/M8). Order success: the main `order-success` login prompt with the order's phone pre-filled; after sign-in `POST /orders/claim` links the order (Q-B1). Tracking page: guests track with order number + phone; soft `track-order` prompt. Details and copy: `docs/plan/14-m5-auth.md` §12.
+
+## Launch status (D-263)
+LAUNCH: pricing engine without coupon/points/gift card (item prices → delivery fee, D-048/D-051/D-204), checkout steps (§3, L7–L8), order state machine (§4, L8/L11), pass-through return/webhook routes + fake provider (§5, L8), double-charge protection (§7), friendly outcomes (§8), test checklist (§11). COD on from day one; SSLCommerz/bKash/Nagad switched off until merchant accounts are live. POSTPONED: coupons, loyalty points, gift cards (buy + pay), returns/exchanges, disputes screen; refunds per plan 18 Q3.

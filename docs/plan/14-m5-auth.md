@@ -324,3 +324,6 @@ Continue, Resend, Change number, Other ways to sign in, the expiry message (now 
 
 Not shown to users, for the record: an existing account's "someone tried to sign up" email (text written by the
 backend; the mock lists it in the mailbox as "Sign-up attempt").
+
+## Launch status (D-263)
+DONE: everything built in M5 batches 1–8. LAUNCH: order-success login prompt + `POST /orders/claim` (L9), track-order prompt (L9), quiet `cart-points` line hidden (points postponed). POSTPONED: Google/Facebook (D-245).

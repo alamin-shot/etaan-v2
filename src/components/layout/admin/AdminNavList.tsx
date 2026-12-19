@@ -17,6 +17,7 @@ export function AdminNavList({
       {items.map((item) => {
         const current =
           pathname === item.href ||
+          (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
           pathname === `/admin${item.href === "/" ? "" : item.href}`;
         return (
           <li key={item.id}>

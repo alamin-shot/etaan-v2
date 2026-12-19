@@ -245,3 +245,6 @@ D-116 `next experimental-analyze` · D-117 BotID Deep on login/OTP send/place-or
 > **Admin (D-147, D-152):** staff login uses the same rate limits and BotID; security limits are deploy-only, never admin-editable. `/api/revalidate` is HMAC-signed and rate-limited (D-153).
 
 > **Back-in-stock (D-170):** `POST /api/stock-alerts` is rate-limited per D-047 (IP + email + global) with BotID Basic for guests; generic 202 response.
+
+## Launch status (D-263)
+DONE: login/OTP limits, BotID on sign-in + newsletter, IP allowlist for admin. LAUNCH: limits + BotID on cart holds, checkout, place-order, guest tracking; hold caps (D-118) (L7–L8, L12). POSTPONED: coupon/gift-card check limits (features postponed).

@@ -5,7 +5,7 @@ import {
 } from "@/mocks/data/catalog/product-copy";
 import { breadcrumbsOf, findCategory } from "@/mocks/helpers/find-category";
 import { colourOf, option } from "@/mocks/helpers/option-label";
-import { productImage } from "@/mocks/helpers/product-image";
+import { imagesOf } from "@/mocks/helpers/product-photos";
 import { sizeGuideIdOf } from "@/mocks/helpers/size-guide-id";
 import { badgesOf } from "@/mocks/helpers/to-product-card";
 import type { ProductDetail } from "@/types/api/catalog";
@@ -23,7 +23,9 @@ export function toProductDetail(
     id: product.id,
     slug: product.slug,
     name: product.name,
-    description: SAMPLE_DESCRIPTION,
+    description: product.description ?? SAMPLE_DESCRIPTION,
+    ...(product.seoTitle && { seoTitle: product.seoTitle }),
+    ...(product.seoDescription && { seoDescription: product.seoDescription }),
     details: SAMPLE_DETAILS.map((line) => line),
     care: SAMPLE_CARE.map((line) => line),
     productType: option("productType", product.productType),
@@ -37,10 +39,7 @@ export function toProductDetail(
     }),
     colours: product.colours.map((code) => ({
       ...colourOf(code),
-      images: [
-        productImage(product, code, "front"),
-        productImage(product, code, "back"),
-      ],
+      images: imagesOf(product, code),
     })),
     sizes: product.sizes.map((size) => ({ code: size, label: size })),
     skus: product.colours.flatMap((colour) =>

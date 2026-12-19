@@ -9,6 +9,7 @@ import type { FormProps } from "@/types/components/shared/form";
 export function Form<T extends FieldValues>({
   form,
   onSubmit,
+  onInvalid,
   children,
   className,
   ...rest
@@ -20,7 +21,7 @@ export function Form<T extends FieldValues>({
         className={className}
         onSubmit={
           onSubmit
-            ? form.handleSubmit(onSubmit)
+            ? form.handleSubmit(onSubmit, onInvalid)
             : (event) => event.preventDefault()
         }
         {...rest}

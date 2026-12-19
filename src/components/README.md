@@ -127,3 +127,9 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `shared/confirm-dialog/ConfirmDialog` (C) — Modal with Cancel + danger confirm; `open, title, message, confirmLabel, closeLabel, onConfirm, onCancel, t, requireText?, pending?, pendingLabel?`.
 - `shared/admin/data-table/DataTable` (C) — server-sorted admin table, sticky header, sr caption, optional tick boxes; `caption, rows, columns, rowId, rowName, t, sort?, onSort?, selection?, density?`.
 - `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, t`. `BulkActionBar` — `count, actions, onClear, t` (an action is a button `onSelect`, or a download link `href`). `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`.
+
+## Form fields (A2 batch 4, D-262)
+
+- `SelectField` (`shared/form`) — our Select wired to react-hook-form; props `name`, `label`, `options`, `nullable` (empty = null), `hint`.
+- `TextareaField` (`shared/form`) — Textarea wired to react-hook-form; props `name`, `label`, `maxLength` (counter), `hint`.
+- `Form` gains optional `onInvalid(errors)` (the editor opens the first tab with an error).

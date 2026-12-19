@@ -1,12 +1,14 @@
 import { DensityToggle } from "./DensityToggle";
-import { buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import type { ProductsHeaderProps } from "@/types/components/pages/admin-products";
 
-// Heading, row height and "Export CSV" (the current filters; a file download, not a page).
+// Heading, row height, "Export CSV" (the current filters; a file download, not a page) and
+// "New product".
 export function ProductsHeader({
   t,
   exportHref,
   canExport,
+  canCreate,
 }: ProductsHeaderProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -24,6 +26,11 @@ export function ProductsHeader({
         >
           {t.export}
         </a>
+      ) : null}
+      {canCreate ? (
+        <Button href="/admin/products/new" size="sm">
+          {t.new}
+        </Button>
       ) : null}
     </div>
   );

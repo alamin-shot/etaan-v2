@@ -154,7 +154,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: unit `params/listing-params`, `seo/json-ld`, `catalog/product-card`; e2e `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`. `vitest.config.mts`: lower-case drive guard.
 
 ## M4 review + batches 7–8 (2026-12-07, D-219, D-220)
-- Real 404: `src/lib/proxy/{is-missing-item,not-found-response}.ts`, `src/lib/api-handlers/catalog-exists.ts`, `src/app/api/catalog-exists/[kind]/[...path]/route.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
+- Real 404: `src/lib/proxy/{check-catalog-item,not-found-response}.ts`, `src/lib/api-handlers/catalog-exists.ts`, `src/app/api/catalog-exists/[kind]/[...path]/route.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
 - Cache: `src/lib/cache/settle-cache-life.ts` (NOT_FOUND kept), `is-immediate-tag.ts`.
 - Flash sale: `src/components/pages/home/sections/flash-sale/` (FlashSaleStrip, FlashSaleCountdown C, CountdownUnit), `src/hooks/flash-sale/use-countdown.ts`, `src/services/content/fetch-server-time.ts`, `src/lib/date/{split-duration,format-date-time}.ts`, `src/lib/text/{format-two-digits,slide-label}.ts`.
 - Product page: `src/app/(shop)/p/[slug]/page.tsx`; `src/components/pages/product/`: ProductView, `gallery/` (C), `purchase/` (C: PurchasePanel, SelectedPurchase, view, ColourPicker, SizePicker), `drawers/` (DrawerTrigger C, InfoDrawer C, InfoRow), `info/` (server: DeliveryInfo, InfoList), `sections/` (PurchaseSection, InfoRows, ProductDescription, RelatedProducts).
@@ -291,3 +291,25 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Constants `src/constants/admin/products.ts`, rate limit `adminCatalogWrite`; validations `src/validations/api/admin/{product-schemas,product-bulk-schemas}.ts`; types `src/types/api/admin/products.ts`, `src/types/components/pages/admin-products.ts`, `src/types/hooks/admin-products.ts`, `src/types/mocks/catalog-content.ts` (split from catalog.ts).
 - Tests: `tests/unit/mocks/mock-admin-products{,-bulk}.test.ts`, `tests/unit/admin/products-list-helpers.test.ts`, `tests/e2e/admin-products.spec.ts`, helper `tests/helpers/mock-admin-products.ts`.
 - D-261: `tests/helpers/e2e-servers.ts` (Playwright servers, incl. the isolated admin-data server), `tests/e2e/admin-products-bulk.spec.ts`; icon `tag` in `src/constants/ui/icon-shapes.ts`.
+
+## A2 batch 4 — product editor (D-262)
+- Routes: `src/app/admin/(console)/products/{new,[id]}/page.tsx`; BFF `src/app/api/admin/products/route.ts` (GET list, POST create), `[id]/route.ts` (GET, PATCH, DELETE), `[id]/duplicate/route.ts` (POST).
+- BFF handlers `src/lib/api-handlers/admin/`: `staff-catalog-write.ts` (origin + staff + 60/min, shared with bulk), `staff-product-editor.ts`, `staff-product-create.ts`, `product-refresh.ts` (shop cache tags incl. former slugs).
+- Pages `src/components/pages/admin-product-editor/`: `ProductEditorView`, `EditorHeader`, `editor/{ProductEditor,EditorActions,EditorDialogs}`, `tabs/{BasicsTab,VariantsTab,SeoTab}`, `fields/{ColoursField,SizesField,SkuGrid}`, `index.ts`.
+- Shared form: `src/components/shared/form/{SelectField,TextareaField}.tsx`; hooks `src/hooks/form/use-form-{select,textarea}-field.ts`; types `src/types/components/shared/form-fields.ts`.
+- Hooks `src/hooks/admin/products/use-{product-editor,product-save,product-actions,editor-tab,editor-choices,colours-field,sizes-field}.ts`; `src/hooks/common/use-unsaved-changes-guard.ts`.
+- Lib: `src/lib/admin/products/{editor-values,first-error-tab}.ts`, `src/lib/catalog/sku-id.ts`, `src/lib/proxy/check-catalog-item.ts` (replaces `is-missing-item.ts`; 308 for former slugs).
+- Schemas/types: `src/validations/api/admin/product-editor-schemas.ts`, `src/validations/admin/product-form-schema.ts`, `src/types/forms/admin-product.ts`, `src/types/hooks/admin-product-editor.ts`, `src/types/components/pages/admin-product-editor.ts`, `src/types/proxy/catalog-item.ts`.
+- Mocks `src/mocks/admin/products/`: `size-set`, `detail`, `apply-editable`, `next-version`, `audit-product`, `editor-{read,create,update,remove}`.
+- Tests: `tests/unit/mocks/mock-admin-editor{,-remove}.test.ts`, `tests/unit/admin/product-editor-form.test.ts`, `tests/unit/proxy/check-catalog-item.test.ts`, `tests/e2e/admin-product-editor.spec.ts`; helpers `tests/helpers/{mock-admin-editor,admin-editor-e2e}.ts`.
+
+## L1 — product photos (D-265, D-266)
+- Routes: `src/app/api/admin/media/{upload-url,[id]/upload,[id]/confirm}/route.ts`, `src/app/api/media/[id]/route.ts` (mock photo bytes).
+- BFF: `src/lib/api-handlers/admin/{staff-media,staff-media-upload}.ts`, `src/lib/api-handlers/media-file.ts`; `read-json-body.ts` takes a size cap; `/api/revalidate` refuses immediate content tags.
+- Lib: `src/lib/media/{webp-size,check-photo-file,prepare-photo}.ts`, `src/lib/http/upload-http.ts`; service `src/services/admin/media.ts`.
+- Hooks: `src/hooks/admin/products/use-{photo-uploads,photos-field}.ts`.
+- Components: `src/components/pages/admin-product-editor/photos/{PhotosTab,ColourPhotos,AddPhotosButton,UploadTile,PhotoTile}.tsx`.
+- Constants `src/constants/admin/media.ts`; validations `src/validations/api/admin/{media-schemas,product-photo-schemas}.ts`; types `src/types/api/admin/media.ts`, `src/types/api/image.ts`, `src/types/media/{photo-rules,photo-upload}.ts`, `src/types/mocks/media.ts`, `src/types/hooks/admin-product-photos.ts`, `src/types/components/pages/admin-product-photos.ts`.
+- Config: `MEDIA_PUBLIC_ORIGIN`, `MEDIA_UPLOAD_ORIGIN` (`env-fields.ts`); `images(origin)`, `adminHeaders(uploadOrigin)`, `adminContentSecurityPolicy(uploadOrigin)`.
+- Mocks: `src/mocks/admin/media/{media-store,upload-handlers,media-handlers}.ts`, `src/mocks/routes-media.ts`, `src/mocks/admin/products/resolve-photos.ts`, `src/mocks/helpers/product-photos.ts`.
+- Tests: `tests/helpers/mock-media.ts`, `tests/unit/media/webp-size.test.ts`, `tests/unit/mocks/mock-{media,photo-rules}.test.ts`, `tests/e2e/admin-product-photos.spec.ts`.

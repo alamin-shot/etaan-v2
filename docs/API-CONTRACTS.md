@@ -184,7 +184,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Query arrays are repeated keys (`?size=M&size=L`). Unknown `category` on `GET /catalog/products` → 404 NOT_FOUND.
 - Real backend responses are validated with the same schemas; a mismatch → 500 INTERNAL, logged without data.
 - Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
-- `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured.
+- `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured. Price, stock and "does it exist" tags (`price:`, `stock:`, `product-slug:`, `category:`, `page:`, `size-guide:`, `product-index`, `category-index`) always expire at once; content tags refresh in the background. `immediate: true` with any content tag → 422 `IMMEDIATE_NOT_ALLOWED`, nothing refreshed (D-265).
 
 ## Auth contract (M5 batch 1, D-228) — mock: refresh, logout, me (batch 2); OTP sign-in by SMS or email (D-240) done; OAuth pending
 - Schemas: `src/validations/api/auth/` (fields, user, logout, otp, mailbox, token); types `src/types/api/auth.ts`.
@@ -332,3 +332,22 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 
 ## Catalogue reads and product status (A2, D-258)
 - Shop catalogue endpoints (`/catalog/products*`, `/catalog/product-index`, `/catalog/categories*`, `/search*`) return **active** products only; drafts and archived products answer 404 like a missing product. Backend: same rule.
+
+## Admin product editor (A2 batch 4, D-262) — mock done; pending backend agreement
+- `GET /admin/products/:id` (products.view) → `AdminProductDetail` (editable fields + id, version, deletable, formerSlugs, updatedAt); 404.
+- `POST /admin/products` (products.create) body `ProductEditable` → 201 detail; 409 SLUG_TAKEN; 422 VALIDATION / bad category, type or size.
+- `PATCH /admin/products/:id` (products.edit) body `ProductEditable + version` → detail (version+1); 409 VERSION_CONFLICT / SLUG_TAKEN.
+- `DELETE /admin/products/:id` (products.delete) → 204; 409 NOT_DELETABLE unless a never-published draft.
+- `POST /admin/products/:id/duplicate` (products.create) → 201 draft copy (`-copy`, `-copy-2`…).
+- `GET /admin/products/options` adds `editorCategories` (with sizeSet), `ageGroups`, `colours` (swatch), `sizeSets`. Audit list accepts `entityId`.
+- Shop: product index items may carry `formerSlugs`; product detail may carry `seoTitle`, `seoDescription`. `/api/catalog-exists/p/<old-slug>` → 200 `{ redirectTo }` → proxy 308.
+- Every write (create included, D-265): one audit entry; for public products the BFF expires price, stock and "does it exist" tags at once (incl. former slugs) and refreshes content tags in the background.
+
+## Product photos (L1, D-266) — mock done; pending backend agreement
+- `POST /admin/media/upload-url` (products.edit; same-origin; 200/min `adminMediaUpload`) `{ contentType: "image/webp", bytes (≤3 MB), width, height (≤2000) }` → 201 `{ mediaId (med_…), upload { url, method: "PUT", headers }, expiresAt }` (15 min). Bad body → 422.
+- PUT raw bytes to `upload.url` with `upload.headers` (production: the storage host, `MEDIA_UPLOAD_ORIGIN`; mock: `/api/admin/media/{id}/upload`). Not the announced size/type → 422.
+- `POST /admin/media/{id}/confirm` (products.edit) → `{ mediaId, url, width, height }`; unknown or expired → 404.
+- Product editable fields add `photos: [{ mediaId, colour, alt (1–200) }]`, max 8 per colour, 48 total, order = display order, first per colour = main. Detail returns each with `url, width, height`. Active (create, update, bulk publish) needs ≥1 photo per chosen colour, every photo's colour chosen; else 422 field `photos` (bulk publish leaves such products unchanged). Unknown or not-confirmed mediaId → 422 `photos`.
+- Admin list row `image` may be `null`. Shop card/detail images come from the photos (alt = staff alt text).
+- Mock only: `GET /api/media/{id}` → the WebP (public, `immutable`).
+

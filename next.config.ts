@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
-  images,
+  images: images(env.MEDIA_PUBLIC_ORIGIN),
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },
@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
     } as const;
     return [
       { source: "/:path*", missing: [adminHost], headers: securityHeaders },
-      { source: "/:path*", has: [adminHost], headers: adminHeaders },
+      {
+        source: "/:path*",
+        has: [adminHost],
+        headers: adminHeaders(env.MEDIA_UPLOAD_ORIGIN),
+      },
     ];
   },
 };

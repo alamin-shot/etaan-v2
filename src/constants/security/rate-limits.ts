@@ -19,4 +19,6 @@ export const RATE_LIMITS = {
   staffLoginGlobal: { name: "staff-login-global", tokens: 200, window: "1 h" },
   // Admin catalogue writes (bulk actions, later saves), per staff member (D-260).
   adminCatalogWrite: { name: "admin-catalog-write", tokens: 60, window: "1 m" },
+  // Photo uploads: 3 calls a photo, up to 48 photos on one product (L1, D-264).
+  adminMediaUpload: { name: "admin-media-upload", tokens: 200, window: "1 m" },
 } as const;

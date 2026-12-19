@@ -6,3 +6,5 @@ export { PasswordField } from "./PasswordField";
 export { PhoneField } from "./PhoneField";
 export { TextField } from "./TextField";
 export { MoneyField } from "./MoneyField";
+export { SelectField } from "./SelectField";
+export { TextareaField } from "./TextareaField";

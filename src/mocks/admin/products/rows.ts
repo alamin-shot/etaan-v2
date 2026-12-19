@@ -1,4 +1,4 @@
-import { productImage } from "@/mocks/helpers/product-image";
+import { coverImages } from "@/mocks/helpers/product-photos";
 import { productStock } from "@/mocks/helpers/stock";
 import { findCategory } from "@/mocks/helpers/find-category";
 import type {
@@ -33,7 +33,7 @@ export function toAdminRow(
     name: product.name,
     status: product.status,
     price: money(product.price),
-    image: productImage(product, product.colours[0], "front"),
+    image: coverImages(product).main ?? null,
     category: { id: primary, name: categoryLabel(catalog, primary) },
     stock: productStock(product),
     skuCount: product.colours.length * product.sizes.length,

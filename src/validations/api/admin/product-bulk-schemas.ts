@@ -27,12 +27,17 @@ export const productBulkResultSchema = z.object({
 
 const option = z.object({ value: z.string(), label: z.string() });
 
-// GET /admin/products/options: filter and "change category" choices.
+// GET /admin/products/options: filter and "change category" choices, plus the editor's lists
+// (D-262): main categories with their size set, Juniors age groups, palette colours, size sets.
 export const productOptionsSchema = z.object({
   categories: z.array(option),
   types: z.array(option),
   seasons: z.array(option),
   fits: z.array(option),
+  editorCategories: z.array(option.extend({ sizeSet: z.string() })),
+  ageGroups: z.array(option.extend({ sizeSet: z.string().nullable() })),
+  colours: z.array(option.extend({ swatch: z.string() })),
+  sizeSets: z.record(z.string(), z.array(z.string())),
 });
 
 // GET /admin/products/export: the same filters (no page), or the ticked ids. The BFF writes CSV.

@@ -1,5 +1,6 @@
 import { colourOf, option } from "@/mocks/helpers/option-label";
 import { productImage } from "@/mocks/helpers/product-image";
+import { coverImages } from "@/mocks/helpers/product-photos";
 import { productStock } from "@/mocks/helpers/stock";
 import type { ProductCard } from "@/types/api/catalog";
 import type { MockCatalog, MockPricedProduct } from "@/types/mocks/catalog";
@@ -21,12 +22,14 @@ export function toProductCard(
   catalog: MockCatalog,
 ): ProductCard {
   const [first = ""] = product.colours;
+  const cover = coverImages(product);
   return {
     id: product.id,
     slug: product.slug,
     name: product.name,
-    image: productImage(product, first, "front"),
-    hoverImage: productImage(product, first, "back"),
+    // Published products always have a main photo (D-264); the seed photo is only a fallback.
+    image: cover.main ?? productImage(product, first, "front"),
+    ...(cover.hover && { hoverImage: cover.hover }),
     price: money(product.currentPrice),
     ...(product.currentCompareAt && {
       compareAtPrice: money(product.currentCompareAt),

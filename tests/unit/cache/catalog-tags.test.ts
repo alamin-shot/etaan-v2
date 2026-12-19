@@ -64,11 +64,11 @@ describe("catalogue cache tags", () => {
     ]);
   });
 
-  it("a new item refreshes every tag at once", () => {
-    refreshTags(["home", "nav"], true);
+  it("layout-wide content tags never expire at once (D-265)", () => {
+    refreshTags(["home", "nav"]);
     expect(calls).toEqual([
-      ["home", { expire: 0 }],
-      ["nav", { expire: 0 }],
+      ["home", "max"],
+      ["nav", "max"],
     ]);
   });
 });

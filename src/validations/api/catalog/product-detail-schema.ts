@@ -12,6 +12,9 @@ export const productDetailSchema = z.object({
   slug: z.string(),
   name: z.string(),
   description: z.string(),
+  // Optional search-result title and description (D-262); else the name and description.
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
   details: z.array(z.string()),
   care: z.array(z.string()),
   productType: optionSchema,

@@ -120,7 +120,11 @@ After every page or milestone, one row with:
 
 Lab runs use LHCI. Field data comes later.
 
-## 6. Build order (milestones; each = small batches, approve → code → checklist → docs)
+## 6a. Launch order (D-263) — replaces the order below until launch
+DONE: milestones 0–5, admin A1, A2 batches 1–4. Then plan 18 batches: **L1** product photos → **L2** stock per SKU → **L3** categories (minimum) → **L4** page SEO → **L5–L6** cart → **L7–L8** checkout + payments (COD on, online off) → **L9** order pages → **L10–L11** admin orders → **L12** launch hardening (includes the useful parts of milestone 11) → **L13** go-live.
+POSTPONED (after launch): milestone 6 wishlist + coupons; the rest of milestone 7 (A2 inventory, A3 returns/customers/promotions, A4 reports/newsletter/settings/security screens); milestone 8 gift-card purchase; milestone 9 returns, addresses book, loyalty, balance, sign-in linking; milestone 10 analytics + RUM (GA4 only if chosen, plan 18 Q5).
+
+## 6. Build order (milestones; each = small batches, approve → code → checklist → docs) — original order, after launch
 
 0. **Scaffold.** Hand-written scaffold (no `create-next-app`, D-127) with next 16.4.6 (D-133) and the approved versions, strict TS, Tailwind 4, ESLint and Prettier rules, `src/config/env.ts`, `.env.example`, folders and barrels (storefront `app/(shop)` root layout, D-238 + admin `app/admin` root layout, D-147), `engines`/`.nvmrc`, and `docs/FILE-MAP.md` sync.
 1. **Design tokens and `ui/` primitives.** Includes the Loader, skeletons, the components README, and `docs/AUDITS.md` (empty).

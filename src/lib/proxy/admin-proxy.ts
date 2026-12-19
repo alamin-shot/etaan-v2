@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import {
   ADMIN_API_PREFIX,
   ADMIN_PATH_HEADER,
+  ADMIN_PAGE_PATTERNS,
   ADMIN_PRIVATE_PAGES,
   ADMIN_PUBLIC_PAGES,
   ADMIN_ROUTE_PREFIX,
@@ -44,6 +45,7 @@ export async function adminProxy(request: NextRequest) {
     pathname.startsWith(BOTID_PATH_PREFIX) ||
     pathname.startsWith("/_next/") ||
     pathname.startsWith("/mock/") || // demo product photos (mock backend only)
+    pathname.startsWith("/api/media/") || // uploaded photos (mock backend only)
     pathname.startsWith("/__nextjs")
   ) {
     return NextResponse.next();
@@ -57,7 +59,10 @@ export async function adminProxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (pathname === "/robots.txt") return toAdmin(request);
-  if (!KNOWN_PAGES.includes(pathname)) {
+  if (
+    !KNOWN_PAGES.includes(pathname) &&
+    !ADMIN_PAGE_PATTERNS.some((pattern) => pattern.test(pathname))
+  ) {
     return statusPageResponse(request, "/page-not-found", 404, { admin: true });
   }
   const gate = adminGate(request);

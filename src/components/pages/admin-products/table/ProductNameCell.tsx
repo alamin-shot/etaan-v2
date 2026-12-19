@@ -1,11 +1,19 @@
+import Link from "next/link";
+
+import { productEditorHref } from "@/lib/admin/products/editor-values";
 import { fill } from "@/lib/text/fill";
 import type { ProductNameCellProps } from "@/types/components/pages/admin-products";
 
-// Name, then slug and SKU count in small text (what staff search and filter by).
+// The name opens the editor; slug and SKU count below (what staff search and filter by).
 export function ProductNameCell({ row, t }: ProductNameCellProps) {
   return (
     <div className="flex min-w-48 flex-col">
-      <span className="font-medium">{row.name}</span>
+      <Link
+        href={productEditorHref(row.id)}
+        className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+      >
+        {row.name}
+      </Link>
       <span className="text-xs text-fg-muted">
         {row.slug} · {fill(t.skus, { count: String(row.skuCount) })}
       </span>

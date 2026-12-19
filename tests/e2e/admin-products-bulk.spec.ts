@@ -14,8 +14,15 @@ const rowBoxes = (page: Page) =>
 
 // The box is visually hidden behind its label: tick it as a keyboard user does.
 async function tick(page: Page, name: string) {
-  await page.getByRole("checkbox", { name }).focus();
-  await page.keyboard.press("Space");
+  const box = page.getByRole("checkbox", { name });
+  // Under full load a key press can land before the table is interactive: press until it sticks.
+  await expect(async () => {
+    if (!(await box.isChecked())) {
+      await box.focus();
+      await page.keyboard.press("Space");
+    }
+    await expect(box).toBeChecked({ timeout: 1_000 });
+  }).toPass();
 }
 
 async function open(page: Page, baseURL: string | undefined, path: string) {

@@ -1,0 +1,78 @@
+"use client";
+
+import { useState } from "react";
+
+import { PHOTO_UPLOAD_TYPE } from "@/constants/admin/media";
+import { checkPhotoFile } from "@/lib/media/check-photo-file";
+import { preparePhoto } from "@/lib/media/prepare-photo";
+import {
+  confirmUpload,
+  requestUpload,
+  sendPhoto,
+} from "@/services/admin/media";
+import type {
+  FormPhoto,
+  PhotoUploadsState,
+} from "@/types/hooks/admin-product-photos";
+import type { PhotoUpload } from "@/types/media/photo-upload";
+
+// Picked files → shrunk in the browser → uploaded → confirmed → added to the form (D-264), one at
+// a time. Failures stay in the list with their reason until dismissed.
+export function usePhotoUploads(
+  onAdded: (photo: FormPhoto) => void,
+): PhotoUploadsState {
+  const [uploads, setUploads] = useState<PhotoUpload[]>([]);
+  const patch = (key: string, change: Partial<PhotoUpload>) =>
+    setUploads((list) =>
+      list.map((item) => (item.key === key ? { ...item, ...change } : item)),
+    );
+  const failed = (key: string, error: PhotoUpload["error"]) =>
+    patch(key, { stage: "failed", error });
+
+  async function run(job: PhotoUpload, file: File) {
+    const prepared = await preparePhoto(file);
+    if (!prepared.ok) return failed(job.key, prepared.error);
+    patch(job.key, { stage: "uploading" });
+    const { blob, width, height } = prepared.photo;
+    const target = await requestUpload({
+      contentType: PHOTO_UPLOAD_TYPE,
+      bytes: blob.size,
+      width,
+      height,
+    });
+    const sent =
+      target.ok &&
+      (await sendPhoto(target.data, blob, (percent) =>
+        patch(job.key, { percent }),
+      ));
+    const stored =
+      sent && target.ok ? await confirmUpload(target.data.mediaId) : null;
+    if (!stored?.ok) return failed(job.key, "uploadFailed");
+    setUploads((list) => list.filter((item) => item.key !== job.key));
+    onAdded({ ...stored.data, colour: job.colour, alt: "" });
+  }
+
+  async function add(colour: string, files: File[], room: number) {
+    const jobs = files.map((file, i) => {
+      const error = i >= room ? "tooMany" : checkPhotoFile(file);
+      const job: PhotoUpload = {
+        key: crypto.randomUUID(),
+        colour,
+        name: file.name,
+        stage: error ? "failed" : "preparing",
+        percent: 0,
+        error,
+      };
+      return { job, file };
+    });
+    setUploads((list) => [...list, ...jobs.map(({ job }) => job)]);
+    for (const { job, file } of jobs) if (!job.error) await run(job, file);
+  }
+
+  return {
+    uploads,
+    add: (colour, files, room) => void add(colour, files, room),
+    dismiss: (key) =>
+      setUploads((list) => list.filter((item) => item.key !== key)),
+  };
+}

@@ -2,6 +2,7 @@ import type { ComponentProps, HTMLInputTypeAttribute, ReactNode } from "react";
 
 import type {
   FieldValues,
+  SubmitErrorHandler,
   SubmitHandler,
   UseFormReturn,
 } from "react-hook-form";
@@ -11,6 +12,8 @@ export type FormProps<T extends FieldValues> = {
   form: UseFormReturn<T>;
   /** Leave out while the form is not connected yet: submitting then does nothing. */
   onSubmit?: SubmitHandler<T>;
+  /** Runs when the check fails (e.g. show the tab with the first error). */
+  onInvalid?: SubmitErrorHandler<T>;
   children: ReactNode;
   className?: string;
   "aria-label"?: string;

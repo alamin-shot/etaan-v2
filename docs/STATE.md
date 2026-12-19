@@ -124,3 +124,9 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `adminUi` gains `density: "comfortable" | "compact"` + `setDensity`; persisted with `navCollapsed` (`adm-ui`, version 2; version 1 data gets "comfortable").
 - `/products` URL: `q`, `status`, `category`, `type`, `season`, `fit`, `stock` (in_stock|low|out), `sort` (name|-name|price|-price|updated|-updated; default -updated left out of links), `page`. Bad values are dropped one by one.
 - Bulk dialog, chosen category and the result message: state inside `useProductBulk` (one leaf, not shared).
+
+## A2 batch 4 (D-262)
+- Editor: no store. react-hook-form holds the product; the version and notices live in `useProductSave`. URL: `/products/new`, `/products/<id>?tab=basics|variants|seo|history` (replaceState). No drafts persisted (the leave dialog guards unsaved changes).
+
+## L1 photos (D-266)
+- Product editor form (react-hook-form) holds `photos: [{ mediaId, colour, alt, url, width, height }]`; saved as `{ mediaId, colour, alt }`. Upload progress is local hook state (not persisted, not in a store). No new store, no new URL params (`?tab=photos` uses the existing editor tab param).

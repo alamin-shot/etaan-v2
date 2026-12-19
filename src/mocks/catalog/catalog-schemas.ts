@@ -16,7 +16,7 @@ export const mockProductSchema: z.ZodType<MockProduct> = z.object({
   id: z.string(),
   slug: z.string(),
   name: z.string(),
-  colours: z.tuple([z.string(), z.string(), z.string()]),
+  colours: z.array(z.string()).min(1).max(6),
   fit: z.string().optional(),
   season: z.string().optional(),
   soldOut: z.boolean().optional(),
@@ -34,6 +34,23 @@ export const mockProductSchema: z.ZodType<MockProduct> = z.object({
   status: z.enum(PRODUCT_STATUSES),
   version: z.number().int().positive(),
   updatedAt: z.string().optional(),
+  description: z.string().optional(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  formerSlugs: z.array(z.string()).optional(),
+  neverPublished: z.boolean().optional(),
+  photos: z
+    .array(
+      z.object({
+        mediaId: z.string(),
+        colour: z.string(),
+        alt: z.string(),
+        src: z.string(),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      }),
+    )
+    .optional(),
   stock: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 

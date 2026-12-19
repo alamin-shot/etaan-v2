@@ -812,3 +812,6 @@ M9 covers: orders + tracking, returns/exchanges, addresses, loyalty points, stor
 and linked sign-in methods. **Added by D-231:** wishlist link-through (the wishlist page itself is M6), security →
 active sessions with "sign out other devices" (needs backend endpoints), and back-in-stock alerts list (D-170,
 `GET /api/stock-alerts/me`).
+
+## Launch status (D-263)
+DONE: 1 Overview, 14 audit log base, staff sign-in/2FA/roles (A1); 2 Products list/editor (A2). LAUNCH: 2 Products photos + stock per SKU (L1–L2), 3 Categories minimum (L3), 5 Orders (L10–L11), SEO for home/content/categories + sitemap/robots status (L4). POSTPONED: 2 CSV import, 3 collections/navigation/landing blocks, 4 Inventory module, 6 Returns/refunds, 7 Customers, 8 Promotions, 9 Content editor (except page SEO), 10 Media library screen, 11 Newsletter, 12 Settings editor, 13 Staff screens, 14 security alerts screen, 15 Reports, 16 SEO & GEO center, 17 Traffic & analytics.

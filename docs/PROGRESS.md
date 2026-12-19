@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Status
-M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. **A2 batch 3 (products list, D-260): waiting for review + approval of the new text (plan 17 Appendix B).** Batch 9 and M6 skipped for now.
+M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. **L1 (product photos per colour, D-266) + D-265 cache fix: waiting for review + approval of the new text (plan 18 Appendix A).** Batch 9 and M6 skipped for now.
 
 ## Done
 - **A2 batch 3** (2026-12-18, D-260): products list at `/products` (filters, sort, page in URL), bulk publish/archive/change category, CSV export, density toggle; mock + BFF endpoints; `papaparse` 5.7.1. tsc 0, lint clean, unit 494/494, e2e 193/193, build OK.
@@ -55,13 +55,13 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- User review of M4.
+- L1 review (D-265, D-266).
 
 ## Next
-- After approval: M5 (plan 05 §6).
+- After L1 approval: launch batches L2 → L13 (plan 18 §3), one at a time, each stopping for review.
 
 ## Open questions
-- A2 batch 3 review + text approval (plan 17 Appendix B); next batch 4 (product editor).
+- L1 review: new text in plan 18 Appendix A.
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.
@@ -75,6 +75,7 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 - ~~i18n proposal (D-031)~~ (proposed in Part 1), account linking + risks (D-032), §17.2 PAYMENT PLAN with cited provider docs (D-036), RUM / `useReportWebVitals` proposal (D-039), tooling + MCP proposals (D-041; `docs/AUDITS.md` created in M1), ~~`.nvmrc`/`engines` (D-027)~~ (Part 1), cookie consent + Lighthouse cost (D-046), analytics with/without audit (D-046).
 
 ## Watch list
+- Next.js 16.4.6: immediate expiry of layout-wide tags breaks rendering (500). Re-test on every Next.js upgrade (D-265).
 - Open Graph images for home and category pages (M4-Q10): need the brand (D-030).
 - After the first Vercel deploy: PageSpeed Insights on the mobile pages to re-check the 90 gate (D-223, D-238).
 - First Lighthouse CI run on GitHub (user pushing): check the runners are not too noisy for the 90 gate.

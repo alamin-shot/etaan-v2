@@ -156,3 +156,18 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `admin/products/useProductsTable(t)` (super hook) → `{ list (useListParams), bulk (useProductBulk), density (useTableDensity), can (usePermission), exportHref }`. Used by ProductsTable.
 - `admin/products/useProductBulk(resetKey, t)` → `{ selection, dialog, open(action), close, categoryId, setCategoryId, pending, notice, confirm }`; calls `services/admin/products.bulkProducts`, then `router.refresh()`.
 - `admin/products/useTableDensity()` → `{ density, setDensity }` (admin ui store). DensityToggle, useProductsTable.
+
+## A2 batch 4 — product editor (D-262)
+- `useProductEditor(input)` (super hook, `ProductEditor` leaf) → `{ form, onInvalid, tab, save, actions, guard, choices, dirty, saving }`. Composes:
+  - `useEditorTab` → `{ tab, setTab }` (`?tab=`, replaceState).
+  - `useProductSave` → `{ onSubmit, notice, stale, reload }`: create → editor URL; update → new version, "Changes saved."; VERSION_CONFLICT → stale + Reload; SLUG_TAKEN → slug error on Basics.
+  - `useProductActions` → `{ duplicate, duplicating, askDelete, deleteOpen, confirmDelete, cancelDelete, deleting, error }`.
+  - `useEditorChoices` → sizes/colours for the chosen category, SEO title counter; resets sizes when the size set changes.
+  - `useUnsavedChangesGuard(dirty)` (common) → `{ open, leave, stay }`: link clicks + Back ask in our dialog, close/reload use the browser prompt.
+- `useColoursField(options)`, `useSizesField(sizes)`: called by `ColoursField` / `SizesField`.
+- `useFormSelectField`, `useFormTextareaField`: shared form fields.
+
+## L1 photos (D-266)
+- `admin/products/usePhotosField(choices)` → `{ groups (per chosen colour: photos, uploads), add(colour, files), shift(index, step), makeMain(index), remove, dismiss, error }`; composes useFieldArray("photos") + usePhotoUploads. PhotosTab.
+- `admin/products/usePhotoUploads(onAdded)` → `{ uploads, add(colour, files, room), dismiss(key) }`: check → shrink → upload-url → PUT with progress → confirm, one file at a time (local state, visual progress only). usePhotosField.
+- `useColoursField` change: removing a colour also removes its photos.

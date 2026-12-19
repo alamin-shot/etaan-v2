@@ -17,6 +17,7 @@ export type ProductsHeaderProps = {
   t: AdminProductsText;
   exportHref: string;
   canExport: boolean;
+  canCreate: boolean;
 };
 
 export type ProductFiltersProps = {

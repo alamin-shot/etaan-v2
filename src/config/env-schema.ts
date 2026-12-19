@@ -2,6 +2,7 @@ import { z } from "zod";
 
 // Relative on purpose: next.config.ts loads this file without the @/ alias.
 import {
+  mediaEnvFields,
   mockEnvFields,
   oauthEnvFields,
   otpBudgetEnvFields,
@@ -33,6 +34,7 @@ export const serverEnvObject = z.object({
   ...rateLimitEnvFields,
   ...otpBudgetEnvFields,
   ...oauthEnvFields,
+  ...mediaEnvFields,
 });
 
 // An empty value (`NAME=` in an env file, or empty in a host's settings) counts as not set, for

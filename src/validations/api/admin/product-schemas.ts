@@ -40,7 +40,7 @@ export const adminProductRowSchema = z.object({
   name: z.string().min(1),
   status: z.enum(PRODUCT_STATUSES),
   price: moneySchema,
-  image: imageSchema,
+  image: imageSchema.nullable(), // null: no photo yet (a new draft, L1)
   category: z.object({ id: z.string(), name: z.string() }),
   stock: z.enum(PRODUCT_STOCK_FILTERS),
   skuCount: z.int().nonnegative(),

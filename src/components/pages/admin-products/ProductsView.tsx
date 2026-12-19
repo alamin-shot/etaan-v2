@@ -43,6 +43,7 @@ export async function ProductsView({ searchParams }: ProductsViewProps) {
         t={t.products}
         exportHref={`/api/admin/products/export${productsSearch(query)}`}
         canExport={staff.permissions.includes("products.export")}
+        canCreate={staff.permissions.includes("products.create")}
       />
       <ProductFilters options={options.data} t={t} />
       <ListSummary page={page} pageSize={pageSize} total={total} t={t.list} />

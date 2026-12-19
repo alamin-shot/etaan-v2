@@ -13,6 +13,8 @@ export async function adminPageTitle(
     | "twoFactorTitle"
     | "overviewTitle"
     | "productsTitle"
+    | "productNewTitle"
+    | "productEditTitle"
     | "forbiddenTitle"
     | "notFoundTitle"
   >,

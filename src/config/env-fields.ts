@@ -75,3 +75,18 @@ export const oauthEnvFields = {
   VERCEL_URL: z.preprocess(blankToUndefined, z.string().optional()),
   VERCEL_BRANCH_URL: z.preprocess(blankToUndefined, z.string().optional()),
 };
+
+// Product photo hosts of the real backend (L1, D-264): where photos are shown from (next/image)
+// and where the admin sends them (admin CSP). Empty with the mock (photos stay on our origin).
+const httpsOrigin = z.preprocess(
+  blankToUndefined,
+  z
+    .string()
+    .regex(/^https:\/\/[a-z0-9.-]+(:\d+)?$/)
+    .optional(),
+);
+
+export const mediaEnvFields = {
+  MEDIA_PUBLIC_ORIGIN: httpsOrigin,
+  MEDIA_UPLOAD_ORIGIN: httpsOrigin,
+};

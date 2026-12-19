@@ -17,3 +17,31 @@ export const PRODUCT_BULK_ACTIONS = [
 export const MAX_BULK_IDS = 100;
 // CSV export stops here; a bigger catalogue exports per filter (plan 17 §3).
 export const MAX_EXPORT_ROWS = 5000;
+
+// Product editor (D-262): field limits shared by the form and the API checks.
+export const PRODUCT_LIMITS = {
+  name: 120,
+  description: 2000,
+  seoTitle: 60,
+  seoDescription: 160,
+  colours: 6,
+} as const;
+
+// Largest product save body: up to 48 photos with alt text + a 2,000-character description.
+export const PRODUCT_BODY_BYTES = 32_768;
+
+export const EDITOR_TABS = [
+  "basics",
+  "variants",
+  "photos",
+  "seo",
+  "history",
+] as const;
+export const DEFAULT_EDITOR_TAB = "basics";
+
+// Which tab holds each editor field: a failed check opens the first tab with an error.
+export const EDITOR_FIELD_TABS = {
+  variants: ["colours", "sizes", "price", "compareAtPrice"],
+  photos: ["photos"],
+  seo: ["seoTitle", "seoDescription"],
+} as const;

@@ -3,7 +3,7 @@
 // websocket; production never gets them.
 const dev = process.env.NODE_ENV === "development";
 
-const directives: Record<string, string[]> = {
+const directives = (uploadOrigin?: string): Record<string, string[]> => ({
   "default-src": ["'self'"],
   "script-src": [
     "'self'",
@@ -13,13 +13,19 @@ const directives: Record<string, string[]> = {
   "style-src": ["'self'", "'unsafe-inline'"],
   "img-src": ["'self'", "data:", "blob:"],
   "font-src": ["'self'"],
-  "connect-src": ["'self'", ...(dev ? ["ws:"] : [])],
+  // The real backend's photo storage takes uploads straight from the browser (L1, D-264).
+  "connect-src": [
+    "'self'",
+    ...(uploadOrigin ? [uploadOrigin] : []),
+    ...(dev ? ["ws:"] : []),
+  ],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],
   "frame-ancestors": ["'none'"],
   "form-action": ["'self'"],
-};
+});
 
-export const adminContentSecurityPolicy = Object.entries(directives)
-  .map(([name, values]) => `${name} ${values.join(" ")}`)
-  .join("; ");
+export const adminContentSecurityPolicy = (uploadOrigin?: string) =>
+  Object.entries(directives(uploadOrigin))
+    .map(([name, values]) => `${name} ${values.join(" ")}`)
+    .join("; ");

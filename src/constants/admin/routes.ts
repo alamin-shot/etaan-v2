@@ -1,6 +1,8 @@
 // Admin host pages (A1, plan 16 §2), as staff see them (proxy.ts adds the /admin prefix).
 export const ADMIN_PUBLIC_PAGES = ["/login", "/login/2fa"] as const;
 export const ADMIN_PRIVATE_PAGES = ["/", "/403", "/products"] as const;
+// Admin pages with an id in the path (D-262): /products/new and /products/{id}.
+export const ADMIN_PAGE_PATTERNS = [/^\/products\/[a-z0-9_-]{1,80}$/] as const;
 export const ADMIN_STATUS_PAGES = ["/403", "/page-not-found"] as const;
 
 export const ADMIN_API_PREFIX = "/api/admin/";

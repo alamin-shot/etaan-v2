@@ -44,11 +44,30 @@ describe("POST /api/revalidate handler (D-153)", () => {
     ]);
   });
 
-  it("`immediate: true` makes every tag immediate", async () => {
-    await revalidateTags(
-      signed(JSON.stringify({ tags: ["product:prd_001"], immediate: true })),
+  it("`immediate: true` on a content tag is refused, nothing refreshed (D-265)", async () => {
+    for (const tags of [
+      ["home"],
+      ["nav"],
+      ["product:prd_001", "price:prd_001"],
+    ]) {
+      const res = await revalidateTags(
+        signed(JSON.stringify({ tags, immediate: true })),
+      );
+      expect(res.status).toBe(422);
+      expect(await res.json()).toMatchObject({
+        error: { code: "IMMEDIATE_NOT_ALLOWED" },
+      });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("`immediate: true` on price, stock and existence tags is allowed", async () => {
+    const tags = ["price:prd_001", "stock:prd_001", "product-slug:new-shirt"];
+    const res = await revalidateTags(
+      signed(JSON.stringify({ tags, immediate: true })),
     );
-    expect(calls).toEqual([["product:prd_001", { expire: 0 }]]);
+    expect(res.status).toBe(204);
+    expect(calls).toEqual(tags.map((tag) => [tag, { expire: 0 }]));
   });
 
   it("tags that can hold a cached 'not found' are always immediate (D-219)", async () => {

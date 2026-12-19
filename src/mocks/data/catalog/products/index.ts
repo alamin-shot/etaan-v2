@@ -15,8 +15,9 @@ import { womenKurtis } from "@/mocks/data/catalog/products/women-kurtis";
 import { womenTops } from "@/mocks/data/catalog/products/women-tops";
 import { womenTrousers } from "@/mocks/data/catalog/products/women-trousers";
 
-// All 120 mock products (D-079, D-213), built once per server process.
-export const MOCK_PRODUCTS = buildProducts([
+// The seed groups (category, type, size set) and the 120 mock products built from them once per
+// server process (D-079, D-213).
+export const MOCK_PRODUCT_GROUPS = [
   menShirts,
   menTShirts,
   menPolos,
@@ -32,4 +33,6 @@ export const MOCK_PRODUCTS = buildProducts([
   juniorsShirts,
   juniorsDresses,
   juniorsTrousers,
-]);
+];
+
+export const MOCK_PRODUCTS = buildProducts(MOCK_PRODUCT_GROUPS);

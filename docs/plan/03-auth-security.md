@@ -267,3 +267,6 @@ Source (D-094): https://github.com/danielmiessler/SecLists/blob/master/LICENSE (
 - OTP-created accounts (D-091) collect the first and last name later in the account area, where terms are accepted at first sign-in.
 
 > **Staff sessions (D-162):** separate `__Host-adm_*` cookies on the admin host; 15 min access, 8 h max, 30 min idle. See Part 7 §16.7.
+
+## Launch status (D-263)
+DONE: passwordless customer sign-in, session + refresh bucket, route protection, CSRF, rate limits, CSP (M5). LAUNCH: COD phone OTP (`purpose: cod`) in checkout (L8); BotID + rate limits on cart/checkout/place-order/track (L12). POSTPONED: Google/Facebook (D-245), sign-in method linking.

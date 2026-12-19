@@ -6,6 +6,7 @@ import { env } from "@/config/env";
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
 import { jsonErrorOf, jsonNoContent } from "@/lib/api-proxy/json-response";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
+import { isImmediateTag } from "@/lib/cache/is-immediate-tag";
 import { refreshTags } from "@/lib/cache/refresh-tags";
 import { clientIp } from "@/lib/rate-limit/client-ip";
 import { rateLimit } from "@/lib/rate-limit/rate-limiter";
@@ -46,6 +47,15 @@ export async function revalidateTags(request: NextRequest) {
   const parsed = revalidateRequestSchema.safeParse(body);
   if (!parsed.success)
     return jsonErrorOf(422, "VALIDATION_FAILED", "Invalid request.", requestId);
-  refreshTags(parsed.data.tags, parsed.data.immediate);
+  // Content tags can't be expired at once (D-265): say so instead of quietly refreshing later.
+  if (parsed.data.immediate && !parsed.data.tags.every(isImmediateTag)) {
+    return jsonErrorOf(
+      422,
+      "IMMEDIATE_NOT_ALLOWED",
+      "Immediate refresh is only allowed for price, stock and existence tags.",
+      requestId,
+    );
+  }
+  refreshTags(parsed.data.tags);
   return jsonNoContent(requestId);
 }

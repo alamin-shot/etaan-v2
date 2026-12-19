@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// POST /api/revalidate body (D-153). Tags use the Part 7 §9 names. `immediate` = no stale copy
-// is ever served again ({ expire: 0 }); price, stock and existence tags are always immediate
-// (lib/cache/is-immediate-tag.ts).
+// POST /api/revalidate body (D-153). Tags use the Part 7 §9 names. Price, stock and existence
+// tags always expire at once (lib/cache/is-immediate-tag.ts); content tags refresh in the
+// background. `immediate: true` is refused unless every tag is one of the at-once kinds (D-265).
 export const revalidateRequestSchema = z.object({
   tags: z
     .array(z.string().regex(/^[a-z0-9][a-z0-9:/_-]{0,255}$/))

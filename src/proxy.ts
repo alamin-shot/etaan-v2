@@ -7,7 +7,7 @@ import { DEMO_ROUTE_SEGMENT } from "@/constants/demo/demo-routes";
 import { DEV_ROUTE_SEGMENT } from "@/constants/dev-ui/dev-routes";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
 import { demoMailboxCookie } from "@/lib/proxy/demo-mailbox-cookie";
-import { isMissingItem } from "@/lib/proxy/is-missing-item";
+import { checkCatalogItem } from "@/lib/proxy/check-catalog-item";
 import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
 import { adminProxy } from "@/lib/proxy/admin-proxy";
 import { authGate } from "@/lib/proxy/auth-gate";
@@ -74,7 +74,13 @@ export async function proxy(request: NextRequest) {
   ) {
     return notFoundResponse(request);
   }
-  if (await isMissingItem(request)) return notFoundResponse(request);
+  const item = await checkCatalogItem(request);
+  if (item.kind === "missing") return notFoundResponse(request);
+  if (item.kind === "moved") {
+    const url = request.nextUrl.clone();
+    url.pathname = item.to;
+    return NextResponse.redirect(url, 308);
+  }
   if (pathname === "/forbidden") {
     return statusPageResponse(request, "/forbidden", 403);
   }

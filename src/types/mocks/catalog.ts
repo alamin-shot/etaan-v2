@@ -1,9 +1,9 @@
 import type { AudienceId } from "@/types/api/content";
 import type { ProductStatus } from "@/types/catalog/product-status";
+import type { MockPhoto } from "@/types/mocks/media";
 import type { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
 
 // Seed data shapes for the mock catalogue only (never used by the app).
-
 export type MockCategory = {
   id: string; // "men/shirts"; also the path joined by "/"
   kind: (typeof CATEGORY_KINDS)[number];
@@ -42,9 +42,10 @@ export type MockProductGroup = {
 
 export type MockProduct = Omit<
   MockProductSeed,
-  "price" | "compareAt" | "flashPrice"
+  "price" | "compareAt" | "flashPrice" | "colours"
 > & {
   id: string;
+  colours: string[]; // 1–6 palette codes; the first is the main photo (D-262)
   audience: AudienceId;
   categories: string[];
   productType: string;
@@ -58,6 +59,15 @@ export type MockProduct = Omit<
   status: ProductStatus;
   version: number; // +1 on every admin save (stale-edit check, D-257)
   updatedAt?: string; // last admin save; the seed uses publishedAt
+  // Admin edits (D-262): own copy and SEO text (else the sample copy / name), slugs it had while
+  // published (308 to the current one), and "created in the admin, never published".
+  description?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  formerSlugs?: string[];
+  neverPublished?: boolean;
+  // Photos in shop order (L1, D-264); none = the generated seed photos.
+  photos?: MockPhoto[];
   // Stock set by the admin, per "colour|size"; anything missing uses the seed formula.
   stock?: Record<string, number>;
 };

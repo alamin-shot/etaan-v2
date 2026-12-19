@@ -4,6 +4,8 @@
   "twoFactorTitle": "Two-step check",
   "overviewTitle": "Overview",
   "productsTitle": "Products",
+  "productNewTitle": "New product",
+  "productEditTitle": "Edit product",
   "forbiddenTitle": "No access",
   "notFoundTitle": "Page not found",
   "login": {
@@ -231,6 +233,116 @@
     },
     "done": "{count} products updated.",
     "unchanged": "Nothing changed: these products were already like that.",
-    "failed": "Could not save the change. Please try again."
+    "failed": "Could not save the change. Please try again.",
+    "new": "New product"
+  },
+  "productEditor": {
+    "newHeading": "New product",
+    "back": "All products",
+    "tabs": {
+      "label": "Product sections",
+      "basics": "Basics",
+      "variants": "Variants",
+      "photos": "Photos",
+      "seo": "SEO",
+      "history": "History"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "Web address",
+      "slugHint": "Shop address: /p/{slug}. Lowercase letters, numbers and dashes.",
+      "description": "Description",
+      "category": "Category",
+      "ageGroup": "Age group",
+      "type": "Type",
+      "fit": "Fit",
+      "season": "Season",
+      "none": "Not set",
+      "status": "Status",
+      "colours": "Colours",
+      "coloursHint": "Up to 6. The first one is the main photo; the order is the shop's order.",
+      "addColour": "Add colour",
+      "moveUp": "Move {colour} up",
+      "moveDown": "Move {colour} down",
+      "remove": "Remove {colour}",
+      "sizes": "Sizes",
+      "sizesHint": "The sizes this product comes in.",
+      "price": "Price",
+      "compareAt": "Compare-at price",
+      "compareAtHint": "The old price, shown crossed out. Leave empty for none.",
+      "skus": "SKUs",
+      "skusCaption": "One SKU per colour and size",
+      "skuPending": "Given when you create the product",
+      "seoTitle": "Search title",
+      "seoTitleHint": "Leave empty to use the product name. {count}/{max}",
+      "seoDescription": "Search description",
+      "seoDescriptionHint": "Leave empty to use the description."
+    },
+    "photos": {
+      "hint": "JPEG, PNG or WebP, up to 20 MB each and 8 per colour. Photos are resized before upload. The first photo is the main one.",
+      "count": "{count} of {max}",
+      "add": "Add {colour} photos",
+      "main": "Main photo",
+      "makeMain": "Make main photo",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "remove": "Remove photo",
+      "alt": "Alt text",
+      "altHint": "Describe what the photo shows, for people who can't see it.",
+      "preparing": "Preparing {name}…",
+      "uploading": "Uploading {name}… {percent}%",
+      "dismiss": "Dismiss",
+      "empty": "No photos yet.",
+      "noColours": "Choose colours on the Variants tab first.",
+      "errors": {
+        "badType": "{name}: use a JPEG, PNG or WebP file.",
+        "tooBig": "{name} is over 20 MB.",
+        "tooMany": "Up to 8 photos per colour.",
+        "unreadable": "{name} couldn't be opened.",
+        "noWebp": "This browser can't prepare photos. Use Chrome, Edge or Firefox.",
+        "uploadFailed": "{name} didn't upload. Try again."
+      }
+    },
+    "errors": {
+      "name": "Enter a name of 2 to 120 characters.",
+      "slug": "Use lowercase letters, numbers and single dashes.",
+      "description": "Enter a description of up to 2,000 characters.",
+      "category": "Choose a category.",
+      "type": "Choose a type.",
+      "colours": "Choose 1 to 6 colours.",
+      "sizes": "Choose at least one size.",
+      "price": "Enter a price in whole Taka.",
+      "compareAt": "The compare-at price must be higher than the price.",
+      "seoTitle": "Use up to 60 characters.",
+      "seoDescription": "Use up to 160 characters.",
+      "slugTaken": "Another product already uses this web address.",
+      "stale": "This product was changed by someone else. Reload to see the latest.",
+      "notDeletable": "Only drafts that were never published can be deleted. Archive this product instead.",
+      "failed": "Could not save. Please try again.",
+      "photoAlt": "Describe this photo.",
+      "photos": "Add at least one photo for every colour before publishing."
+    },
+    "actions": {
+      "create": "Create product",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reload": "Reload",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "saveFirst": "Save your changes first."
+    },
+    "saved": "Changes saved.",
+    "confirmDelete": {
+      "title": "Delete this draft?",
+      "message": "“{name}” will be removed for good. This cannot be undone."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "message": "Your changes to this product will be lost.",
+      "leave": "Leave",
+      "stay": "Stay"
+    },
+    "readOnly": "You can view this product but not change it."
   }
 }
