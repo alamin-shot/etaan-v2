@@ -313,3 +313,19 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Config: `MEDIA_PUBLIC_ORIGIN`, `MEDIA_UPLOAD_ORIGIN` (`env-fields.ts`); `images(origin)`, `adminHeaders(uploadOrigin)`, `adminContentSecurityPolicy(uploadOrigin)`.
 - Mocks: `src/mocks/admin/media/{media-store,upload-handlers,media-handlers}.ts`, `src/mocks/routes-media.ts`, `src/mocks/admin/products/resolve-photos.ts`, `src/mocks/helpers/product-photos.ts`.
 - Tests: `tests/helpers/mock-media.ts`, `tests/unit/media/webp-size.test.ts`, `tests/unit/mocks/mock-{media,photo-rules}.test.ts`, `tests/e2e/admin-product-photos.spec.ts`.
+
+## L2 — stock per SKU (D-267)
+- Route `src/app/api/admin/products/[id]/stock/route.ts` → `src/lib/api-handlers/admin/staff-product-stock.ts`; service `updateStock` in `src/services/admin/products.ts`.
+- Validations `src/validations/api/admin/product-stock-schemas.ts`; types `StockLine`, `StockUpdate`, `StockResult` (`src/types/api/admin/products.ts`), `src/types/hooks/admin-product-stock.ts`, `src/types/components/pages/admin-product-variants.ts`.
+- Lib `src/lib/admin/products/stock-changes.ts`; hook `src/hooks/admin/products/use-stock-save.ts`.
+- Components `src/components/pages/admin-product-editor/editor/{VariantsPanel,SaveAlerts}.tsx`, `fields/StockCell.tsx`; `SkuGrid` now edits stock.
+- Mocks `src/mocks/admin/products/{editor-stock,new-sku-stock}.ts`; `src/mocks/helpers/stock.ts` (threshold, `stockLines`).
+- Tests `tests/unit/mocks/mock-admin-stock{,-roles}.test.ts`, `tests/unit/admin/stock-changes.test.ts`, `tests/e2e/admin-product-stock.spec.ts`.
+
+## L3 — categories minimum (D-268)
+- Pages `src/app/admin/(console)/categories/{page,new/page,[...path]/page}.tsx`; components `src/components/pages/admin-categories/{CategoriesView,CategoriesTable,CategoryRowActions}.tsx`, `src/components/pages/admin-category-editor/{CategoryEditorView,CategoryForm,CategoryFields}.tsx`.
+- BFF `src/app/api/admin/categories/{route,move/route,[...path]/route}.ts` → `src/lib/api-handlers/admin/{staff-categories,staff-category-call}.ts`; service `src/services/admin/categories.ts`.
+- Hooks `src/hooks/admin/categories/use-category-{editor,row}.ts`; lib `src/lib/admin/categories/category-form-values.ts`, `src/lib/catalog/moved-category.ts`.
+- Constants `src/constants/admin/categories.ts`; validations `src/validations/api/admin/category-schemas.ts`, `src/validations/admin/category-form-schema.ts`; types `src/types/api/admin/categories.ts`, `src/types/forms/admin-category.ts`, `src/types/hooks/admin-categories.ts`, `src/types/components/pages/admin-categor{ies,y-editor}.ts`, `src/types/admin/category-call.ts`, `src/types/mocks/category.ts`.
+- Mocks `src/mocks/admin/categories/{category-info,detail,audit-category,list,read,create,update,remove,move}.ts`, `src/mocks/routes-categories.ts`, `src/mocks/helpers/menu-links.ts`; navigation data files no longer list Clothing links or groups.
+- Tests `tests/helpers/mock-admin-categories.ts`, `tests/unit/mocks/mock-admin-categories{,-edit}.test.ts`, `tests/e2e/admin-categories.spec.ts`.

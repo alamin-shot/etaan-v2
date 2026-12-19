@@ -10,4 +10,10 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     icon: "tag",
     permission: "products.view",
   },
+  {
+    id: "categories",
+    href: "/categories",
+    icon: "menu",
+    permission: "categories.view",
+  },
 ];

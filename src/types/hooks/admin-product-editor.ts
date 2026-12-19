@@ -5,6 +5,7 @@ import type {
 } from "react-hook-form";
 
 import type { EDITOR_TABS } from "@/constants/admin/products";
+import type { EditorPermissions } from "@/types/components/pages/admin-product-editor";
 import type { ProductOptions } from "@/types/api/admin/products";
 import type { FilterOption } from "@/types/components/shared/admin-filters";
 import type {
@@ -25,7 +26,7 @@ export type UnsavedGuardState = {
 export type ProductSaveState = {
   onSubmit: SubmitHandler<ProductFormValues>;
   notice: string | null;
-  stale: boolean;
+  stale: string | null; // why the save stopped and a reload is needed
   reload: () => void;
 };
 
@@ -48,6 +49,8 @@ export type EditorChoices = {
   isJuniors: boolean;
   seoTitleCount: number;
   colours: ProductOptions["colours"];
+  // Where a saved SKU's stock sits in the form (-1: new, not saved yet), L2.
+  stockIndex: (colour: string, size: string) => number;
 };
 
 export type ColoursFieldState = {
@@ -72,6 +75,7 @@ export type ProductEditorInput = {
   initial: ProductFormValues;
   options: ProductOptions;
   tabs: readonly EditorTab[];
+  can: EditorPermissions;
   t: ProductEditorText;
 };
 

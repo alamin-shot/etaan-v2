@@ -22,6 +22,16 @@ describe("checkCatalogItem (D-219, D-262)", () => {
     });
   });
 
+  it("a category's former path is 'moved' to its current path (L3)", async () => {
+    reply(Response.json({ redirectTo: "/c/men/linen-shirts" }));
+    expect(await check("/c/men/linen")).toEqual({
+      kind: "moved",
+      to: "/c/men/linen-shirts",
+    });
+    reply(Response.json({ redirectTo: "/c/men/a/b/c" }));
+    expect(await check("/c/men/old")).toEqual({ kind: "exists" });
+  });
+
   it("an off-site or odd redirect target is ignored (counts as exists)", async () => {
     reply(Response.json({ redirectTo: "https://evil.test/p/x" }));
     expect(await check("/p/odd-target")).toEqual({ kind: "exists" });

@@ -1,5 +1,6 @@
 import type { AdminOverviewText } from "@/types/components/shared/admin";
 import type { StaffCodeText, StaffLoginText } from "@/types/forms/admin";
+import type { CategoryEditorErrors } from "@/types/forms/admin-category";
 import type { ProductEditorErrors } from "@/types/forms/admin-product";
 
 // Module-level loaders: the staff form schemas load on the first check (§3.1).
@@ -20,3 +21,8 @@ export const loadProductFormSchema = async (t: ProductEditorErrors) =>
   (
     await import("@/validations/admin/product-form-schema")
   ).createProductFormSchema(t);
+
+export const loadCategoryFormSchema = async (t: CategoryEditorErrors) =>
+  (
+    await import("@/validations/admin/category-form-schema")
+  ).createCategoryFormSchema(t);

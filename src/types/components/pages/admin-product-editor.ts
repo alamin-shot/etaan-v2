@@ -27,6 +27,7 @@ export type EditorPermissions = {
   edit: boolean;
   create: boolean;
   delete: boolean;
+  stock: boolean; // inventory.edit (L2, D-267)
 };
 
 export type ProductEditorProps = {
@@ -49,7 +50,6 @@ export type BasicsTabProps = {
 };
 
 export type VariantsTabProps = {
-  productId: string | null;
   choices: EditorChoices;
   t: ProductEditorText;
 };
@@ -67,6 +67,7 @@ export type SkuGridProps = {
   productId: string | null;
   colours: EditorChoices["chosenColours"];
   sizes: string[];
+  stockIndex: EditorChoices["stockIndex"];
   t: ProductEditorText;
 };
 

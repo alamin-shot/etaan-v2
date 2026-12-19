@@ -7,7 +7,6 @@ export type MockNavColumn = { title: string; links: MockNavLink[] };
 export type MockNavAudience = {
   id: AudienceId;
   label: string;
-  groups: MockNavLink[];
   columns: MockNavColumn[];
   saleLinks: MockNavLink[];
 };

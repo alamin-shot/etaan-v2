@@ -83,8 +83,8 @@
 | Staff sign-in + 2FA + session + permissions (A1) | Proposed |
 | `GET /admin/stats/overview`, `GET /admin/audit-log` (+ `entityId`) | Proposed |
 | Products: list, options, bulk, export, `GET/POST/PATCH/DELETE /admin/products[/{id}]`, duplicate (version check, `SLUG_TAKEN`, `NOT_DELETABLE`) | Proposed |
-| Stock per SKU + low-stock threshold | To write (L2) |
-| Categories: create, rename, reorder, SEO, hide, delete-if-empty | To write (L3) |
+| Stock per SKU + low-stock threshold: `lowStockThreshold` on the product (0–99, default 5), `stock` lines in the admin detail, `PATCH /admin/products/{id}/stock` with `{ colour, size, from, to }` — refuse the whole set with 409 `STOCK_CHANGED` if any `from` isn't the current number (orders may have moved it); new SKUs start at 0; don't bump the product version | Proposed |
+| Categories (minimum, Q2): `GET/POST /admin/categories`, `GET/PATCH/DELETE /admin/categories/{path}`, `POST /admin/categories/move`; a slug change moves the path and its products and keeps `formerPaths` (we 308); new categories start hidden; delete only when empty; the menu is built from your category tree (order + `hidden`) | Proposed |
 | Page SEO: home + content pages title/description; sitemap/robots status | To write (L4) |
 | Orders: list (status, date, method, search), detail, transition (`INVALID_TRANSITION`), courier + tracking no., COD collected/settled, cancel | To write (L10–L11) |
 | Every admin write: one audit entry (who, what, before → after) | Proposed |

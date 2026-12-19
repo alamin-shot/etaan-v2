@@ -22,9 +22,11 @@ import {
   deleteAdminProduct,
   duplicateAdminProduct,
 } from "@/mocks/admin/products/editor-remove";
+import { updateAdminStock } from "@/mocks/admin/products/editor-stock";
 import { updateAdminProduct } from "@/mocks/admin/products/editor-update";
 import { getProductOptions } from "@/mocks/admin/products/options";
 import type { MockRoute } from "@/types/mocks/handler";
+import { CATEGORY_ROUTES } from "@/mocks/routes-categories";
 
 // Staff routes (A1, plan 16; API-CONTRACTS "Admin"), mocks only.
 export const ADMIN_ROUTES: MockRoute[] = [
@@ -65,6 +67,11 @@ export const ADMIN_ROUTES: MockRoute[] = [
   { method: "GET", pattern: "/admin/products/:id", handler: getAdminProduct },
   {
     method: "PATCH",
+    pattern: "/admin/products/:id/stock",
+    handler: updateAdminStock,
+  },
+  {
+    method: "PATCH",
     pattern: "/admin/products/:id",
     handler: updateAdminProduct,
   },
@@ -73,6 +80,7 @@ export const ADMIN_ROUTES: MockRoute[] = [
     pattern: "/admin/products/:id",
     handler: deleteAdminProduct,
   },
+  ...CATEGORY_ROUTES,
   {
     method: "GET",
     pattern: "/demo/admin-accounts",

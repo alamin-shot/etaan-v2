@@ -8,8 +8,8 @@ import { EditorDialogs } from "@/components/pages/admin-product-editor/editor/Ed
 import { PhotosTab } from "@/components/pages/admin-product-editor/photos/PhotosTab";
 import { BasicsTab } from "@/components/pages/admin-product-editor/tabs/BasicsTab";
 import { SeoTab } from "@/components/pages/admin-product-editor/tabs/SeoTab";
-import { VariantsTab } from "@/components/pages/admin-product-editor/tabs/VariantsTab";
-import { Button } from "@/components/ui/button";
+import { SaveAlerts } from "@/components/pages/admin-product-editor/editor/SaveAlerts";
+import { VariantsPanel } from "@/components/pages/admin-product-editor/editor/VariantsPanel";
 import { Tabs } from "@/components/ui/tabs";
 import { useProductEditor } from "@/hooks/admin/products/use-product-editor";
 import type { ProductEditorProps } from "@/types/components/pages/admin-product-editor";
@@ -21,6 +21,7 @@ export function ProductEditor(props: ProductEditorProps) {
   const editor = useProductEditor({ ...props, t: e });
   const { save, actions, choices } = editor;
   const readOnly = productId ? !can.edit : !can.create;
+  const stockEditable = productId !== null && can.stock;
   // A role that may only view gets every field disabled; the tabs still switch.
   const locked = (content: ReactNode) => (
     <fieldset disabled={readOnly} className="min-w-0">
@@ -29,8 +30,14 @@ export function ProductEditor(props: ProductEditorProps) {
   );
   const panels = {
     basics: locked(<BasicsTab options={options} choices={choices} t={t} />),
-    variants: locked(
-      <VariantsTab productId={productId} choices={choices} t={e} />,
+    variants: (
+      <VariantsPanel
+        productId={productId}
+        choices={choices}
+        readOnly={readOnly}
+        stockEditable={stockEditable}
+        t={e}
+      />
     ),
     photos: locked(<PhotosTab choices={choices} t={e} />),
     seo: locked(<SeoTab choices={choices} t={e} />),
@@ -45,25 +52,16 @@ export function ProductEditor(props: ProductEditorProps) {
       onInvalid={editor.onInvalid}
       className="flex flex-col gap-4"
     >
-      {readOnly ? <FormAlert tone="info">{e.readOnly}</FormAlert> : null}
-      {save.stale ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <FormAlert tone="error">{e.errors.stale}</FormAlert>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={save.reload}
-          >
-            {e.actions.reload}
-          </Button>
-        </div>
+      {readOnly ? (
+        <FormAlert tone="info">
+          {stockEditable ? e.stockOnly : e.readOnly}
+        </FormAlert>
       ) : null}
-      {save.notice ? <FormAlert tone="info">{save.notice}</FormAlert> : null}
-      {rootError ? <FormAlert tone="error">{rootError}</FormAlert> : null}
-      {actions.error ? (
-        <FormAlert tone="error">{actions.error}</FormAlert>
-      ) : null}
+      <SaveAlerts
+        save={save}
+        errors={[rootError, actions.error]}
+        reloadLabel={e.actions.reload}
+      />
       <Tabs
         label={e.tabs.label}
         value={editor.tab.tab}
@@ -74,7 +72,7 @@ export function ProductEditor(props: ProductEditorProps) {
           content: panels[id],
         }))}
       />
-      {readOnly ? null : (
+      {readOnly && !stockEditable ? null : (
         <EditorActions
           isNew={!productId}
           can={can}

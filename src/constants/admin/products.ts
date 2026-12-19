@@ -27,6 +27,15 @@ export const PRODUCT_LIMITS = {
   colours: 6,
 } as const;
 
+// Stock per SKU (L2, D-267): whole numbers; the shop shows "Only {n} left" at or below the
+// product's threshold. Seed products and new products start at the default threshold.
+export const STOCK_LIMITS = {
+  max: 9999,
+  thresholdMax: 99,
+  thresholdDefault: 5,
+  changesMax: 400,
+} as const;
+
 // Largest product save body: up to 48 photos with alt text + a 2,000-character description.
 export const PRODUCT_BODY_BYTES = 32_768;
 
@@ -41,7 +50,14 @@ export const DEFAULT_EDITOR_TAB = "basics";
 
 // Which tab holds each editor field: a failed check opens the first tab with an error.
 export const EDITOR_FIELD_TABS = {
-  variants: ["colours", "sizes", "price", "compareAtPrice"],
+  variants: [
+    "colours",
+    "sizes",
+    "price",
+    "compareAtPrice",
+    "lowStockThreshold",
+    "stock",
+  ],
   photos: ["photos"],
   seo: ["seoTitle", "seoDescription"],
 } as const;

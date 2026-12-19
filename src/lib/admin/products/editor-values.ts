@@ -1,7 +1,9 @@
 import type {
   AdminProductDetail,
   ProductEditable,
+  StockLine,
 } from "@/types/api/admin/products";
+import { STOCK_LIMITS } from "@/constants/admin/products";
 import type { ProductFormValues } from "@/types/forms/admin-product";
 
 // A new product's empty form (a draft until staff choose otherwise).
@@ -22,6 +24,8 @@ export const emptyProductForm = (): ProductFormValues => ({
   seoTitle: "",
   seoDescription: "",
   photos: [],
+  lowStockThreshold: String(STOCK_LIMITS.thresholdDefault),
+  stock: [],
 });
 
 // Saved product → form values (the editable fields only).
@@ -42,12 +46,32 @@ export const toFormValues = (p: AdminProductDetail): ProductFormValues => ({
   seoTitle: p.seoTitle,
   seoDescription: p.seoDescription,
   photos: p.photos,
+  lowStockThreshold: String(p.lowStockThreshold),
+  stock: stockFormLines(p.stock),
 });
 
-// Checked form values → the API body (the schema has made sure the price is set).
+// Saved stock → the grid's text fields.
+export const stockFormLines = (lines: StockLine[]) =>
+  lines.map((line) => ({ ...line, qty: String(line.qty) }));
+
+// Checked form values → the API body (the price is set by then). Stock goes its own way (L2).
 export const toEditable = (values: ProductFormValues): ProductEditable => ({
-  ...values,
+  name: values.name,
+  slug: values.slug,
+  description: values.description,
+  categoryId: values.categoryId,
+  ageGroup: values.ageGroup,
+  productType: values.productType,
+  fit: values.fit,
+  season: values.season,
+  status: values.status,
+  colours: values.colours,
+  sizes: values.sizes,
   price: values.price ?? 0,
+  compareAtPrice: values.compareAtPrice,
+  seoTitle: values.seoTitle,
+  seoDescription: values.seoDescription,
+  lowStockThreshold: Number(values.lowStockThreshold),
   photos: values.photos.map(({ mediaId, colour, alt }) => ({
     mediaId,
     colour,

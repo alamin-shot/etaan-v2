@@ -2,6 +2,7 @@ import { isAgeGroup } from "@/mocks/admin/products/size-set";
 import { SAMPLE_DESCRIPTION } from "@/mocks/data/catalog/product-copy";
 import { updatedAtOf } from "@/mocks/admin/products/rows";
 import { photosOf } from "@/mocks/helpers/product-photos";
+import { stockLines, thresholdOf } from "@/mocks/helpers/stock";
 import type { AdminProductDetail } from "@/types/api/admin/products";
 import type { MockProduct } from "@/types/mocks/catalog";
 
@@ -29,6 +30,8 @@ export function toAdminDetail(product: MockProduct): AdminProductDetail {
     compareAtPrice: product.compareAtPrice ?? null,
     seoTitle: product.seoTitle ?? "",
     seoDescription: product.seoDescription ?? "",
+    lowStockThreshold: thresholdOf(product),
+    stock: stockLines(product),
     photos: photosOf(product).map(({ src, ...photo }) => ({
       ...photo,
       url: src,

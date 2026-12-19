@@ -130,3 +130,9 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## L1 photos (D-266)
 - Product editor form (react-hook-form) holds `photos: [{ mediaId, colour, alt, url, width, height }]`; saved as `{ mediaId, colour, alt }`. Upload progress is local hook state (not persisted, not in a store). No new store, no new URL params (`?tab=photos` uses the existing editor tab param).
+
+## L2 stock (D-267)
+- Editor form adds `lowStockThreshold` (text, sent as a number) and `stock: [{ colour, size, qty }]` (text cells). The loaded stock (form default values) is the `from` of each change. No store, no new URL params.
+
+## L3 categories (D-268)
+- Category editor form (react-hook-form): parentId, sizeSet (new only; on edit they hold the saved values), name, slug, description, seoTitle, seoDescription, shown (= !hidden). No store; the category path is in the URL (`/categories/{path}`).

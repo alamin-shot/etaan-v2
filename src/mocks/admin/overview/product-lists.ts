@@ -1,5 +1,5 @@
 import { hash } from "@/mocks/helpers/hash";
-import { stockQty } from "@/mocks/helpers/stock";
+import { stockQty, thresholdOf } from "@/mocks/helpers/stock";
 import type { MockProduct } from "@/types/mocks/catalog";
 
 const LIST_SIZE = 5;
@@ -21,14 +21,14 @@ export function topProducts(
     .sort((a, b) => b.sold - a.sold);
 }
 
-// Sizes with 1–3 left, from the same stock numbers the shop shows.
+// Sizes at or below the product's low-stock threshold, from the same stock numbers the shop shows.
 export function lowStock(products: MockProduct[]) {
   const items: { id: string; name: string; left: number }[] = [];
   for (const product of products) {
     for (const size of product.sizes) {
       const colour = product.colours[0];
       const left = colour ? stockQty(product, colour, size) : 0;
-      if (left > 0 && left <= 3) {
+      if (left > 0 && left <= thresholdOf(product)) {
         items.push({
           id: `${product.id}:${size}`,
           name: `${product.name} · ${size}`,

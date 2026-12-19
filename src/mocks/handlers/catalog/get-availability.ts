@@ -2,7 +2,7 @@ import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { priceAt } from "@/mocks/helpers/price-at";
 import { fail, ok } from "@/mocks/helpers/respond";
 import { skuId } from "@/mocks/helpers/sku-id";
-import { stockQty, stockStatus } from "@/mocks/helpers/stock";
+import { stockQty, stockStatus, thresholdOf } from "@/mocks/helpers/stock";
 import type { MockHandler } from "@/types/mocks/handler";
 
 const money = (amount: number) => ({ amount, currency: "BDT" as const });
@@ -20,7 +20,7 @@ export const getAvailability: MockHandler = async (
     product.colours.flatMap((colour) =>
       product.sizes.map((size) => {
         const qty = stockQty(product, colour, size);
-        const status = stockStatus(qty);
+        const status = stockStatus(qty, thresholdOf(product));
         return {
           skuId: skuId(product.id, colour, size),
           price: money(priced.currentPrice),

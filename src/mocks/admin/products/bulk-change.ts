@@ -6,7 +6,7 @@ import {
 import { isAudience } from "@/lib/catalog/is-audience";
 import { photosOf } from "@/mocks/helpers/product-photos";
 import type { ProductBulkRequest } from "@/types/api/admin/products";
-import type { MockProduct } from "@/types/mocks/catalog";
+import type { MockCategory, MockProduct } from "@/types/mocks/catalog";
 
 // One product under a bulk action → its new version, or null when nothing changes (already in
 // that state), so it is neither saved, audited nor refreshed in the shop cache.
@@ -14,6 +14,7 @@ export function bulkChange(
   product: MockProduct,
   body: ProductBulkRequest,
   now: string,
+  categories: MockCategory[],
 ): MockProduct | null {
   const saved = (next: Partial<MockProduct>): MockProduct => ({
     ...product,
@@ -46,7 +47,11 @@ export function bulkChange(
   const extras =
     audience === product.audience ? product.categories.slice(1) : [];
   // A new size set (e.g. men's tops → women's tops) starts with all of its sizes (D-262).
-  const sizeSet = sizeSetFor(body.categoryId, extras.find(isAgeGroup) ?? null);
+  const sizeSet = sizeSetFor(
+    categories,
+    body.categoryId,
+    extras.find(isAgeGroup) ?? null,
+  );
   const sizes =
     sizeSet && sizeSet !== product.sizeSet
       ? { sizeSet, sizes: sizesOf(sizeSet) }

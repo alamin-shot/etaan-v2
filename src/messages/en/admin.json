@@ -4,6 +4,9 @@
   "twoFactorTitle": "Two-step check",
   "overviewTitle": "Overview",
   "productsTitle": "Products",
+  "categoriesTitle": "Categories",
+  "categoryNewTitle": "New category",
+  "categoryEditTitle": "Edit category",
   "productNewTitle": "New product",
   "productEditTitle": "Edit product",
   "forbiddenTitle": "No access",
@@ -134,6 +137,7 @@
       "updated": "updated",
       "deleted": "deleted",
       "changedStatus": "changed the status of",
+      "changedStock": "changed the stock of",
       "signedIn": "signed in",
       "signedOut": "signed out"
     },
@@ -273,6 +277,12 @@
       "skus": "SKUs",
       "skusCaption": "One SKU per colour and size",
       "skuPending": "Given when you create the product",
+      "stock": "Stock",
+      "stockCell": "Stock for {colour}, size {size}",
+      "stockNew": "New colours and sizes start at 0. Save first, then set their stock.",
+      "stockAfterCreate": "Set stock after you create the product.",
+      "threshold": "Low-stock alert",
+      "thresholdHint": "At or below this number, the shop shows how many are left and the products list says Low stock.",
       "seoTitle": "Search title",
       "seoTitleHint": "Leave empty to use the product name. {count}/{max}",
       "seoDescription": "Search description",
@@ -320,6 +330,9 @@
       "notDeletable": "Only drafts that were never published can be deleted. Archive this product instead.",
       "failed": "Could not save. Please try again.",
       "photoAlt": "Describe this photo.",
+      "stock": "Enter a whole number from 0 to 9,999.",
+      "threshold": "Enter a whole number from 0 to 99.",
+      "stockChanged": "Stock changed while you were editing, probably because of an order. Reload to see the latest numbers, then try again.",
       "photos": "Add at least one photo for every colour before publishing."
     },
     "actions": {
@@ -343,6 +356,83 @@
       "leave": "Leave",
       "stay": "Stay"
     },
-    "readOnly": "You can view this product but not change it."
+    "readOnly": "You can view this product but not change it.",
+    "stockOnly": "You can change this product's stock on the Variants tab. Other fields are view-only."
+  },
+  "categories": {
+    "heading": "Categories",
+    "new": "New category",
+    "summary": "Shop categories can be renamed, moved up or down, hidden from the menu and deleted when empty. Audiences, groups, age groups and collections can be renamed only.",
+    "columns": {
+      "name": "Name",
+      "kind": "Type",
+      "products": "Products",
+      "menu": "Menu",
+      "actions": "Actions"
+    },
+    "kinds": {
+      "audience": "Audience",
+      "group": "Group",
+      "category": "Category",
+      "collection": "Collection"
+    },
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "delete": "Delete {name}",
+    "confirmDelete": {
+      "title": "Delete this category?",
+      "message": "“{name}” will be removed for good. This cannot be undone.",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "notEmpty": "Only an empty category can be deleted. Move its products first.",
+      "failed": "That didn't work. Try again."
+    }
+  },
+  "categoryEditor": {
+    "newHeading": "New category",
+    "back": "Back to categories",
+    "fields": {
+      "group": "Group",
+      "groupHint": "Where it sits in the shop: audience and group.",
+      "sizeSet": "Size set",
+      "sizeSetHint": "Products in this category use these sizes. It can't change later.",
+      "sizeSetLocked": "Size set: {sizeSet}",
+      "name": "Name",
+      "slug": "Web address",
+      "slugHint": "The last part of /c/{audience}/… Changing it moves the page; the old address redirects.",
+      "description": "Description",
+      "descriptionHint": "Shown at the top of the category page.",
+      "seoTitle": "Search title",
+      "seoTitleHint": "Leave empty to use the name. Up to 60 characters.",
+      "seoDescription": "Search description",
+      "seoDescriptionHint": "Leave empty to use the description. Up to 160 characters.",
+      "shown": "Show in the shop menu"
+    },
+    "textOnly": "This is an audience, group, age group or collection: only its name, description and search text can change.",
+    "readOnly": "You can view this category but not change it.",
+    "newHidden": "New categories start hidden from the menu. Show them when their products are ready.",
+    "actions": {
+      "create": "Create category",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "reload": "Reload"
+    },
+    "saved": "Changes saved.",
+    "errors": {
+      "name": "Enter a name of up to 60 characters.",
+      "slug": "Use lowercase letters, numbers and dashes.",
+      "slugTaken": "Another category already uses this web address.",
+      "group": "Choose a group.",
+      "sizeSet": "Choose a size set.",
+      "description": "Up to 1,000 characters.",
+      "seoTitle": "Up to 60 characters.",
+      "seoDescription": "Up to 160 characters.",
+      "stale": "This category was changed by someone else. Reload to see the latest.",
+      "failed": "That didn't save. Try again."
+    }
   }
 }

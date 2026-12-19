@@ -52,6 +52,7 @@ export const mockProductSchema: z.ZodType<MockProduct> = z.object({
     )
     .optional(),
   stock: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  lowStockThreshold: z.number().int().nonnegative().optional(),
 });
 
 export const mockCategorySchema: z.ZodType<MockCategory> = z.object({
@@ -61,6 +62,12 @@ export const mockCategorySchema: z.ZodType<MockCategory> = z.object({
   description: z.string(),
   parentId: z.string().optional(),
   rule: z.enum(["new", "best_sellers", "sale"]).optional(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  hidden: z.boolean().optional(),
+  sizeSet: z.string().optional(),
+  formerIds: z.array(z.string()).optional(),
+  version: z.number().int().positive().optional(),
 });
 
 export const mockProductListSchema = z.array(mockProductSchema);

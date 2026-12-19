@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { requireStaffPermission } from "@/mocks/admin/auth/bearer-staff";
 import { auditProduct } from "@/mocks/admin/products/audit-product";
+import { zeroNewSkus, zeroStock } from "@/mocks/admin/products/new-sku-stock";
 import { toAdminDetail } from "@/mocks/admin/products/detail";
 import { productNotFound } from "@/mocks/admin/products/editor-read";
 import { updateProducts } from "@/mocks/catalog/save-catalog";
@@ -79,6 +80,11 @@ export const duplicateAdminProduct: MockHandler = async (
     return [...all, result.copy];
   });
   if (!result.copy) return productNotFound();
+  await zeroNewSkus(store, result.copy, null);
   await auditProduct(store, request, auth.staff, "created", result.copy);
-  return { status: 201, body: { data: toAdminDetail(result.copy) } };
+  const copy = result.copy;
+  return {
+    status: 201,
+    body: { data: toAdminDetail({ ...copy, stock: zeroStock(copy) }) },
+  };
 };

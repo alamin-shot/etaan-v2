@@ -3,18 +3,10 @@ import type { MockNavAudience } from "@/types/mocks/navigation";
 export const menNavigation: MockNavAudience = {
   id: "men",
   label: "Men",
-  groups: [],
   columns: [
     {
       title: "Clothing",
-      links: [
-        { label: "Shirts", href: "/c/men/shirts" },
-        { label: "T-shirts", href: "/c/men/t-shirts" },
-        { label: "Polos", href: "/c/men/polos" },
-        { label: "Panjabi", href: "/c/men/panjabi" },
-        { label: "Trousers", href: "/c/men/trousers" },
-        { label: "Jeans", href: "/c/men/jeans" },
-      ],
+      links: [], // built from the categories (L3)
     },
     {
       title: "Featured",

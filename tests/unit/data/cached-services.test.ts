@@ -51,10 +51,14 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
     expect(lives).toEqual(["minutes"]);
   });
 
-  it("product detail is tagged by slug and id; a NOT_FOUND is cached the same, under its slug tag", async () => {
+  it("product detail is tagged by slug, id and its categories (L3); a NOT_FOUND is cached the same, under its slug tag", async () => {
     const found = await getProductCached("oxford-shirt");
     expect(found.ok).toBe(true);
-    expect(tags).toEqual(["product-slug:oxford-shirt", "product:prd_001"]);
+    expect(tags).toEqual([
+      "product-slug:oxford-shirt",
+      "product:prd_001",
+      "category:men/shirts",
+    ]);
     lives.length = 0;
     tags.length = 0;
     expect(await getProductCached("nope")).toMatchObject({

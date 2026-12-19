@@ -4,16 +4,24 @@ import {
   mockProductListSchema,
   mockStockOverlaySchema,
 } from "@/mocks/catalog/catalog-schemas";
+import { CATEGORY_SIZE_SETS } from "@/mocks/admin/products/size-set";
 import { MOCK_CATEGORIES } from "@/mocks/data/catalog/categories";
 import { MOCK_PRODUCTS } from "@/mocks/data/catalog/products";
 import { bestSellerIds, newIds } from "@/mocks/helpers/collection-sets";
 import { skuId, stockKey } from "@/mocks/helpers/sku-id";
 import type {
   MockCatalog,
+  MockCategory,
   MockProduct,
   MockStockOverlay,
 } from "@/types/mocks/catalog";
 import type { MockStore } from "@/types/mocks/store";
+
+// Seed leaves get their size set from the product groups (L3: then it moves with a slug change).
+const withSizeSet = (category: MockCategory): MockCategory => {
+  const sizeSet = category.sizeSet ?? CATEGORY_SIZE_SETS[category.id];
+  return sizeSet ? { ...category, sizeSet } : category;
+};
 
 // Stock the admin saved (by SKU id) → each product's own stock map.
 function withStock(product: MockProduct, overlay: MockStockOverlay) {
@@ -48,8 +56,9 @@ export async function loadCatalog(store: MockStore): Promise<MockCatalog> {
     products: shown,
     newIds: newIds(shown),
     bestSellerIds: bestSellerIds(shown),
-    categories: savedCategories.success
+    categories: (savedCategories.success
       ? savedCategories.data
-      : MOCK_CATEGORIES,
+      : MOCK_CATEGORIES
+    ).map(withSizeSet),
   };
 }

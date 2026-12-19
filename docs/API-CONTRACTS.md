@@ -351,3 +351,19 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - Admin list row `image` may be `null`. Shop card/detail images come from the photos (alt = staff alt text).
 - Mock only: `GET /api/media/{id}` → the WebP (public, `immutable`).
 
+## Stock per SKU (L2, D-267) — mock done; pending backend agreement
+- Product editable fields add `lowStockThreshold` (int 0–99; default 5). Detail adds `stock: [{ colour, size, qty }]` for every colour × size (read-only there).
+- `PATCH /admin/products/{id}/stock` (inventory.edit; same-origin; 60/min `adminCatalogWrite`) `{ changes: [{ colour, size, from, to (0–9,999) }] }` (1–400, one per SKU) → `{ stock: [{ colour, size, qty }] }`. All or nothing: any `from` ≠ current → 409 `STOCK_CHANGED`; colour/size not on the product → 422; unknown product → 404. Does not change the product `version`. One audit entry `changedStock`. BFF then refreshes `stock:{id}` at once and `listing` in the background.
+- New SKUs (a new product, a duplicate, colours/sizes added by a save) start at 0.
+- Shop availability: `low` when 1 ≤ qty ≤ the product's threshold (with `qty`), `out` at 0, else `in_stock`. Cards: the best SKU decides.
+
+## Categories minimum (L3, D-268) — mock done; pending backend agreement
+- Category ids are paths ("men/shirts"); a leaf's path is `<audience>/<slug>`.
+- `GET /admin/categories` (categories.view) → `{ items: [{ id, kind, name, parentId, depth, hidden, scope full|text, productCount, deletable }] (tree order = staff order), groups: [{ value, label "Men · Topwear" }], sizeSets: string[] }`.
+- `GET /admin/categories/{path}` → detail `{ …row facts, name, slug, description, seoTitle, seoDescription, sizeSet, version, formerPaths }`; 404.
+- `POST /admin/categories` (categories.create) `{ parentId (a group), name ≤60, slug, sizeSet, description ≤1000, seoTitle ≤60, seoDescription ≤160 }` → 201 detail, `hidden: true`, last in its group; 409 SLUG_TAKEN (current or former path); 422 bad group / size set.
+- `PATCH /admin/categories/{path}` (categories.edit) `{ name, slug, hidden, description, seoTitle, seoDescription, version }` → detail (version+1). "text" rows: slug and hidden must stay as they are (422). New slug → new path; its products move; old path added to `formerPaths`. 409 VERSION_CONFLICT / SLUG_TAKEN.
+- `DELETE /admin/categories/{path}` (categories.delete) → 204; 409 NOT_EMPTY unless a "full" row with no products (any status) and no children.
+- `POST /admin/categories/move` (categories.edit) `{ id, direction up|down }` → 204; swaps with the neighbour in its group (no-op at the edge); "text" rows 422.
+- Every write: same-origin, 60/min `adminCatalogWrite`, one audit entry (entity `category`); BFF refreshes `categoryTags` (old and new path on a slug change).
+- Shop: category tree nodes may carry `formerPaths`; `/api/catalog-exists/c/<old-path>` → 200 `{ redirectTo: "/c/<path>" }` → proxy 308. Category page `category` may carry `seoTitle`, `seoDescription`. `/content/navigation` "Clothing" column and Juniors' groups are built from visible categories.

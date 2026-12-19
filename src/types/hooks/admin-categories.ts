@@ -1,0 +1,33 @@
+import type { SubmitHandler, UseFormReturn } from "react-hook-form";
+
+import type {
+  CategoryEditorText,
+  CategoryFormValues,
+} from "@/types/forms/admin-category";
+
+export type CategoryEditorInput = {
+  path: string | null; // null: a new category
+  version: number;
+  initial: CategoryFormValues;
+  t: CategoryEditorText;
+};
+
+export type CategoryEditorState = {
+  form: UseFormReturn<CategoryFormValues>;
+  onSubmit: SubmitHandler<CategoryFormValues>;
+  notice: string | null;
+  stale: boolean;
+  reload: () => void;
+  saving: boolean;
+};
+
+export type CategoryRowState = {
+  move: (direction: "up" | "down") => void;
+  moving: boolean;
+  askDelete: () => void;
+  deleteOpen: boolean;
+  confirmDelete: () => void;
+  cancelDelete: () => void;
+  deleting: boolean;
+  error: string | null;
+};

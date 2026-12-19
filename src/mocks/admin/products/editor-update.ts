@@ -11,6 +11,7 @@ import { toAdminDetail } from "@/mocks/admin/products/detail";
 import { badChoice, slugConflict } from "@/mocks/admin/products/editor-create";
 import { productNotFound } from "@/mocks/admin/products/editor-read";
 import { nextVersion } from "@/mocks/admin/products/next-version";
+import { zeroNewSkus } from "@/mocks/admin/products/new-sku-stock";
 import { updateProducts } from "@/mocks/catalog/save-catalog";
 import { fail, ok } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
@@ -32,11 +33,10 @@ export const updateAdminProduct: MockHandler = async (
   if (!auth.ok) return auth.response;
   const input = validateInput(productUpdateSchema, request.body);
   if (!input.ok) return input.response;
-  const field = invalidField(input.value);
+  const catalog = await loadCatalog(store);
+  const field = invalidField(input.value, catalog.categories);
   if (field) return badChoice(field);
-  const current = (await loadCatalog(store)).all.find(
-    (p) => p.id === params.id,
-  );
+  const current = catalog.all.find((p) => p.id === params.id);
   if (!current) return productNotFound();
   const photos = await resolvePhotos(store, input.value.photos, current);
   if (!photos) return badChoice("photos");
@@ -55,7 +55,7 @@ export const updateAdminProduct: MockHandler = async (
       result.before = product;
       result.after = nextVersion(
         product,
-        applyEditable(product, input.value, photos),
+        applyEditable(product, input.value, photos, catalog.categories),
         now.toISOString(),
       );
       return result.after;
@@ -64,7 +64,9 @@ export const updateAdminProduct: MockHandler = async (
   const { error, before, after } = result;
   if (error) return error;
   if (!before || !after) return productNotFound();
+  await zeroNewSkus(store, after, before);
   const action = before.status === after.status ? "updated" : "changedStatus";
   await auditProduct(store, request, auth.staff, action, after, before);
-  return ok(toAdminDetail(after));
+  const fresh = (await loadCatalog(store)).all.find((p) => p.id === after.id);
+  return ok(toAdminDetail(fresh ?? after));
 };

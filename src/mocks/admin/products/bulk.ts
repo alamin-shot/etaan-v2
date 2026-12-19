@@ -35,7 +35,7 @@ export const bulkAdminProducts: MockHandler = async (
   await updateProducts(store, (all) =>
     all.map((product) => {
       const next = ids.has(product.id)
-        ? bulkChange(product, body, now.toISOString())
+        ? bulkChange(product, body, now.toISOString(), catalog.categories)
         : null;
       if (next) changed.push(next);
       return next ?? product;

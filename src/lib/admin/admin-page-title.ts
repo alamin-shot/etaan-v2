@@ -15,6 +15,9 @@ export async function adminPageTitle(
     | "productsTitle"
     | "productNewTitle"
     | "productEditTitle"
+    | "categoriesTitle"
+    | "categoryNewTitle"
+    | "categoryEditTitle"
     | "forbiddenTitle"
     | "notFoundTitle"
   >,

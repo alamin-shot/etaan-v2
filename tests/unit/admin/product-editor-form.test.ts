@@ -22,6 +22,8 @@ const valid = {
   seoTitle: "",
   seoDescription: "",
   photos: [],
+  lowStockThreshold: "5",
+  stock: [],
 };
 const errorsOf = (overrides: Record<string, unknown>) => {
   const result = schema.safeParse({ ...valid, ...overrides });

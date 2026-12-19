@@ -7,7 +7,11 @@ import type { CatalogItemCheck } from "@/types/proxy/catalog-item";
 const KNOWN_MS = 60_000;
 const MAX_KNOWN = 5_000;
 const TIMEOUT_MS = 3_000;
-const movedSchema = z.object({ redirectTo: z.string().regex(/^\/p\/[^/]+$/) });
+const movedSchema = z.object({
+  redirectTo: z
+    .string()
+    .regex(/^\/(p\/[a-z0-9-]+|c\/[a-z0-9-]+(\/[a-z0-9-]+){0,2})$/),
+});
 
 // Items that existed a moment ago skip the lookup. Only a shortcut: "missing" is never remembered,
 // so a newly created item works at once; an archived one gets its 404 within a minute.

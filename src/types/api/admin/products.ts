@@ -13,6 +13,11 @@ import type {
   productUpdateSchema,
 } from "@/validations/api/admin/product-editor-schemas";
 import type {
+  stockLineSchema,
+  stockResultSchema,
+  stockUpdateSchema,
+} from "@/validations/api/admin/product-stock-schemas";
+import type {
   adminProductListSchema,
   adminProductQuerySchema,
   adminProductRowSchema,
@@ -30,3 +35,7 @@ export type ProductExportRow = z.infer<typeof productExportRowSchema>;
 export type ProductEditable = z.infer<typeof productEditableSchema>;
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 export type AdminProductDetail = z.infer<typeof adminProductDetailSchema>;
+
+export type StockLine = z.infer<typeof stockLineSchema>;
+export type StockUpdate = z.infer<typeof stockUpdateSchema>;
+export type StockResult = z.infer<typeof stockResultSchema>;

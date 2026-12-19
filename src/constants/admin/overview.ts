@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = [
   "updated",
   "deleted",
   "changedStatus",
+  "changedStock",
   "signedIn",
   "signedOut",
 ] as const;

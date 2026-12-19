@@ -25,7 +25,13 @@ export async function getProductCached(
     { method: "GET", path: `/catalog/products/${slug}` },
     productDetailSchema,
   );
-  if (result.ok) cacheTag(cacheTags.product(result.data.id));
+  // Its categories too: a renamed or moved category refreshes its products' breadcrumbs (L3).
+  if (result.ok) {
+    cacheTag(
+      cacheTags.product(result.data.id),
+      ...result.data.categoryPaths.map((p) => cacheTags.category(p.join("/"))),
+    );
+  }
   settleCacheLife(result, "hours");
   return result;
 }

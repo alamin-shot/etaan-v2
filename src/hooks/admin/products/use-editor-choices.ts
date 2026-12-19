@@ -14,12 +14,19 @@ export function useEditorChoices(
   form: UseFormReturn<ProductFormValues>,
   options: ProductOptions,
 ): EditorChoices {
-  const [categoryId, ageGroup, seoTitle, slug, colours, chosenSizes] = useWatch(
-    {
+  const [categoryId, ageGroup, seoTitle, slug, colours, chosenSizes, stock] =
+    useWatch({
       control: form.control,
-      name: ["categoryId", "ageGroup", "seoTitle", "slug", "colours", "sizes"],
-    },
-  );
+      name: [
+        "categoryId",
+        "ageGroup",
+        "seoTitle",
+        "slug",
+        "colours",
+        "sizes",
+        "stock",
+      ],
+    });
   const isJuniors = categoryId.startsWith("juniors/");
   const sizeSet =
     options.ageGroups.find((g) => g.value === ageGroup)?.sizeSet ??
@@ -45,5 +52,7 @@ export function useEditorChoices(
       options.colours.filter((colour) => colour.value === code),
     ),
     chosenSizes,
+    stockIndex: (colour, size) =>
+      stock.findIndex((line) => line.colour === colour && line.size === size),
   };
 }

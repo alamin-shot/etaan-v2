@@ -24,6 +24,7 @@ export function useProductEditor({
   initial,
   options,
   tabs,
+  can,
   t,
 }: ProductEditorInput): ProductEditorState {
   const resolver = useLazyZodResolver(loadProductFormSchema, t.errors);
@@ -34,7 +35,7 @@ export function useProductEditor({
     form,
     tab,
     onInvalid: (errors) => tab.setTab(firstErrorTab(Object.keys(errors))),
-    save: useProductSave(form, productId, version, t, () =>
+    save: useProductSave(form, productId, version, can, t, () =>
       tab.setTab("basics"),
     ),
     actions: useProductActions(productId, t),

@@ -1,5 +1,6 @@
 import { MOCK_SIZE_SETS } from "@/mocks/data/catalog/options";
 import { MOCK_PRODUCT_GROUPS } from "@/mocks/data/catalog/products";
+import type { MockCategory } from "@/types/mocks/catalog";
 
 // Which size set a product uses (D-262): its main category's set from the seed groups, except
 // the Baby age group (baby sizes), as the seed builder does.
@@ -15,10 +16,16 @@ export const AGE_GROUP_SIZE_SETS: Record<string, string> = {
 export const isAgeGroup = (id: string) =>
   /^juniors\/(boys|girls|baby)$/.test(id);
 
-export function sizeSetFor(categoryId: string, ageGroup: string | null) {
+// The category's own size set (seed or set when created, L3), Baby's for the Baby age group.
+export function sizeSetFor(
+  categories: MockCategory[],
+  categoryId: string,
+  ageGroup: string | null,
+) {
   return (
     (ageGroup && AGE_GROUP_SIZE_SETS[ageGroup]) ||
-    CATEGORY_SIZE_SETS[categoryId] ||
+    categories.find((c) => c.id === categoryId && c.kind === "category")
+      ?.sizeSet ||
     null
   );
 }

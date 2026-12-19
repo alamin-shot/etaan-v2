@@ -60,6 +60,7 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
     edit: staff.permissions.includes("products.edit"),
     create: staff.permissions.includes("products.create"),
     delete: staff.permissions.includes("products.delete"),
+    stock: staff.permissions.includes("inventory.edit"),
   };
   return (
     <div className="flex flex-col gap-5">

@@ -37,6 +37,7 @@ export function newProduct(overrides: Record<string, unknown> = {}) {
     seoTitle: "",
     seoDescription: "",
     photos: [],
+    lowStockThreshold: 5,
     ...overrides,
   };
 }

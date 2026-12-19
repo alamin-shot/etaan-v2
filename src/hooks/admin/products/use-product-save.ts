@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
+import { useStockSave } from "@/hooks/admin/products/use-stock-save";
 import {
   productEditorHref,
   toEditable,
   toFormValues,
 } from "@/lib/admin/products/editor-values";
+import type { EditorPermissions } from "@/types/components/pages/admin-product-editor";
 import type {
   ProductEditorText,
   ProductFormValues,
@@ -17,12 +19,14 @@ import type { ProductSaveState } from "@/types/hooks/admin-product-editor";
 
 const service = () => import("@/services/admin/products");
 
-// Create or save (D-262). A save sends the version it started from: someone else's newer save
-// → the stale message and "Reload" (D-257 Q7). A taken address → the slug field's error.
+// Create or save (D-262). Changed stock goes first, on its own (inventory.edit, L2); then the
+// product, if staff may edit it and changed more than stock. A save sends the version it started
+// from: someone else's newer save → the stale message and "Reload" (D-257 Q7).
 export function useProductSave(
   form: UseFormReturn<ProductFormValues>,
   productId: string | null,
   startVersion: number,
+  can: EditorPermissions,
   t: ProductEditorText,
   showBasics: () => void,
 ): ProductSaveState {
@@ -30,12 +34,27 @@ export function useProductSave(
   const [version, setVersion] = useState(startVersion);
   const [notice, setNotice] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  const stock = useStockSave(form, t);
+  const done = () => {
+    setNotice(t.saved);
+    router.refresh();
+  };
   return {
     notice,
-    stale,
+    stale: stale ? t.errors.stale : stock.stale ? t.errors.stockChanged : null,
     reload: () => window.location.reload(),
     onSubmit: async (values) => {
       setNotice(null);
+      const saved =
+        productId && can.stock
+          ? await stock.save(productId, values)
+          : { ok: true as const, stock: null };
+      if (!saved.ok) return;
+      const fields = Object.keys(form.formState.dirtyFields);
+      if (productId && !(can.edit && fields.some((f) => f !== "stock"))) {
+        form.reset({ ...values, stock: saved.stock ?? values.stock });
+        return done();
+      }
       const api = await service();
       const body = toEditable(values);
       const result = productId
@@ -43,21 +62,19 @@ export function useProductSave(
         : await api.createProduct(body);
       if (!result.ok) {
         if (result.error.code === "VERSION_CONFLICT") return setStale(true);
-        if (result.error.code === "SLUG_TAKEN") {
-          showBasics();
-          return form.setError(
-            "slug",
-            { message: t.errors.slugTaken },
-            { shouldFocus: true },
-          );
-        }
-        return form.setError("root", { message: t.errors.failed });
+        if (result.error.code !== "SLUG_TAKEN")
+          return form.setError("root", { message: t.errors.failed });
+        showBasics();
+        return form.setError(
+          "slug",
+          { message: t.errors.slugTaken },
+          { shouldFocus: true },
+        );
       }
       form.reset(toFormValues(result.data));
       if (!productId) return router.replace(productEditorHref(result.data.id));
       setVersion(result.data.version);
-      setNotice(t.saved);
-      router.refresh();
+      done();
     },
   };
 }

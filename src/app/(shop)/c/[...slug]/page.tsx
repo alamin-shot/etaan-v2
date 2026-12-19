@@ -20,11 +20,11 @@ export async function generateMetadata({
   const path = slug.join("/");
   const result = await getCategoryCached(path);
   if (!result.ok) return {};
-  const { name, description } = result.data.category;
+  const { name, description, seoTitle, seoDescription } = result.data.category;
   return buildMetadata({
     path: `/c/${path}`,
-    title: name,
-    description,
+    title: seoTitle || name,
+    description: seoDescription || description,
   });
 }
 

@@ -24,6 +24,10 @@ export const getCategory: MockHandler = async (
     category: {
       ...toCategorySummary(category),
       description: category.description,
+      ...(category.seoTitle && { seoTitle: category.seoTitle }),
+      ...(category.seoDescription && {
+        seoDescription: category.seoDescription,
+      }),
     },
     breadcrumbs: breadcrumbsOf(catalog.categories, category),
     children: childrenOf(catalog.categories, category.id).map((child) =>

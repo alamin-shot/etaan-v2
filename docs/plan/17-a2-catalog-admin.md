@@ -31,7 +31,7 @@ User scope (2026-12-17): products, categories, inventory. Media library, collect
   - Filters: `category`, `stock` (low / out), `q`.
 - **Adjust:** ± quantity, a reason (received / damaged / count / return) and an optional note. One SKU, or the same change for the selected SKUs.
 - **History per SKU** (`/inventory/[sku]`): who, when, change, reason, the result.
-- **Thresholds:** edit the low-stock threshold per SKU (default 5).
+- **Thresholds:** edit the low-stock threshold per SKU (default 5). *Launch (D-267): one threshold per product in the editor; per-SKU later.*
 - Reserved stock and back-in-stock requests: Q6.
 
 Every write:

@@ -83,3 +83,36 @@ L1–L4 (admin) and L5–L9 (shop) don't depend on each other; the order above p
 | Errors | {name}: use a JPEG, PNG or WebP file. · {name} is over 20 MB. · Up to 8 photos per colour. · {name} couldn't be opened. · This browser can't prepare photos. Use Chrome, Edge or Firefox. · {name} didn't upload. Try again. |
 | Form errors | Describe this photo. · Add at least one photo for every colour before publishing. |
 | API (backend-facing) | Immediate refresh is only allowed for price, stock and existence tags. |
+
+## Appendix B — L2 status and new text for approval (D-267)
+**Status:** built, waiting for review. Differences from the L2 row: stock has its own endpoint (inventory.edit), so order managers can change it; cells for colours/sizes added since the last save show 0 until saved.
+
+| Where | Text |
+|---|---|
+| Grid caption | Stock · One SKU per colour and size |
+| Cell (screen-reader name) | Stock for {colour}, size {size} |
+| Under the grid | New colours and sizes start at 0. Save first, then set their stock. · (new product) Set stock after you create the product. |
+| Threshold field | Low-stock alert — hint: At or below this number, the shop shows how many are left and the products list says Low stock. |
+| Errors | Enter a whole number from 0 to 9,999. · Enter a whole number from 0 to 99. · Stock changed while you were editing, probably because of an order. Reload to see the latest numbers, then try again. |
+| Stock-only notice | You can change this product's stock on the Variants tab. Other fields are view-only. |
+| History | changed the stock of |
+| API (backend-facing) | Stock changed since the editor loaded it. Reload and try again. |
+
+## Appendix C — L3 status and new text for approval (D-268)
+**Status:** built, waiting for review. As Q2, plus: the shop menu is now built from the categories; size sets live on categories; product pages refresh when their category changes.
+
+| Where | Text |
+|---|---|
+| Sidebar / titles | Categories · New category · Edit category |
+| List | Shop categories can be renamed, moved up or down, hidden from the menu and deleted when empty. Audiences, groups, age groups and collections can be renamed only. |
+| Columns | Name · Type · Products · Menu · (Actions) |
+| Types / menu | Audience · Group · Category · Collection · Shown · Hidden |
+| Row buttons (screen-reader names) | Move {name} up · Move {name} down · Delete {name} |
+| Delete confirm | Delete this category? · “{name}” will be removed for good. This cannot be undone. · Delete · Deleting… |
+| List errors | Only an empty category can be deleted. Move its products first. · That didn't work. Try again. |
+| Editor | Back to categories · New category |
+| Fields + hints | Group — Where it sits in the shop: audience and group. · Size set — Products in this category use these sizes. It can't change later. · Size set: {sizeSet} · Name · Web address — The last part of /c/{audience}/… Changing it moves the page; the old address redirects. · Description — Shown at the top of the category page. · Search title — Leave empty to use the name. Up to 60 characters. · Search description — Leave empty to use the description. Up to 160 characters. · Show in the shop menu |
+| Notices | This is an audience, group, age group or collection: only its name, description and search text can change. · You can view this category but not change it. · New categories start hidden from the menu. Show them when their products are ready. · Changes saved. |
+| Buttons | Create category · Save changes · Saving… · Reload |
+| Errors | Enter a name of up to 60 characters. · Use lowercase letters, numbers and dashes. · Another category already uses this web address. · Choose a group. · Choose a size set. · Up to 1,000 characters. · Up to 60 characters. · Up to 160 characters. · This category was changed by someone else. Reload to see the latest. · That didn't save. Try again. |
+| API (backend-facing) | Another category already uses this web address. · Only an empty category can be deleted. Move its products first. · This category was changed by someone else. · This category does not exist. |

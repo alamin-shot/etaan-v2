@@ -171,3 +171,12 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `admin/products/usePhotosField(choices)` → `{ groups (per chosen colour: photos, uploads), add(colour, files), shift(index, step), makeMain(index), remove, dismiss, error }`; composes useFieldArray("photos") + usePhotoUploads. PhotosTab.
 - `admin/products/usePhotoUploads(onAdded)` → `{ uploads, add(colour, files, room), dismiss(key) }`: check → shrink → upload-url → PUT with progress → confirm, one file at a time (local state, visual progress only). usePhotosField.
 - `useColoursField` change: removing a colour also removes its photos.
+
+## L2 stock (D-267)
+- `admin/products/useStockSave(form, t)` → `{ stale, save(productId, values) → { ok, stock } }`: changed cells as a checked set; STOCK_CHANGED → stale. useProductSave.
+- `useProductSave` now takes `can`: stock first (inventory.edit), then the product only if products.edit and more than stock changed; `stale` is now the message to show (or null).
+- `useEditorChoices` adds `stockIndex(colour, size)` (−1 = not saved yet).
+
+## L3 categories (D-268)
+- `admin/categories/useCategoryEditor({ path, version, initial, t })` → `{ form, onSubmit, notice, stale, reload, saving }`: create or save with the version check; follows a new path. CategoryForm.
+- `admin/categories/useCategoryRow(id, t)` → `{ move(direction), moving, askDelete, deleteOpen, confirmDelete, cancelDelete, deleting, error }`. CategoryRowActions.

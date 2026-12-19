@@ -19,6 +19,7 @@ export function toCategorySummary(category: MockCategory) {
     name: category.name,
     kind: category.kind,
     href: `/c/${category.id}` as const,
+    ...(category.formerIds?.length && { formerPaths: category.formerIds }),
   };
 }
 

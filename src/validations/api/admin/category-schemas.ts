@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+import {
+  CATEGORY_LIMITS as MAX,
+  CATEGORY_MOVES,
+  CATEGORY_SCOPES,
+} from "@/constants/admin/categories";
+import { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
+import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
+
+export const categoryPathSchema = z.string().refine(isCategoryPath);
+const option = z.object({ value: z.string(), label: z.string() });
+
+// What every category has staff-editable text for (L3, D-268). Empty SEO = name/description.
+const categoryTextSchema = z.object({
+  name: z.string().trim().min(1).max(MAX.name),
+  description: z.string().trim().max(MAX.description),
+  seoTitle: z.string().trim().max(MAX.seoTitle),
+  seoDescription: z.string().trim().max(MAX.seoDescription),
+});
+
+// POST /admin/categories: a shop category under a group; starts hidden from the menu.
+export const categoryCreateSchema = categoryTextSchema.extend({
+  parentId: categoryPathSchema,
+  slug: z.string().refine(isSlug),
+  sizeSet: z.string().min(1).max(40),
+});
+
+// PATCH /admin/categories/{path}: slug and hidden only change on "full" rows.
+export const categoryUpdateSchema = categoryTextSchema.extend({
+  slug: z.string().refine(isSlug),
+  hidden: z.boolean(),
+  version: z.int().positive(),
+});
+
+export const categoryMoveSchema = z.object({
+  id: categoryPathSchema,
+  direction: z.enum(CATEGORY_MOVES),
+});
+
+const shared = {
+  id: z.string(),
+  kind: z.enum(CATEGORY_KINDS),
+  parentId: z.string().nullable(),
+  hidden: z.boolean(),
+  scope: z.enum(CATEGORY_SCOPES),
+  productCount: z.int().min(0),
+  deletable: z.boolean(),
+};
+
+// GET /admin/categories: every row in tree order, plus what "New category" offers.
+export const adminCategoryListSchema = z.object({
+  items: z.array(z.object({ ...shared, name: z.string(), depth: z.int() })),
+  groups: z.array(option),
+  sizeSets: z.array(z.string()),
+});
+
+export const adminCategoryDetailSchema = categoryTextSchema.extend({
+  ...shared,
+  slug: z.string(),
+  sizeSet: z.string().nullable(),
+  version: z.int().positive(),
+  formerPaths: z.array(z.string()),
+});

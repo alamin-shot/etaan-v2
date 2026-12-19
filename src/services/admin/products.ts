@@ -3,10 +3,12 @@ import { z } from "zod";
 import { adminRequest } from "@/lib/admin/http/admin-request";
 import { adminProductDetailSchema } from "@/validations/api/admin/product-editor-schemas";
 import { productBulkResultSchema } from "@/validations/api/admin/product-bulk-schemas";
+import { stockResultSchema } from "@/validations/api/admin/product-stock-schemas";
 import type {
   ProductBulkRequest,
   ProductEditable,
   ProductUpdate,
+  StockUpdate,
 } from "@/types/api/admin/products";
 
 // Product services (plan 17 §3, D-262): /api/admin/products/* only.
@@ -35,4 +37,10 @@ export const duplicateProduct = (id: string) =>
   adminRequest(
     { method: "POST", url: `/products/${id}/duplicate` },
     adminProductDetailSchema,
+  );
+
+export const updateStock = (id: string, body: StockUpdate) =>
+  adminRequest(
+    { method: "PATCH", url: `/products/${id}/stock`, data: body },
+    stockResultSchema,
   );

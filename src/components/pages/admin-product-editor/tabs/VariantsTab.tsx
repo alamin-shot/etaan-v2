@@ -1,11 +1,11 @@
 import { ColoursField } from "@/components/pages/admin-product-editor/fields/ColoursField";
 import { SizesField } from "@/components/pages/admin-product-editor/fields/SizesField";
-import { SkuGrid } from "@/components/pages/admin-product-editor/fields/SkuGrid";
-import { MoneyField } from "@/components/shared/form";
+import { MoneyField, TextField } from "@/components/shared/form";
 import type { VariantsTabProps } from "@/types/components/pages/admin-product-editor";
 
-// Colours (ordered), sizes of the size set, one price for every SKU (plan 17 §1, D-262).
-export function VariantsTab({ productId, choices, t }: VariantsTabProps) {
+// Colours (ordered), sizes of the size set, one price for every SKU, the low-stock alert (plan 17
+// §1, D-262, L2). The stock grid sits below, outside this tab's lock (inventory.edit).
+export function VariantsTab({ choices, t }: VariantsTabProps) {
   return (
     <div className="flex flex-col gap-6">
       <ColoursField choices={choices} t={t} />
@@ -17,13 +17,15 @@ export function VariantsTab({ productId, choices, t }: VariantsTabProps) {
           label={t.fields.compareAt}
           hint={t.fields.compareAtHint}
         />
+        <TextField
+          name="lowStockThreshold"
+          label={t.fields.threshold}
+          hint={t.fields.thresholdHint}
+          inputMode="numeric"
+          autoComplete="off"
+          required
+        />
       </div>
-      <SkuGrid
-        productId={productId}
-        colours={choices.chosenColours}
-        sizes={choices.chosenSizes}
-        t={t}
-      />
     </div>
   );
 }

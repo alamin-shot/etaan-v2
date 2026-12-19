@@ -8,8 +8,8 @@ import {
 } from "@/mocks/data/catalog/options";
 import {
   AGE_GROUP_SIZE_SETS,
-  CATEGORY_SIZE_SETS,
   isAgeGroup,
+  sizeSetFor,
 } from "@/mocks/admin/products/size-set";
 import { MOCK_COLOURS } from "@/mocks/data/catalog/colours";
 import { MOCK_SIZE_SETS } from "@/mocks/data/catalog/options";
@@ -34,7 +34,7 @@ export const getProductOptions: MockHandler = async (request, { store }) => {
   return ok({
     categories: leaves,
     editorCategories: leaves.flatMap((leaf) => {
-      const sizeSet = CATEGORY_SIZE_SETS[leaf.value];
+      const sizeSet = sizeSetFor(catalog.categories, leaf.value, null);
       return sizeSet ? [{ ...leaf, sizeSet }] : [];
     }),
     ageGroups: leaves

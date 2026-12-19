@@ -12,6 +12,8 @@ export const categorySummarySchema = z.object({
   name: z.string(),
   kind: z.enum(CATEGORY_KINDS),
   href: pathSchema,
+  // Paths it had before a slug change (L3): the proxy answers 308 to `href`.
+  formerPaths: z.array(z.string()).optional(),
 });
 
 // Fixed depth: audience → groups and collections → leaf categories (D-213).
@@ -26,7 +28,11 @@ export const categoryTreeSchema = z.array(
 
 // GET /catalog/categories/{path...}; `content` only on audience landings (D-135).
 export const categoryPageSchema = z.object({
-  category: categorySummarySchema.extend({ description: z.string() }),
+  category: categorySummarySchema.extend({
+    description: z.string(),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+  }),
   breadcrumbs: z.array(linkSchema),
   children: z.array(categorySummarySchema),
   facets: facetsSchema,

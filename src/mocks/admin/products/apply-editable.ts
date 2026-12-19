@@ -7,16 +7,23 @@ import {
 } from "@/mocks/data/catalog/options";
 import { isAudience } from "@/lib/catalog/is-audience";
 import type { ProductEditable } from "@/types/api/admin/products";
-import type { MockOption, MockProduct } from "@/types/mocks/catalog";
+import type {
+  MockCategory,
+  MockOption,
+  MockProduct,
+} from "@/types/mocks/catalog";
 import type { MockPhoto } from "@/types/mocks/media";
 
 const known = (list: readonly MockOption[], code: string | null) =>
   code === null || list.some((item) => item.code === code);
 
 // Checks the editor's choices against the catalogue (D-262) → the field that is wrong, or null.
-export function invalidField(input: ProductEditable): string | null {
+export function invalidField(
+  input: ProductEditable,
+  categories: MockCategory[],
+): string | null {
   const audience = input.categoryId.split("/")[0] ?? "";
-  const sizeSet = sizeSetFor(input.categoryId, input.ageGroup);
+  const sizeSet = sizeSetFor(categories, input.categoryId, input.ageGroup);
   if (!sizeSet || !isAudience(audience)) return "categoryId";
   if (input.ageGroup && audience !== "juniors") return "ageGroup";
   if (!known(MOCK_PRODUCT_TYPES, input.productType)) return "productType";
@@ -43,8 +50,10 @@ export function applyEditable(
   base: MockProduct,
   input: ProductEditable,
   photos: MockPhoto[],
+  categories: MockCategory[],
 ): MockProduct {
-  const sizeSet = sizeSetFor(input.categoryId, input.ageGroup) ?? base.sizeSet;
+  const sizeSet =
+    sizeSetFor(categories, input.categoryId, input.ageGroup) ?? base.sizeSet;
   const audience = input.categoryId.split("/")[0] ?? "";
   return {
     ...base,
@@ -65,5 +74,6 @@ export function applyEditable(
     seoTitle: input.seoTitle || undefined,
     seoDescription: input.seoDescription || undefined,
     photos,
+    lowStockThreshold: input.lowStockThreshold,
   };
 }

@@ -1,18 +1,11 @@
 import type { AudienceId } from "@/types/api/content";
 import type { ProductStatus } from "@/types/catalog/product-status";
 import type { MockPhoto } from "@/types/mocks/media";
-import type { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
 
 // Seed data shapes for the mock catalogue only (never used by the app).
-export type MockCategory = {
-  id: string; // "men/shirts"; also the path joined by "/"
-  kind: (typeof CATEGORY_KINDS)[number];
-  name: string;
-  description: string;
-  parentId?: string;
-  // Collections are rules, not product lists (D-213).
-  rule?: "new" | "best_sellers" | "sale";
-};
+import type { MockCategory } from "@/types/mocks/category";
+
+export type { MockCategory };
 
 export type MockOption = { code: string; name: string };
 
@@ -68,8 +61,8 @@ export type MockProduct = Omit<
   neverPublished?: boolean;
   // Photos in shop order (L1, D-264); none = the generated seed photos.
   photos?: MockPhoto[];
-  // Stock set by the admin, per "colour|size"; anything missing uses the seed formula.
-  stock?: Record<string, number>;
+  stock?: Record<string, number>; // per "colour|size"; missing = the seed formula
+  lowStockThreshold?: number; // "low" at or below it; default STOCK_LIMITS (L2)
 };
 
 // The catalogue a handler reads (A2): seed + the admin overlay from the mock store.

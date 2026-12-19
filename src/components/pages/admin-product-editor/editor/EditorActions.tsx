@@ -15,7 +15,7 @@ export function EditorActions({
   const a = t.actions;
   return (
     <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-bg py-3">
-      {can.edit || (isNew && can.create) ? (
+      {can.edit || (isNew ? can.create : can.stock) ? (
         <Button type="submit" loading={saving} loadingLabel={a.saving}>
           {isNew ? a.create : a.save}
         </Button>

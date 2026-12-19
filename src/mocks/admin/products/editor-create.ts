@@ -9,6 +9,8 @@ import {
 import { auditProduct } from "@/mocks/admin/products/audit-product";
 import { resolvePhotos } from "@/mocks/admin/products/resolve-photos";
 import { toAdminDetail } from "@/mocks/admin/products/detail";
+import { zeroNewSkus } from "@/mocks/admin/products/new-sku-stock";
+import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { updateProducts } from "@/mocks/catalog/save-catalog";
 import { fail } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
@@ -33,7 +35,8 @@ export const createAdminProduct: MockHandler = async (
   if (!auth.ok) return auth.response;
   const input = validateInput(productEditableSchema, request.body);
   if (!input.ok) return input.response;
-  const field = invalidField(input.value);
+  const { categories } = await loadCatalog(store);
+  const field = invalidField(input.value, categories);
   if (field) return badChoice(field);
   const photos = await resolvePhotos(store, input.value.photos);
   if (!photos) return badChoice("photos");
@@ -61,7 +64,7 @@ export const createAdminProduct: MockHandler = async (
       updatedAt: at,
       neverPublished: true,
     };
-    const product = applyEditable(blank, input.value, photos);
+    const product = applyEditable(blank, input.value, photos, categories);
     result.created =
       input.value.status === "draft"
         ? product
@@ -70,6 +73,10 @@ export const createAdminProduct: MockHandler = async (
   });
   const { created } = result;
   if (!created) return slugConflict();
+  await zeroNewSkus(store, created, null);
   await auditProduct(store, request, auth.staff, "created", created);
-  return { status: 201, body: { data: toAdminDetail(created) } };
+  const [saved = created] = (await loadCatalog(store)).all.filter(
+    (p) => p.id === created.id,
+  );
+  return { status: 201, body: { data: toAdminDetail(saved) } };
 };
