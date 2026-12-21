@@ -19,7 +19,7 @@ export function LoginPrompt({
     <section
       role="status"
       aria-live="polite"
-      className="rounded-md bg-surface flex items-start gap-3 border border-border p-4 text-sm"
+      className="flex items-start gap-3 rounded-control border border-border bg-bg p-4 text-sm"
     >
       <div className="flex flex-1 flex-col gap-3">
         {title && <p className="font-semibold text-fg">{title}</p>}

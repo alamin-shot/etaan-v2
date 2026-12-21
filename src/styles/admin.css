@@ -1,6 +1,7 @@
 /* Styles only the admin loads (D-272, D-273), after globals.css. */
 @import "./tokens-admin.css";
 @import "./tokens-admin-dark.css";
+@import "./admin-stat-card.css";
 
 /* Sign-in pages: a still dark background with a soft amber glow. */
 .admin-backdrop {
@@ -11,14 +12,24 @@
   );
 }
 
-/* Each console page fades in from 8 px below. Reduced motion: instant (base.css). */
+/* Each console page slides up 8 px. No fade: text that starts invisible is painted late and costs
+   the page its LCP (D-274). Reduced motion: instant (base.css). */
 .admin-page-enter {
   animation: admin-page-enter 250ms var(--ease-out);
 }
 
 @keyframes admin-page-enter {
   from {
-    opacity: 0;
     transform: translateY(0.5rem);
   }
+}
+
+/* The revenue chart's fill: amber fading to nothing (ChartPlot). */
+.chart-fade stop {
+  stop-color: var(--color-primary);
+  stop-opacity: 0.35;
+}
+
+.chart-fade stop:last-child {
+  stop-opacity: 0.02;
 }

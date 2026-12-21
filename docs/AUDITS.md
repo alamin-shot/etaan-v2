@@ -170,3 +170,10 @@ rework run the same day. Median of 3 runs, HTTP/2 local server, every page gated
 | `/shipping` | 99/100/100/100 | 100/100/100/100 | OK |
 | `/size-guide` | 98/100/100/100 | 100/100/100/100 | OK |
 | `/terms` | 99/100/100/100 | 100/100/100/100 | OK |
+
+## 2026-12-21 — admin overview, signed in (plan 20 B, local production build)
+Perf / A11y / Best Practices (SEO exempt: noindex)
+
+| Page | Mobile | Desktop | Notes |
+|---|---|---|---|
+| `/admin` | 92/100/100 (3 runs, all 92) | 100/100/100 | Mobile LCP 1.1 s, CLS 0, TBT 330–360 ms. Was 80–84 (LCP 3.6 s) before the heading left the streamed hole and the fade was removed. Desktop measured before that change |

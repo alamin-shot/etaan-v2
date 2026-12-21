@@ -122,6 +122,7 @@
     "deltaUp": "Up {percent} vs previous period",
     "deltaDown": "Down {percent} vs previous period",
     "deltaFlat": "No change vs previous period",
+    "vsPrevious": "vs previous period",
     "codDueOrders": "{count} orders",
     "revenueHeading": "Revenue",
     "revenueThis": "This period",

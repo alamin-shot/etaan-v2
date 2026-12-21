@@ -28,10 +28,10 @@ export function SegmentedControl<T extends string>({
           title={iconsOnly ? option.label : undefined}
           onClick={() => onChange(option.value)}
           className={cn(
-            "flex min-h-11 min-w-11 flex-1 items-center justify-center gap-2 rounded-control text-sm text-fg-muted",
+            "flex min-h-11 min-w-11 flex-auto items-center justify-center gap-2 rounded-control px-2 text-sm whitespace-nowrap text-fg-muted",
             "transition-colors duration-(--duration-fast) hover:text-fg",
             "aria-pressed:bg-accent-soft aria-pressed:font-medium aria-pressed:text-accent",
-            iconsOnly && "lg:min-h-9 lg:min-w-9",
+            iconsOnly ? "px-0 lg:min-h-9 lg:min-w-9" : "sm:px-3",
           )}
         >
           {option.icon}

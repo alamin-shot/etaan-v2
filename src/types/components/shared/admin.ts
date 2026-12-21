@@ -1,5 +1,6 @@
 import type { AdminMessages } from "@/types/forms/admin";
 import type { AdminNavItem } from "@/types/admin/nav";
+import type { AdminIconName } from "@/types/components/shared/admin-icon";
 import type {
   AuditEntry,
   OverviewKpi,
@@ -14,9 +15,15 @@ export type StatCardProps = {
   label: string;
   kpi: OverviewKpi;
   t: AdminOverviewText;
+  icon: AdminIconName;
+  /** The KPI's own colour (icon tile and glow); never carries meaning alone. */
+  tone: "accent" | "info" | "violet" | "danger" | "success";
 };
 
-export type AuditTimelineProps = { entries: AuditEntry[]; t: AdminMessages };
+export type AuditTimelineProps = {
+  entries: AuditEntry[];
+  t: AdminMessages;
+};
 
 export type IdleWarningProps = { t: AdminMessages["idle"]; closeLabel: string };
 
@@ -34,13 +41,6 @@ export type PaletteResultsProps = {
   optionId: (index: number) => string;
   onPick: (item: AdminNavItem) => void;
   query: string;
-};
-
-export type LineChartProps = {
-  points: RevenuePoint[];
-  /** Accessible name of the chart; the table next to it carries the numbers. */
-  label: string;
-  legend: { current: string; previous: string };
 };
 
 export type ChartTableProps = {

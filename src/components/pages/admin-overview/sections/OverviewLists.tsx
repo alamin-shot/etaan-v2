@@ -1,34 +1,47 @@
 import { OverviewList } from "./OverviewList";
-import { AuditTimeline } from "@/components/shared/admin";
-import { Card } from "@/components/ui/card";
+import { AuditTimeline, Panel } from "@/components/shared/admin";
 import { fill } from "@/lib/text/fill";
 import type { OverviewSectionProps } from "@/types/components/pages/admin-overview";
 
-// Top products, low stock and the last 5 audit entries ("Recent activity", D-250 Q7).
+// Top products (bar: share of the best seller), low stock (bar: what is left of the product's own
+// limit, D-267) and the last 5 audit entries ("Recent activity", D-250 Q7).
 export function OverviewLists({ overview, t }: OverviewSectionProps) {
   const text = t.overview;
+  const best = Math.max(1, ...overview.topProducts.map((p) => p.sold));
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
       <OverviewList
+        id="top-products"
+        ranked
         heading={text.topProductsHeading}
         empty={text.emptyData}
         items={overview.topProducts.map((p) => ({
-          ...p,
+          id: p.id,
+          name: p.name,
           detail: fill(text.soldCount, { count: p.sold }),
+          percent: (p.sold / best) * 100,
+          tone: "accent",
         }))}
       />
       <OverviewList
+        id="low-stock"
         heading={text.lowStockHeading}
         empty={text.emptyData}
         items={overview.lowStock.map((p) => ({
-          ...p,
+          id: p.id,
+          name: p.name,
           detail: fill(text.stockLeft, { count: p.left }),
+          percent: (p.left / p.threshold) * 100,
+          tone: p.left * 2 <= p.threshold ? "danger" : "warning",
         }))}
       />
-      <Card as="section" padding="md" className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{text.recentActivityHeading}</h2>
+      <Panel
+        id="recent-activity"
+        title={text.recentActivityHeading}
+        className="lg:col-span-2 2xl:col-span-1"
+      >
         <AuditTimeline entries={overview.recentActivity} t={t} />
-      </Card>
+      </Panel>
     </div>
   );
 }

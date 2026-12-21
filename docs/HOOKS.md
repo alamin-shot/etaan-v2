@@ -142,7 +142,7 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - shell: `useAdminNav`, `useAdminUserMenu`, `useAdminBreadcrumb(items, t)` (trail for the top bar) → sidebar, mobile nav, user menu, AdminBreadcrumb.
 - theme (D-273): `useAdminTheme()` → `{ choice, choose }` (applies, remembers, saves for the staff member) → AdminThemeSwitch; `useAdminThemeSync()` (saved choice, live "system", other tabs) → AdminSessionWatcher. Replaces `useStaffTheme`.
 - palette: `usePaletteShortcut`, `useCommandPalette` → CommandPalette.
-- overview: `useOverviewRange` → RangePicker, CustomRangeForm. Also `useAdminErrorText`, `common/useIsMac`.
+- overview: `useOverviewRange` → RangePicker, CustomRangeForm. `useChartCursor(count)` → `{ active, value, show, onLeave, onFocus, onBlur, onChange }`: the day read on the revenue chart (visual state only). ChartCursor. Also `useAdminErrorText`, `common/useIsMac`.
 
 ## A2 batch 2 — admin list blocks (D-259)
 - `admin/common/useListParams` → `{ pending, sort, value(name), set(name, value), toggleSort(id), clear(names) }`; URL only, router.replace, page reset. Used by FilterBar (and the lists from batch 3).

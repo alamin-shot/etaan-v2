@@ -1,4 +1,5 @@
 import type { Overview, OverviewQuery } from "@/types/api/admin/overview";
+import type { MeterTone } from "@/types/components/shared/admin-panel";
 import type { AdminOverviewText } from "@/types/components/shared/admin";
 import type { AdminMessages } from "@/types/forms/admin";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
@@ -16,8 +17,21 @@ export type CustomRangeFormProps = {
 
 export type OverviewSectionProps = { overview: Overview; t: AdminMessages };
 
+export type OverviewListItem = {
+  id: string;
+  name: string;
+  detail: string;
+  percent: number;
+  tone: MeterTone;
+};
+
+export type OverviewListRowProps = { item: OverviewListItem; rank?: number };
+
 export type OverviewListProps = {
+  id: string;
   heading: string;
   empty: string;
-  items: { id: string; name: string; detail: string }[];
+  items: OverviewListItem[];
+  /** Numbered rows (best first). */
+  ranked?: boolean;
 };

@@ -4,6 +4,7 @@
 M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. L1 + D-265 committed; Appendix A approved. L2 committed; Appendix B approved. **L3 (categories minimum, D-268): waiting for review + approval of the new text (plan 18 Appendix C).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Plan 20 batch B** (2026-12-21, D-274): overview in the old dashboard's design: PageHeader, segmented date range, five glowing KPI cards, area chart with axes + hover/keyboard read-out, ranked top products and low stock with bars, activity with avatars and "2 hr. ago", skeleton in the final shape. Also: isolated e2e stores, toast + login prompt background. tsc 0, lint clean, unit 617/617, e2e 217/217, build OK; Lighthouse `/admin` mobile 92, desktop 100, a11y 100; shop pages unchanged.
 - **Plan 20 batch A** (2026-12-21, D-273): role tokens + admin light/dark tokens, new shell (sidebar, breadcrumb, search, theme switch, account menu, phone menu), sign-in/2FA/403/404 look, admin theme with its own key + System. Fixed: 403/404 "Go to the overview" led to the shop; dialogs opened in the top-left corner; shop and admin shared one theme. tsc 0, lint clean, unit 604/604, e2e 213/213 (clean mock store), build OK, shop screenshots 69/73 identical (home differs only in the countdown).
 - **Plan 19** (2026-12-19, D-269–D-271; approved, committed, Vercel cleanup done): admin moved from `admin.<domain>` to `<domain>/admin`, staff API `/admin/api/*`, `__Secure-` Path=/admin Strict cookies, path-based admin CSP/noindex/no-store, robots `Disallow: /admin`, one same-site reload for links from other sites, admin-only returnTo; `ADMIN_HOST` + `ADMIN_DEV_COOKIES` removed. Fix A: new products/categories get a cached page with no prerender bailout (params inside Suspense). Fix B: no 60 s "exists" memory, old addresses 308 at once. Tests: admin-isolation + admin-cookies e2e, server-log check, unit. tsc 0, lint clean, unit 527/527, e2e 207/207, build OK, Lighthouse mobile + desktop all assertions passed (18 pages × 3 runs each).
 - **A2 batch 3** (2026-12-18, D-260): products list at `/products` (filters, sort, page in URL), bulk publish/archive/change category, CSV export, density toggle; mock + BFF endpoints; `papaparse` 5.7.1. tsc 0, lint clean, unit 494/494, e2e 193/193, build OK.
@@ -57,15 +58,14 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- **Plan 20 (admin port, D-272, D-273)**: approved. Batch A built, waiting for visual review. L4 is paused until batch D is done.
+- **Plan 20 (admin port, D-272, D-273)**: approved. Batch A approved and committed (D-274). Batch B built, waiting for visual review. L4 is paused until batch D is done.
 
 ## Next
-- Plan 20 batch B (overview), C (products, editor, photos, stock, summary row API), D (categories + sweep), each stopping for review; then L4 (SEO for home and content pages) → L13 (plan 18 §3).
+- For batch C: the products page often paints first at ~450 ms instead of ~80 ms (React holds a second streamed reveal ~300 ms); move its heading out of the hole like the overview (D-274).
+- Plan 20 batch C (products, editor, photos, stock, summary row API), D (categories + sweep), each stopping for review; then L4 (SEO for home and content pages) → L13 (plan 18 §3).
 
 ## Open questions
-- E2E prod server shares the local `.mock-store` with `next dev`, so products added by hand can break shop specs (seen in plan 20 A). Until decided, run with `MOCK_STORE_DIR=.mock-store/e2e-clean`. Proposal: give that server its own wiped store, like the admin-data one (D-261).
-- Toast and LoginPrompt use `bg-surface` / `rounded-md`, names that do not exist in our tokens, so they have no background (shop change: needs approval).
-- Backend developer to confirm `theme: "system"` for staff (D-273).
+- Overview: "Return rate ↓ 23%" is red although fewer returns is good news (and more would be green). Flip the colour for this card?
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.

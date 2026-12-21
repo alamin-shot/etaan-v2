@@ -9,6 +9,10 @@ const REAL_PORT = 3103;
 // run, so their changes never reach the shop specs (D-261).
 const ADMIN_DATA_PORT = 3104;
 const ADMIN_DATA_STORE = ".mock-store/e2e-admin";
+// The shop specs' server and the test-only next dev have their own wiped stores too, so products
+// added by hand in a local dev server never reach a test (user request after plan 20 A).
+const PROD_STORE = ".mock-store/e2e-prod";
+const DEV_STORE = ".mock-store/e2e-dev";
 // Everything the admin-data server prints, for the "no bailout logged" checks (plan 19).
 export const ADMIN_DATA_LOG = ".mock-store/e2e-admin.log";
 
@@ -29,14 +33,15 @@ const envFor = (port: number) => ({
   OAUTH_FACEBOOK_ENABLED: "true",
 });
 
-const wipeAdminStore = `node -e "require('fs').rmSync('${ADMIN_DATA_STORE}',{recursive:true,force:true})"`;
+const wipe = (store: string) =>
+  `node -e "require('fs').rmSync('${store}',{recursive:true,force:true})"`;
 
 export const E2E_SERVERS = [
   {
-    command: `npm run build && npx next start --port ${PROD_PORT}`,
+    command: `${wipe(PROD_STORE)} && npm run build && npx next start --port ${PROD_PORT}`,
     url: `${prodURL}/`,
     reuseExistingServer: false,
-    env: envFor(PROD_PORT),
+    env: { ...envFor(PROD_PORT), MOCK_STORE_DIR: PROD_STORE },
     timeout: 600_000,
   },
   {
@@ -55,16 +60,16 @@ export const E2E_SERVERS = [
     },
   },
   {
-    command: `${wipeAdminStore} && node tests/stubs/logged-server.mjs ${ADMIN_DATA_LOG} npx next start --port ${ADMIN_DATA_PORT}`,
+    command: `${wipe(ADMIN_DATA_STORE)} && node tests/stubs/logged-server.mjs ${ADMIN_DATA_LOG} npx next start --port ${ADMIN_DATA_PORT}`,
     url: `${ADMIN_DATA_URL}/robots.txt`,
     reuseExistingServer: false,
     env: { ...envFor(ADMIN_DATA_PORT), MOCK_STORE_DIR: ADMIN_DATA_STORE },
   },
   {
-    command: `npx next dev --port ${DEV_PORT}`,
+    command: `${wipe(DEV_STORE)} && npx next dev --port ${DEV_PORT}`,
     url: `${devURL}/dev/ui`,
     reuseExistingServer: true,
-    env: envFor(DEV_PORT),
+    env: { ...envFor(DEV_PORT), MOCK_STORE_DIR: DEV_STORE },
     timeout: 180_000,
   },
 ];

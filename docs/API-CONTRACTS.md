@@ -320,7 +320,7 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `POST /admin/api/auth/login` {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
 - `POST /admin/api/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
 - `POST|GET /admin/api/auth/refresh` (rotate; 8 h cap), `POST /admin/api/auth/logout`, `GET /admin/api/auth/me`.
-- `GET /admin/api/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
+- `GET /admin/api/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view). `lowStock: [{ id, name, left, threshold }]`: `threshold` = the product's own low-stock limit, ≥ 1 (D-274).
 - `GET /admin/api/audit` → recent activity (audit.view). `PATCH /admin/api/me/preferences` {theme: light|dark|system} → {staff}; `staff.theme` is light|dark|system|null (**"system" added by D-273, pending backend agreement**).
 - Demo accounts list (mocks only, never production).
 

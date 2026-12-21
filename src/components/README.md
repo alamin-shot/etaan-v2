@@ -117,7 +117,7 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 ## Admin (A1, D-250)
 
 - `shared/form/PasswordField` — password input with show/hide; props as TextField.
-- `shared/admin/`: AdminErrorView, StatCard (KPI + change), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/LineChart (server SVG, d3) + ChartTable.
+- `shared/admin/`: AdminErrorView, StatCard (KPI card; `label, kpi, icon, tone, t`), PageHeader (h1 row; `title, description?, children?` = actions), Panel (titled card; `id, title, description?, className?`), MeterBar (thin bar; `percent, tone?`), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/AreaChart (server SVG, d3; `points, label, legend`; its read-out ChartCursor is C) + ChartTable.
 - `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminSidebarUser, AdminNavList, AdminMobileNav, AdminTopbar, AdminBreadcrumb (C), AdminThemeSwitch (C; `iconsOnly?`), AdminBrand (`centered?`), AdminUserMenu, PaletteButton, AdminSessionWatcher.
 
 ## Admin lists (A2 batch 2, D-259)

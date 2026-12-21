@@ -19,6 +19,8 @@ html[data-app="admin"] {
   --color-danger: #b91c1c;
   --color-success: #166534;
   --color-warning: #854d0e;
+  --color-info: #1d4ed8;
+  --color-violet: #7e22ce;
   --color-focus: #8c5300;
   --color-image-frame: #f8f9fb;
   --shadow-sm: 0 1px 3px rgb(15 17 23 / 0.08), 0 4px 12px rgb(15 17 23 / 0.06);

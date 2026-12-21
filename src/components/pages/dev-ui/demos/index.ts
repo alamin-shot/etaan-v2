@@ -4,6 +4,7 @@ export { QuantityDemo } from "./QuantityDemo";
 export { CarouselDemo } from "./CarouselDemo";
 export { DateDemos } from "./DateDemos";
 export { ErrorRetryDemo } from "./ErrorRetryDemo";
+export { FeedbackDemo } from "./FeedbackDemo";
 export { RatingDemo } from "./RatingDemo";
 export { SliderDemo } from "./SliderDemo";
 export { TabsDemo } from "./TabsDemo";

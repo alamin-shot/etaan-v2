@@ -5,7 +5,7 @@ import { parseOauthNotice } from "@/lib/auth/parse-oauth-notice";
 import { fill } from "@/lib/text/fill";
 import type { LoginNoticeProps } from "@/types/components/pages/auth";
 
-const BOX = "bg-surface border border-border p-3";
+const BOX = "border border-border bg-bg p-3";
 
 // Why the visitor is here, as a polite notice: `?reason=expired` (D-236) or a provider sign-in
 // that did not finish (`?error=&provider=`, D-243). A small dynamic hole (D-067 pattern): the rest

@@ -58,7 +58,11 @@ describe("overview periods (D-250 Q5)", () => {
         { key: "orders", format: "count", value: 110, previous: 100 },
         t,
       ),
-    ).toEqual({ direction: "up", text: "Up 10% vs previous period" });
+    ).toEqual({
+      direction: "up",
+      text: "Up 10% vs previous period",
+      percent: "10%",
+    });
     expect(
       kpiDelta({ key: "orders", format: "count", value: 90, previous: 100 }, t)
         .text,

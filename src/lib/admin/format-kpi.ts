@@ -22,9 +22,16 @@ export function kpiDelta(
 ) {
   const change = previous ? ((value - previous) / previous) * 100 : 0;
   const rounded = Math.round(Math.abs(change));
-  if (rounded === 0) return { direction: "flat" as const, text: t.deltaFlat };
+  const label = `${rounded}%`;
+  if (rounded === 0) {
+    return { direction: "flat" as const, text: t.deltaFlat, percent: label };
+  }
   const text = fill(change > 0 ? t.deltaUp : t.deltaDown, {
-    percent: `${rounded}%`,
+    percent: label,
   });
-  return { direction: change > 0 ? ("up" as const) : ("down" as const), text };
+  return {
+    direction: change > 0 ? ("up" as const) : ("down" as const),
+    text,
+    percent: label,
+  };
 }

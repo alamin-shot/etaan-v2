@@ -44,7 +44,13 @@ export const overviewSchema = z.object({
     z.object({ id: z.string(), name: z.string(), sold: z.int().nonnegative() }),
   ),
   lowStock: z.array(
-    z.object({ id: z.string(), name: z.string(), left: z.int().nonnegative() }),
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      left: z.int().nonnegative(),
+      // The product's own low-stock limit (D-267), for the bar.
+      threshold: z.int().positive(),
+    }),
   ),
   recentActivity: z.array(auditEntrySchema),
 });

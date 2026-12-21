@@ -1,6 +1,7 @@
 import {
   CarouselDemo,
   DateDemos,
+  FeedbackDemo,
   RatingDemo,
   SliderDemo,
   TabsDemo,
@@ -46,6 +47,11 @@ export function previewSectionsMore(): PreviewSectionEntry[] {
       id: "shared",
       title: "ThemeToggle · ErrorView",
       content: <ThemeTogglePreview {...p} />,
+    },
+    {
+      id: "feedback",
+      title: "Toast · LoginPrompt",
+      content: <FeedbackDemo {...p} />,
     },
   ];
 }

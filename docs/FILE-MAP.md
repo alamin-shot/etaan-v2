@@ -339,7 +339,16 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Styles: `src/styles/tokens-roles.css` (role names with shop values, all apps), `admin.css` (admin only: imports `tokens-admin.css` + `tokens-admin-dark.css`, sign-in glow, page fade-in). `utilities.css` `caps` reads `--caps-case`.
 - Theme: `src/constants/admin/theme.ts`, `src/constants/theme/admin-theme-script.ts`, `src/lib/theme/is-theme-choice.ts`, `src/lib/admin/theme/admin-theme.ts`, `src/hooks/admin/theme/use-admin-theme{,-sync}.ts`. Removed: `hooks/admin/shell/use-staff-theme.ts`.
 - UI: `src/components/ui/avatar/`, `src/components/ui/segmented/`; `src/components/shared/admin/AdminIcon.tsx` + `src/constants/admin/icon-shapes.ts` (admin-only shapes, not in the shop's bundle); `src/lib/text/initials.ts`.
-- Shell: `src/components/layout/admin/{AdminBrand,AdminBreadcrumb,AdminSidebarUser,AdminThemeSwitch}.tsx`; `src/lib/admin/{admin-breadcrumb,is-current-section}.ts`, `src/hooks/admin/shell/use-admin-breadcrumb.ts`; `src/app/admin/(console)/template.tsx` (fade-in per page).
+- Shell: `src/components/layout/admin/{AdminBrand,AdminBreadcrumb,AdminSidebarUser,AdminThemeSwitch}.tsx`; `src/lib/admin/{admin-breadcrumb,is-current-section}.ts`, `src/hooks/admin/shell/use-admin-breadcrumb.ts`; `src/app/admin/(console)/template.tsx` (slide-in per page).
 - Sign-in: `src/components/pages/admin-login/cards/StaffAuthCard.tsx`.
 - Types: `src/types/components/ui/{avatar,segmented}.ts`, `src/types/components/shared/admin-icon.ts`; `ThemeChoice`, `ThemeScriptProps` in `src/types/theme/theme.ts`.
 - Tests: `tests/unit/theme/admin-theme.test.ts`, `tests/unit/admin/shell.test.tsx`, `tests/e2e/admin-{theme,frame}.spec.ts`; `contrast.test.ts` covers both admin themes.
+
+## Plan 20 batch B — overview (2026-12-21, D-274)
+- Shared: `src/components/shared/admin/{PageHeader,Panel,MeterBar}.tsx`; `charts/{AreaChart,ChartPlot,ChartLegend,ChartCursor,ChartDots,ChartTooltip}.tsx` (replace `LineChart`).
+- Page `src/components/pages/admin-overview/`: `OverviewView` (heading, paints with the shell), `OverviewData` (streamed numbers), `OverviewSkeleton`, `range/OverviewRange`, `sections/OverviewListRow`.
+- Lib: `src/lib/admin/charts/{chart-model,format-axis-money}.ts`, `src/lib/admin/audit-line.ts`, `src/lib/date/format-time-ago.ts`. Hook `src/hooks/admin/overview/use-chart-cursor.ts`.
+- Styles: `src/styles/admin-stat-card.css`; `chart-fade` in `admin.css`; `--color-info`, `--color-violet` in both admin token files. KPI icons in `src/constants/admin/icon-shapes.ts`.
+- Types: `src/types/components/shared/admin-{panel,chart}.ts`.
+- Preview: `src/components/pages/dev-ui/demos/FeedbackDemo.tsx` (Toast, LoginPrompt).
+- Tests: `tests/unit/admin/{chart-model,audit-line}.test.ts`, `tests/unit/date/format-time-ago.test.ts`, `tests/e2e/admin-overview.spec.ts`; `tests/helpers/e2e-servers.ts` gives every server its own store.

@@ -29,7 +29,7 @@ test.describe("admin sign-in", () => {
     await expect(
       page.getByRole("button", { name: "Last 30 days" }),
     ).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("img", { name: "Revenue" })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Revenue" })).toBeVisible();
     expect(csp).toEqual([]);
   });
 
