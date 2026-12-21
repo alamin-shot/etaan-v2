@@ -1,5 +1,6 @@
 import type { RowData } from "@tanstack/react-table";
 import { SelectBox } from "./SelectBox";
+import { cn } from "@/lib/cn";
 import { fill } from "@/lib/text/fill";
 import type { DataTableBodyProps } from "@/types/components/shared/admin-list";
 
@@ -26,7 +27,15 @@ export function DataTableBody<T extends RowData>({
   return (
     <tbody>
       {rows.map((row) => (
-        <tr key={row.id} className="border-t border-border hover:bg-bg-subtle">
+        <tr
+          key={row.id}
+          className={cn(
+            "border-t border-border transition-colors duration-(--duration-fast)",
+            selection?.selected.has(row.id)
+              ? "bg-accent-soft"
+              : "hover:bg-bg-subtle",
+          )}
+        >
           {selection ? (
             <td>
               <SelectBox

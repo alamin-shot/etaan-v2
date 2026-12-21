@@ -65,13 +65,19 @@ process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 next.on("exit", () => stop());
 
-for (let i = 0; i < 120; i += 1) {
+let up = false;
+for (let i = 0; i < 120 && !up; i += 1) {
   try {
-    if ((await fetch(`http://localhost:${port}/`)).ok) break;
+    const signal = AbortSignal.timeout(5_000);
+    up = (await fetch(`http://localhost:${port}/`, { signal })).ok;
   } catch {
     // not up yet
   }
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  if (!up) await new Promise((resolve) => setTimeout(resolve, 500));
+}
+if (!up) {
+  next.kill();
+  process.exit(1);
 }
 front.listen(h2Port, () => {
   process.stdout.write(`h2 ready on https://localhost:${h2Port}\n`);

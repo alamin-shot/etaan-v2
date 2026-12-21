@@ -1,4 +1,5 @@
 import type {
+  AdminProductList,
   AdminProductQuery,
   AdminProductRow,
   ProductOptions,
@@ -13,11 +14,11 @@ export type AdminProductsText = AdminMessages["products"];
 
 export type ProductsViewProps = StaffAuthViewProps;
 
-export type ProductsHeaderProps = {
-  t: AdminProductsText;
-  exportHref: string;
-  canExport: boolean;
-  canCreate: boolean;
+export type ProductsSummaryProps = {
+  summary: AdminProductList["summary"];
+  /** The URL of the list being shown (page 1), to mark its card. */
+  current: string;
+  t: AdminMessages;
 };
 
 export type ProductFiltersProps = {
@@ -29,6 +30,8 @@ export type ProductFiltersProps = {
 export type ProductTableRow = AdminProductRow & {
   priceText: string;
   updatedText: string;
+  /** The thumbnail loads at once (first rows). */
+  eager: boolean;
 };
 
 export type ProductsTableProps = {

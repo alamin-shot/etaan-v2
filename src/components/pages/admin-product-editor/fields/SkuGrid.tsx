@@ -1,4 +1,5 @@
 import { StockCell } from "@/components/pages/admin-product-editor/fields/StockCell";
+import { Panel } from "@/components/shared/admin/Panel";
 import type { SkuGridProps } from "@/types/components/pages/admin-product-editor";
 
 // One SKU per colour × size with its stock (L2, D-267). Saved SKUs get a number field; colours
@@ -13,21 +14,27 @@ export function SkuGrid({
   if (colours.length === 0 || sizes.length === 0) return null;
   const f = t.fields;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
-          <caption className="mb-2 text-start text-sm font-medium">
-            {f.stock} ·{" "}
-            <span className="font-normal text-fg-muted">{f.skusCaption}</span>
-          </caption>
-          <thead>
+    <Panel id="editor-stock" title={f.stock} description={f.skusCaption}>
+      {/* Focusable: staff who only read stock have no field inside to scroll with the keyboard. */}
+      <div
+        role="group"
+        aria-labelledby="editor-stock"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="relative overflow-x-auto"
+      >
+        <table
+          aria-labelledby="editor-stock"
+          className="w-full border-collapse text-sm"
+        >
+          <thead className="bg-bg-subtle text-xs text-fg-muted">
             <tr>
-              <td className="border border-border p-2" />
+              <td className="px-5 py-3" />
               {sizes.map((size) => (
                 <th
                   key={size}
                   scope="col"
-                  className="border border-border p-2 text-start font-medium"
+                  className="px-3 py-3 text-start font-medium"
                 >
                   {size}
                 </th>
@@ -36,15 +43,12 @@ export function SkuGrid({
           </thead>
           <tbody>
             {colours.map((colour) => (
-              <tr key={colour.value}>
-                <th
-                  scope="row"
-                  className="border border-border p-2 text-start font-medium"
-                >
+              <tr key={colour.value} className="border-t border-border">
+                <th scope="row" className="px-5 py-3 text-start font-medium">
                   {colour.label}
                 </th>
                 {sizes.map((size) => (
-                  <td key={size} className="border border-border p-2 align-top">
+                  <td key={size} className="p-3 align-top">
                     <StockCell
                       productId={productId}
                       colour={colour}
@@ -59,9 +63,9 @@ export function SkuGrid({
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-fg-muted">
+      <p className="border-t border-border px-5 py-4 text-xs text-fg-muted">
         {productId ? f.stockNew : f.stockAfterCreate}
       </p>
-    </div>
+    </Panel>
   );
 }

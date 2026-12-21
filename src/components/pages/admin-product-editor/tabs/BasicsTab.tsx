@@ -3,6 +3,7 @@ import {
   TextareaField,
   TextField,
 } from "@/components/shared/form";
+import { Card } from "@/components/ui/card";
 import { PRODUCT_LIMITS } from "@/constants/admin/products";
 import { PRODUCT_STATUSES } from "@/constants/catalog/product-status";
 import { fill } from "@/lib/text/fill";
@@ -13,7 +14,7 @@ export function BasicsTab({ options, choices, t }: BasicsTabProps) {
   const f = t.productEditor.fields;
   const none = { value: "", label: f.none };
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <Card variant="outlined" className="grid gap-5 md:grid-cols-2">
       <TextField
         name="name"
         label={f.name}
@@ -82,6 +83,6 @@ export function BasicsTab({ options, choices, t }: BasicsTabProps) {
           label: t.productStatus[value],
         }))}
       />
-    </div>
+    </Card>
   );
 }

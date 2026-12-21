@@ -52,4 +52,11 @@ export const adminProductListSchema = z.object({
   page: z.int().positive(),
   pageSize: z.int().positive(),
   total: z.int().nonnegative(),
+  // Counts over the whole catalogue, whatever the filters (D-273 Q8).
+  summary: z.object({
+    total: z.int().nonnegative(),
+    active: z.int().nonnegative(),
+    lowStock: z.int().nonnegative(),
+    outOfStock: z.int().nonnegative(),
+  }),
 });

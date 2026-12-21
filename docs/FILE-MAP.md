@@ -282,7 +282,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/admin/{list-helpers,list-hooks,use-permission}.test.ts(x)`, `tests/unit/ui/{data-table,admin-list-blocks,money-input}.test.tsx`.
 
 ## A2 batch 3 — products list (D-260)
-- Page: `src/app/admin/(console)/products/page.tsx`; `src/components/pages/admin-products/` — ProductsView, ProductsPager, header/{ProductsHeader, DensityToggle (C)}, filters/ProductFilters, table/{ProductsTable (C), product-columns, ProductThumb, ProductNameCell}, dialogs/ProductBulkDialogs.
+- Page: `src/app/admin/(console)/products/page.tsx`; `src/components/pages/admin-products/` — ProductsView, ProductsPager, header/{ProductsActions, DensityToggle (C)}, filters/ProductFilters, table/{ProductsTable (C), product-columns, ProductThumb, ProductNameCell}, dialogs/ProductBulkDialogs.
 - BFF: `src/app/admin/api/products/{route,options/route,export/route,bulk/route}.ts` → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
 - Lib: `src/lib/admin/products/{parse-product-params,products-href,display-rows,products-csv,csv-safe}.ts`.
 - Mocks: `src/mocks/admin/products/{rows,list,bulk,bulk-change,options}.ts` (registered in `routes-admin.ts`).
@@ -307,7 +307,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - BFF: `src/lib/api-handlers/admin/{staff-media,staff-media-upload}.ts`, `src/lib/api-handlers/media-file.ts`; `read-json-body.ts` takes a size cap; `/api/revalidate` refuses immediate content tags.
 - Lib: `src/lib/media/{webp-size,check-photo-file,prepare-photo}.ts`, `src/lib/http/upload-http.ts`; service `src/services/admin/media.ts`.
 - Hooks: `src/hooks/admin/products/use-{photo-uploads,photos-field}.ts`.
-- Components: `src/components/pages/admin-product-editor/photos/{PhotosTab,ColourPhotos,AddPhotosButton,UploadTile,PhotoTile}.tsx`.
+- Components: `src/components/pages/admin-product-editor/photos/{PhotosTab,ColourPhotos,PhotoDropZone,UploadTile,PhotoTile}.tsx`.
 - Constants `src/constants/admin/media.ts`; validations `src/validations/api/admin/{media-schemas,product-photo-schemas}.ts`; types `src/types/api/admin/media.ts`, `src/types/api/image.ts`, `src/types/media/{photo-rules,photo-upload}.ts`, `src/types/mocks/media.ts`, `src/types/hooks/admin-product-photos.ts`, `src/types/components/pages/admin-product-photos.ts`.
 - Config: `MEDIA_PUBLIC_ORIGIN`, `MEDIA_UPLOAD_ORIGIN` (`env-fields.ts`); `images(origin)`, `adminHeaders(uploadOrigin)`, `adminContentSecurityPolicy(uploadOrigin)`.
 - Mocks: `src/mocks/admin/media/{media-store,upload-handlers,media-handlers}.ts`, `src/mocks/routes-media.ts`, `src/mocks/admin/products/resolve-photos.ts`, `src/mocks/helpers/product-photos.ts`.
@@ -352,3 +352,15 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Types: `src/types/components/shared/admin-{panel,chart}.ts`.
 - Preview: `src/components/pages/dev-ui/demos/FeedbackDemo.tsx` (Toast, LoginPrompt).
 - Tests: `tests/unit/admin/{chart-model,audit-line}.test.ts`, `tests/unit/date/format-time-ago.test.ts`, `tests/e2e/admin-overview.spec.ts`; `tests/helpers/e2e-servers.ts` gives every server its own store.
+
+## Plan 20 batch C — products (2026-12-21, D-275)
+- List `src/components/pages/admin-products/`: `ProductsView` (heading, paints with the shell), `ProductsData` (streamed counts, filters, rows), `ProductsSkeleton`, `summary/ProductsSummary`, `header/ProductsActions` (replaces `ProductsHeader`), `dialogs/LazyBulkDialogs` (C; loads `ProductBulkDialogs` on the first tick).
+- Editor `src/components/pages/admin-product-editor/`: `EditorSkeleton`, `ProductHistory` (own request, streamed), `photos/PhotoDropZone` (replaces `AddPhotosButton`; click or drop).
+- Shared: `src/components/shared/admin/StatTile.tsx`, `src/components/shared/admin/list/ListEmpty.tsx`. `shared/admin/index.ts` is for Server Components only.
+- Mock: `src/mocks/admin/products/summary.ts`.
+- Tests: `tests/unit/admin/kpi-mood.test.tsx`, `tests/unit/mocks/mock-admin-products-summary.test.ts`, `tests/e2e/admin-products-{design,tick}.spec.ts`.
+
+## Time limits for test runs (2026-12-21, D-276)
+- `scripts/timeouts/{run-with-timeout,kill-tree,wait-for-http}.mjs` — stop a command and all it started after a limit; bounded wait for a server.
+- `scripts/lighthouse-admin.mjs` + `scripts/lighthouse/{run-lighthouse,staff-cookie}.mjs` — signed-in Lighthouse for the admin (reports in `.lighthouseci/admin/`).
+- Test: `tests/unit/scripts/run-with-timeout.test.ts`.

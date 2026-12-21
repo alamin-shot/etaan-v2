@@ -76,3 +76,9 @@ export type SelectBoxProps = {
   disabled?: boolean;
   onChange: () => void;
 };
+
+export type ListEmptyProps = {
+  text: string;
+  /** The way back, e.g. a "Clear filters" link. */
+  children?: ReactNode;
+};

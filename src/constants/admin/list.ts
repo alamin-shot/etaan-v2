@@ -7,7 +7,7 @@ export const SORT_DESC_PREFIX = "-";
 
 // Product status → Badge variant (plan 07 §4: a Badge variant, not a new component look).
 export const PRODUCT_STATUS_BADGE = {
-  draft: "neutral",
-  active: "success",
-  archived: "out-of-stock",
+  draft: "pill-warning",
+  active: "pill-success",
+  archived: "pill-neutral",
 } as const;

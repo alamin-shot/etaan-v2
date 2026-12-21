@@ -17,6 +17,11 @@ const chrome = devices["Desktop Chrome"];
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
+  // Nothing may hang (D-276): one test, one step, the whole run. `npm run test:e2e` adds a last limit
+  // around everything, server start and stop included.
+  timeout: 30_000,
+  globalTimeout: 30 * 60_000,
+  use: { actionTimeout: 15_000, navigationTimeout: 30_000 },
   // Every run keeps its full result (names, errors) in its own file, so no failure is ever lost.
   reporter: [
     ["list"],

@@ -14,7 +14,7 @@ export function BulkActionBar({
   return (
     <section
       aria-label={t.bulkActions}
-      className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 border border-border-strong bg-bg p-3 shadow-lg"
+      className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-border-strong bg-bg p-3 ps-5 shadow-lg"
     >
       <p role="status" className="me-auto text-sm font-medium">
         {fill(t.selected, { count: String(count) })}

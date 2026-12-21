@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { TABLE_DENSITIES } from "@/constants/admin/list";
 import { useTableDensity } from "@/hooks/admin/products/use-table-density";
 import type { DensityToggleProps } from "@/types/components/pages/admin-products";
@@ -9,18 +9,14 @@ import type { DensityToggleProps } from "@/types/components/pages/admin-products
 export function DensityToggle({ t }: DensityToggleProps) {
   const { density, setDensity } = useTableDensity();
   return (
-    <div role="group" aria-label={t.density.label} className="flex">
-      {TABLE_DENSITIES.map((option) => (
-        <Button
-          key={option}
-          size="sm"
-          variant={density === option ? "secondary" : "ghost"}
-          aria-pressed={density === option}
-          onClick={() => setDensity(option)}
-        >
-          {t.density[option]}
-        </Button>
-      ))}
-    </div>
+    <SegmentedControl
+      label={t.density.label}
+      value={density}
+      onChange={setDensity}
+      options={TABLE_DENSITIES.map((value) => ({
+        value,
+        label: t.density[value],
+      }))}
+    />
   );
 }

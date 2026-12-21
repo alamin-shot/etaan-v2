@@ -177,3 +177,14 @@ Perf / A11y / Best Practices (SEO exempt: noindex)
 | Page | Mobile | Desktop | Notes |
 |---|---|---|---|
 | `/admin` | 92/100/100 (3 runs, all 92) | 100/100/100 | Mobile LCP 1.1 s, CLS 0, TBT 330–360 ms. Was 80–84 (LCP 3.6 s) before the heading left the streamed hole and the fade was removed. Desktop measured before that change |
+
+## 2026-12-21 — admin products, signed in (plan 20 C, local production build)
+Perf / A11y / Best Practices (SEO exempt: noindex)
+
+| Page | Mobile | Desktop | Notes |
+|---|---|---|---|
+| `/admin/products` | 89 then 91/100/100 (single runs 87–93) | 100/100/100 | **Borderline.** LCP 1.1 s, TBT 330–510 ms (50 rows). Was 79–88 before the lighter browser code |
+| `/admin/products/prd_008` | 88 then 92/100/100 (single runs 80–93) | 100/100/100 | **Borderline.** LCP 1.1 s; one of six runs 3.8 s |
+| `/admin/products/new` | 91 then 92/100/100 | 100/100/100 | |
+| `/admin` | 93 then 94/100/100 | 100/100/100 | Two `npm run lighthouse:admin` runs, median of 3 each |
+| Shop, 18 pages | all gates pass, Performance 93–99 | Performance 100 | `lighthouse:mobile` / `:desktop` |

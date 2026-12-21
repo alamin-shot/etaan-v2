@@ -11,11 +11,12 @@ export function PhotoTile({ photo, field, t }: PhotoTileProps) {
   const p = t.photos;
   return (
     <li className="flex flex-col gap-2">
-      <div className="relative aspect-[4/5] bg-bg-subtle">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-control bg-bg-subtle">
         <Image
           src={photo.url}
           alt=""
           fill
+          loading={photo.index === 0 ? "eager" : "lazy"}
           sizes="(min-width: 1024px) 200px, (min-width: 640px) 45vw, 90vw"
           className="object-cover"
         />

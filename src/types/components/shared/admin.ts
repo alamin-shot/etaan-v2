@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { AdminMessages } from "@/types/forms/admin";
 import type { AdminNavItem } from "@/types/admin/nav";
 import type { AdminIconName } from "@/types/components/shared/admin-icon";
@@ -11,13 +13,18 @@ export type AdminOverviewText = AdminMessages["overview"];
 
 export type AdminErrorViewProps = { onRetry: () => void };
 
-export type StatCardProps = {
+export type StatTileProps = {
   label: string;
+  value: string;
+  icon: AdminIconName;
+  /** The figure's own colour (icon tile and glow); never carries meaning alone. */
+  tone: "accent" | "info" | "violet" | "danger" | "success";
+  children?: ReactNode;
+};
+
+export type StatCardProps = Pick<StatTileProps, "label" | "icon" | "tone"> & {
   kpi: OverviewKpi;
   t: AdminOverviewText;
-  icon: AdminIconName;
-  /** The KPI's own colour (icon tile and glow); never carries meaning alone. */
-  tone: "accent" | "info" | "violet" | "danger" | "success";
 };
 
 export type AuditTimelineProps = {

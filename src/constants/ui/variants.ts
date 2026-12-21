@@ -13,6 +13,9 @@ export const BADGE_VARIANTS = [
   "out-of-stock",
   "success",
   "warning",
+  "pill-success",
+  "pill-warning",
+  "pill-neutral",
 ] as const;
 
 export const CARD_VARIANTS = ["plain", "outlined", "elevated"] as const;

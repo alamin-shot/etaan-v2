@@ -27,8 +27,9 @@ export type UploadTileProps = {
   t: ProductEditorText;
 };
 
-export type AddPhotosButtonProps = {
+export type PhotoDropZoneProps = {
   label: string;
+  hint: string;
   disabled: boolean;
   onPick: (files: File[]) => void;
 };

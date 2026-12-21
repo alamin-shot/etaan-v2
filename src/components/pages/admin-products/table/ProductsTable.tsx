@@ -1,8 +1,8 @@
 "use client";
 
 import { productColumns } from "./product-columns";
-import { ProductBulkDialogs } from "@/components/pages/admin-products/dialogs/ProductBulkDialogs";
-import { BulkActionBar } from "@/components/shared/admin/list";
+import { LazyBulkDialogs } from "@/components/pages/admin-products/dialogs/LazyBulkDialogs";
+import { BulkActionBar } from "@/components/shared/admin/list/BulkActionBar";
 import { DataTable } from "@/components/shared/admin/data-table";
 import { useProductsTable } from "@/hooks/admin/products/use-products-table";
 import { cn } from "@/lib/cn";
@@ -84,7 +84,9 @@ export function ProductsTable({ rows, categories, t }: ProductsTableProps) {
         onClear={bulk.selection.clear}
         t={t.list}
       />
-      <ProductBulkDialogs bulk={bulk} categories={categories} t={t} />
+      {bulk.selection.count ? (
+        <LazyBulkDialogs bulk={bulk} categories={categories} t={t} />
+      ) : null}
     </div>
   );
 }

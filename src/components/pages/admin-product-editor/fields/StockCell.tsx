@@ -13,7 +13,7 @@ export function StockCell({
 }: StockCellProps) {
   const f = t.fields;
   return (
-    <div className="flex min-w-24 flex-col gap-1">
+    <div className="flex w-32 flex-col gap-1">
       {index >= 0 ? (
         <TextField
           name={`stock.${index}.qty`}

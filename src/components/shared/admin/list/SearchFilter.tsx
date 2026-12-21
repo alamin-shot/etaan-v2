@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { useListSearch } from "@/hooks/admin/common/use-list-search";
 import type { SearchFilterProps } from "@/types/components/shared/admin-filters";
@@ -19,8 +20,9 @@ export function SearchFilter({
       label={label}
       value={search.text}
       onChange={search.onChange}
+      prefix={<Icon name="search" size={20} />}
       autoComplete="off"
-      className="w-full sm:w-64"
+      className="col-span-2 w-full sm:w-64"
     />
   );
 }

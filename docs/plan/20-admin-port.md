@@ -1,4 +1,4 @@
-# PLAN — PART 20: ADMIN PORT (Prompt 14, D-272) — APPROVED 2026-12-21 (all recommended answers, D-273). Batch A done (D-274); batch B in review
+# PLAN — PART 20: ADMIN PORT (Prompt 14, D-272) — APPROVED 2026-12-21 (all recommended answers, D-273). Batch A done (D-274); batch B done (D-275); batch C in review
 
 Goal: Etaan's admin looks and works like the owner's old dashboard, **rebuilt inside Etaan's architecture**. We take the design, page structure, flows and good ideas. We never take the architecture, data fetching, state, auth or code. CLAUDE.md and `docs/DECISIONS.md` win every conflict.
 

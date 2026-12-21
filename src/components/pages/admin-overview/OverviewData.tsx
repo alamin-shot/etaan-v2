@@ -9,18 +9,19 @@ import { overviewSchema } from "@/validations/api/admin/overview-schemas";
 import type { OverviewViewProps } from "@/types/components/pages/admin-overview";
 
 // All numbers, rendered on the server for the range in the URL. A failed load throws to the
-// console error page ("Try again").
+// console error page ("Try again"). The permission check and the data load side by side (the backend
+// checks the token itself); a refusal wins.
 export async function OverviewData({ searchParams }: OverviewViewProps) {
   const query = parseOverviewParams(await searchParams);
   const returnTo = `/admin?${new URLSearchParams(Object.entries(query).filter(([, v]) => v)).toString()}`;
-  const [, t] = await Promise.all([
+  const [, t, result] = await Promise.all([
     requirePermission("overview.view", returnTo),
     getDictionary("admin"),
+    staffData(
+      { method: "GET", path: "/admin/overview", query },
+      overviewSchema,
+    ),
   ]);
-  const result = await staffData(
-    { method: "GET", path: "/admin/overview", query },
-    overviewSchema,
-  );
   if (!result.ok) throw new Error(`Overview failed: ${result.error.code}`);
   return (
     <>

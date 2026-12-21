@@ -8,7 +8,7 @@ export function UploadTile({ upload, onDismiss, t }: UploadTileProps) {
   const name = upload.name;
   if (upload.error) {
     return (
-      <li className="flex flex-col gap-2 border border-danger p-3 text-sm">
+      <li className="flex flex-col gap-2 rounded-control border border-danger p-4 text-sm">
         <p role="alert">{fill(p.errors[upload.error], { name })}</p>
         <Button
           type="button"
@@ -27,7 +27,7 @@ export function UploadTile({ upload, onDismiss, t }: UploadTileProps) {
       ? fill(p.preparing, { name })
       : fill(p.uploading, { name, percent: String(upload.percent) });
   return (
-    <li className="flex flex-col gap-2 border border-border p-3 text-sm">
+    <li className="flex flex-col gap-2 rounded-control border border-border p-4 text-sm">
       <p aria-live="polite" className="truncate">
         {label}
       </p>
@@ -35,7 +35,7 @@ export function UploadTile({ upload, onDismiss, t }: UploadTileProps) {
         max={100}
         value={upload.stage === "uploading" ? upload.percent : undefined}
         aria-label={label}
-        className="h-1.5 w-full accent-fg"
+        className="h-1.5 w-full accent-primary"
       />
     </li>
   );

@@ -7,6 +7,7 @@ import {
   toAdminRow,
   updatedAtOf,
 } from "@/mocks/admin/products/rows";
+import { productsSummary } from "@/mocks/admin/products/summary";
 import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { ok } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
@@ -35,6 +36,7 @@ export const listAdminProducts: MockHandler = async (request, { store }) => {
     page,
     pageSize: ADMIN_PAGE_SIZE,
     total: found.length,
+    summary: productsSummary(catalog.all),
   });
 };
 

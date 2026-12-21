@@ -5,7 +5,12 @@ import type { ProductThumbProps } from "@/types/components/pages/admin-products"
 // 48 px product photo (the main photo); an empty box while a draft has none. Decorative: the name is in the next column.
 export function ProductThumb({ row }: ProductThumbProps) {
   if (!row.image) {
-    return <span aria-hidden="true" className="block h-16 w-12 bg-bg-subtle" />;
+    return (
+      <span
+        aria-hidden="true"
+        className="block h-16 w-12 rounded-control bg-bg-subtle"
+      />
+    );
   }
   return (
     <Image
@@ -14,7 +19,8 @@ export function ProductThumb({ row }: ProductThumbProps) {
       width={48}
       height={64}
       sizes="48px"
-      className="h-16 w-12 bg-bg-subtle object-cover"
+      loading={row.eager ? "eager" : "lazy"}
+      className="h-16 w-12 max-w-none rounded-control bg-bg-subtle object-cover"
     />
   );
 }

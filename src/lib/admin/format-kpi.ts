@@ -15,21 +15,32 @@ export function formatKpiValue({ format, value }: OverviewKpi) {
   return count.format(value);
 }
 
-// "Up 12% vs previous period" (D-250 Q5); no previous value counts as no change.
+// For these KPIs a fall is good news (user, 2026-12-21).
+const LOWER_IS_BETTER: readonly OverviewKpi["key"][] = ["returnRate"];
+
+// "Up 12% vs previous period" (D-250 Q5); no previous value counts as no change. `mood` is the
+// colour: good or bad news.
 export function kpiDelta(
-  { value, previous }: OverviewKpi,
+  { key, value, previous }: OverviewKpi,
   t: AdminOverviewText,
 ) {
   const change = previous ? ((value - previous) / previous) * 100 : 0;
   const rounded = Math.round(Math.abs(change));
   const label = `${rounded}%`;
   if (rounded === 0) {
-    return { direction: "flat" as const, text: t.deltaFlat, percent: label };
+    return {
+      direction: "flat" as const,
+      mood: "neutral" as const,
+      text: t.deltaFlat,
+      percent: label,
+    };
   }
   const text = fill(change > 0 ? t.deltaUp : t.deltaDown, {
     percent: label,
   });
+  const good = change > 0 !== LOWER_IS_BETTER.includes(key);
   return {
+    mood: good ? ("good" as const) : ("bad" as const),
     direction: change > 0 ? ("up" as const) : ("down" as const),
     text,
     percent: label,

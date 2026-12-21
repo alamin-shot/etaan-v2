@@ -33,6 +33,9 @@ const envFor = (port: number) => ({
   OAUTH_FACEBOOK_ENABLED: "true",
 });
 
+// The first server also builds; the others answer within seconds.
+const START_LIMIT = 60_000;
+
 const wipe = (store: string) =>
   `node -e "require('fs').rmSync('${store}',{recursive:true,force:true})"`;
 
@@ -48,6 +51,7 @@ export const E2E_SERVERS = [
     command: `node tests/stubs/stub-backend.mjs ${STUB_PORT} ${prodURL}`,
     url: `${STUB_URL}/catalog/product-index`,
     reuseExistingServer: false,
+    timeout: START_LIMIT,
   },
   {
     command: `npx next start --port ${REAL_PORT}`,
@@ -58,12 +62,14 @@ export const E2E_SERVERS = [
       MOCK_BACKEND: "false",
       BACKEND_API_URL: STUB_URL,
     },
+    timeout: START_LIMIT,
   },
   {
     command: `${wipe(ADMIN_DATA_STORE)} && node tests/stubs/logged-server.mjs ${ADMIN_DATA_LOG} npx next start --port ${ADMIN_DATA_PORT}`,
     url: `${ADMIN_DATA_URL}/robots.txt`,
     reuseExistingServer: false,
     env: { ...envFor(ADMIN_DATA_PORT), MOCK_STORE_DIR: ADMIN_DATA_STORE },
+    timeout: START_LIMIT,
   },
   {
     command: `${wipe(DEV_STORE)} && npx next dev --port ${DEV_PORT}`,

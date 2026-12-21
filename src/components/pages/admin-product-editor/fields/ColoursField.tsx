@@ -1,5 +1,6 @@
 "use client";
 
+import { Panel } from "@/components/shared/admin/Panel";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icon";
 import { Select } from "@/components/ui/select";
@@ -13,18 +14,16 @@ export function ColoursField({ choices, t }: ColoursFieldProps) {
   const field = useColoursField(choices.colours);
   const f = t.fields;
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="text-sm font-medium">{f.colours}</legend>
-      <p className="text-xs text-fg-muted">{f.coloursHint}</p>
-      <ol className="flex flex-col divide-y divide-border border border-border">
+    <Panel id="editor-colours" title={f.colours} description={f.coloursHint}>
+      <ol className="flex flex-col divide-y divide-border">
         {field.chosen.map((colour, index) => (
-          <li key={colour.value} className="flex items-center gap-3 px-3 py-1">
+          <li key={colour.value} className="flex items-center gap-3 px-5 py-1">
             <svg
               viewBox="0 0 20 20"
               width={20}
               height={20}
               aria-hidden="true"
-              className="border border-border"
+              className="rounded-full border border-border"
             >
               <rect width="20" height="20" fill={colour.swatch} />
             </svg>
@@ -63,8 +62,8 @@ export function ColoursField({ choices, t }: ColoursFieldProps) {
         onChange={field.add}
         disabled={field.full}
         error={field.error}
-        className="w-full sm:w-64"
+        className="w-full border-t border-border p-5"
       />
-    </fieldset>
+    </Panel>
   );
 }

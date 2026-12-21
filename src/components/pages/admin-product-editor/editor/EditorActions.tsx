@@ -14,7 +14,7 @@ export function EditorActions({
 }: EditorActionsProps) {
   const a = t.actions;
   return (
-    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-bg py-3">
+    <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-card border border-border-strong bg-bg p-3 shadow-lg">
       {can.edit || (isNew ? can.create : can.stock) ? (
         <Button type="submit" loading={saving} loadingLabel={a.saving}>
           {isNew ? a.create : a.save}

@@ -43,7 +43,8 @@
   transition: opacity var(--duration-slow) var(--ease-out);
 }
 
-.stat-card:hover::before {
+.stat-card:hover::before,
+.stat-card-link[aria-current] > .stat-card::before {
   opacity: 1;
 }
 
@@ -52,15 +53,20 @@
   background: color-mix(in srgb, var(--tone) 14%, transparent);
 }
 
-li:nth-child(2) > .stat-card {
+li:nth-child(2) .stat-card {
   animation-delay: 40ms;
 }
-li:nth-child(3) > .stat-card {
+li:nth-child(3) .stat-card {
   animation-delay: 80ms;
 }
-li:nth-child(4) > .stat-card {
+li:nth-child(4) .stat-card {
   animation-delay: 120ms;
 }
-li:nth-child(5) > .stat-card {
+li:nth-child(5) .stat-card {
   animation-delay: 160ms;
+}
+
+/* A card that opens a list: the one being shown keeps a coloured edge. */
+.stat-card-link[aria-current] > .stat-card {
+  border-color: var(--tone);
 }

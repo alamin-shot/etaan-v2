@@ -10,7 +10,7 @@ export function ProductNameCell({ row, t }: ProductNameCellProps) {
     <div className="flex min-w-48 flex-col">
       <Link
         href={productEditorHref(row.id)}
-        className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+        className="font-semibold underline-offset-4 hover:underline focus-visible:underline"
       >
         {row.name}
       </Link>

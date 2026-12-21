@@ -17,6 +17,12 @@ export const ADMIN_ICON_SHAPES = {
     paths: ["M4 4h16v16H4ZM9.5 4v16", "M13.5 9.5L16 12l-2.5 2.5"],
   },
   "log-out": { paths: ["M10 4H4v16h6", "M9.5 12H20M15.5 7.5L20 12l-4.5 4.5"] },
+  "check-circle": { paths: ["M8 12.5l3 3 5-6"], circles: [[12, 12, 9]] },
+  warning: { paths: ["M12 4L21 19.5H3L12 4ZM12 10v4.5M12 17v.5"] },
+  image: {
+    paths: ["M4 5h16v14H4ZM4 16l5-5 4 4 2.5-2.5L20 17"],
+    circles: [[15, 9, 1.5]],
+  },
   // KPI tiles (plan 20 B).
   taka: {
     paths: ["M7 4.5c2 0 3 1 3 3V16a4 4 0 0 0 4 4c2.5 0 4-2 4-4.5M6 11h8.5"],

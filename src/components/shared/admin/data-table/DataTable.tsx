@@ -13,11 +13,11 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const { caption, rows, columns, rowId, density = "comfortable" } = props;
   const view = useDataTable(rows, columns, rowId);
   return (
-    <div className="overflow-x-auto border border-border">
+    <div className="relative overflow-x-auto rounded-card border border-border bg-bg shadow-sm">
       <table
         className={cn(
           "w-full border-collapse text-left text-sm",
-          "[&_td]:px-3 [&_th]:px-3 [&_th]:py-2",
+          "[&_td]:px-4 [&_th]:px-4 [&_th]:py-3",
           density === "compact" ? "[&_td]:py-1.5" : "[&_td]:py-3",
         )}
       >

@@ -19,7 +19,7 @@ export function DataTableHead<T extends RowData>({
   const ids = rows.map(rowId);
   const all = ids.length > 0 && ids.every((id) => selection?.selected.has(id));
   return (
-    <thead className="sticky top-0 z-10 bg-bg-subtle">
+    <thead className="bg-bg-subtle text-xs text-fg-muted">
       <tr>
         {selection ? (
           <th scope="col" className="w-10">
@@ -45,7 +45,7 @@ export function DataTableHead<T extends RowData>({
                   type="button"
                   onClick={() => onSort(column.id)}
                   aria-label={fill(t.sortBy, { column: column.header })}
-                  className="inline-flex items-center gap-1 font-medium focus-visible:outline-2 focus-visible:outline-focus"
+                  className="inline-flex items-center gap-1 font-medium tracking-wide uppercase hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {column.header}
                   <Icon
@@ -55,7 +55,9 @@ export function DataTableHead<T extends RowData>({
                   />
                 </button>
               ) : (
-                <span className="font-medium">{column.header}</span>
+                <span className="font-medium tracking-wide uppercase">
+                  {column.header}
+                </span>
               )}
             </th>
           );

@@ -1,6 +1,7 @@
 import { ColoursField } from "@/components/pages/admin-product-editor/fields/ColoursField";
 import { SizesField } from "@/components/pages/admin-product-editor/fields/SizesField";
 import { MoneyField, TextField } from "@/components/shared/form";
+import { Card } from "@/components/ui/card";
 import type { VariantsTabProps } from "@/types/components/pages/admin-product-editor";
 
 // Colours (ordered), sizes of the size set, one price for every SKU, the low-stock alert (plan 17
@@ -8,9 +9,11 @@ import type { VariantsTabProps } from "@/types/components/pages/admin-product-ed
 export function VariantsTab({ choices, t }: VariantsTabProps) {
   return (
     <div className="flex flex-col gap-6">
-      <ColoursField choices={choices} t={t} />
-      <SizesField sizes={choices.sizes} t={t} />
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <ColoursField choices={choices} t={t} />
+        <SizesField sizes={choices.sizes} t={t} />
+      </div>
+      <Card variant="outlined" className="grid gap-5 md:grid-cols-3">
         <MoneyField name="price" label={t.fields.price} required />
         <MoneyField
           name="compareAtPrice"
@@ -25,7 +28,7 @@ export function VariantsTab({ choices, t }: VariantsTabProps) {
           autoComplete="off"
           required
         />
-      </div>
+      </Card>
     </div>
   );
 }

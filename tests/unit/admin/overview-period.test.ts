@@ -60,6 +60,7 @@ describe("overview periods (D-250 Q5)", () => {
       ),
     ).toEqual({
       direction: "up",
+      mood: "good",
       text: "Up 10% vs previous period",
       percent: "10%",
     });

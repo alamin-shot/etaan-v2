@@ -193,6 +193,8 @@
   },
   "products": {
     "heading": "Products",
+    "subtitle": "Manage your product catalogue",
+    "total": "Total products",
     "export": "Export CSV",
     "exportSelected": "Export selected",
     "columns": {
@@ -296,6 +298,7 @@
       "hint": "JPEG, PNG or WebP, up to 20 MB each and 8 per colour. Photos are resized before upload. The first photo is the main one.",
       "count": "{count} of {max}",
       "add": "Add {colour} photos",
+      "drop": "Click, or drag photos here",
       "main": "Main photo",
       "makeMain": "Make main photo",
       "moveEarlier": "Move earlier",

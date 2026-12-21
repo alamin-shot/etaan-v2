@@ -13,7 +13,7 @@ export function FilterBar({ filters, t }: FilterBarProps) {
   const names = filters.map((filter) => filter.name);
   const active = names.some((name) => list.value(name) !== "");
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
       {filters.map((filter) =>
         filter.kind === "search" ? (
           <SearchFilter
@@ -32,7 +32,7 @@ export function FilterBar({ filters, t }: FilterBarProps) {
             options={[{ value: "", label: t.all }, ...filter.options]}
             value={list.value(filter.name)}
             onChange={(value) => list.set(filter.name, value)}
-            className="w-full sm:w-48"
+            className="w-full sm:w-auto sm:min-w-32 sm:flex-1"
           />
         ),
       )}

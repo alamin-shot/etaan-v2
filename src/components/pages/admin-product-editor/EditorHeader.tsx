@@ -18,7 +18,7 @@ export function EditorHeader({ product, t }: EditorHeaderProps) {
         {t.productEditor.back}
       </Button>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-xl font-bold">
           {product ? product.name : t.productEditor.newHeading}
         </h1>
         {product ? (

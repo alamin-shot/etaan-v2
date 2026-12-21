@@ -16,9 +16,10 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "lighthouse:mobile": "lhci autorun --config=lighthouse/lighthouserc.mobile.cjs",
-    "lighthouse:desktop": "lhci autorun --config=lighthouse/lighthouserc.desktop.cjs"
+    "test:e2e": "node scripts/timeouts/run-with-timeout.mjs 35 playwright test",
+    "lighthouse:mobile": "node scripts/timeouts/run-with-timeout.mjs 40 lhci autorun --config=lighthouse/lighthouserc.mobile.cjs",
+    "lighthouse:desktop": "node scripts/timeouts/run-with-timeout.mjs 40 lhci autorun --config=lighthouse/lighthouserc.desktop.cjs",
+    "lighthouse:admin": "node scripts/timeouts/run-with-timeout.mjs 25 node scripts/lighthouse-admin.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",
