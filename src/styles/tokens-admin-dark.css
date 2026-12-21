@@ -1,0 +1,27 @@
+/* Admin design, dark theme (D-273): on <html>, or on one part of a page (the sign-in pages). */
+html[data-app="admin"][data-theme="dark"],
+html[data-app="admin"] [data-theme="dark"] {
+  --color-canvas: #0f1117;
+  --color-sidebar: #0b0c10;
+  --color-header: rgb(20 23 32 / 0.8);
+  --color-bg: #1f2833;
+  --color-bg-subtle: #2a3545;
+  --color-bg-inverse: #e8eaee;
+  --color-fg: #e8eaee;
+  --color-fg-muted: #9aa3b4;
+  --color-fg-inverse: #0f1117;
+  --color-border: rgb(200 210 220 / 0.12);
+  --color-border-strong: #7f8da5;
+  --color-primary: #f5a623;
+  --color-on-primary: #0b0c10;
+  --color-accent: #f5a623;
+  --color-accent-soft: rgb(245 166 35 / 0.15);
+  --color-sale: #fca5a5;
+  --color-danger: #fca5a5;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-focus: #f5a623;
+  --color-image-frame: #2a3545;
+  --shadow-sm: 0 0 0 1px var(--color-border), 0 4px 12px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 0 0 1px var(--color-border), 0 8px 32px rgb(0 0 0 / 0.5);
+}

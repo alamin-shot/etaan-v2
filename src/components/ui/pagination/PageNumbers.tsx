@@ -4,7 +4,8 @@ import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/text/format-number";
 import type { PageNumbersProps } from "@/types/components/ui/pagination";
 
-const cell = "flex size-11 items-center justify-center text-sm tabular-nums";
+const cell =
+  "flex size-11 items-center justify-center rounded-control text-sm tabular-nums";
 
 // One list of page links and gaps (Pagination renders a compact one for phones and a full one).
 export function PageNumbers<T extends string>({
@@ -29,7 +30,7 @@ export function PageNumbers<T extends string>({
               aria-current={item === page ? "page" : undefined}
               className={cn(
                 cell,
-                "hover:bg-bg-subtle aria-[current=page]:bg-bg-inverse aria-[current=page]:font-bold aria-[current=page]:text-fg-inverse",
+                "hover:bg-bg-subtle aria-[current=page]:bg-primary aria-[current=page]:font-bold aria-[current=page]:text-on-primary",
               )}
             >
               {formatNumber(item)}

@@ -61,12 +61,12 @@ export function CalendarGrid({
                     aria-current={iso === today ? "date" : undefined}
                     onClick={() => onPick(iso)}
                     className={cn(
-                      "mx-auto flex size-10 items-center justify-center tabular-nums hover:bg-bg-subtle",
+                      "mx-auto flex size-10 items-center justify-center rounded-control tabular-nums hover:bg-bg-subtle",
                       "disabled:cursor-not-allowed disabled:text-fg-muted disabled:line-through disabled:hover:bg-transparent",
                       outside && "text-fg-muted",
                       iso === today && "underline underline-offset-4",
                       selected &&
-                        "bg-bg-inverse font-bold text-fg-inverse hover:bg-bg-inverse",
+                        "bg-primary font-bold text-on-primary hover:bg-primary",
                     )}
                   >
                     {formatIsoDate(iso, { day: "numeric" })}

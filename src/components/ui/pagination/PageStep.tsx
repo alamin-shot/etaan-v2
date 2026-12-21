@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { PageStepProps } from "@/types/components/ui/pagination";
 
-const classes = "flex size-11 items-center justify-center";
+const classes = "flex size-11 items-center justify-center rounded-control";
 
 // Previous/next: a link, or a disabled placeholder on the first/last page.
 export function PageStep<T extends string>({

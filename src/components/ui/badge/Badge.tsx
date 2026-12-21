@@ -11,7 +11,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm font-medium caps whitespace-nowrap",
+        "inline-flex items-center rounded-badge font-medium caps whitespace-nowrap",
         badgeSizeClasses[size],
         badgeVariantClasses[variant],
         className,

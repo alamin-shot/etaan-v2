@@ -11,21 +11,16 @@ import type { ThemeToggleProps } from "@/types/components/shared/theme-toggle";
 export function ThemeToggle({
   variant = "icon",
   labels,
-  onChange,
   className,
 }: ThemeToggleProps) {
   const { isDark, toggle } = useTheme();
-  const change = () => {
-    const next = toggle();
-    onChange?.(next);
-  };
 
   if (variant === "row") {
     return (
       <Switch
         label={labels.row}
         checked={isDark}
-        onChange={change}
+        onChange={toggle}
         className={className}
       />
     );
@@ -34,7 +29,7 @@ export function ThemeToggle({
   return (
     <IconButton
       label={isDark ? labels.toLight : labels.toDark}
-      onClick={change}
+      onClick={toggle}
       className={className}
       icon={
         <>

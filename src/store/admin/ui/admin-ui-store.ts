@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, devtools, persist } from "zustand/middleware";
 
+import { DEFAULT_ADMIN_THEME } from "@/constants/admin/theme";
 import { ADMIN_UI_STORAGE_KEY } from "@/constants/admin/ui";
 import { persistedAdminUiSchema } from "@/validations/store/persisted-admin-ui-schema";
 import type { AdminUiStore, PersistedAdminUi } from "@/types/store/admin";
@@ -17,6 +18,7 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         paletteOpen: false,
         selection: [],
         density: "comfortable",
+        themeChoice: DEFAULT_ADMIN_THEME,
         toggleNavCollapsed: () =>
           set(
             (state) => ({ navCollapsed: !state.navCollapsed }),
@@ -39,6 +41,8 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         setSelection: (selection) =>
           set({ selection }, false, "admin/setSelection"),
         setDensity: (density) => set({ density }, false, "admin/setDensity"),
+        setThemeChoice: (themeChoice) =>
+          set({ themeChoice }, false, "admin/setThemeChoice"),
       }),
       {
         name: ADMIN_UI_STORAGE_KEY,

@@ -17,6 +17,6 @@ const active = "aria-selected:font-bold aria-[current=page]:font-bold";
 const focus = "focus-visible:-outline-offset-2";
 
 export const tabClasses: Record<TabsVariant, string> = {
-  underline: `caps ${focus} flex h-11 shrink-0 items-center border-b-2 border-transparent text-xs text-fg-muted hover:text-fg ${active} aria-selected:border-fg aria-selected:text-fg aria-[current=page]:border-fg aria-[current=page]:text-fg`,
-  pills: `caps ${focus} flex h-9 shrink-0 items-center border border-border px-4 text-xs hover:bg-bg-subtle ${active} aria-selected:border-bg-inverse aria-selected:bg-bg-inverse aria-selected:text-fg-inverse aria-[current=page]:border-bg-inverse aria-[current=page]:bg-bg-inverse aria-[current=page]:text-fg-inverse`,
+  underline: `caps ${focus} flex h-11 shrink-0 items-center border-b-2 border-transparent text-xs text-fg-muted hover:text-fg ${active} aria-selected:border-accent aria-selected:text-accent aria-[current=page]:border-accent aria-[current=page]:text-accent`,
+  pills: `caps ${focus} flex h-9 shrink-0 items-center rounded-control border border-border px-4 text-xs hover:bg-bg-subtle ${active} aria-selected:border-primary aria-selected:bg-primary aria-selected:text-on-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary`,
 };

@@ -15,7 +15,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `prettier.config.mjs`, `.prettierignore` — Prettier defaults + Tailwind class sorting; docs excluded.
 
 ## src/
-- `proxy.ts` — host split (admin host → `/admin/*`; `/admin` on shop host → 404); old `/en/*` and `/bn/*` → 308 to the same page without the prefix, query kept (`lib/proxy/legacy-locale-redirect.ts`, D-238); unknown paths and production `/dev/*` → real 404 with our page in the HTML (fetches `/page-not-found`, D-210).
+- `proxy.ts` — `/admin` and `/admin/*` → `adminProxy` (D-269); old `/en/*` and `/bn/*` → 308 to the same page without the prefix, query kept (`lib/proxy/legacy-locale-redirect.ts`, D-238); unknown paths → real 404.
 
 ## src/config/
 - `env-schema.ts` — Zod schema for server env + production rules; no `server-only` so `next.config.ts` can use it.
@@ -43,8 +43,8 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `(shop)/layout.tsx` — storefront root layout (route group, `lang="en"`, metadata, globals.css; D-238).
 - `(shop)/page.tsx` — home (M4).
 - `(shop)/not-found.tsx` (no `loading.tsx`, D-222/D-225), `(shop)/error.tsx`, `global-error.tsx` — shared ErrorView (M1).
-- `admin/layout.tsx` — admin root layout (English, noindex).
-- `admin/page.tsx` — placeholder (A1); `admin/not-found.tsx` — shared ErrorView.
+- `admin/layout.tsx` — admin root layout (English, noindex, `data-app="admin"`, own theme script, Inter, `styles/admin.css`).
+- `admin/not-found.tsx` — admin 404 (pages: see "Admin A1").
 - `(shop)/dev/ui/page.tsx` — dev-only UI preview (404 in production via proxy + page check, noindex, D-193).
 - `(shop)/[...rest]/page.tsx` — catch-all → `notFound()` (our 404 for unknown storefront URLs).
 - `admin/[...rest]/page.tsx` — catch-all → `notFound()` (admin 404).
@@ -334,3 +334,12 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Lib: `src/lib/admin/safe-admin-return-to.ts` (returnTo = admin pages only). `src/constants/admin/cookie-names.ts` = `__Secure-` names + Path=/admin; `src/config/admin/cookies.ts` attributes. Removed: `src/config/hosts.ts`, `src/lib/admin/admin-cookie-names.ts`, `src/types/admin/cookies.ts`, `src/app/admin/robots.txt`.
 - Pages: `src/app/(shop)/p/[slug]/page.tsx`, `src/app/(shop)/c/[...slug]/page.tsx` read params inside Suspense (fix A).
 - Tests: `tests/e2e/admin-{isolation,cookies}.spec.ts` (replace `admin-hosts.spec.ts`), `tests/helpers/server-log.ts` + `tests/stubs/logged-server.mjs` (admin-data server log), `tests/unit/admin/safe-admin-return-to.test.ts`; `tests/unit/proxy/admin-gate.test.ts`, `tests/unit/admin/cookie-names.test.ts` rewritten.
+
+## Plan 20 batch A — admin design (2026-12-21, D-273)
+- Styles: `src/styles/tokens-roles.css` (role names with shop values, all apps), `admin.css` (admin only: imports `tokens-admin.css` + `tokens-admin-dark.css`, sign-in glow, page fade-in). `utilities.css` `caps` reads `--caps-case`.
+- Theme: `src/constants/admin/theme.ts`, `src/constants/theme/admin-theme-script.ts`, `src/lib/theme/is-theme-choice.ts`, `src/lib/admin/theme/admin-theme.ts`, `src/hooks/admin/theme/use-admin-theme{,-sync}.ts`. Removed: `hooks/admin/shell/use-staff-theme.ts`.
+- UI: `src/components/ui/avatar/`, `src/components/ui/segmented/`; `src/components/shared/admin/AdminIcon.tsx` + `src/constants/admin/icon-shapes.ts` (admin-only shapes, not in the shop's bundle); `src/lib/text/initials.ts`.
+- Shell: `src/components/layout/admin/{AdminBrand,AdminBreadcrumb,AdminSidebarUser,AdminThemeSwitch}.tsx`; `src/lib/admin/{admin-breadcrumb,is-current-section}.ts`, `src/hooks/admin/shell/use-admin-breadcrumb.ts`; `src/app/admin/(console)/template.tsx` (fade-in per page).
+- Sign-in: `src/components/pages/admin-login/cards/StaffAuthCard.tsx`.
+- Types: `src/types/components/ui/{avatar,segmented}.ts`, `src/types/components/shared/admin-icon.ts`; `ThemeChoice`, `ThemeScriptProps` in `src/types/theme/theme.ts`.
+- Tests: `tests/unit/theme/admin-theme.test.ts`, `tests/unit/admin/shell.test.tsx`, `tests/e2e/admin-{theme,frame}.spec.ts`; `contrast.test.ts` covers both admin themes.

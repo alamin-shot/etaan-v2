@@ -1,9 +1,11 @@
 import { z } from "zod";
 
-import { THEMES } from "@/constants/theme/themes";
+import { THEME_CHOICES } from "@/constants/theme/themes";
 
 // Shapes of the admin records in the mock store, checked on every read.
-export const themePreferenceSchema = z.object({ theme: z.enum(THEMES) });
+export const themePreferenceSchema = z.object({
+  theme: z.enum(THEME_CHOICES),
+});
 
 export const staffChallengeSchema = z.object({
   staffId: z.string(),

@@ -1,0 +1,16 @@
+/* Role tokens (D-273): names the shared pieces use so the admin can look different. The shop's
+   values change nothing on the shop; the admin's are in tokens-admin.css and tokens-admin-dark.css. */
+@theme {
+  --color-canvas: #ffffff;
+  --color-sidebar: #ffffff;
+  --color-header: #ffffff;
+  --color-primary: #111111;
+  --color-on-primary: #ffffff;
+  --color-accent: #111111;
+  --color-accent-soft: #f5f5f5;
+
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-tick: 0px;
+  --radius-badge: 2px;
+}

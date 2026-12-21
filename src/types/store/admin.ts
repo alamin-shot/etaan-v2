@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { TableDensity } from "@/types/components/shared/admin-list";
 
 import type { Staff } from "@/types/api/admin/auth";
+import type { ThemeChoice } from "@/types/theme/theme";
 
 // `admin/session` (STATE.md): the signed-in staff member and the idle warning. Per-request
 // (§10.7): created from the server's staff profile, never a module singleton. No tokens.
@@ -29,6 +30,8 @@ export type AdminUiState = {
   density: TableDensity;
   // Row ids ticked in the current admin list (never persisted; cleared when the list changes).
   selection: string[];
+  /** Light / Dark / System; saved under its own key, which the theme script reads (D-273). */
+  themeChoice: ThemeChoice;
 };
 
 export type AdminUiActions = {
@@ -38,6 +41,7 @@ export type AdminUiActions = {
   toggleSelected: (id: string) => void;
   setSelection: (ids: string[]) => void;
   setDensity: (density: TableDensity) => void;
+  setThemeChoice: (choice: ThemeChoice) => void;
 };
 
 export type AdminUiStore = AdminUiState & AdminUiActions;

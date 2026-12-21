@@ -23,3 +23,8 @@ export const selectSetSelection = (state: AdminUiStore) => state.setSelection;
 export const selectDensity = (state: AdminUiStore) => state.density;
 
 export const selectSetDensity = (state: AdminUiStore) => state.setDensity;
+
+export const selectThemeChoice = (state: AdminUiStore) => state.themeChoice;
+
+export const selectSetThemeChoice = (state: AdminUiStore) =>
+  state.setThemeChoice;

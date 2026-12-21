@@ -139,7 +139,8 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 ## Admin A1 (D-250)
 - auth: `useStaffLogin` (form, demo fill), `useTwoFactor` (code form) → StaffLoginForm, TwoFactorForm.
 - session: `useStaffLogout`, `useAdminBroadcast`, `useActivityClock`, `useIdleLogout` → AdminSessionWatcher, IdleWarning.
-- shell: `useAdminNav`, `useStaffTheme`, `useAdminUserMenu` → sidebar, mobile nav, user menu.
+- shell: `useAdminNav`, `useAdminUserMenu`, `useAdminBreadcrumb(items, t)` (trail for the top bar) → sidebar, mobile nav, user menu, AdminBreadcrumb.
+- theme (D-273): `useAdminTheme()` → `{ choice, choose }` (applies, remembers, saves for the staff member) → AdminThemeSwitch; `useAdminThemeSync()` (saved choice, live "system", other tabs) → AdminSessionWatcher. Replaces `useStaffTheme`.
 - palette: `usePaletteShortcut`, `useCommandPalette` → CommandPalette.
 - overview: `useOverviewRange` → RangePicker, CustomRangeForm. Also `useAdminErrorText`, `common/useIsMac`.
 

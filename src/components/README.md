@@ -118,7 +118,7 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 
 - `shared/form/PasswordField` — password input with show/hide; props as TextField.
 - `shared/admin/`: AdminErrorView, StatCard (KPI + change), AuditTimeline, IdleWarning, CommandPalette + PaletteResults, charts/LineChart (server SVG, d3) + ChartTable.
-- `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminNavList, AdminMobileNav, AdminTopbar, AdminUserMenu, PaletteButton, AdminSessionWatcher.
+- `layout/admin/`: AdminShell, StaffConsole, AdminSidebar, AdminSidebarUser, AdminNavList, AdminMobileNav, AdminTopbar, AdminBreadcrumb (C), AdminThemeSwitch (C; `iconsOnly?`), AdminBrand (`centered?`), AdminUserMenu, PaletteButton, AdminSessionWatcher.
 
 ## Admin lists (A2 batch 2, D-259)
 
@@ -133,3 +133,12 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `SelectField` (`shared/form`) — our Select wired to react-hook-form; props `name`, `label`, `options`, `nullable` (empty = null), `hint`.
 - `TextareaField` (`shared/form`) — Textarea wired to react-hook-form; props `name`, `label`, `maxLength` (counter), `hint`.
 - `Form` gains optional `onInvalid(errors)` (the editor opens the first tab with an error).
+
+## Admin design (plan 20, D-273)
+
+- `ui/avatar/Avatar` — round tile with initials (decorative); `name, className?`.
+- `ui/segmented/SegmentedControl` — a few choices side by side, one active (`aria-pressed`); `label, options {value,label,icon?}, value, onChange, iconsOnly?`.
+- `shared/admin/AdminIcon` — Icon plus the admin-only shapes; use it in admin screens.
+- `shared/breadcrumbs/Breadcrumbs` gains `separator?: "slash" | "chevron"`.
+- `shared/theme-script/ThemeScript` gains `app?: "shop" | "admin"`. `ThemeToggle` (shop) no longer has `onChange`.
+- Colours and corners of shared pieces come from role tokens: `bg-primary text-on-primary`, `text-accent`, `bg-accent-soft`, `rounded-control | card | tick | badge`.

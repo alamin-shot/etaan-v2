@@ -1,17 +1,20 @@
+import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { AdminMobileNav } from "./AdminMobileNav";
+import { AdminThemeSwitch } from "./AdminThemeSwitch";
 import { AdminUserMenu } from "./AdminUserMenu";
 import { PaletteButton } from "./PaletteButton";
 import type { AdminTopbarProps } from "@/types/components/layout/admin";
 
-// Top bar (plan 16 §7): menu button (small screens), "Admin", search (⌘K), account menu.
+// Top bar (plan 20): menu button (small screens), breadcrumb, search (⌘K), theme, account menu.
 export function AdminTopbar({ t, items }: AdminTopbarProps) {
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-bg px-4 py-2">
+    <header className="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-2 border-b border-border bg-header px-2 backdrop-blur-md sm:px-4 lg:gap-3 lg:px-6">
       <AdminMobileNav t={t} items={items} />
-      <p className="text-sm font-semibold">{t.shell.breadcrumbHome}</p>
-      <div className="flex flex-1 justify-center">
-        <PaletteButton t={t} />
+      <div className="min-w-0 flex-1">
+        <AdminBreadcrumb t={t} items={items} />
       </div>
+      <PaletteButton t={t} />
+      <AdminThemeSwitch t={t} iconsOnly className="max-md:hidden" />
       <AdminUserMenu t={t} />
     </header>
   );

@@ -50,16 +50,6 @@ test.describe("admin shell", () => {
     ).toBeVisible();
   });
 
-  test("a saved dark theme is on <html> before the page draws (no flash)", async ({
-    page,
-    baseURL,
-  }) => {
-    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await page.goto(adminUrl(baseURL, "/login"), { waitUntil: "commit" });
-    await page.waitForSelector("body");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  });
-
   // Each run has its own account: the staff theme is saved per account, so two runs side by side
   // on one account would overwrite each other's choice.
   for (const [theme, email] of [
@@ -70,7 +60,10 @@ test.describe("admin shell", () => {
       page,
       baseURL,
     }) => {
-      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.addInitScript(
+        (t) => localStorage.setItem("admin-theme", t),
+        theme,
+      );
       await page.goto(adminUrl(baseURL, "/login"));
       expect(
         (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze())

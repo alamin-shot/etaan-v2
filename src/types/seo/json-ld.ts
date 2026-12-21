@@ -20,5 +20,7 @@ export type BreadcrumbsProps<T extends string = string> = {
   label: string;
   /** Home first; the last entry is the current page (no href). */
   items: readonly BreadcrumbEntry<T>[];
+  /** "slash" (shop, default) or "chevron" (admin). */
+  separator?: "slash" | "chevron";
   className?: string;
 };

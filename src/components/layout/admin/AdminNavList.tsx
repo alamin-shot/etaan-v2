@@ -1,9 +1,14 @@
 import Link from "next/link";
 
-import { Icon } from "@/components/ui/icon";
-import { ADMIN_HOME } from "@/constants/admin/routes";
+import { AdminIcon } from "@/components/shared/admin/AdminIcon";
 import { cn } from "@/lib/cn";
+import { isCurrentSection } from "@/lib/admin/is-current-section";
 import type { AdminNavListProps } from "@/types/components/layout/admin";
+
+const link =
+  "flex min-h-11 items-center gap-3 rounded-control border-s-2 border-transparent px-3 text-sm font-medium text-fg-muted " +
+  "transition-colors duration-(--duration-fast) hover:bg-bg-subtle hover:text-fg " +
+  "aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent";
 
 // The console's page links; in the collapsed rail only the icons show (names stay for SR).
 export function AdminNavList({
@@ -15,31 +20,20 @@ export function AdminNavList({
 }: AdminNavListProps) {
   return (
     <ul className="flex flex-col gap-1">
-      {items.map((item) => {
-        const current =
-          pathname === item.href ||
-          (item.href !== ADMIN_HOME && pathname.startsWith(`${item.href}/`));
-        return (
-          <li key={item.id}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={current ? "page" : undefined}
-              title={collapsed ? t.nav[item.id] : undefined}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2 text-sm hover:bg-bg-subtle",
-                current && "bg-bg-subtle font-semibold",
-                collapsed && "justify-center",
-              )}
-            >
-              <Icon name={item.icon} size={20} />
-              <span className={cn(collapsed && "sr-only")}>
-                {t.nav[item.id]}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
+      {items.map((item) => (
+        <li key={item.id}>
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isCurrentSection(item, pathname) ? "page" : undefined}
+            title={collapsed ? t.nav[item.id] : undefined}
+            className={cn(link, collapsed && "justify-center px-0")}
+          >
+            <AdminIcon name={item.icon} size={20} />
+            <span className={cn(collapsed && "sr-only")}>{t.nav[item.id]}</span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -321,7 +321,7 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `POST /admin/api/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
 - `POST|GET /admin/api/auth/refresh` (rotate; 8 h cap), `POST /admin/api/auth/logout`, `GET /admin/api/auth/me`.
 - `GET /admin/api/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view).
-- `GET /admin/api/audit` → recent activity (audit.view). `PATCH /admin/api/me/preferences` {theme}.
+- `GET /admin/api/audit` → recent activity (audit.view). `PATCH /admin/api/me/preferences` {theme: light|dark|system} → {staff}; `staff.theme` is light|dark|system|null (**"system" added by D-273, pending backend agreement**).
 - Demo accounts list (mocks only, never production).
 
 ## Admin products list (A2 batch 3, D-260) — mock done; pending backend agreement

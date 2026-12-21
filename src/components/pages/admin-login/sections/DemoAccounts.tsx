@@ -7,7 +7,7 @@ export function DemoAccounts({ t, demo, onUse }: DemoAccountsProps) {
   return (
     <section
       aria-labelledby="demo-accounts"
-      className="flex flex-col gap-3 border border-dashed border-border p-4"
+      className="flex flex-col gap-3 rounded-control border border-dashed border-border p-4"
     >
       <h2 id="demo-accounts" className="text-sm font-semibold">
         {t.demo.title}

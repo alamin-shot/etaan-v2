@@ -33,7 +33,10 @@ test.describe("admin roles and logout", () => {
       other.getByRole("heading", { level: 1, name: "Overview" }),
     ).toBeVisible();
     await page.getByRole("button", { name: /^Account menu for / }).click();
-    await page.getByRole("button", { name: "Log out" }).click();
+    await page
+      .getByRole("dialog", { name: /^Account menu for / })
+      .getByRole("button", { name: "Log out" })
+      .click();
     await page.waitForURL(/\/login/);
     await other.waitForURL(/\/login/);
     await other.goto(adminUrl(baseURL, "/"));

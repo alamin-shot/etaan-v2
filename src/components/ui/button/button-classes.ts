@@ -7,13 +7,13 @@ import type { Size } from "@/types/components/ui/shared";
 
 // Shared by Button and IconButton so both always look the same.
 export const buttonBaseClasses =
-  "relative inline-flex shrink-0 items-center justify-center gap-2 font-medium caps select-none " +
+  "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium caps select-none " +
   "transition-colors duration-(--duration-fast) ease-out " +
   "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 " +
   "aria-busy:cursor-wait aria-busy:opacity-100";
 
 export const buttonVariantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-bg-inverse text-fg-inverse hover:bg-bg-inverse/85",
+  primary: "bg-primary text-on-primary hover:bg-primary/85",
   secondary: "bg-bg-subtle text-fg hover:bg-border",
   outline:
     "border border-border-strong bg-transparent text-fg hover:bg-bg-subtle",

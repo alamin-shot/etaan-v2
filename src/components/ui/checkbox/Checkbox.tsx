@@ -38,8 +38,8 @@ export function Checkbox({
         <span
           aria-hidden="true"
           className={cn(
-            "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-border-strong bg-bg text-transparent",
-            "peer-checked:border-bg-inverse peer-checked:bg-bg-inverse peer-checked:text-fg-inverse",
+            "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-tick border border-border-strong bg-bg text-transparent",
+            "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary",
             error && "border-danger",
             choiceFocusClasses,
           )}

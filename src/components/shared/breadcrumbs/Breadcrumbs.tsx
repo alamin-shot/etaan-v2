@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import type { BreadcrumbsProps } from "@/types/seo/json-ld";
 
@@ -8,6 +9,7 @@ import type { BreadcrumbsProps } from "@/types/seo/json-ld";
 export function Breadcrumbs<T extends string>({
   label,
   items,
+  separator = "slash",
   className,
 }: BreadcrumbsProps<T>) {
   return (
@@ -20,7 +22,11 @@ export function Breadcrumbs<T extends string>({
           >
             {index > 0 ? (
               <span aria-hidden="true" className="text-fg-muted">
-                /
+                {separator === "slash" ? (
+                  "/"
+                ) : (
+                  <Icon name="chevron-right" size={16} />
+                )}
               </span>
             ) : null}
             {item.href ? (

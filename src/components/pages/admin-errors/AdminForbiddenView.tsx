@@ -1,6 +1,7 @@
 import { ErrorView } from "@/components/shared/error-view";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/lib/admin/require-staff";
+import { ADMIN_HOME } from "@/constants/admin/routes";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { fill } from "@/lib/text/fill";
 
@@ -8,13 +9,13 @@ import { fill } from "@/lib/text/fill";
 export async function AdminForbiddenView() {
   const [t, staff] = await Promise.all([
     getDictionary("admin"),
-    requireStaff("/"),
+    requireStaff(ADMIN_HOME),
   ]);
   return (
     <ErrorView
       title={t.errors.forbiddenHeading}
       description={fill(t.errors.forbiddenText, { role: t.roles[staff.role] })}
-      action={<Button href="/">{t.errors.goToOverview}</Button>}
+      action={<Button href={ADMIN_HOME}>{t.errors.goToOverview}</Button>}
     />
   );
 }

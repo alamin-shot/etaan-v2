@@ -7,7 +7,7 @@ import { ADMIN_NAV } from "@/config/admin/nav";
 import { AdminSessionProvider } from "@/store/provider/AdminSessionProvider";
 import type { AdminShellProps } from "@/types/components/layout/admin";
 
-// The LEDGER frame (D-155, plan 16 §7): sidebar, top bar, content; the palette, idle warning and
+// The console frame (plan 20, D-272): sidebar, top bar, content; the palette, idle warning and
 // tab watcher are small client leaves. Links show only to roles that may open them (D-149).
 export function AdminShell({
   staff,
@@ -25,7 +25,11 @@ export function AdminShell({
         <AdminSidebar t={t} items={items} />
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminTopbar t={t} items={items} />
-          <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 lg:px-8">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="flex-1 p-4 focus:outline-none lg:p-6"
+          >
             {children}
           </main>
         </div>

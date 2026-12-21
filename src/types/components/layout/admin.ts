@@ -27,4 +27,16 @@ export type AdminTopbarProps = AdminNavProps;
 
 export type AdminTextProps = { t: AdminMessages };
 
+export type AdminBrandProps = AdminTextProps & {
+  /** Sign-in card: tile above the name, centred. */
+  centered?: boolean;
+};
+
+export type AdminThemeSwitchProps = AdminTextProps & {
+  iconsOnly?: boolean;
+  className?: string;
+};
+
+export type AdminSidebarUserProps = AdminTextProps & { collapsed: boolean };
+
 export type StaffConsoleProps = { children: ReactNode };

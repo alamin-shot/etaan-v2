@@ -27,7 +27,7 @@ export function Radio({
       className={cn(
         choiceRowClasses,
         variant === "cards" &&
-          "border border-border px-4 has-[:checked]:border-border-strong has-[:checked]:bg-bg-subtle",
+          "rounded-control border border-border px-4 has-[:checked]:border-border-strong has-[:checked]:bg-bg-subtle",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function Radio({
         aria-hidden="true"
         className={cn(
           "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-border-strong bg-bg",
-          "after:size-2.5 after:rounded-full after:bg-transparent peer-checked:after:bg-fg",
+          "after:size-2.5 after:rounded-full after:bg-transparent peer-checked:after:bg-accent",
           choiceFocusClasses,
         )}
       />

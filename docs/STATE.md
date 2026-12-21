@@ -113,8 +113,8 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## Admin A1 (D-250)
 - `adminSession` (per-request provider `AdminSessionProvider`): staff profile, permissions, status. SSR-safe factory.
-- `adminUi` (module-level, persisted `adm-ui`, no user data): sidebar collapsed, palette open (not persisted).
-- Since D-269 the admin shares the shop's origin, so localStorage/sessionStorage are shared: admin keys (`adm-ui`, `theme`) never hold user data or tokens. Staff cookies are Path=/admin, so shop pages never see them.
+- `adminUi` (module-level, persisted `admin-ui`, no user data): sidebar collapsed, palette open (not persisted).
+- Since D-269 the admin shares the shop's origin, so localStorage/sessionStorage are shared: admin keys (`admin-ui`, `admin-theme`) never hold user data or tokens. Staff cookies are Path=/admin, so shop pages never see them.
 - URL: overview `?range=today|7d|30d|custom&from=&to=`; login `?returnTo=&reason=expired|idle`.
 
 ## A2 batch 2 (D-259)
@@ -122,7 +122,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Admin list URL params: `q`, `sort` (`name` / `-name`), `page`, plus each list's own filters (batch 3+).
 
 ## A2 batch 3 (D-260)
-- `adminUi` gains `density: "comfortable" | "compact"` + `setDensity`; persisted with `navCollapsed` (`adm-ui`, version 2; version 1 data gets "comfortable").
+- `adminUi` gains `density: "comfortable" | "compact"` + `setDensity`; persisted with `navCollapsed` (`admin-ui`, version 2; version 1 data gets "comfortable").
 - `/products` URL: `q`, `status`, `category`, `type`, `season`, `fit`, `stock` (in_stock|low|out), `sort` (name|-name|price|-price|updated|-updated; default -updated left out of links), `page`. Bad values are dropped one by one.
 - Bulk dialog, chosen category and the result message: state inside `useProductBulk` (one leaf, not shared).
 
@@ -137,3 +137,6 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## L3 categories (D-268)
 - Category editor form (react-hook-form): parentId, sizeSet (new only; on edit they hold the saved values), name, slug, description, seoTitle, seoDescription, shown (= !hidden). No store; the category path is in the URL (`/categories/{path}`).
+
+## Admin theme (plan 20 A, D-273)
+- `adminUi` gains `themeChoice: "light" | "dark" | "system"` (starts "dark") + `setThemeChoice`. Not part of the persisted `admin-ui` value: it has its own localStorage key `admin-theme`, read by the admin's no-flash script. The staff member's saved choice (`me.theme`) wins on load. The shop's `theme` key and `ui.theme` are never touched by the admin.

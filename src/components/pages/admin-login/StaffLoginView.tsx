@@ -1,6 +1,6 @@
+import { StaffAuthCard } from "./cards/StaffAuthCard";
 import { DemoNotice } from "./sections/DemoNotice";
 import { StaffLoginForm } from "./forms/StaffLoginForm";
-import { AuthCard } from "@/components/features/auth";
 import { FormAlert } from "@/components/shared/form";
 import { siteConfig } from "@/config/site/site";
 import { ADMIN_IDLE_MINUTES } from "@/constants/admin/session";
@@ -11,7 +11,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { fill } from "@/lib/text/fill";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
 
-const BOX = "bg-surface border border-border p-3";
+const BOX = "rounded-control border border-border bg-bg-subtle p-3";
 
 // Staff sign-in, step 1 (plan 16 §1): why they are here (expired / idle), the form, and the demo
 // accounts on mocks only. returnTo is checked here and carried to the 2FA step.
@@ -26,7 +26,7 @@ export async function StaffLoginView({ searchParams }: StaffAuthViewProps) {
   const reason = parseAdminLoginReason(params.reason);
   const query = new URLSearchParams({ returnTo }).toString();
   return (
-    <AuthCard title={t.login.heading}>
+    <StaffAuthCard t={t} title={t.login.heading}>
       <p className="text-fg-muted">
         {fill(t.login.intro, { brand: siteConfig.name })}
       </p>
@@ -43,6 +43,6 @@ export async function StaffLoginView({ searchParams }: StaffAuthViewProps) {
         demo={demo}
       />
       {demo && <DemoNotice t={t} demo={demo} />}
-    </AuthCard>
+    </StaffAuthCard>
   );
 }

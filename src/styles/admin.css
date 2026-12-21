@@ -1,0 +1,24 @@
+/* Styles only the admin loads (D-272, D-273), after globals.css. */
+@import "./tokens-admin.css";
+@import "./tokens-admin-dark.css";
+
+/* Sign-in pages: a still dark background with a soft amber glow. */
+.admin-backdrop {
+  background-image: radial-gradient(
+    40rem 28rem at 50% 38%,
+    rgb(245 166 35 / 0.14),
+    transparent 70%
+  );
+}
+
+/* Each console page fades in from 8 px below. Reduced motion: instant (base.css). */
+.admin-page-enter {
+  animation: admin-page-enter 250ms var(--ease-out);
+}
+
+@keyframes admin-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

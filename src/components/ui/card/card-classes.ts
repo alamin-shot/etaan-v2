@@ -1,9 +1,9 @@
 import type { CardPadding, CardVariant } from "@/types/components/ui/card";
 
 export const cardVariantClasses: Record<CardVariant, string> = {
-  plain: "bg-bg",
-  outlined: "border border-border bg-bg",
-  elevated: "bg-bg shadow-lg",
+  plain: "rounded-card bg-bg",
+  outlined: "rounded-card border border-border bg-bg",
+  elevated: "rounded-card bg-bg shadow-lg",
 };
 
 export const cardPaddingClasses: Record<CardPadding, string> = {

@@ -33,7 +33,7 @@ export function Popover({
       role={role}
       aria-label={role ? label : undefined}
       className={cn(
-        "ui-popover overflow-auto border border-border bg-bg p-0 text-fg shadow-sm",
+        "ui-popover overflow-auto rounded-control border border-border bg-bg p-0 text-fg shadow-sm",
         className,
       )}
     >

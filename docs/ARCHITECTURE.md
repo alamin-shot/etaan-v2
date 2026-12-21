@@ -91,3 +91,6 @@ CSP (D-086 option A): static header from `src/config/next/csp.ts` on every store
 
 ## Mock catalogue (A2, D-258)
 Catalogue mock handlers (shop and admin) call `loadCatalog(store)`: the seed in `src/mocks/data/catalog/` merged with the admin overlay in the mock store (file store locally, Upstash on a preview). Only `active` products reach the shop. Admin writes go through `save-catalog.ts`, then refresh shop caches with `refreshTags(catalog-tags…)`.
+
+## Two looks, one set of components (D-272, D-273)
+The shop and the admin share every `ui/` and `shared/` piece. The look comes from tokens: `tokens-roles.css` gives role names (primary, accent, canvas, radius…) their shop values; `<html data-app="admin">` plus `admin.css`, loaded only by the admin root layout, overrides them. Never style the admin with extra classes on a shared piece when a role token can do it, and never put admin values in `globals.css`.

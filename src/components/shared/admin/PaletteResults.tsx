@@ -1,4 +1,4 @@
-import { Icon } from "@/components/ui/icon";
+import { AdminIcon } from "./AdminIcon";
 import { cn } from "@/lib/cn";
 import { fill } from "@/lib/text/fill";
 import type { PaletteResultsProps } from "@/types/components/shared/admin";
@@ -37,11 +37,11 @@ export function PaletteResults({
           aria-selected={index === activeIndex}
           onClick={() => onPick(item)}
           className={cn(
-            "flex cursor-pointer items-center gap-3 px-3 py-2 text-sm",
-            index === activeIndex && "bg-bg-subtle",
+            "flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-sm",
+            index === activeIndex && "bg-accent-soft text-accent",
           )}
         >
-          <Icon name={item.icon} size={16} />
+          <AdminIcon name={item.icon} size={16} />
           {t.nav[item.id]}
         </li>
       ))}

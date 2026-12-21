@@ -21,7 +21,7 @@ export function QuantityStepper({
       role="group"
       aria-label={labels.quantity}
       className={cn(
-        "inline-flex items-center border border-border-strong",
+        "inline-flex items-center rounded-control border border-border-strong",
         className,
       )}
     >

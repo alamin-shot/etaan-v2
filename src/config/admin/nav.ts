@@ -6,19 +6,19 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   {
     id: "overview",
     href: "/admin",
-    icon: "view-grid",
+    icon: "dashboard",
     permission: "overview.view",
   },
   {
     id: "products",
     href: "/admin/products",
-    icon: "tag",
+    icon: "box",
     permission: "products.view",
   },
   {
     id: "categories",
     href: "/admin/categories",
-    icon: "menu",
+    icon: "folder",
     permission: "categories.view",
   },
 ];

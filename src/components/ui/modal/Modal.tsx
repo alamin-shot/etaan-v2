@@ -26,9 +26,9 @@ export function Modal({
       ref={ref}
       aria-labelledby={titleId}
       className={cn(
-        "ui-dialog max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg shadow-lg",
+        "ui-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-card shadow-lg",
         variant === "fullscreen-mobile" &&
-          "max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-full max-sm:max-w-full",
+          "max-sm:m-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-full max-sm:max-w-full max-sm:rounded-none",
         className,
       )}
     >

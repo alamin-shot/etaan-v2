@@ -50,7 +50,7 @@ export function Switch({
         className={cn(
           "relative h-6 w-11 shrink-0 rounded-full border border-border-strong bg-bg-subtle transition-colors duration-(--duration-fast)",
           "after:absolute after:top-0.5 after:left-0.5 after:size-4.5 after:rounded-full after:bg-fg-muted after:transition-transform after:duration-(--duration-fast)",
-          "peer-checked:border-bg-inverse peer-checked:bg-bg-inverse peer-checked:after:translate-x-5 peer-checked:after:bg-fg-inverse",
+          "peer-checked:border-primary peer-checked:bg-primary peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary",
           choiceFocusClasses,
         )}
       />

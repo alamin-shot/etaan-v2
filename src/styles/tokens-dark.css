@@ -15,6 +15,13 @@
   --color-focus: #60a5fa;
   --color-overlay: rgb(0 0 0 / 0.7);
   --color-image-frame: #1c1c1c;
+  --color-canvas: #121212;
+  --color-sidebar: #121212;
+  --color-header: #121212;
+  --color-primary: #ededed;
+  --color-on-primary: #121212;
+  --color-accent: #ededed;
+  --color-accent-soft: #1c1c1c;
   --shadow-sm: 0 0 0 1px var(--color-border);
   --shadow-lg: 0 0 0 1px var(--color-border);
   color-scheme: dark;

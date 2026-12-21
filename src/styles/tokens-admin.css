@@ -1,0 +1,35 @@
+/* Admin design, light theme (D-272, D-273). Loaded by the admin root layout only. */
+html[data-app="admin"] {
+  --color-canvas: #f0f2f5;
+  --color-sidebar: #ffffff;
+  --color-header: rgb(255 255 255 / 0.8);
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8f9fb;
+  --color-bg-inverse: #0f1117;
+  --color-fg: #0f1117;
+  --color-fg-muted: #4a5a72;
+  --color-fg-inverse: #ffffff;
+  --color-border: rgb(31 40 51 / 0.12);
+  --color-border-strong: #7a879b;
+  --color-primary: #f5a623;
+  --color-on-primary: #0b0c10;
+  --color-accent: #8c5300;
+  --color-accent-soft: #fef4e5;
+  --color-sale: #b91c1c;
+  --color-danger: #b91c1c;
+  --color-success: #166534;
+  --color-warning: #854d0e;
+  --color-focus: #8c5300;
+  --color-image-frame: #f8f9fb;
+  --shadow-sm: 0 1px 3px rgb(15 17 23 / 0.08), 0 4px 12px rgb(15 17 23 / 0.06);
+  --shadow-lg: 0 8px 32px rgb(15 17 23 / 0.16);
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-tick: 0.25rem;
+  --radius-badge: 9999px;
+
+  /* Normal-case labels instead of the shop's capitals (utility `caps`). */
+  --caps-case: none;
+  --tracking-caps: 0;
+}

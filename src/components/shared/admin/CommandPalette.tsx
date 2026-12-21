@@ -33,7 +33,7 @@ export function CommandPalette({ t, items, closeLabel }: CommandPaletteProps) {
           value={query}
           onChange={(event) => on.onQuery(event.target.value)}
           onKeyDown={on.onKeyDown}
-          className="w-full border border-border bg-bg px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-focus"
+          className="w-full rounded-control border border-border-strong bg-bg px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-focus"
         />
         <PaletteResults
           t={t}

@@ -1,7 +1,8 @@
 import { cn } from "@/lib/cn";
 import type { SkeletonProps } from "@/types/components/ui/skeleton";
 
-const base = "block bg-bg-subtle animate-skeleton motion-reduce:animate-none";
+const base =
+  "block rounded-control bg-bg-subtle animate-skeleton motion-reduce:animate-none";
 
 // Placeholder shape while content loads; decorative, so hidden from screen readers.
 export function Skeleton({

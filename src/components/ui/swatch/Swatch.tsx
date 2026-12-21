@@ -37,9 +37,9 @@ export function Swatch({
         <span
           className={cn(
             "flex h-11 min-w-11 items-center justify-center border border-border px-3 text-sm font-medium",
-            "peer-checked:border-bg-inverse peer-checked:bg-bg-inverse peer-checked:text-fg-inverse",
+            "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary",
             "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
-            variant === "pill" && "rounded-full",
+            variant === "pill" ? "rounded-full" : "rounded-control",
             soldOut && "text-fg-muted line-through",
           )}
         >
