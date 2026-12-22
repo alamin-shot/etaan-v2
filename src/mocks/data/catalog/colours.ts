@@ -1,6 +1,6 @@
 import type { MockColour } from "@/types/mocks/catalog";
 
-// Mock colour palette. No value imports: scripts/generate-mock-images.mjs reads this file directly.
+// Mock colour palette.
 export const MOCK_COLOURS: MockColour[] = [
   { code: "white", swatch: "#F4F4F2", name: "White" },
   { code: "black", swatch: "#1C1C1C", name: "Black" },

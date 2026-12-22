@@ -14,6 +14,8 @@ export const staffLoginRequestSchema = z.object({
 export const backendStaffChallengeSchema = z.object({
   challengeId: z.string().min(16).max(128),
   expiresAt: z.number().int().positive(),
+  // false: the backend has two-step sign-in off (STAFF_TWO_STEP=false, D-308).
+  codeRequired: z.boolean().default(true),
 });
 
 // Browser → BFF: only the code; the challenge comes from the cookie.

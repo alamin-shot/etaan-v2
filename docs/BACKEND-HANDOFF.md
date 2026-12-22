@@ -487,8 +487,8 @@ Staff accounts are separate from customer accounts. A customer token must never 
 
 | Call | Body | Answer | Errors (401) |
 |---|---|---|---|
-| `POST /admin/auth/login` | `{ email, password }` | `{ challengeId, expiresAt }` (epoch ms) | `INVALID_CREDENTIALS` |
-| `POST /admin/auth/verify-2fa` | `{ challengeId, code }` | `{ staff, tokens }` | `CODE_WRONG`, `CODE_TOO_MANY`, `CHALLENGE_EXPIRED` |
+| `POST /admin/auth/login` | `{ email, password }` | `{ challengeId, expiresAt, codeRequired }` (epoch ms; `codeRequired: false` while `STAFF_TWO_STEP=false`) | `INVALID_CREDENTIALS` |
+| `POST /admin/auth/verify-2fa` | `{ challengeId, code }`; `code` left out while two-step is off | `{ staff, tokens }` | `CODE_WRONG`, `CODE_TOO_MANY`, `CHALLENGE_EXPIRED` |
 | `POST /admin/auth/refresh` | `{ refreshToken }` | `{ tokens }` | `UNAUTHENTICATED` |
 | `POST /admin/auth/logout` | `{ refreshToken?, reason: "user" \| "idle" \| "expired" }` | 204 | |
 | `GET /admin/auth/me` | Bearer | `{ staff, session: { expiresAt } }` | `TOKEN_EXPIRED`, `UNAUTHENTICATED` |

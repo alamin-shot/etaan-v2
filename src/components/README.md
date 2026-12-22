@@ -188,7 +188,7 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 ## Order pages (L9–L11, D-284, D-285)
 
 - `features/orders/OrderTimeline` — every step with its time; `timeline, t`. `CourierInfo` — courier, tracking number, link; `courier, t`. `PaymentLine` — what is paid or to pay. `OrderStatusBadge` — the customer's status words. `OrderDetails` — items, totals, address of one order. `OrderHelp` — the shop's phone (hidden until it is set). `OrderNotHere` — an order this visitor may not see.
-- `features/address/AddressFields` (C) — name, phone, email, division → district, area, street, note, inside a Form; `t, districts`. Checkout and "Correct details" in the admin.
+- `features/address/AddressFields` (C) — name, phone, email, division → district, area, street, note, inside a Form; `t, districts, emailHint?` (customers only). Checkout and "Correct details" in the admin.
 - `shared/admin/StatLinks` — count cards that open their list; `cards, current`. Products and orders.
 - `shared/admin/ItemHistory` — audit entries of one product or order; `entityId`. Import it by its own path (it reads data).
 - `shared/admin/list/ListPager`, `ListSkeleton` — paging and first-load shape of an admin list. FilterBar gains `kind: "date"` (`name, label, placeholder, labels`).

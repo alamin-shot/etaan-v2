@@ -4,6 +4,8 @@
 M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. L1 + D-265 committed; Appendix A approved. L2 committed; Appendix B approved. **L3 (categories minimum, D-268): waiting for review + approval of the new text (plan 18 Appendix C).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Staff sign-in without the code** (2026-12-22, D-308): built and tested on our side. Works as soon as the test server runs the backend's new version with `STAFF_TWO_STEP=false` (on 2026-12-22 its answer had no `codeRequired` yet). **Before real orders: back on.**
+- **Clean-up** (2026-12-22, D-307): one-off image script, three unused packages and old test output removed. `src/mocks/` still there: tests depend on it.
 - **Guest order without SMS, and the backend's list** (2026-12-22, D-300 to D-303): a guest orders without a code. On the real test backend 5 orders were placed in Chrome and Safari and 4 of them tracked. Bulk message stays visible; staff stay signed in after 15 minutes (tested); `APP_ENV=production`; "Add to bag" no longer loses a quick press; 404 pages work behind nginx. Not done: admin on the real backend (needs the staff code), Lighthouse, a real nginx.
 - **No `/api` any more** (2026-12-22, D-297): both API folders deleted; the browser's calls go through Server Functions, our server calls the backend directly. Then every other `route.ts` left `src/app` too (D-298, D-299), robots and sitemaps included. tsc 0, lint clean, unit 762/762, e2e 267 passed + 3 skipped (newsletter off), build OK. Real backend on port 3000: 120 products, 37 categories and all other pages load; ordering works since the backend's fix (D-300). Not done: Lighthouse, BotID on a Vercel preview, admin tests on the real backend.
 - **First connection to the real backend** (2026-12-22): the test key works; `.env.local` runs on it (`MOCK_BACKEND=false`). Read-only check on port 3000: 120 products, 37 categories, content pages, search and price/stock load with no contract mismatch. Their data is a copy of our samples (`/mock/...` pictures). Not tested: bag, checkout, orders, admin (they change data or need a staff account). The `/api` question is closed by D-297.
@@ -72,8 +74,9 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 
 ## Next
 
-- **Hosting decided: own VPS (D-304).** User to decide: rate limits in the server's memory or in Upstash, what replaces BotID, and the new texts.
-- **Then:** test the admin against the test server (staff code typed by the user). No SMS and no customer sign-in at launch: `/login` says "Coming soon" (D-292, D-293).
+- **Hosting decided: own VPS (D-304), rate limits in memory (D-305).** User to decide: Turnstile on "Place order" at launch, or launch without bot protection (D-306).
+- **Admin on the real test backend: waits for `STAFF_TEST_2FA_CODE` in `.env.local`.**
+- No SMS and no customer sign-in at launch: `/login` says "Coming soon" (D-292, D-293).
 - **Plan 22 (D-282): L4–L11 approved (D-286). L12 approved (D-287, D-288): checkpoint 3 passed.** Next: L12B (connect the real backend, needs P1) and L13 (go live). Inputs P1–P13 are still open.
 
 ## Open questions

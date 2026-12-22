@@ -10,8 +10,6 @@ const live = {
   MOCK_BACKEND: "false",
   BACKEND_API_URL: "http://127.0.0.1:4600/api",
   STOREFRONT_API_KEY: "k".repeat(32),
-  UPSTASH_REDIS_REST_URL: "https://x.upstash.io",
-  UPSTASH_REDIS_REST_TOKEN: "t",
   OTP_DAILY_BUDGET: "500",
   OTP_GLOBAL_PER_HOUR: "60",
   OTP_EMAIL_DAILY_BUDGET: "2000",
@@ -21,15 +19,15 @@ const start = (changes: object) => () =>
   parseServerEnv({ ...live, ...changes });
 
 describe("the live site on our own server", () => {
-  it("starts with the backend on the same machine", () => {
+  it("starts without Upstash: limits are counted in memory (D-305)", () => {
     expect(start({})).not.toThrow();
   });
 
-  it("refuses mocks, a missing key and missing limits, like Vercel production", () => {
+  it("refuses mocks, a missing key or cap, and half of Upstash", () => {
     expect(start({ OTP_DAILY_BUDGET: "" })).toThrow(/OTP_DAILY_BUDGET/);
     expect(start({ MOCK_BACKEND: "true" })).toThrow(/MOCK_BACKEND/);
     expect(start({ STOREFRONT_API_KEY: "" })).toThrow(/STOREFRONT_API_KEY/);
-    expect(start({ UPSTASH_REDIS_REST_URL: "" })).toThrow(/Upstash/);
+    expect(start({ UPSTASH_REDIS_REST_TOKEN: "t" })).toThrow(/Upstash/);
   });
 
   it("accepts only production as a value", () => {

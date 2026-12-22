@@ -15,6 +15,9 @@ test("a guest orders without an SMS code and tracks it @dev-only", async ({
     if (asksFor(request, /phone-code|otp/)) codes.push(request.url());
   });
   await startCheckout(page);
+  await expect(page.getByLabel("Email (optional)")).toHaveAccessibleDescription(
+    "We send order updates by email only. Without an email, you can still track your order.",
+  );
   const phone = await fillAddress(page);
   await expect(
     page.getByText(`We may call ${phone} to confirm your order.`),

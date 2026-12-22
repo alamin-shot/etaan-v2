@@ -35,7 +35,7 @@ Amounts shown in ৳; stored as integers in poisha (D-029).
 - Loyalty detail: earn on product amount actually paid (after flash sale, coupon, points used); gift-card-paid part earns; delivery never earns (D-057). Max 20% of product subtotal after coupon (D-058).
 - Free-shipping threshold checked after coupon only (D-059).
 - Store credit = account-bound gift-card balance, same rules; one balance system (D-060).
-- Rate limiter chosen by Upstash env presence; the live site refuses to start without it (D-056, D-062, D-301). Previews may run on mocks with the mock store in Upstash (D-226).
+- Rate limits: in the server's memory on the VPS, which runs one process (D-305); Upstash if its two variables are set. Previews may run on mocks with the mock store in Upstash (D-226).
 - Returns paid with points/balance: points back with original expiry (min 30 days), earned points removed (D-063); gift-card/store-credit part back to balance, same 30-day minimum; partial refunds: points → balance → original method (D-064).
 - Brand placeholder "Brand", only in `src/config/site/` (D-030).
 - Gift cards: digital; ৳500 / 1,000 / 2,000 / 5,000; 12 months; multi-order balance; not bought with gift card; non-refundable.

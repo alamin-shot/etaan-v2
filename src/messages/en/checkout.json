@@ -10,6 +10,7 @@
   "name": "Full name",
   "phone": "Mobile number",
   "email": "Email (optional)",
+  "emailHint": "We send order updates by email only. Without an email, you can still track your order.",
   "division": "Division",
   "divisionPlaceholder": "Choose a division",
   "district": "District",

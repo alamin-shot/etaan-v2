@@ -346,6 +346,7 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 
 ## Admin A1 (plan 16, D-250) — mock done; pending backend agreement
 - `POST /auth/login` (staff) {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
+- Two-step sign-in off in the backend (D-308): its login answer has `codeRequired: false`; our server then calls `verify-2fa` itself without a code and sets the staff cookies. Field missing = a code is needed.
 - `POST /auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
 - `POST /auth/refresh (staff) · GET /admin/session/renew` (rotate; 8 h cap), `POST /auth/logout`, `GET /auth/me`.
 - `GET /overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view). `lowStock: [{ id, name, left, threshold }]`: `threshold` = the product's own low-stock limit, ≥ 1 (D-274).

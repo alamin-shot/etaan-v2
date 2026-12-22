@@ -7,7 +7,7 @@ import {
   readAdminCookies,
   setAdminCookies,
 } from "@/lib/admin/admin-cookies";
-import { staffHeaders } from "@/lib/admin/staff-headers";
+import { finishStaffSignIn } from "@/lib/admin/finish-staff-sign-in";
 import { guardStateChange } from "@/lib/api-proxy/guard-state-change";
 import {
   jsonData,
@@ -17,11 +17,7 @@ import {
 import { readJsonBody } from "@/lib/api-proxy/read-json-body";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { validationFailed } from "@/lib/api-proxy/validation-failed";
-import { callDataSource } from "@/lib/data-source/call-data-source";
-import {
-  backendStaffSessionSchema,
-  staffVerifyRequestSchema,
-} from "@/validations/api/admin/auth-schemas";
+import { staffVerifyRequestSchema } from "@/validations/api/admin/auth-schemas";
 
 const ENDED = new Set(["CODE_TOO_MANY", "CHALLENGE_EXPIRED"]);
 
@@ -40,14 +36,11 @@ export async function staffVerify(request: NextRequest) {
   if (!challengeId) {
     return jsonErrorOf(401, "CHALLENGE_EXPIRED", "Sign in again.", requestId);
   }
-  const result = await callDataSource(
-    {
-      method: "POST",
-      path: "/admin/auth/verify-2fa",
-      body: { challengeId, code: parsed.data.code },
-      headers: staffHeaders(request, requestId),
-    },
-    backendStaffSessionSchema,
+  const result = await finishStaffSignIn(
+    request,
+    requestId,
+    challengeId,
+    parsed.data.code,
   );
   if (!result.ok) {
     const response = jsonError(result.error, requestId);

@@ -60,7 +60,8 @@ export const otpBudgetEnvFields = {
   OTP_EMAIL_GLOBAL_PER_HOUR: optionalInt(1, 100_000),
 };
 
-// Rate limiting (D-047, D-056): both set = Upstash; both empty = no-op limiter (local only).
+// Rate limiting (D-047, D-056): both set = Upstash; both empty = the server's memory on the live VPS
+// (D-305), no limits locally.
 export const rateLimitEnvFields = {
   UPSTASH_REDIS_REST_URL: z.preprocess(blankToUndefined, z.url().optional()),
   UPSTASH_REDIS_REST_TOKEN: optionalString,

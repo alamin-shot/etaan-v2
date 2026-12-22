@@ -122,7 +122,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/services/{catalog,content,search,newsletter}/` — cached server reads + client calls.
 - `src/mocks/` — router, routes, helpers/, data/catalog (120 products, categories, size guides, flash sale), data/content, handlers/.
 - (route file gone, D-297).
-- `scripts/generate-mock-images.mjs` + `scripts/mock-images/svg.mjs` → `public/mock/{products,banners}/`.
+- `public/mock/{products,banners}/` — placeholder photos (the script that drew them is gone, D-307).
 - Tests: `tests/unit/{data,mocks,security}/`, `tests/helpers/{mock-router,contract}.ts`, `tests/e2e/newsletter.spec.ts`.
 
 ## M3 review + M4 batch 0 (2026-12-06, D-215, D-216)
@@ -377,6 +377,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Products notice (D-301): `src/components/pages/admin-products/table/ProductsNotice.tsx`, hook `src/hooks/admin/products/use-products-notice.ts`; tests `tests/e2e/admin-renewal.spec.ts`, `tests/unit/config/env-own-server.test.ts`.
 - Quick press on "Add to bag" (D-302): `src/lib/catalog/chosen-sku.ts`; test `tests/e2e/bag-quick-press.spec.ts`.
 - Status pages behind nginx (D-303): `src/lib/proxy/own-page-url.ts`; test `tests/unit/proxy/own-page-url.test.ts`; guide `docs/DEPLOY-VPS.md`.
+- Rate limits in memory (D-305): `src/lib/rate-limit/{memory-limiter,window-ms}.ts`, `src/constants/security/rate-limit-memory.ts`; startup warning `src/instrumentation.ts` → `src/lib/server-start/{warn-if-many-processes,other-processes}.ts`; tests `tests/unit/security/memory-limiter.test.ts`, `tests/unit/server-start/other-processes.test.ts`.
 
 ## L4 page SEO (2026-12-22, D-278)
 - Admin pages `src/app/admin/(console)/seo/{page,pages/[page]/page}.tsx`; BFF (route file gone, D-297), `src/lib/api-handlers/admin/staff-page-seo.ts`.
@@ -462,3 +463,6 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/lib/proxy/answer-address.ts` + `src/types/proxy/address.ts` — addresses that are not pages, answered by `proxy.ts`: session renewal (shop, staff), Google/Facebook, CSV download, `/media/<id>` (D-298).
 - No `route.ts` in `src/app` (D-299). `src/lib/cache/remember.ts` + `src/types/cache/memory.ts` + `src/constants/cache/lifetimes.ts` — public data in memory for `proxy.ts`, and how long content is kept; `src/services/content/get-content-page.ts`; tests `tests/unit/cache/remember.test.ts`, `tests/unit/security/origin-and-keys.test.ts` (was `signature-origin`), helper `tests/helpers/moved-address-e2e.ts`.
 - Tests: `tests/unit/server-functions/`, `tests/unit/cart/cart-cookies.test.ts`, `tests/unit/security/with-bot-check.test.ts`, `tests/unit/proxy/{answer-address,admin-proxy}.test.ts`, `tests/e2e/server-calls.spec.ts` (was `api-proxy`), helpers `tests/helpers/{server-call,server-calls-e2e}.ts`.
+
+## Staff sign-in without the code (2026-12-22, D-308)
+- `src/lib/admin/finish-staff-sign-in.ts` — the second sign-in call, used by `staff-login.ts` (no code needed) and `staff-verify.ts` (with the code). Test: `tests/unit/security/staff-login-handler.test.ts`.

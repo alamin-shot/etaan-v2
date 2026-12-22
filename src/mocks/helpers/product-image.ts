@@ -2,7 +2,7 @@ import { IMAGE_SIDE_LABEL } from "@/mocks/data/catalog/product-copy";
 import { colourOf } from "@/mocks/helpers/option-label";
 import type { MockProduct } from "@/types/mocks/catalog";
 
-// Generated placeholder photos in public/mock/products (scripts/generate-mock-images.mjs), 4:5.
+// Placeholder photos in public/mock/products, 4:5.
 export function productImage(
   product: MockProduct,
   colour: string,

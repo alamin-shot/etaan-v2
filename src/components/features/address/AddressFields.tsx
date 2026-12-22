@@ -6,10 +6,10 @@ import type { AddressFieldsProps } from "@/types/components/features/address";
 
 // Every field of a delivery address (D-081), inside a <Form>: the checkout, and staff correcting an
 // order.
-export function AddressFields({ t, districts }: AddressFieldsProps) {
+export function AddressFields({ t, districts, emailHint }: AddressFieldsProps) {
   return (
     <>
-      <ContactFields t={t} />
+      <ContactFields t={t} emailHint={emailHint} />
       <RegionFields t={t} districts={districts} />
       <TextField
         name="area"

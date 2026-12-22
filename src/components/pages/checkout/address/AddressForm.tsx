@@ -20,7 +20,7 @@ export function AddressForm({
       onSubmit={api.onSubmit}
       className="flex flex-col gap-4"
     >
-      <AddressFields t={t} districts={api.districts} />
+      <AddressFields t={t} districts={api.districts} emailHint={t.emailHint} />
       <ProblemNote problem={api.problem} openBag={t.openBag} />
       <Button
         type="submit"

@@ -27,10 +27,12 @@ export function checkEnvRules(env: ServerEnvInput, ctx: z.RefinementCtx) {
   if ((env.MOCK_LATENCY_MIN_MS ?? 0) > (env.MOCK_LATENCY_MAX_MS ?? 0)) {
     issue("MOCK_LATENCY_MIN_MS", "must not exceed MOCK_LATENCY_MAX_MS");
   }
-  if (upstashSet === 1 || (production && upstashSet < 2)) {
+  // Our own server counts rate limits in its memory (D-305); Vercel's short-lived copies cannot.
+  const needsUpstash = env.VERCEL_ENV === "production";
+  if (upstashSet === 1 || (needsUpstash && upstashSet < 2)) {
     issue(
       "UPSTASH_REDIS_REST_URL",
-      "set both Upstash variables (required in production, D-056)",
+      "set both Upstash variables or none (required in production on Vercel, D-056)",
     );
   }
   if (env.VERCEL_ENV === "preview" && mock && upstashSet < 2) {

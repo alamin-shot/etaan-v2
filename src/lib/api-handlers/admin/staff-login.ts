@@ -3,7 +3,8 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
-import { setChallengeCookie } from "@/lib/admin/admin-cookies";
+import { setAdminCookies, setChallengeCookie } from "@/lib/admin/admin-cookies";
+import { finishStaffSignIn } from "@/lib/admin/finish-staff-sign-in";
 import { staffHeaders } from "@/lib/admin/staff-headers";
 import { checkLimits } from "@/lib/api-handlers/auth/check-limits";
 import { byIdentity } from "@/lib/api-handlers/auth/limit-keys";
@@ -24,6 +25,8 @@ import type { StaffLoginRequest } from "@/types/api/admin/auth";
 // POST /auth/login { email, password } (plan 16 §3): origin → BotID Deep → Zod →
 // limits (D-250 Q6) → backend (which adds the D-121 delay). A challenge → httpOnly `adm_2fa`
 // cookie and { next: "2fa" }; the browser never sees the challenge id.
+// Two-step sign-in off in the backend (D-308): we finish the sign-in here. The browser still opens
+// the code page, and adminGate sends signed-in staff straight on to returnTo.
 export async function staffLogin(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const rejected = await guardStateChange(request, requestId, "deepAnalysis");
@@ -49,8 +52,10 @@ export async function staffLogin(request: NextRequest) {
     backendStaffChallengeSchema,
   );
   if (!result.ok) return jsonError(result.error, requestId);
-  return setChallengeCookie(
-    jsonData({ next: "2fa" }, undefined, requestId),
-    result.data.challengeId,
-  );
+  const { challengeId, codeRequired } = result.data;
+  const answer = jsonData({ next: "2fa" }, undefined, requestId);
+  if (codeRequired) return setChallengeCookie(answer, challengeId);
+  const session = await finishStaffSignIn(request, requestId, challengeId);
+  if (!session.ok) return jsonError(session.error, requestId);
+  return setAdminCookies(answer, session.data.tokens);
 }
