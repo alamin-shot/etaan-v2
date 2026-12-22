@@ -11,6 +11,7 @@ export const authState = {
 };
 
 export const fakes = {
+  env: { env: { MOCK_BACKEND: "true", ORDERS_OPEN: "true" } },
   publicEnv: { publicEnv: { NEXT_PUBLIC_SITE_URL: "https://etaan.test" } },
   botCheck: { isBotRequest: async () => authState.bot },
   rateLimiter: {

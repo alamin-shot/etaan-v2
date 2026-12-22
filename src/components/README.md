@@ -151,3 +151,57 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `shared/admin/StickyActions` — save bar that stays at the bottom of an editor; `children`.
 - `shared/admin/EditorTitle` — back link, title and badges above an editor.
 - `shared/admin/list/MenuBadge` — "in the shop menu" or "hidden" for a category.
+
+## Page SEO (L4, D-278)
+
+- `shared/admin/seo/GooglePreview` — how a page may look in Google; `siteName, url, title, description, t`.
+- `shared/admin/seo/SeoFields` (C) — search title (with counter) + description (with counter) + live GooglePreview inside a Form with fields `seoTitle`/`seoDescription`; `siteName, url, withBrand?, defaults? | fallbackFields?, labels, hints, t`. Page SEO editor and category editor.
+
+## Cart (L5, D-280)
+
+| Component                                                  | Purpose                                                                             | Props                            |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------- |
+| features/cart/AddToBagButton (C)                           | product page "Add to bag"; asks for a size first; message line with reserved height | `skuId?, soldOut, label, labels` |
+| features/cart/CartBagButton (C)                            | header bag; opens the drawer; count badge over the icon (no layout shift)           | `label, countLabel`              |
+| features/cart/CartArea                                     | server: cart text for CartLayer + QuickAddLayer (shop layout)                       | —                                |
+| features/cart/CartLayer (C) → CartDrawerView (lazy)        | bag drawer: lines, subtotal, View bag, Checkout, empty state                        | `labels, soldOutLabel`           |
+| features/cart/CartLine (C) / CartLineView                  | one line: photo, name, colour/size, stepper (max = server limit), price, remove     | `line, labels`                   |
+| features/cart/QuickAddTrigger (C)                          | card "+" (in ProductCard, hidden when sold out)                                     | `target, label`                  |
+| features/cart/QuickAddLayer (C) → QuickAddSheetView (lazy) | the one shared size sheet                                                           | `labels, soldOutLabel`           |
+| shared/toast/Toast                                         | now takes an optional `action` (e.g. "View bag")                                    | `ToastProps`                     |
+
+## Bag page, checkout and orders (L6–L8, D-283)
+
+| Component                        | Purpose                                         | Props                             |
+| -------------------------------- | ----------------------------------------------- | --------------------------------- |
+| features/cart/CartLineList       | the bag's lines, for the drawer and `/cart`     | `cart, labels, onNavigate?`       |
+| features/cart/CartSummary        | subtotal, delivery note, CheckoutButton         | `cart, labels, children?`         |
+| features/cart/CartEmpty          | empty bag with "Continue shopping"              | `labels, onClose?`                |
+| features/cart/CheckoutButton (C) | starts the checkout; says why it can't          | `labels, blocked`                 |
+| features/orders/OrderLines       | items, read only (checkout summary, order page) | `lines, t`                        |
+| features/orders/OrderTotals      | subtotal, delivery, total                       | `pricing, t`                      |
+| features/orders/AddressBlock     | name, phone, address, note                      | `address`                         |
+| features/orders/DeliveryTime     | days and zone                                   | `delivery, t`                     |
+| shared/form/RadioGroupField (C)  | RadioGroup wired to `<Form>`                    | `name, legend, options, variant?` |
+| shared/terms-notice/TermsNotice  | one line with Terms and Privacy links           | `text, terms, privacy`            |
+
+## Order pages (L9–L11, D-284, D-285)
+
+- `features/orders/OrderTimeline` — every step with its time; `timeline, t`. `CourierInfo` — courier, tracking number, link; `courier, t`. `PaymentLine` — what is paid or to pay. `OrderStatusBadge` — the customer's status words. `OrderDetails` — items, totals, address of one order. `OrderHelp` — the shop's phone (hidden until it is set). `OrderNotHere` — an order this visitor may not see.
+- `features/address/AddressFields` (C) — name, phone, email, division → district, area, street, note, inside a Form; `t, districts`. Checkout and "Correct details" in the admin.
+- `shared/admin/StatLinks` — count cards that open their list; `cards, current`. Products and orders.
+- `shared/admin/ItemHistory` — audit entries of one product or order; `entityId`. Import it by its own path (it reads data).
+- `shared/admin/list/ListPager`, `ListSkeleton` — paging and first-load shape of an admin list. FilterBar gains `kind: "date"` (`name, label, placeholder, labels`).
+- `shared/admin/list/DeliveryBadge`, `MoneyBadge` — both order statuses for staff; `status, t`.
+
+## Statistics and consent (L12, D-287)
+
+| Component                                  | Purpose                                                                | Props                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------- |
+| shared/consent-banner/ConsentBanner        | small bar at the bottom: Accept, Reject, Settings; moves nothing       | `t`, `onAccept`, `onReject`, `onSettings` |
+| shared/consent-banner/LazyConsentSettings  | dialog with the statistics choice, loaded when opened                  | `open`, `t`, `onClose`                    |
+| shared/consent-banner/CookieSettingsButton | "Cookie settings" in the footer (only with a GA id)                    | `label`                                   |
+| features/analytics/AnalyticsLayer          | page views, web vitals, banner and Google's script for the shop layout | —                                         |
+| features/analytics/TrackEvent              | sends one event when a server-rendered part shows                      | `event`, `onceKey?`                       |
+
+`shared/form/Form`: pressed before the scripts are ready, a form does nothing (`method="dialog"`); a form with its own `action` (search) works without scripts.

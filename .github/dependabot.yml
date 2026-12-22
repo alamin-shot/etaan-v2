@@ -1,0 +1,23 @@
+# Weekly updates (§14.7). 7-day rule (D-131): a version must be 7 days old. Security fixes come at
+# once; each one still needs the owner's approval. Every pull request runs the full CI gate.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # ESLint 10 waits for the plugins (D-129).
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

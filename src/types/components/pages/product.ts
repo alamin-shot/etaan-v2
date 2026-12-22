@@ -1,4 +1,5 @@
 import type { MouseEventHandler, ReactNode } from "react";
+import type { AddToBagButtonProps } from "@/types/components/features/cart";
 
 import type { Availability, ProductDetail } from "@/types/api/catalog";
 import type { LightboxImage } from "@/types/components/ui/lightbox";
@@ -50,7 +51,10 @@ export type PurchaseLabels = Pick<
   | "sizeSoldOut"
   | "lowStock"
   | "priceUnavailable"
-> & { price: { current: string; original: string } };
+> & {
+  price: { current: string; original: string };
+  cart: AddToBagButtonProps["labels"];
+};
 
 export type PurchasePanelProps = {
   data: PurchaseData;

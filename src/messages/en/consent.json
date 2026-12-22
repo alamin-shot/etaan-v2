@@ -1,0 +1,15 @@
+{
+  "title": "Cookies",
+  "text": "We'd like to use Google Analytics to count visits and see what to improve. No ads. If you choose Reject, the shop works just the same.",
+  "privacy": "Privacy policy",
+  "accept": "Accept",
+  "reject": "Reject",
+  "settings": "Settings",
+  "settingsTitle": "Cookie settings",
+  "necessaryTitle": "Necessary: always on",
+  "necessaryText": "They keep your bag, your sign-in and the checkout working.",
+  "statistics": "Statistics",
+  "statisticsText": "Google Analytics counts visits and shows us which pages are slow or hard to use.",
+  "save": "Save",
+  "close": "Close"
+}

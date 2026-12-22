@@ -7,6 +7,7 @@ import {
   oauthEnvFields,
   otpBudgetEnvFields,
   rateLimitEnvFields,
+  shopSwitchEnvFields,
 } from "./env-fields";
 import { checkEnvRules } from "./env-rules";
 
@@ -32,6 +33,7 @@ export const serverEnvObject = z.object({
   ...otpBudgetEnvFields,
   ...oauthEnvFields,
   ...mediaEnvFields,
+  ...shopSwitchEnvFields,
 });
 
 // An empty value (`NAME=` in an env file, or empty in a host's settings) counts as not set, for

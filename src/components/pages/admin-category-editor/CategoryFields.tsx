@@ -4,15 +4,18 @@ import {
   TextareaField,
   TextField,
 } from "@/components/shared/form";
+import { SeoFields } from "@/components/shared/admin/seo/SeoFields";
 import { Card } from "@/components/ui/card";
 import { fill } from "@/lib/text/fill";
 import type { CategoryFieldsProps } from "@/types/components/pages/admin-category-editor";
 
-// New: group and size set; "full" rows: web address and menu; every row: text and SEO (L3).
+// New: group and size set; "full" rows: web address and menu; every row: text and SEO with
+// the Google preview (L3, L4).
 export function CategoryFields({
   category,
   groups,
   sizeSets,
+  seo,
   t,
 }: CategoryFieldsProps) {
   const f = t.categoryEditor.fields;
@@ -65,11 +68,13 @@ export function CategoryFields({
         ) : null}
       </Card>
       <Card variant="outlined" className="flex flex-col gap-5 shadow-sm">
-        <TextField name="seoTitle" label={f.seoTitle} hint={f.seoTitleHint} />
-        <TextareaField
-          name="seoDescription"
-          label={f.seoDescription}
-          hint={f.seoDescriptionHint}
+        <SeoFields
+          siteName={seo.siteName}
+          url={seo.url}
+          fallbackFields={{ title: "name", description: "description" }}
+          labels={{ title: f.seoTitle, description: f.seoDescription }}
+          hints={{ title: f.seoTitleHint, description: f.seoDescriptionHint }}
+          t={t.seoFields}
         />
       </Card>
     </div>

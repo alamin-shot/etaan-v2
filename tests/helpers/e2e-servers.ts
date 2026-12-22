@@ -1,3 +1,5 @@
+import { httpsFrontOf } from "./e2e-https";
+
 // Servers the e2e run starts (playwright.config.ts). The production server is always our own
 // fresh build; the others reuse it. Next allows one next dev per folder, so a running one is
 // reused: set PLAYWRIGHT_DEV_PORT to its port.
@@ -26,9 +28,13 @@ export const E2E_REVALIDATE_SECRET = "e2e-only-revalidate-secret-0123456789";
 
 // Test-only secret for the signed /api/revalidate checks (never a real one). Google/Facebook are
 // off by default (D-245): the tests switch them on, with each server's own host as SHOP_HOST.
+// A made-up ID: the banner and events are tested without ever reaching Google (analytics.spec.ts).
+export const E2E_GA_ID = "G-E2ETEST000";
+
 const envFor = (port: number) => ({
   REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
   SHOP_HOST: `localhost:${port}`,
+  NEXT_PUBLIC_GA_ID: E2E_GA_ID,
   OAUTH_GOOGLE_ENABLED: "true",
   OAUTH_FACEBOOK_ENABLED: "true",
 });
@@ -78,4 +84,5 @@ export const E2E_SERVERS = [
     env: { ...envFor(DEV_PORT), MOCK_STORE_DIR: DEV_STORE },
     timeout: 180_000,
   },
+  ...httpsFrontOf(PROD_PORT),
 ];

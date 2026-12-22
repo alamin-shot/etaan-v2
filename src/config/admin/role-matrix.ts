@@ -81,5 +81,10 @@ export const ROLE_MATRIX: RoleMatrix = {
   },
 };
 
-// Single codes outside the letters: Support adds order notes without editing orders.
-export const ROLE_EXTRAS: RoleExtras = { support: ["orders.notes"] };
+// Single codes outside the letters: Support adds order notes without editing orders; settling, and
+// cancelling a confirmed order, are for Owner and Admin (plan 22 §4.8).
+export const ROLE_EXTRAS: RoleExtras = {
+  admin: ["orders.notes", "orders.settle", "orders.cancel"],
+  orderManager: ["orders.notes"],
+  support: ["orders.notes"],
+};

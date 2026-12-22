@@ -22,7 +22,7 @@ for (const theme of ["light", "dark"]) {
       .analyze();
     expect(closed.violations).toEqual([]);
 
-    await page.locator("button[aria-haspopup=dialog]").click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await animationsSettled(page.getByRole("dialog"));
     const open = await new AxeBuilder({ page })

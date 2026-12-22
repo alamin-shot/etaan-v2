@@ -1,3 +1,4 @@
+import { demoOrders } from "@/mocks/admin/orders/demo-orders";
 import { findStaffById } from "@/mocks/admin/staff/helpers";
 import type { AuditEntry } from "@/types/api/admin/overview";
 
@@ -18,7 +19,7 @@ const SAMPLES = [
     staff: "stf_orders",
     action: "changedStatus",
     type: "order",
-    label: "Order #10482",
+    label: "",
     field: "status",
     before: "Confirmed",
     after: "Shipped",
@@ -53,9 +54,13 @@ const SAMPLES = [
 ] as const;
 
 export function seedAudit(now: Date): AuditEntry[] {
+  const shipped = demoOrders(now).find(
+    (order) => order.status.delivery === "shipped",
+  );
   return SAMPLES.flatMap((sample, index) => {
     const staff = findStaffById(sample.staff);
     if (!staff) return [];
+    const isOrder = sample.type === "order";
     const entry: AuditEntry = {
       id: `aud_seed_${index + 1}`,
       at: new Date(now.getTime() - (index + 1) * 3 * HOUR_MS).toISOString(),
@@ -63,8 +68,8 @@ export function seedAudit(now: Date): AuditEntry[] {
       action: sample.action,
       entity: {
         type: sample.type,
-        id: `seed-${index + 1}`,
-        label: sample.label,
+        id: isOrder && shipped ? shipped.id : `seed-${index + 1}`,
+        label: isOrder ? `Order ${shipped?.number ?? ""}` : sample.label,
       },
       changes: sample.field
         ? [{ field: sample.field, before: sample.before, after: sample.after }]

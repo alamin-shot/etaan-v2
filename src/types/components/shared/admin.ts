@@ -22,10 +22,22 @@ export type StatTileProps = {
   children?: ReactNode;
 };
 
+/** Counts that link to the list they counted; `current` = the list being shown. */
+export type StatLinksProps = {
+  cards: readonly (Pick<StatTileProps, "label" | "icon" | "tone"> & {
+    count: number;
+    href: `/admin/${string}`;
+  })[];
+  current: string;
+};
+
 export type StatCardProps = Pick<StatTileProps, "label" | "icon" | "tone"> & {
   kpi: OverviewKpi;
   t: AdminOverviewText;
 };
+
+/** The history of one product or order. */
+export type ItemHistoryProps = { entityId: string };
 
 export type AuditTimelineProps = {
   entries: AuditEntry[];

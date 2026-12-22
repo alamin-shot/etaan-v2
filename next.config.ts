@@ -3,7 +3,10 @@ import { withBotId } from "botid/next/config";
 import { parseServerEnv } from "./src/config/env-schema";
 import { adminHeaders } from "./src/config/next/admin-headers";
 import { images } from "./src/config/next/images";
-import { securityHeaders } from "./src/config/next/security-headers";
+import {
+  notIndexed,
+  securityHeaders,
+} from "./src/config/next/security-headers";
 
 // Fails `next dev` / `next build` early on invalid env, incl. MOCK_BACKEND=true in production (§11.7).
 const env = parseServerEnv(process.env);
@@ -29,6 +32,9 @@ const nextConfig: NextConfig = {
     const admin = adminHeaders(env.MEDIA_UPLOAD_ORIGIN);
     return [
       { source: "/:path*", headers: securityHeaders },
+      ...(env.SEARCH_INDEXING === "false"
+        ? [{ source: "/:path*", headers: [notIndexed] }]
+        : []),
       { source: "/admin", headers: admin },
       { source: "/admin/:path*", headers: admin },
     ];

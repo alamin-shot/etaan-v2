@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
 import { SizeGuideView } from "@/components/pages/size-guide";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildMetadata } from "@/lib/seo/build-metadata";
+import { pageSeo } from "@/lib/seo/page-seo/page-seo";
 
+// Staff can set the search text in the admin (L4, D-278).
 export async function generateMetadata(): Promise<Metadata> {
-  const [product, content] = await Promise.all([
-    getDictionary("product"),
-    getDictionary("content"),
-  ]);
-  return buildMetadata({
-    path: "/size-guide",
-    title: product.sizeGuide,
-    description: content.sizeGuideDescription,
-  });
+  const seo = await pageSeo("size-guide");
+  return seo ? buildMetadata(seo) : {};
 }
 
 export default function SizeGuidePage() {

@@ -1,61 +1,76 @@
 import { overviewPeriod } from "@/lib/admin/overview-period";
-import { todayInDhaka } from "@/lib/date/iso-date";
+import { addDays, todayInDhaka } from "@/lib/date/iso-date";
 import { requireStaffPermission } from "@/mocks/admin/auth/bearer-staff";
 import { readAudit } from "@/mocks/admin/audit/store";
-import { loadCatalog } from "@/mocks/catalog/load-catalog";
+import { toOrderRow } from "@/mocks/admin/orders/order-rows";
+import { lowStock } from "@/mocks/admin/overview/low-stock";
 import {
-  dayStats,
-  periodDates,
-  periodTotals,
-} from "@/mocks/admin/overview/day-stats";
-import { lowStock, topProducts } from "@/mocks/admin/overview/product-lists";
-import { addDays } from "@/lib/date/iso-date";
+  countByStatus,
+  ordersIn,
+  orderTotals,
+  salesByDay,
+  topProducts,
+} from "@/mocks/admin/overview/order-stats";
+import { loadCatalog } from "@/mocks/catalog/load-catalog";
+import { listOrders } from "@/mocks/handlers/orders/order-store";
 import { ok } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
 import { overviewQuerySchema } from "@/validations/api/admin/overview-schemas";
-import type { Overview } from "@/types/api/admin/overview";
+import type { Overview, OverviewKpi } from "@/types/api/admin/overview";
 import type { MockHandler } from "@/types/mocks/handler";
 
-// GET /admin/overview?range&from&to (plan 16 §6): needs overview.view.
+const RECENT = 5;
+
+// GET /admin/overview?range&from&to (plan 16 §6): needs overview.view. Every order figure is
+// counted from the same orders the orders list shows (plan 22 §4.7). Recent orders name customers,
+// so they need orders.view.
 export const getOverview: MockHandler = async (request, { store, now }) => {
   const auth = await requireStaffPermission(store, request, "overview.view");
   if (!auth.ok) return auth.response;
   const input = validateInput(overviewQuerySchema, request.query);
   if (!input.ok) return input.response;
-  const { current, previous, days } = overviewPeriod(
-    input.value,
-    todayInDhaka(now),
-  );
-  const { products } = await loadCatalog(store);
-  const thisPeriod = periodTotals(current);
-  const before = periodTotals(previous);
+  const today = todayInDhaka(now);
+  const { current, previous, days } = overviewPeriod(input.value, today);
+  const [catalog, all, audit] = await Promise.all([
+    loadCatalog(store),
+    listOrders(store, now),
+    readAudit(store, now),
+  ]);
+  const orders = ordersIn(all, current);
+  const earlier = ordersIn(all, previous);
+  const [value, before] = [orderTotals(orders), orderTotals(earlier)];
   const kpi = (
-    key: Overview["kpis"][number]["key"],
-    format: Overview["kpis"][number]["format"],
-    field: "sales" | "orders" | "aov" | "returnRate" | "codDue",
-  ) => ({
+    key: OverviewKpi["key"],
+    format: OverviewKpi["format"],
+  ): OverviewKpi => ({
     key,
     format,
-    value: thisPeriod[field],
-    previous: before[field],
+    value: value[key],
+    previous: before[key],
   });
+  const sales = salesByDay(orders, current);
+  const salesBefore = salesByDay(earlier, previous);
   const overview: Overview = {
     period: current,
     kpis: [
-      kpi("sales", "money", "sales"),
-      kpi("orders", "count", "orders"),
-      kpi("aov", "money", "aov"),
-      kpi("returnRate", "percent", "returnRate"),
-      { ...kpi("codDue", "money", "codDue"), count: thisPeriod.codOrders },
+      kpi("sales", "money"),
+      kpi("orders", "count"),
+      kpi("aov", "money"),
+      kpi("returnRate", "percent"),
+      { ...kpi("codDue", "money"), count: value.codOrders },
     ],
-    revenue: periodDates(current).map((date) => ({
+    revenue: [...sales].map(([date, amount]) => ({
       date,
-      value: dayStats(date).sales,
-      previous: dayStats(addDays(date, -days)).sales,
+      value: amount,
+      previous: salesBefore.get(addDays(date, -days)) ?? 0,
     })),
-    topProducts: topProducts(products, current.from, days),
-    lowStock: lowStock(products),
-    recentActivity: (await readAudit(store, now)).slice(0, 5),
+    topProducts: topProducts(orders),
+    ordersByStatus: countByStatus(orders),
+    recentOrders: auth.staff.permissions.includes("orders.view")
+      ? all.slice(0, RECENT).map(toOrderRow)
+      : null,
+    lowStock: lowStock(catalog.products),
+    recentActivity: audit.slice(0, RECENT),
   };
   return ok(overview);
 };

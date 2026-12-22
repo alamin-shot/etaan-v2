@@ -61,7 +61,7 @@ Not started.
 `src/app/(shop)/layout.tsx` (storefront, route group, `lang="en"`, D-238) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends `/admin` and `/admin/*` to `adminProxy` (D-269), answers old `/en/*` and `/bn/*` URLs with 308 to the same page without the prefix (D-238), then the 404 logic. Unknown URLs hit `(shop)/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
 
 ## Admin (Part 7)
-Plan: `docs/plan/07-admin-dashboard.md`. A1 built (plan 16, D-250–D-253); moved to `<domain>/admin` (plan 19, D-269): `/admin` and `/admin/*` → `src/proxy.ts` → `adminProxy` (IP allowlist → staff API `/admin/api/*` straight through → status pages → gate, with one same-site reload for links from other sites → header `x-admin-path`). Headers by path in `next.config.ts`: admin CSP, noindex, no-store on /admin and /admin/*; no third-party scripts in the admin layout. Routes: `src/app/admin/(auth)` (login, 2fa; dynamic, noindex) and `(console)` (overview, 403, products; dynamic, per staff). Products list (D-260): rows and pages rendered on the server; one client leaf (`ProductsTable`: sort, ticks, bulk dialogs) plus `FilterBar` and `DensityToggle`; CSV export is a BFF route that returns a file. Product editor (D-262): `/admin/products/new` and `/admin/products/<id>` (proxy pattern `ADMIN_PAGE_PATTERNS`), server-loaded options + product + history, one client leaf (`ProductEditor`, super hook `useProductEditor`). Data: admin services → `/admin/api/*` (staff cookies `__Secure-adm_*`, Path=/admin, SameSite=Strict) → resolver → `src/mocks/admin/` or backend. The revenue chart is server SVG (d3), no client JS. Status pages are fetched by the proxy with `x-internal-status-page: admin`.
+Plan: `docs/plan/07-admin-dashboard.md`. A1 built (plan 16, D-250–D-253); moved to `<domain>/admin` (plan 19, D-269): `/admin` and `/admin/*` → `src/proxy.ts` → `adminProxy` (IP allowlist → staff API `/admin/api/*` straight through → status pages → gate, with one same-site reload for links from other sites → header `x-admin-path`). Headers by path in `next.config.ts`: admin CSP, noindex, no-store on /admin and /admin/*; no third-party scripts in the admin layout. Routes: `src/app/admin/(auth)` (login, 2fa; dynamic, noindex) and `(console)` (overview, 403, products, categories, SEO; dynamic, per staff). Page SEO (L4, D-278): `/admin/seo` (status card + pages) and `/admin/seo/pages/<page>`; the shop's home, content pages and size guide read their search text through `lib/seo/page-seo/page-seo.ts` (cached `GET /content/page-seo` + the page's own text). Products list (D-260): rows and pages rendered on the server; one client leaf (`ProductsTable`: sort, ticks, bulk dialogs) plus `FilterBar` and `DensityToggle`; CSV export is a BFF route that returns a file. Product editor (D-262): `/admin/products/new` and `/admin/products/<id>` (proxy pattern `ADMIN_PAGE_PATTERNS`), server-loaded options + product + history, one client leaf (`ProductEditor`, super hook `useProductEditor`). Data: admin services → `/admin/api/*` (staff cookies `__Secure-adm_*`, Path=/admin, SameSite=Strict) → resolver → `src/mocks/admin/` or backend. The revenue chart is server SVG (d3), no client JS. Status pages are fetched by the proxy with `x-internal-status-page: admin`.
 
 ## Data flow as built (M3)
 Server: Server Component → `services/*/…-cached` (`'use cache'` + `cacheTag` + `cacheLife`) → `callDataSource(request, schema)` → `fetchEnvelope` → `resolveDataSource` → mock router | real axios client.
@@ -94,3 +94,32 @@ Catalogue mock handlers (shop and admin) call `loadCatalog(store)`: the seed in 
 
 ## Two looks, one set of components (D-272, D-273)
 The shop and the admin share every `ui/` and `shared/` piece. The look comes from tokens: `tokens-roles.css` gives role names (primary, accent, canvas, radius…) their shop values; `<html data-app="admin">` plus `admin.css`, loaded only by the admin root layout, overrides them. Never style the admin with extra classes on a shared piece when a role token can do it, and never put admin values in `globals.css`.
+
+## Bag, checkout and order pages (L6–L8, D-283) — all noindex, under `src/app/(shop)/`
+| Route | Rendering | `"use client"` leaves (reason) |
+|---|---|---|
+| `/cart` | static frame; the bag loads in the browser | `BagContent` (reads the cart store) |
+| `/checkout/[step]` (3 static params) | static frame (h1, steps); the checkout is read per request inside `<Suspense>` | `CheckoutStoreProvider` (creates the store), `HoldTimer` (clock), `AddressForm`, `PaymentForm` (forms), `ReviewActions` ("Place order") |
+| `/order/[orderId]/success` | static frame; the order is read per request inside `<Suspense>`, safe to reload | none |
+
+- **Ownership:** `src/services/checkout/get-own.ts` reads a checkout or order with the device's httpOnly bag cookie and the customer's token; it starts with `connection()`, so a prefetch never reads personal data.
+- **Placing an order:** button → `beginPlacing` (one key) → `POST place-order` → order page. Answer lost → `GET /api/checkout/{id}`: order exists → order page; none → message, same key again; unreachable → "Check again".
+- **Google/Facebook sign-in (off, D-245)** does not join the bags yet: add the merge when it is switched on.
+
+## Order pages (L9–L11, D-284, D-285) — all noindex
+| Route | Rendering | `"use client"` leaves (reason) |
+|---|---|---|
+| `/track` | static frame | `TrackForm` (form) |
+| `/order/[orderId]/success` | as in L8 | `OrderSignIn` (code sign-in) |
+| `/account/orders`, `/account/orders/[orderId]` | per request inside `<Suspense>` | none |
+| `/admin/orders` | per request; heading paints first | `OrdersTable` (ticks), `FilterBar` |
+| `/admin/orders/[id]` | per request | `OrderActions`, `OrderContact`, `NoteForm` (forms); dialogs load on first use |
+| `/admin/orders/[id]/{invoice,packing-slip}` | per request, route group `(print)` without the console's menu; A4 print CSS `admin-print.css` | `PrintButton` (print dialog) |
+
+- **One rule file per question:** allowed steps `src/lib/orders/order-transitions.ts`; who may take a step `src/lib/orders/move-permission.ts`. Buttons, mock and (later) the backend follow the same rules; the server decides.
+- **Print sheets** are dark text on white in every theme: `.print-sheet` sets the colour tokens itself.
+- **The same mock orders everywhere:** list, sidebar count and overview read one order store (`src/mocks/handlers/orders/order-store.ts`): 60 days of made-up orders plus the orders placed in the demo shop.
+
+## Statistics (L12, D-287)
+- Server parts render `TrackEvent` (features/analytics) → `use-track-once` → `services/analytics/track-event` → `start-analytics` (reads the consent cookie, consent defaults) → `gtag` queue. Client hooks call `trackEvent` directly. No `gtag` anywhere else.
+- `AnalyticsLayer` in the shop layout: page views, web vitals, banner, settings, Google's script with `lazyOnload`. Never in the admin. Nothing is rendered without `NEXT_PUBLIC_GA_ID`.

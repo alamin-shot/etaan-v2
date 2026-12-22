@@ -53,5 +53,6 @@
   "days": "Days",
   "hours": "Hours",
   "minutes": "Min",
-  "seconds": "Sec"
+  "seconds": "Sec",
+  "quickAdd": "Quick add {name}"
 }

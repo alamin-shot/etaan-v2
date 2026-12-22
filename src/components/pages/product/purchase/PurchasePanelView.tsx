@@ -1,11 +1,10 @@
 import { ColourPicker } from "./ColourPicker";
 import { SizePicker } from "./SizePicker";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { AddToBagButton } from "@/components/features/cart/AddToBagButton";
 import { PriceTag } from "@/components/ui/price-tag";
 import type { PurchasePanelViewProps } from "@/types/components/pages/product";
 
-// Price, colour, size and "Add to bag". The button stays disabled until the cart exists (M6, D-217).
+// Price, colour, size and "Add to bag" (L5): the SKU is set once a size is chosen.
 export function PurchasePanelView(props: PurchasePanelViewProps) {
   const { detail, labels } = props;
   return (
@@ -22,9 +21,12 @@ export function PurchasePanelView(props: PurchasePanelViewProps) {
       )}
       <ColourPicker {...props} />
       <SizePicker {...props} />
-      <Button size="lg" fullWidth disabled iconRight={<Icon name="bag" />}>
-        {labels.addToBag}
-      </Button>
+      <AddToBagButton
+        skuId={detail.stock ? detail.priced?.skuId : undefined}
+        soldOut={detail.stock?.status === "out"}
+        label={labels.addToBag}
+        labels={labels.cart}
+      />
     </div>
   );
 }

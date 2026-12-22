@@ -8,7 +8,7 @@ import { useAdminNav } from "@/hooks/admin/shell/use-admin-nav";
 import type { AdminNavProps } from "@/types/components/layout/admin";
 
 // Below 1024 px the sidebar is a Drawer opened from the top bar (plan 16 §7).
-export function AdminMobileNav({ t, items }: AdminNavProps) {
+export function AdminMobileNav({ t, items, badges }: AdminNavProps) {
   const { open, pathname, openNav, closeNav } = useAdminNav();
   return (
     <>
@@ -30,6 +30,7 @@ export function AdminMobileNav({ t, items }: AdminNavProps) {
           <AdminNavList
             t={t}
             items={items}
+            badges={badges}
             pathname={pathname}
             collapsed={false}
             onNavigate={closeNav}

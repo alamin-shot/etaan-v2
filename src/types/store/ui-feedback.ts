@@ -1,9 +1,15 @@
 import type { LOGIN_PROMPT_IDS } from "@/constants/auth/login-prompts";
+import type { ApiImage } from "@/types/api/image";
 
 export type LoginPromptId = (typeof LOGIN_PROMPT_IDS)[number];
 
 // The one toast list of the app (§12.7). Toasts stay until closed or the page is left.
-export type Toast = { id: string; message: string };
+export type ToastAction = { label: string; onClick: () => void };
+
+/** `image` = a small photo of what the message is about (quick add, D-138). */
+export type ToastExtras = { action?: ToastAction; image?: ApiImage };
+
+export type Toast = ToastExtras & { id: string; message: string };
 
 // The prompt that owns this page view (D-230); `open: false` after "Not now" (still owns the view).
 export type ActivePrompt = { id: LoginPromptId; open: boolean };
@@ -18,7 +24,7 @@ export type UiFeedbackState = {
 };
 
 export type UiFeedbackActions = {
-  pushToast: (message: string) => void;
+  pushToast: (message: string, extras?: ToastExtras) => void;
   dismissToast: (id: string) => void;
   claimPrompt: (id: LoginPromptId) => void;
   dismissPrompt: (id: LoginPromptId, at: number) => void;

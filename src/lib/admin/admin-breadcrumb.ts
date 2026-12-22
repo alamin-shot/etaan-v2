@@ -17,6 +17,8 @@ export function adminBreadcrumb(
   const pages: Partial<Record<AdminNavItem["id"], string>> = {
     products: isNew ? t.productNewTitle : t.productEditTitle,
     categories: isNew ? t.categoryNewTitle : t.categoryEditTitle,
+    seo: t.seoPageTitle,
+    orders: t.orderTitle,
   };
   return [{ label, href: section.href }, { label: pages[section.id] ?? label }];
 }

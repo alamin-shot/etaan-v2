@@ -87,5 +87,3 @@ export type EditorDialogsProps = {
   actions: ProductActionsState;
   t: AdminMessages;
 };
-
-export type ProductHistoryProps = { productId: string };

@@ -4,6 +4,8 @@ Goal: take real orders as soon as possible. We cut **scope only**: CLAUDE.md, se
 
 Status words used in every plan file: **DONE** · **LAUNCH** (build before launch) · **POSTPONED** (after launch).
 
+> **Remaining work (2026-12-22):** L6–L13 are detailed in `docs/plan/22-launch-remaining.md`, approved (D-282). L6–L8 built, waiting for review (D-283).
+
 ## 1. Where we stand (2026-12-18)
 - **DONE:** foundation, design system, layout, data layer, catalogue pages (M0–M4); customer sign-in (passwordless, M5); admin foundation (A1); admin products list, bulk, export, editor (A2 batches 1–4, batch 4 waiting for your review).
 - **Not built yet:** cart, checkout, payments, order pages, admin orders, image upload, stock editing, categories admin, page SEO admin.
@@ -117,3 +119,19 @@ L1–L4 (admin) and L5–L9 (shop) don't depend on each other; the order above p
 | Buttons | Create category · Save changes · Saving… · Reload |
 | Errors | Enter a name of up to 60 characters. · Use lowercase letters, numbers and dashes. · Another category already uses this web address. · Choose a group. · Choose a size set. · Up to 1,000 characters. · Up to 60 characters. · Up to 160 characters. · This category was changed by someone else. Reload to see the latest. · That didn't save. Try again. |
 | API (backend-facing) | Another category already uses this web address. · Only an empty category can be deleted. Move its products first. · This category was changed by someone else. · This category does not exist. |
+
+## Appendix D — L4 status and new text for approval (D-278)
+**Status:** built, waiting for review. As D-278: SEO in the sidebar, status card, 9 pages, editor with counters and Google preview, shop reads one cached list; the category editor uses the same fields and preview.
+
+| Where | Text |
+|---|---|
+| Sidebar / titles | SEO · Edit page SEO |
+| SEO page | What Google shows for the home page and the information pages. Products and categories have their own search fields. |
+| Page names | Home · About · Contact · FAQ · Shipping · Returns policy · Privacy · Terms · Size guide |
+| Table | Page · Address · Search title · (Actions) · Uses the page's own text · Edit · Edit search text for {name} (screen readers) |
+| Status card | Sitemap and robots · Search engines read these to find the shop's pages. · {count} addresses in {files} files · {file}: {count} · Newest change: {date} · Closed to search engines: {paths} · Open sitemap.xml · Open robots.txt |
+| Editor | Back to SEO · Search title · Leave empty to use the page's own title. · Search description · Leave empty to use the page's own description. · Changes saved. · You can view this page's search text but not change it. · Save changes · Saving… · Reload |
+| Errors | Up to 60 characters. · Up to 160 characters. · This page's search text was changed by someone else. Reload to see the latest. · That didn't save. Try again. |
+| Counter / preview (shared) | {count}/{max} · Google preview · Google may show a different text. |
+| Category editor (changed) | Search title hint: Leave empty to use the name. · Search description hint: Leave empty to use the description. ("Up to 60/160 characters." removed; the counters show the limit) |
+| API (backend-facing) | This page does not exist. · This page was changed by someone else. |

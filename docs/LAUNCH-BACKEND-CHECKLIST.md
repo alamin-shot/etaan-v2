@@ -2,9 +2,11 @@
 
 **For:** the backend developer. **From:** the Etaan frontend (Next.js). **Date:** 2026-12-18.
 
+**Send the backend developer `docs/BACKEND-HANDOFF.md`** (2026-12-22): it is self-contained. This file only tracks the status per endpoint.
+
 ## How the frontend talks to you
 - The browser never calls you. Our Next.js server (the "BFF") calls `BACKEND_API_URL` with the paths below. Same paths, shapes and error format as our mocks, so switching is just setting the URL.
-- Every response: `{ data }` on success, `{ error: { code, message, fields? } }` on failure, with the HTTP status listed. Money is **integer poisha** (৳1 = 100) with `currency: "BDT"`; the server rounds **down** to whole Taka (D-204).
+- Every response: `{ data }` on success, `{ error: { status, code, message, fieldErrors?, requestId } }` on failure, with the HTTP status listed. Money is **integer poisha** (৳1 = 100) with `currency: "BDT"`; the server rounds **down** to whole Taka (D-204).
 - Customer and staff tokens are set by you and forwarded as httpOnly cookies; we never read them in the browser.
 - Full request/response details: `docs/API-CONTRACTS.md` (section named in each row). Anything we propose that you'd do differently: tell us before you build it.
 
@@ -43,26 +45,26 @@
 ## 4. Cart (guest or signed in, never cached)
 | Endpoint | Status |
 |---|---|
-| `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{lineId}`, `DELETE /cart/items/{lineId}` | Proposed (details settled in L5) |
-| `POST /cart/merge` on sign-in (warnings when qty reduced) | Proposed |
+| `GET /cart`, `GET /cart/count`, `POST /cart/items`, `PATCH /cart/items/{lineId}`, `DELETE /cart/items/{lineId}`; cart keyed by header `x-cart-session` (UUID made by our BFF); limits 10 per line / 2 flash sale / stock; codes QTY_LIMIT, CART_FULL, OUT_OF_STOCK; each line carries `maxQty` (see API-CONTRACTS "Cart") | Proposed (L5, D-280) |
+| `POST /cart/merge` on sign-in; each line has `status` (ok, sold_out, unavailable) and `priceChanged`; `warnings` QTY_REDUCED; a signed-in customer has one bag on every device (see API-CONTRACTS "Cart") | Proposed (L6) |
 | Coupons (`/cart/coupon`) | **Not needed at launch** |
 
 ## 5. Checkout
 | Endpoint | Status |
 |---|---|
-| `POST /checkout/sessions` (15-min stock hold; 5 min for unverified guests; caps 1/session, 3/IP, 2/account) | Proposed |
-| `GET /checkout/{id}`, `PUT /checkout/{id}/address`, `GET /checkout/{id}/delivery` | Proposed |
-| `PUT /checkout/{id}/payment-method` (`COD_LIMIT` ৳20,000 on amount due, `COD_OTP_REQUIRED`) | Proposed |
-| `POST /checkout/{id}/place-order` with `Idempotency-Key` (re-prices on the server; `PRICE_CHANGED`, `OUT_OF_STOCK`, `RESERVATION_EXPIRED`) | Proposed |
+| `POST /checkout/sessions`: stock hold of 5 min for a guest (started again after each finished screen, 15 at most), 15 min signed in; one open checkout per owner | Proposed (L7) |
+| `GET /checkout/{id}`, `PUT /checkout/{id}/address` (zone and fee worked out from the district by you) | Proposed (L7) |
+| `POST /checkout/{id}/phone-code` + `/verify` (SMS to the saved address's phone), `PUT /checkout/{id}/payment-method` (`COD_LIMIT` ৳20,000 on the total, `COD_OTP_REQUIRED`) | Proposed (L8) |
+| `POST /checkout/{id}/place-order` with `Idempotency-Key`: checks prices, stock and limits again (`PRICE_CHANGED`, `OUT_OF_STOCK`, `RESERVATION_EXPIRED`, `ORDER_LIMIT`: 3 COD orders a day per phone, 10 per account); **one checkout makes at most one order**, a repeat answers with the same order; lowers the stock and then calls our `/api/revalidate` | Proposed (L8) |
 | Loyalty and gift-card checkout endpoints | **Not needed at launch** |
 
 ## 6. Orders (customer)
 | Endpoint | Status |
 |---|---|
-| `GET /orders/{id}` (owner or guest order-token cookie) | Proposed |
-| `GET /orders` (signed-in list) | Proposed |
-| `POST /orders/track` (order no. + phone; generic errors; rate-limited) | Proposed |
-| `POST /orders/claim` (link a guest order after sign-in, D-230) | To write (L9) |
+| `GET /orders/{id}` (the signed-in owner, or the device's `x-cart-session`), with `timeline[]` and `courier` | Proposed (L8–L9) |
+| `GET /orders?page` (signed-in list, newest first) | Proposed (L9) |
+| `POST /orders/track` `{ orderNumber, phone }`: status, timeline and courier only, no personal data; the same 404 for a wrong number and a wrong phone; rate-limited | Proposed (L9) |
+| `POST /orders/claim` `{ orderId? }`, called after every sign-in: links the just-placed order (same `x-cart-session`) and every guest order with the same verified phone (D-230, D-232) | Proposed (L9) |
 | Order SMS (confirmed, shipped with tracking, cancelled) + email when the customer gave one — sent by you (D-104, D-264) | Agreed by the owner; details to confirm |
 | Returns | **Not needed at launch** |
 
@@ -88,8 +90,8 @@
 | Products: list, options, bulk, export, `GET/POST/PATCH/DELETE /admin/products[/{id}]`, duplicate (version check, `SLUG_TAKEN`, `NOT_DELETABLE`). **New field on the list** (2026-12-21, D-275): `summary { total, active, lowStock, outOfStock }`, counted over the whole catalogue whatever the filters; each number equals the `total` of the matching filtered list. **New field per list row** (D-277): `deletable` (a draft that was never published). **Rule** (D-277): `stock` is `low` when at least one size is between 1 and the product's limit, `out` when every size is 0 | Proposed |
 | Stock per SKU + low-stock threshold: `lowStockThreshold` on the product (0–99, default 5), `stock` lines in the admin detail, `PATCH /admin/products/{id}/stock` with `{ colour, size, from, to }` — refuse the whole set with 409 `STOCK_CHANGED` if any `from` isn't the current number (orders may have moved it); new SKUs start at 0; don't bump the product version | Proposed |
 | Categories (minimum, Q2): `GET/POST /admin/categories`, `GET/PATCH/DELETE /admin/categories/{path}`, `POST /admin/categories/move`; a slug change moves the path and its products and keeps `formerPaths` (we 308); new categories start hidden; delete only when empty; the menu is built from your category tree (order + `hidden`) | Proposed |
-| Page SEO: home + content pages title/description; sitemap/robots status | To write (L4) |
-| Orders: list (status, date, method, search), detail, transition (`INVALID_TRANSITION`), courier + tracking no., COD collected/settled, cancel | To write (L10–L11) |
+| Page SEO (L4, D-278): `GET /admin/seo/pages` (seo.view) → `{ items: [{ type home\|page, id, title, description, version, updatedAt }] }` for `home`, the 7 content pages and `size-guide`; `GET/PUT /admin/seo/pages/{type}/{id}` (`home/home` or `page/{slug}`; PUT seo.edit, `{ title ≤60, description ≤160, version }`, 409 `VERSION_CONFLICT`, one audit entry, empty = the page's own text); public `GET /content/page-seo` → `{ pages: { [id]: { title, description } } }` with only pages that have text. The sitemap/robots card needs nothing from you | Proposed |
+| Orders (see API-CONTRACTS "Admin orders"): `GET /admin/orders` (filters, search, counts), `/counts`, `/{id}`; `POST /{id}/status` (allowed steps only, version check, courier or reason, stock back on cancel and return), `PATCH /{id}/contact`, `POST /{id}/notes`, `POST /settle`; permission codes `orders.settle`, `orders.cancel`, `orders.notes`; `ordersByStatus` and `recentOrders` on the overview | Proposed (L10–L11) |
 | Every admin write: one audit entry (who, what, before → after) | Proposed |
 
 ## 9. Platform

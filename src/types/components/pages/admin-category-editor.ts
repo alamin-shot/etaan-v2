@@ -11,6 +11,8 @@ export type CategoryFieldsProps = {
   category: AdminCategoryDetail | null;
   groups: SelectOption[];
   sizeSets: string[];
+  /** Google preview: the brand and the shop address as Google shows it (L4). */
+  seo: { siteName: string; url: string };
   t: AdminMessages;
 };
 

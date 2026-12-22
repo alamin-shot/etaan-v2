@@ -1,6 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+import { features } from "../../src/config/features";
+
+test("switched off: no form in the footer, and its API is closed", async ({
+  request,
+}) => {
+  test.skip(features.newsletter, "The newsletter is on.");
+  expect(await (await request.get("/")).text()).not.toContain(
+    "Be the first to know",
+  );
+  const sent = await request.post("/api/newsletter/subscribe", { data: {} });
+  expect(sent.status()).toBe(404);
+});
+
 test.describe("newsletter sign-up (D-145, D-213)", () => {
+  test.skip(!features.newsletter, "Off until the backend sends it (Q17).");
+
   test("handler: origin check, server-side validation, 204 on success", async ({
     request,
     baseURL,

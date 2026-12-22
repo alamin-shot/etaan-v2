@@ -21,8 +21,8 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | `useProductDetail` | `use-variant-params`, `use-availability`, `use-add-to-cart` | `selectedColour, selectedSize, sku, availability, selectColour(), selectSize(), addToCart(), canAdd` | `VariantPicker`, `PurchaseActions` |
 | `useGallery` | `use-carousel-index` | `index, next(), prev(), goTo()` | `Gallery` |
 | `useSearchBar`, `useSearchResults` | — | replaced in M4 by the search hooks below (D-221) | — |
-| `useCheckout` | `use-checkout-store`, `use-checkout-step-param`, `use-reservation-timer`, `use-idempotency-key` | `session, step, goToStep(), expiresIn, placeOrder(), paymentStatus` | checkout step leaves |
-| `useCheckoutAddress` / `Delivery` / `Payment` | RHF + Zod schema, `use-district-options` (division → district, D-081), server checkout session | form API + `submit()` | each step form |
+| `useCheckout` | replaced by the four hooks in "Checkout (L7–L8)" below (D-283) | — | — |
+| `useCheckoutAddress` / `Delivery` / `Payment` | replaced by `useAddressForm`, `usePaymentForm` (D-283) | — | — |
 | `useGiftCardPurchase` | RHF + Zod, gift-card services (D-080) | form API, denominations | `/gift-cards` leaves |
 | `useOrderTracking` | `track-order` service | `track(), result, status` | tracking form |
 | `useAccountOrders` · `useReturns` · `useAddresses` · `useLoyalty` · `useProfile` | services + params | lists, mutations, states | account leaves |
@@ -186,3 +186,59 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `common/useMenuKeys` — arrow, Home, End, Enter and Escape handling for a menu. useMenu, useRowMenu.
 - `common/useRowMenu` → `RowMenuState<T>`: one shared menu for all rows of a table, opened at the pressed button; focus returns to it. useProductRowActions.
 - `admin/products/useProductRowActions` — the ⋯ menu of a product row: edit, duplicate, archive and delete with their confirm dialogs and notices. useProductsTable.
+
+## L4 page SEO (D-278)
+- `admin/seo/useSeoFields({ siteName, withBrand, defaults, fallbackFields })` → `{ titleCount, preview { title, description } }`: watches the form's seoTitle/seoDescription; empty falls back to `defaults` or to the form's own fields. SeoFields.
+- `admin/seo/usePageSeoEditor({ page, t })` → `{ form, onSubmit, notice, stale, reload, saving }`: PUT with the version check. PageSeoForm.
+
+## Cart (L5, D-280)
+| Hook | Returns | Used by |
+|---|---|---|
+| `cart/use-add-to-bag` | `{ adding, errorCode, limit, add(skuId) }`; opens the drawer on success (optional); after QTY_LIMIT loads the cart for the line's limit | AddToBagButton, useQuickAdd |
+| `cart/use-cart-drawer` | `{ open, onClose, cart, failed }`; loads the cart on first open | CartLayer |
+| `cart/use-cart-line` | `{ pending, setQty, remove }`; failure → toast | CartLine |
+| `cart/use-cart-count` | `{ count, openDrawer }`; asks `/cart/count` only when the `cart_has` cookie exists | CartBagButton |
+| `cart/use-quick-add` | `{ target, sizes, failed, adding, errorCode, limit, onAdd, onClose }`; success → toast with "View bag" | QuickAddLayer |
+| `cart/use-quick-add-trigger` | the `openQuickAdd` action | QuickAddTrigger |
+| `cart/use-cart-actions` | the cart store actions | the hooks above |
+| `store/use-cart-store` | selector reader of the `CartStoreProvider` store | cart hooks |
+
+## Bag page (L6, D-283)
+| Hook | Returns | Used by |
+|---|---|---|
+| `cart/use-load-cart` | `{ failed, retry }`; loads the bag once when it is needed | useCartDrawer, useCartPage |
+| `cart/use-cart-page` | `{ cart, failed, retry }` | BagContent |
+| `cart/use-cart-owner-change` | nothing; empties the shown bag when the customer signs out or changes, so it is read again | CartLayer |
+
+`auth/use-after-login` now joins the device's bag with the customer's first (4 s at most).
+
+## Checkout (L7–L8, D-283)
+| Hook | Returns | Used by |
+|---|---|---|
+| `checkout/use-start-checkout` | `{ starting, message, start }`; stock problem → reads the bag again | CheckoutButton (drawer, `/cart`) |
+| `checkout/use-checkout-navigation` | `{ leaving, goTo(step, id) }` | the hooks of this section |
+| `checkout/use-address-form` | `{ form, districts, saving, problem, onSubmit }` | AddressForm |
+| `checkout/use-payment-form` | `{ form, codeForm, step, saving, problem, onSubmit, onVerify, resend, changeNumber }`; reuses `use-otp-step` and `use-code-form` | PaymentForm |
+| `checkout/use-place-order` | `{ placing, unsure, problem, place }`; one key per try, asks the server after a lost connection | ReviewActions |
+| `store/use-checkout-store` | selector reader of the `CheckoutStoreProvider` store | use-place-order |
+
+## Orders (L9–L11, D-284, D-285)
+| Hook | Returns | Used by |
+|---|---|---|
+| `orders/use-track-order` | `{ form, order, problem, pending, onSubmit }` | TrackForm (`/track`) |
+| `orders/use-order-sign-in` | the code sign-in for the order's phone; afterwards the order is linked | OrderSignIn (success page) |
+| `admin/orders/use-orders-table` | `{ selection, notice, settle }` | OrdersTable |
+| `admin/orders/use-order-save` | `{ pending, error, save(work, done?) }`; runs one change, words a refusal, reads the page again | the three hooks below |
+| `admin/orders/use-order-actions` | `{ steps, dialog, asked, pending, error, choose, close, move }`; only steps the order allows and the role may take | OrderActions |
+| `admin/orders/use-order-contact` | `{ editing, edit, cancel, form, districts, pending, error, onSubmit }`; the checkout's address form | OrderContact |
+| `admin/orders/use-note-form` | `{ form, pending, error, onSubmit }` | NoteForm |
+| `admin/orders/use-ship-form`, `use-cancel-form` | `{ form, onSubmit }` | ShipDialog, CancelDialog |
+| `common/use-print-page` | a function that opens the print dialog | PrintButton |
+
+`auth/use-after-login` now also claims guest orders, side by side with joining the bags (4 s at most).
+
+## Statistics and consent (L12, D-287)
+- `hooks/analytics/use-consent` (super hook): `asking`, `scriptAllowed`, `settingsOpen`, `answer`, `openSettings`, `closeSettings`. Used by ConsentArea, CookieSettingsButton.
+- `use-consent-settings`: form + submit of the settings dialog. `use-page-views`: one page view per page. `use-track-once`: one event when a part of the page shows (TrackEvent). `use-track-view-cart`: `view_cart` once per visit, used by `use-cart-page`.
+- `hooks/store/use-consent-store`: selector access. Cart and checkout hooks send their own events through `services/analytics/track-event`.
+- Removed (unused): `hooks/i18n/use-search-query`.

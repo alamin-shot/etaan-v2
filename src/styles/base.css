@@ -29,6 +29,23 @@
   }
 }
 
+/* While the cookie banner is open, focus never lands under it and the page can scroll past it. */
+html:has([data-consent-banner]) {
+  scroll-padding-bottom: 10rem;
+
+  & body {
+    margin-bottom: 10rem;
+  }
+
+  @media (width >= 48rem) {
+    scroll-padding-bottom: 6rem;
+
+    & body {
+      margin-bottom: 6rem;
+    }
+  }
+}
+
 /* D-249: a session stamp exists → the /login form stays invisible (space kept) until the silent
    renewal ends; LoginGate sets data-ready when the visitor turns out to be signed out. */
 html[data-session] [data-login-form]:not([data-ready]) {

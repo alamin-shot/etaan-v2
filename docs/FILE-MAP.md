@@ -105,7 +105,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/app/robots.ts`, `sitemaps/sitemap.ts`, `sitemap.xml/route.ts`, `llms.txt/route.ts`; `(shop)/page-not-found/page.tsx` (static 404 the proxy serves); `(shop)/layout.tsx` — skip link, header, `<main id="main">`, footer.
 - Data slice: `src/types/api/{result,content}.ts`, `src/types/data-source/request.ts`, `src/types/mocks/{handler,navigation}.ts`; `src/lib/http/{create-http-client,server-public-http,normalize-error}.ts`; `src/lib/data-source/{resolve-data-source,call-data-source}.ts` (the only mock switch); `src/mocks/{router.ts,helpers/{respond,localize}.ts,handlers/content/get-navigation.ts,data/content/{navigation-men,navigation-women,navigation-juniors,announcement}.ts}`; `src/services/content/get-navigation-cached.ts`; `src/constants/catalog/audiences.ts`, `src/lib/catalog/is-audience.ts`.
 - Components: `layout/{skip-link,announcement-bar,header,menu,footer}/`; `shared/{nav-link,form,not-found-view}/`; `ui/icon-button/` (+ `IconButtonGlyph`, `icon-button-classes.ts`, `is-icon-link-props.ts`); `ui/drawer` `nav` side; `ui/dialog/DialogHeader` `closePosition`.
-- Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages,use-search-query}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
+- Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
 - `src/validations/newsletter-schema.ts`; `src/types/forms/newsletter.ts`; `src/types/components/{layout/{navigation,footer},shared/form}.ts`; `src/types/hooks/navigation.ts`.
 - `src/lib/date/get-current-year-cached.ts` (footer year).
 - Styles: `marquee.css`, `drawer.css` (split from `overlays.css`).
@@ -134,6 +134,8 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `tests/helpers/animations.ts` — `animationsSettled(locator)` for e2e instead of fixed sleeps.
 - `playwright.config.ts` — `prod` project (fresh build, port 3100) + `dev` projects (UI preview specs, `@dev-only` tests).
 - `vitest.config.mts` — `fsModuleCache: false` (overlapping runs).
+- `docs/BACKEND-HANDOFF.md` — the whole backend contract in one file, to send to the backend developer.
+- `docs/LAUNCH-BACKEND-CHECKLIST.md` — backend status per endpoint.
 - `docs/plan/13-m4-catalog-pages.md` — M4 plan (waiting for approval).
 
 ## M4 batches 1–6 (2026-12-06, D-217, D-218)
@@ -222,7 +224,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/validations/auth/login-form-schemas.ts` (contact + code); `src/validations/api/auth/{otp-schemas,logout-schema,mailbox-schemas}.ts`.
 - `src/hooks/auth/` — `use-otp-login` (super), `use-contact-form`, `use-code-form`, `use-otp-step`, `use-after-login`, `use-account-link`; `src/hooks/form/use-lazy-zod-resolver.ts`.
 - `src/components/shared/form/{CheckboxField,PhoneField,OtpField,FormAlert}.tsx`; `src/components/features/auth/{AuthCard,CodeStep}.tsx`; `src/components/layout/header/AccountLink.tsx`.
-- `src/components/pages/login/` — `LoginView`, `forms/{OtpLoginForm,ContactStep,ChannelTabs}`, `sections/{LoginNotice,TermsNotice}`; `src/components/pages/demo-mailbox/…`.
+- `src/components/pages/login/` — `LoginView`, `forms/{OtpLoginForm,ContactStep,ChannelTabs}`, `sections/LoginNotice`; `src/components/pages/demo-mailbox/…`.
 - Types: `src/types/forms/auth.ts`, `src/types/api-handlers/auth-action.ts`, `src/types/mocks/auth-flows.ts`, `src/types/components/{features/auth,pages/auth,pages/login,pages/demo-mailbox,layout/header}.ts`.
 - `/dev/ui` fix: `src/components/pages/dev-ui/demos/DateDemos.tsx` reads "today" only after hydration (`useHydrated`).
 - Tests: `tests/unit/mocks/mock-auth-otp-flows.test.ts`, `tests/unit/security/{auth-action-handlers,auth-otp-verify-handler,common-password,otp-global-limits}.test.ts`, `tests/unit/auth/{auth-helpers,contact-form-schema}.test.ts`, `tests/unit/proxy/demo-mailbox-cookie.test.ts`, `tests/e2e/auth-{login,login-page,api}.spec.ts`, helpers `tests/helpers/{mock-mailbox,demo-mailbox-e2e,otp-api-e2e}.ts`.
@@ -354,8 +356,8 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/admin/{chart-model,audit-line}.test.ts`, `tests/unit/date/format-time-ago.test.ts`, `tests/e2e/admin-overview.spec.ts`; `tests/helpers/e2e-servers.ts` gives every server its own store.
 
 ## Plan 20 batch C — products (2026-12-21, D-275)
-- List `src/components/pages/admin-products/`: `ProductsView` (heading, paints with the shell), `ProductsData` (streamed counts, filters, rows), `ProductsSkeleton`, `summary/ProductsSummary`, `header/ProductsActions` (replaces `ProductsHeader`), `dialogs/LazyBulkDialogs` (C; loads `ProductBulkDialogs` on the first tick).
-- Editor `src/components/pages/admin-product-editor/`: `EditorSkeleton`, `ProductHistory` (own request, streamed), `photos/PhotoDropZone` (replaces `AddPhotosButton`; click or drop).
+- List `src/components/pages/admin-products/`: `ProductsView` (heading, paints with the shell), `ProductsData` (streamed counts, filters, rows), `summary/ProductsSummary` (`ProductsSkeleton` became `shared/admin/list/ListSkeleton` in L10), `header/ProductsActions` (replaces `ProductsHeader`), `dialogs/LazyBulkDialogs` (C; loads `ProductBulkDialogs` on the first tick).
+- Editor `src/components/pages/admin-product-editor/`: `EditorSkeleton` (its `ProductHistory` became `shared/admin/ItemHistory` in L10), `photos/PhotoDropZone` (replaces `AddPhotosButton`; click or drop).
 - Shared: `src/components/shared/admin/StatTile.tsx`, `src/components/shared/admin/list/ListEmpty.tsx`. `shared/admin/index.ts` is for Server Components only.
 - Mock: `src/mocks/admin/products/summary.ts`.
 - Tests: `tests/unit/admin/kpi-mood.test.tsx`, `tests/unit/mocks/mock-admin-products-summary.test.ts`, `tests/e2e/admin-products-{design,tick}.spec.ts`.
@@ -372,3 +374,76 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Categories list `src/components/pages/admin-categories/`: `CategoriesView` (heading), `CategoriesData` (streamed), `NewCategoryButton`, `CategoriesTable`, `CategoryTableRow`, `CategoryRowActions` (C), `LazyDeleteDialog` (C), `DeleteCategoryDialog`.
 - Category editor `src/components/pages/admin-category-editor/`: `CategoryEditorView`, `CategoryEditorSkeleton`, `CategoryForm` (C), `CategoryFields`.
 - Tests: `tests/unit/admin/row-menu-items.test.ts`, `tests/e2e/admin-products-row-actions.spec.ts`.
+
+## L4 page SEO (2026-12-22, D-278)
+- Admin pages `src/app/admin/(console)/seo/{page,pages/[page]/page}.tsx`; BFF `src/app/admin/api/seo/pages/{route,[type]/[id]/route}.ts`, `src/lib/api-handlers/admin/staff-page-seo.ts`.
+- Components `src/components/pages/admin-seo/{SeoView,SitemapStatus,SeoPagesData,SeoPagesTable}.tsx`, `src/components/pages/admin-seo-editor/{PageSeoEditorView,PageSeoForm (C)}.tsx`; shared `src/components/shared/admin/seo/{GooglePreview,SeoFields (C)}.tsx` (also in the category editor).
+- Hooks `src/hooks/admin/seo/use-{seo-fields,page-seo-editor}.ts`; service `src/services/admin/page-seo.ts`; shop read `src/services/content/get-page-seo-cached.ts`.
+- Lib `src/lib/seo/page-seo/{page-seo,page-seo-defaults}.ts`, `src/lib/seo/display-url.ts`, `src/lib/admin/seo/{sitemap-status,page-seo-href}.ts`.
+- Constants `src/constants/seo/page-seo.ts`; validations `src/validations/api/admin/page-seo-schemas.ts`, `src/validations/admin/page-seo-form-schema.ts`; types `src/types/api/admin/page-seo.ts`, `src/types/forms/admin-page-seo.ts`, `src/types/hooks/admin-seo.ts`, `src/types/components/{shared/admin-seo,pages/admin-seo}.ts`; `ContentPageSlug` in `src/types/api/content.ts`.
+- Mocks `src/mocks/admin/seo/{page-seo-store,page-seo-handlers}.ts`, `src/mocks/routes-seo.ts`.
+- Tests `tests/unit/mocks/mock-admin-page-seo.test.ts`, `tests/unit/admin/seo-fields.test.tsx`, `tests/e2e/admin-seo.spec.ts`.
+
+## L5 cart A (2026-12-22, D-280)
+- `src/app/api/cart/{route,count/route,items/route,items/[lineId]/route}.ts` — BFF cart handlers; `src/lib/api-handlers/cart/{cart-write,cart-reads}.ts` — origin check, Zod, rate limits, session header, cookies.
+- `src/lib/cart/{cart-cookies,empty-cart,colour-sizes}.ts`; `src/config/cart/cookies.ts`; `src/constants/cart/cart.ts` — limits, cookie names.
+- `src/validations/api/cart/cart-schemas.ts`; `src/types/api/cart.ts`; `src/types/store/cart.ts`; `src/types/hooks/cart.ts`; `src/types/components/features/cart.ts`.
+- `src/mocks/handlers/cart/{cart-store,find-sku,build-cart,cart-handlers}.ts`, `src/mocks/routes-cart.ts` — mock cart (prices and stock from the catalogue).
+- `src/store/cart/{create-cart-store,cart-selectors}.ts`, `src/store/provider/{CartStoreProvider.tsx,cart-store-context.ts}`, `src/hooks/store/use-cart-store.ts`, `src/hooks/cart/*` (7 hooks).
+- `src/services/cart/cart.ts`, `src/services/catalog/get-availability.ts` — browser calls.
+- `src/components/features/cart/` — AddToBagButton, CartBagButton, CartArea (server text), CartLayer, CartDrawerView, CartLine, CartLineView, CartEmpty, CartSummary, QuickAddLayer, QuickAddSheetView, QuickAddTrigger.
+- `src/messages/en/cart.json`; `catalog.json` gets `quickAdd`.
+- Tests: `tests/unit/mocks/mock-cart.test.ts`, `tests/unit/cart/cart-store.test.ts`, `tests/helpers/mock-cart.ts`, `tests/e2e/cart.spec.ts`, `tests/e2e/cart-quick-add.spec.ts`.
+
+## L6 bag page (2026-12-22, D-283)
+- `src/app/(shop)/cart/page.tsx`, `src/components/pages/cart/` (`CartView`, `sections/{BagContent,BagLoadFailed}`), `src/types/components/pages/cart.ts`.
+- `src/app/api/cart/merge/route.ts`; `src/lib/api-handlers/cart/cart-headers.ts` — bag id + customer token for every bag and checkout call.
+- `src/lib/cart/{merge-cart-at-login,is-checkout-blocked}.ts`, `src/lib/text/count-text.ts`; `src/hooks/cart/{use-load-cart,use-cart-page,use-cart-owner-change}.ts`.
+- `src/components/features/cart/` adds CartLineNotes, CartLineList, CheckoutButton. `CartArea` (server) is imported by its own path, never through the index.
+- `src/mocks/handlers/cart/{cart-owner,cart-line,cart-items}.ts`; `src/types/mocks/cart.ts`.
+
+## L7–L8 checkout and orders (2026-12-22, D-283)
+- Routes: `src/app/(shop)/checkout/{layout.tsx,[step]/page.tsx}`, `src/app/(shop)/order/[orderId]/success/page.tsx`; `src/app/api/checkout/{sessions,[id],[id]/address,[id]/payment-method,[id]/phone-code,[id]/phone-code/verify,[id]/place-order}/route.ts`.
+- `src/lib/api-handlers/checkout/` — `open-gate` (origin, bot, ownership, limits), `start-checkout`, `checkout-step`, `phone-code-send`, `place-order`, `checkout-status`.
+- `src/components/pages/checkout/` — `CheckoutView`; `sections/{CheckoutSteps,CheckoutBody,CheckoutSummary,HoldTimer,ProblemNote}`; `address/{AddressScreen,AddressForm,ContactFields,RegionFields}`; `payment/{PaymentScreen,PaymentForm,MethodForm}`; `review/{ReviewScreen,ReviewBlock,ReviewActions}`.
+- `src/components/pages/order-success/` — `OrderSuccessView`, `sections/{OrderSuccessBody,OrderPlaced,OrderNotHere}`. `src/components/features/orders/` — OrderLines, OrderTotals, AddressBlock, DeliveryTime.
+- `src/components/shared/terms-notice/` (moved out of the login page), `src/components/shared/form/RadioGroupField.tsx`.
+- Services: `src/services/checkout/checkout.ts` (browser), `get-own.ts`, `require-checkout.ts` (server), `src/services/orders/get-order.ts`.
+- Store: `src/store/checkout/*`, `src/store/provider/{CheckoutStoreProvider.tsx,checkout-store-context.ts}`, `src/hooks/store/use-checkout-store.ts`; hooks `src/hooks/checkout/*`.
+- Rules: `src/config/business/{delivery,orders}.ts`, `src/lib/pricing/{compute-subtotal,compute-breakdown,delivery-fee,delivery-zone-of}.ts`, `src/lib/orders/order-transitions.ts`, `src/lib/geo/{find-district,region-options}.ts`, `src/lib/checkout/{address-values,checkout-href,checkout-problem,is-checkout-step,schema-loaders}.ts`, `src/lib/date/format-minutes.ts`.
+- Data: `src/constants/geo/{divisions,districts}.ts` (8 / 64), `src/constants/checkout/checkout.ts`, `src/constants/orders/order-status.ts`.
+- Schemas: `src/validations/api/checkout/{address-schema,checkout-schemas}.ts`, `src/validations/api/orders/order-schemas.ts`, `src/validations/checkout/address-form-schema.ts`. Texts: `src/messages/en/{checkout,orders}.json`.
+- Types: `src/types/{api/checkout,api/orders,orders/status,pricing/pricing,store/checkout,forms/checkout,hooks/checkout,mocks/checkout,api-handlers/checkout,components/pages/checkout,components/pages/order-success,components/features/orders,components/shared/terms-notice}.ts`.
+- Mocks: `src/mocks/handlers/checkout/*` (holds, session, steps, phone code, place order), `src/mocks/handlers/orders/*`, `src/mocks/routes-checkout.ts`, `src/mocks/helpers/create-queue.ts`.
+- Tests: unit `mocks/{mock-cart-merge,mock-cart-changes,mock-checkout,mock-checkout-holds,mock-orders}`, `checkout/*`, `geo/*`, `orders/*`, `pricing/compute-breakdown`, `security/checkout-handlers`; e2e `cart-page`, `checkout`, `checkout-connection`; helpers `mock-checkout.ts`, `checkout-e2e.ts`, `checkout-store-wrapper.tsx`.
+
+## L9 customer order pages (2026-12-22, D-284)
+- Routes: `src/app/(shop)/{track,account/orders,account/orders/[orderId]}/page.tsx`, `src/app/api/orders/{track,claim}/route.ts`.
+- `src/lib/api-handlers/orders/{order-track,order-claim}.ts` — BFF; `src/services/orders/{claim-orders,track-order,get-my-orders}.ts`; `src/lib/http/settle-soon.ts` — waits 4 s at most; `src/lib/orders/{claim-orders-at-login,schema-loaders}.ts`.
+- `src/components/features/orders/` adds OrderTimeline, CourierInfo, PaymentLine, OrderHelp, OrderStatusBadge, OrderDetails, OrderNotHere; `src/components/pages/{track,account-orders,account-order}/`; `order-success/forms/OrderSignIn`.
+- `src/hooks/orders/{use-order-sign-in,use-track-order}.ts`; `src/constants/orders/courier-names.ts`; `src/validations/api/orders/{tracking-schemas,page-query-schema}.ts`, `src/validations/orders/track-form-schema.ts`.
+- `siteConfig.supportPhone` (`src/config/site/site.ts`, null until the owner gives it): the help line shows only when it is set.
+- Mocks: `src/mocks/handlers/orders/{order-store,my-orders,track-order,get-order,create-order}.ts`, `src/mocks/routes-orders.ts`.
+
+## L10–L11 admin orders (2026-12-22, D-285)
+- Routes: `src/app/admin/(console)/orders/{page,[id]/page}.tsx`, `src/app/admin/(print)/orders/[id]/{invoice,packing-slip}/page.tsx`, `src/app/admin/api/orders/{settle,[id]/status,[id]/contact,[id]/notes}/route.ts`.
+- `src/components/pages/admin-orders/` — OrdersView, OrdersData, `summary/OrdersSummary`, `filters/OrderFilters`, `table/{OrdersTable,order-columns}`.
+- `src/components/pages/admin-order/` — OrderView, `sections/{OrderHeader,OrderItems,OrderProgress}`, `actions/{OrderActions,LazyOrderDialogs,OrderDialogs,ShipDialog,CancelDialog}`, `contact/{OrderCustomer,OrderContact}`, `notes/{OrderNotes,NoteForm}`.
+- `src/components/pages/admin-order-print/` — OrderPrintView, PrintData, PrintButton, `sections/{PrintSheet,PrintLines,PrintTotals}`; `src/styles/admin-print.css`.
+- `src/components/pages/admin-overview/sections/{OrdersOverview,RecentOrders}`; `src/components/layout/admin/{OrdersToConfirm,OrdersToConfirmCount}` (sidebar count).
+- Rules and helpers: `src/lib/orders/{order-transitions,move-permission}.ts`, `src/lib/admin/orders/{orders-href,display-order-rows,order-problem}.ts`, `src/lib/admin/list/{parse-list-params,list-search}.ts`, `src/lib/date/dhaka-day.ts`, `src/constants/admin/orders.ts`.
+- BFF and services: `src/lib/api-handlers/admin/{staff-order-write,staff-orders}.ts`, `src/services/admin/{orders,order-counts}.ts`.
+- Schemas and types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`, `src/validations/admin/order-form-schemas.ts`, `src/types/{api/admin/orders,admin/order-call,forms/admin-order,hooks/admin-orders,components/pages/admin-orders,components/pages/admin-order,components/pages/admin-order-print,components/shared/admin-badges}.ts`.
+- Mocks: `src/mocks/admin/orders/*` (60 days of stable demo orders, reads, steps, contact, notes, settle), `src/mocks/admin/overview/{handler,order-stats,low-stock}.ts` (replace `day-stats`, `product-lists`), `src/mocks/data/orders/demo-customers.ts`, `src/mocks/routes-admin-orders.ts`.
+- Moved to shared: `features/address/{AddressFields,ContactFields,RegionFields}` (from checkout), `shared/admin/{StatLinks,ItemHistory}`, `shared/admin/list/{ListSkeleton,ListPager,FilterControl,LazyDatePicker,DeliveryBadge,MoneyBadge}`.
+- Tests: unit `mocks/{mock-admin-orders,mock-admin-orders-read,mock-orders-customer}`; e2e `orders`, `admin-orders`, `admin-order-steps`, `admin-order-cancel`; helpers `orders-e2e.ts`, `admin-orders-e2e.ts`, `mock-admin-orders.ts`.
+
+## L12 hardening (2026-12-22, D-287)
+- Switches: `src/config/features.ts`, `src/types/config/features.ts`; env fields `ORDERS_OPEN`, `SEARCH_INDEXING` in `src/config/env-fields.ts`; `src/lib/api-handlers/checkout/orders-paused.ts`; `notIndexed` in `src/config/next/security-headers.ts`.
+- Statistics: `src/config/analytics.ts` (GA id), `src/constants/analytics/consent.ts`, `src/types/analytics/{consent,events,window.d}.ts`, `src/lib/analytics/*` (cookie, clean address, event contents), `src/services/analytics/{gtag,start-analytics,track-event,save-consent}.ts`.
+- Consent: `src/store/consent/*`, `src/hooks/analytics/*`, `src/hooks/store/use-consent-store.ts`, `src/validations/consent/consent-form-schema.ts`, `src/types/{store,forms}/consent.ts`, `src/types/hooks/analytics.ts`, `src/messages/en/consent.json`.
+- Components: `src/components/shared/consent-banner/`, `src/components/features/analytics/`.
+- Mock store: `src/mocks/store/retry-busy.ts` (file busy on Windows).
+- CI: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `scripts/ci/check-install-scripts.mjs`, `scripts/lighthouse/h2-front.mjs` (https front shared by Lighthouse and the Safari test), `tests/stubs/https-front.mjs`.
+- Tests: `tests/e2e/{browsers-shop,browsers-account,browsers-admin,analytics,form-before-scripts}.spec.ts`, `tests/helpers/{browsers-e2e,e2e-consent,e2e-https}.ts`, `tests/unit/analytics/*`, `tests/unit/security/{orders-paused,upstash-outage}.test.ts`, `tests/unit/config/shop-switches.test.ts`, `tests/unit/mocks/retry-busy.test.ts`, `tests/unit/scripts/install-scripts.test.ts`.
+- Removed (unused, found by `knip`): `hooks/i18n/use-search-query.ts`, `services/content/get-server-time.ts`, `types/geo/geo.ts`.

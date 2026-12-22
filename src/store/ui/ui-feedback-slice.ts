@@ -12,8 +12,13 @@ export const uiFeedbackSlice = (
   toasts: [],
   activePrompt: null,
   promptDismissals: {},
-  pushToast: (message) =>
-    set({ toasts: [...get().toasts, { id: crypto.randomUUID(), message }] }),
+  pushToast: (message, extras) =>
+    set({
+      toasts: [
+        ...get().toasts,
+        { ...extras, id: crypto.randomUUID(), message },
+      ],
+    }),
   dismissToast: (id) =>
     set({ toasts: get().toasts.filter((toast) => toast.id !== id) }),
   claimPrompt: (id) => {

@@ -13,9 +13,9 @@ Each store: `src/store/<domain>/{create-<domain>-store.ts, <domain>-selectors.ts
 | `session` **(built, M5 batch 3)** | module-level (no user data, read by refresh bucket, D-020); outside-React access via `session-outside.ts`; `expired` is final for the page | `status: active\|refreshing\|expired`, `refreshStartedAt` | `startRefresh`, `endRefresh`, `expire` (+ outside fns) | `selectStatus`, `selectIsRefreshing` | no |
 | `ui` | module-level (no user data) | **Built: `theme: light\|dark`** (M1, synced from `<html>` after mount, D-182); **`menuOpen`, `menuAudience: men\|women\|juniors`** (M2, D-208: the ☰ menu replaces `megaMenuOpenId` and `mobileNavOpen`); later: `toasts[]`, `cartDrawerOpen`, `filterSheetOpen` | `setTheme`, `openMenu`, `closeMenu`, `setMenuAudience` (built); `pushToast`, `dismissToast`, `open/close*` | `selectTheme`, `selectSetTheme`, `selectMenuOpen`, `selectMenuAudience`, `selectMenuActions` (use with `useShallow`) | no |
 | `auth` **(built, M5 batch 4: `create-auth-store`, `AuthStoreProvider` in the shop layout, `use-auth-store`)** | per-request (user profile, §10.7) | `status: unknown\|anonymous\|authenticated`, `user` (id, name, email?, phone?, roles, verified flags) | `hydrate(user)`, `setUser`, `clear` | `selectUser`, `selectIsAuthenticated`, `selectStatus` | no (never) |
-| `cart` | per-request (user data) | `cart` (server snapshot), `status: idle\|loading\|error`, `pendingLineIds[]` | `setCart`, `setPending`, `setError` | `selectLineCount`, `selectLines`, `selectPricing` | no (server is truth) |
+| `cart` | per-request (user data) | **Built (L5, D-280):** `cart` (server snapshot), `count` (header; from `/cart/count` until the cart loads), `drawerOpen`, `pendingLineIds[]`, `quickAdd` (product of the open size sheet) | `setCart`, `setCount`, `openDrawer`, `closeDrawer`, `setPending`, `openQuickAdd`, `closeQuickAdd` | `selectCart`, `selectCartCount`, `selectDrawerOpen`, `selectPendingLineIds`, `selectQuickAdd`, `selectOpenQuickAdd`, `selectCartActions` (with `useShallow`) | no (server is truth) |
 | `wishlist` | per-request (user data) | `productIds[]`, `status` | `setItems`, `toggleOptimistic`, `rollback` | `selectHas(id)`, `selectCount` | no |
-| `checkout` | per-request (user data) | `checkoutId`, `expiresAt`, `paymentStatus` (§18.8), `idempotencyKey` | `setSession`, `setPaymentStatus`, `newIdempotencyKey` | per field | no — drafts are server-side only (D-075) |
+| `checkout` | per-request (user data) | **Built (L8, D-283):** `checkoutId`, `status: idle\|placing\|unsure\|placed`, `key` (idempotency key of the current try). Never the address, phone or amounts | `beginPlacing` (null while busy), `setPlaced`, `setUnsure`, `setIdle(keepKey?)` | `selectPlaceStatus(checkoutId)`, `selectCheckoutActions` | no — drafts are server-side only (D-075) |
 
 Providers (`src/store/provider/`, thin, children only, D-019): `AuthStoreProvider`, `CartStoreProvider`,
 `WishlistStoreProvider`, `CheckoutStoreProvider` (checkout layout only). Root layout composes them; `SessionWatcher` is a child
@@ -53,9 +53,11 @@ Plan (applies only to future NON-personal drafts; checkout drafts are server-sid
 | same | `inStock` | `1` | off | replace, page → 1 |
 | `/search` | `q` | trimmed string 2–100 | — (empty → no results state) | push on submit |
 | `/p/[slug]` | `colour`, `size` | must exist on product | first in-stock colour; no size | replace |
-| `/checkout/*` | step = path segment; `cid` (checkout id) | uuid | — (missing → create session) | push |
-| `/order/[orderId]/*` | `orderId` path | id format | — | — |
-| `/account/orders`, `/account/returns` | `page` | int ≥ 1 | 1 | push |
+| `/checkout/{address\|payment\|review}` | step = path segment; `cid` (checkout id), read on the server inside `<Suspense>` | `checkoutIdSchema` | — (missing or not yours → `/cart`; an unfinished earlier step → that step; already ordered → the order page) | push |
+| `/order/[orderId]/success` | `orderId` path, read on the server inside `<Suspense>` | `orderIdSchema` | — (not yours or unknown → "We can't show this order here") | — |
+| `/account/orders` (L9; `/account/returns` later) | `page`, read on the server inside `<Suspense>` | int ≥ 1 | 1 | push |
+| `/track` (L9) | none: the order number and phone never go in a URL | — | — | — |
+| `/admin/orders` (L10) | `q`, `status`, `payment`, `from`, `to`, `page` | `adminOrderQuerySchema` | no filter, page 1 | replace (filters), push (page) |
 | auth pages | `returnTo` | same-origin relative path only | `/` | — |
 
 Canonical always strips params (D-043). Filters reset `page` to 1 (§13.4).
@@ -94,7 +96,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `ui` store: `activePrompt` (the one login prompt shown this page view) and `promptDismissals` (prompt id → dismissed-at, `persist` to localStorage with `skipHydration`, version 1; not personal data). Cleared never by logout (it is a UI preference).
 
 ## M5 batch 4 as built
-- `ui` store: `toasts[]` (`pushToast`, `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
+- `ui` store: `toasts[]` (`pushToast(message, action?)` — L5: optional button such as "View bag", `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
 - `auth` store: `status: unknown|anonymous|authenticated`, `user`; actions `setUser`, `setAnonymous`. Never tokens.
 ## M5 batch 5 + passwordless rework (D-239, D-240)
 - No new store. The sign-in code step (phone or email + resend seconds) lives in hook memory only: a phone number or email never goes into the URL or storage. The SMS/email choice is a form value. Form values stay in react-hook-form (§7.6); nothing persisted.
@@ -140,3 +142,11 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## Admin theme (plan 20 A, D-273)
 - `adminUi` gains `themeChoice: "light" | "dark" | "system"` (starts "dark") + `setThemeChoice`. Not part of the persisted `admin-ui` value: it has its own localStorage key `admin-theme`, read by the admin's no-flash script. The staff member's saved choice (`me.theme`) wins on load. The shop's `theme` key and `ui.theme` are never touched by the admin.
+
+## Orders (L9–L11, D-284, D-285)
+- No new store. The admin orders list keeps ticked rows in the `adminUi` store (`useBulkSelection`, cleared when the list's URL changes). Which step dialog is open and whether the address is being edited are visual states of one component.
+- An order is always the server's: after every staff change the page is read again (`router.refresh()`).
+
+## Consent (L12, D-287)
+- `consent` (`src/store/consent/`): `choice` (loading | unset | granted | denied) and `settingsOpen`. Module-level: no user data, always "loading" on the server. The first-party cookie `consent` (12 months, readable by scripts) is the memory; the store only shares it.
+- `sessionStorage` `purchase:<order id>`: the purchase event was sent in this tab.

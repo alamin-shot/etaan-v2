@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { AUTH_COOKIE } from "@/constants/auth/cookie-names";
 import { loginUrl } from "@/lib/auth/login-url";
@@ -14,6 +15,7 @@ import { meResponseSchema } from "@/validations/api/auth/user-schema";
 // token (401) → the refresh route renews it or clears the cookies (a page cannot), so /login never
 // loops back here. 403 → /forbidden. Other failures throw to the route's error page.
 export async function requireUser(returnTo: string) {
+  await connection(); // personal data is never part of a prefetch
   const jar = await cookies();
   const accessToken = jar.get(AUTH_COOKIE.access)?.value;
   if (!accessToken) {

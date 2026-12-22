@@ -2,8 +2,8 @@ import { Suspense } from "react";
 
 import { ProductsActions } from "./header/ProductsActions";
 import { ProductsData } from "./ProductsData";
-import { ProductsSkeleton } from "./ProductsSkeleton";
 import { PageHeader } from "@/components/shared/admin";
+import { ListSkeleton } from "@/components/shared/admin/list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { ProductsViewProps } from "@/types/components/pages/admin-products";
@@ -19,7 +19,7 @@ export async function ProductsView({ searchParams }: ProductsViewProps) {
           <ProductsActions searchParams={searchParams} />
         </Suspense>
       </PageHeader>
-      <Suspense fallback={<ProductsSkeleton />}>
+      <Suspense fallback={<ListSkeleton />}>
         <ProductsData searchParams={searchParams} />
       </Suspense>
     </div>

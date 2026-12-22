@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 
 import { CategoryForm } from "./CategoryForm";
 import { EditorTitle } from "@/components/shared/admin/EditorTitle";
+import { publicEnv } from "@/config/env-public";
+import { siteConfig } from "@/config/site/site";
 import { MenuBadge } from "@/components/shared/admin/list/MenuBadge";
 import {
   categoryEditorHref,
@@ -11,6 +13,7 @@ import {
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { displayUrl } from "@/lib/seo/display-url";
 import {
   adminCategoryDetailSchema,
   adminCategoryListSchema,
@@ -64,6 +67,10 @@ export async function CategoryEditorView({ params }: CategoryEditorViewProps) {
         initial={saved ? toCategoryForm(saved) : emptyCategoryForm()}
         groups={list?.data.groups ?? []}
         sizeSets={list?.data.sizeSets ?? []}
+        seo={{
+          siteName: siteConfig.name,
+          url: displayUrl(publicEnv.NEXT_PUBLIC_SITE_URL, `/c/${path ?? "…"}`),
+        }}
         canSave={staff.permissions.some(
           (p) => p === (saved ? "categories.edit" : "categories.create"),
         )}

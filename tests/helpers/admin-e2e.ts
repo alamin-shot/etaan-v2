@@ -1,6 +1,8 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { live } from "./live";
+
 // An admin page of the server under test (D-269): "/" is /admin, "/products" is /admin/products;
 // a path that already starts with /admin is kept.
 export const adminUrl = (baseURL: string | undefined, path = "/") => {
@@ -33,9 +35,10 @@ export async function fillPassword(
 // Under full parallel load the server can take longer than an assertion's 5 s: wait for the
 // real answer of the API the button calls, then assert on what it changed.
 export async function clickForApi(page: Page, button: string, api: string) {
+  const press = await live(page.getByRole("button", { name: button }));
   await Promise.all([
     page.waitForResponse((res) => new URL(res.url()).pathname === api),
-    page.getByRole("button", { name: button }).click(),
+    press.click(),
   ]);
 }
 

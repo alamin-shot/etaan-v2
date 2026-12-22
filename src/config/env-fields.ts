@@ -76,6 +76,12 @@ export const oauthEnvFields = {
   VERCEL_BRANCH_URL: z.preprocess(blankToUndefined, z.string().optional()),
 };
 
+// Switches for opening and closing the shop without a code change (plan 22 §4.11). Empty = true.
+export const shopSwitchEnvFields = {
+  ORDERS_OPEN: z.enum(["true", "false"]).optional(),
+  SEARCH_INDEXING: z.enum(["true", "false"]).optional(),
+};
+
 // Product photo hosts of the real backend (L1, D-264): where photos are shown from (next/image)
 // and where the admin sends them (admin CSP). Empty with the mock (photos stay on our origin).
 const httpsOrigin = z.preprocess(

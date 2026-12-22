@@ -4,9 +4,15 @@
   "twoFactorTitle": "Two-step check",
   "overviewTitle": "Overview",
   "productsTitle": "Products",
+  "ordersTitle": "Orders",
+  "orderTitle": "Order",
+  "invoiceTitle": "Invoice",
+  "packingSlipTitle": "Packing slip",
   "categoriesTitle": "Categories",
   "categoryNewTitle": "New category",
   "categoryEditTitle": "Edit category",
+  "seoPagesTitle": "SEO",
+  "seoPageTitle": "Edit page SEO",
   "productNewTitle": "New product",
   "productEditTitle": "Edit product",
   "forbiddenTitle": "No access",
@@ -74,7 +80,8 @@
     "logOut": "Log out",
     "searchButton": "Search…",
     "searchShortcutMac": "⌘K",
-    "searchShortcutOther": "Ctrl K"
+    "searchShortcutOther": "Ctrl K",
+    "ordersToConfirm": "{count} to confirm"
   },
   "nav": {
     "overview": "Overview",
@@ -91,7 +98,8 @@
     "reports": "Reports",
     "settings": "Settings",
     "staff": "Staff",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "seo": "SEO"
   },
   "palette": {
     "label": "Search admin pages",
@@ -142,13 +150,18 @@
       "deleted": "deleted",
       "changedStatus": "changed the status of",
       "changedStock": "changed the stock of",
+      "addedNote": "added a note to",
+      "refusedStatus": "tried a step that is not possible on",
       "signedIn": "signed in",
       "signedOut": "signed out"
     },
     "emptyData": "Nothing to show for this period.",
     "loadFailed": "This part didn't load. Try again.",
     "retry": "Try again",
-    "mockNotice": "Demo data: numbers are generated for testing."
+    "mockNotice": "Demo data: numbers are generated for testing.",
+    "ordersByStatusHeading": "Orders by status",
+    "recentOrdersHeading": "Recent orders",
+    "recentOrdersAll": "View all orders"
   },
   "idle": {
     "title": "Are you still there?",
@@ -427,9 +440,9 @@
       "description": "Description",
       "descriptionHint": "Shown at the top of the category page.",
       "seoTitle": "Search title",
-      "seoTitleHint": "Leave empty to use the name. Up to 60 characters.",
+      "seoTitleHint": "Leave empty to use the name.",
       "seoDescription": "Search description",
-      "seoDescriptionHint": "Leave empty to use the description. Up to 160 characters.",
+      "seoDescriptionHint": "Leave empty to use the description.",
       "shown": "Show in the shop menu"
     },
     "textOnly": "This is an audience, group, age group or collection: only its name, description and search text can change.",
@@ -454,5 +467,206 @@
       "stale": "This category was changed by someone else. Reload to see the latest.",
       "failed": "That didn't save. Try again."
     }
+  },
+  "seoFields": {
+    "count": "{count}/{max}",
+    "previewLabel": "Google preview",
+    "previewNote": "Google may show a different text."
+  },
+  "seo": {
+    "heading": "SEO",
+    "summary": "What Google shows for the home page and the information pages. Products and categories have their own search fields.",
+    "names": {
+      "home": "Home",
+      "about": "About",
+      "contact": "Contact",
+      "faq": "FAQ",
+      "shipping": "Shipping",
+      "returns-policy": "Returns policy",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "size-guide": "Size guide"
+    },
+    "columns": {
+      "page": "Page",
+      "address": "Address",
+      "title": "Search title",
+      "actions": "Actions"
+    },
+    "ownText": "Uses the page's own text",
+    "edit": "Edit",
+    "editNamed": "Edit search text for {name}",
+    "status": {
+      "heading": "Sitemap and robots",
+      "summary": "Search engines read these to find the shop's pages.",
+      "urls": "{count} addresses in {files} files",
+      "file": "{file}: {count}",
+      "newest": "Newest change: {date}",
+      "blocked": "Closed to search engines: {paths}",
+      "openSitemap": "Open sitemap.xml",
+      "openRobots": "Open robots.txt"
+    },
+    "editor": {
+      "back": "Back to SEO",
+      "fields": {
+        "title": "Search title",
+        "titleHint": "Leave empty to use the page's own title.",
+        "description": "Search description",
+        "descriptionHint": "Leave empty to use the page's own description."
+      },
+      "saved": "Changes saved.",
+      "readOnly": "You can view this page's search text but not change it.",
+      "actions": {
+        "save": "Save changes",
+        "saving": "Saving…",
+        "reload": "Reload"
+      },
+      "errors": {
+        "title": "Up to 60 characters.",
+        "description": "Up to 160 characters.",
+        "stale": "This page's search text was changed by someone else. Reload to see the latest.",
+        "failed": "That didn't save. Try again."
+      }
+    }
+  },
+  "orders": {
+    "heading": "Orders",
+    "subtitle": "Confirm, pack and ship customer orders",
+    "delivery": {
+      "placed": "Placed",
+      "confirmed": "Confirmed",
+      "packed": "Packed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "delivery_failed": "Delivery failed",
+      "returned": "Returned",
+      "cancelled": "Cancelled"
+    },
+    "money": {
+      "due": "To collect",
+      "collected": "Collected",
+      "settled": "Settled",
+      "nothing_due": "Nothing due"
+    },
+    "counts": {
+      "toConfirm": "To confirm",
+      "toShip": "Ready to ship",
+      "onTheWay": "On the way",
+      "failed": "Delivery failed"
+    },
+    "filters": {
+      "q": "Order number or phone",
+      "status": "Delivery",
+      "payment": "Payment",
+      "from": "From",
+      "to": "To",
+      "datePlaceholder": "Any date"
+    },
+    "columns": {
+      "number": "Order",
+      "placed": "Placed",
+      "customer": "Customer",
+      "items": "Items",
+      "total": "Total",
+      "delivery": "Delivery",
+      "payment": "Payment"
+    },
+    "settle": {
+      "action": "Mark as settled",
+      "title": "Mark the selected orders as settled?",
+      "message": "Do this when the courier has paid you the cash. Orders whose cash is not collected yet stay as they are.",
+      "done": "Orders marked as settled: {count}.",
+      "unchanged": "None of these orders had collected cash, so nothing changed.",
+      "failed": "That didn't work. Please try again."
+    }
+  },
+  "order": {
+    "back": "Orders",
+    "guest": "Guest",
+    "account": "Has an account",
+    "items": "Items",
+    "customer": "Customer",
+    "progress": "Progress",
+    "history": "History",
+    "notes": "Notes",
+    "payment": "Cash on delivery",
+    "cancelReason": "Reason: {reason}",
+    "printInvoice": "Invoice",
+    "printSlip": "Packing slip",
+    "actions": {
+      "heading": "Next step",
+      "none": "No more steps for this order.",
+      "notAllowed": "Your role can't change this order.",
+      "confirmed": "Confirm order",
+      "packed": "Mark as packed",
+      "shipped": "Ship order",
+      "shipAgain": "Send again",
+      "delivered": "Mark as delivered",
+      "delivery_failed": "Delivery failed",
+      "returned": "Returned to the shop",
+      "cancelled": "Cancel order",
+      "saving": "Saving…"
+    },
+    "confirm": {
+      "delivered": "The customer has the parcel and paid the courier in cash.",
+      "delivery_failed": "The courier could not deliver. Next you can send it again or mark it as returned.",
+      "returned": "The parcel is back in the shop. Its items go back into stock."
+    },
+    "ship": {
+      "title": "Ship order {number}",
+      "courier": "Courier",
+      "courierPlaceholder": "Choose a courier",
+      "otherCourier": "Another courier",
+      "tracking": "Tracking number",
+      "url": "Tracking link (optional)",
+      "urlHint": "The courier's page for this parcel, starting with https://"
+    },
+    "cancel": {
+      "title": "Cancel order {number}?",
+      "message": "The items go back into stock. This can't be undone.",
+      "reason": "Reason",
+      "reasonHint": "Only staff see this."
+    },
+    "contact": {
+      "edit": "Correct details",
+      "save": "Save details",
+      "cancel": "Cancel"
+    },
+    "note": {
+      "label": "Add a note",
+      "hint": "Only staff see notes.",
+      "save": "Add note",
+      "empty": "No notes yet.",
+      "by": "{name}, {date}"
+    },
+    "errors": {
+      "changed": "Someone else changed this order. You now see the latest version. Please check it and try again.",
+      "notPossible": "This step is not possible now.",
+      "fee": "This district has another delivery fee. Cancel this order and make a new one.",
+      "shipped": "The parcel is already on its way, so the details can't change.",
+      "forbidden": "Your role can't do this.",
+      "failed": "That didn't work. Please try again.",
+      "courierRequired": "Choose a courier.",
+      "trackingRequired": "Enter the tracking number.",
+      "urlInvalid": "Enter a link that starts with https://",
+      "reasonRequired": "Enter a reason.",
+      "noteRequired": "Write a note first.",
+      "tooLong": "This text is too long."
+    }
+  },
+  "print": {
+    "print": "Print",
+    "back": "Back to the order",
+    "invoice": "Invoice",
+    "packingSlip": "Packing slip",
+    "orderDate": "Order date",
+    "deliverTo": "Deliver to",
+    "item": "Item",
+    "sku": "Colour / size",
+    "qty": "Qty",
+    "price": "Price",
+    "lineTotal": "Total",
+    "collect": "Cash to collect: {total}",
+    "paid": "Paid in cash."
   }
 }

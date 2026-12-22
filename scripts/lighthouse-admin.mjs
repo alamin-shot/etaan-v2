@@ -28,8 +28,11 @@ const pages = pick(
     "products",
     "products/prd_008",
     "products/new",
+    "orders",
     "categories",
     "categories/men/shirts",
+    "seo",
+    "seo/pages/home",
   ],
   (page) => page,
 ).map((page) => (page ? `/admin/${page}` : "/admin"));

@@ -5,6 +5,8 @@ import {
   OVERVIEW_KPIS,
   OVERVIEW_RANGES,
 } from "@/constants/admin/overview";
+import { DELIVERY_STATUSES } from "@/constants/orders/order-status";
+import { adminOrderRowSchema } from "@/validations/api/admin/order-schemas";
 import { auditEntrySchema } from "@/validations/api/admin/audit-schemas";
 
 const isoDate = z.iso.date();
@@ -43,6 +45,15 @@ export const overviewSchema = z.object({
   topProducts: z.array(
     z.object({ id: z.string(), name: z.string(), sold: z.int().nonnegative() }),
   ),
+  // Orders placed in the period, by where they are now.
+  ordersByStatus: z.array(
+    z.object({
+      status: z.enum(DELIVERY_STATUSES),
+      count: z.int().nonnegative(),
+    }),
+  ),
+  // The newest orders of all; null for a role that may not see orders.
+  recentOrders: z.array(adminOrderRowSchema).nullable(),
   lowStock: z.array(
     z.object({
       id: z.string(),

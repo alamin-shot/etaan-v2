@@ -1,0 +1,68 @@
+# The gate before merging (D-111, §14.7): packages, types, lint, format, unit and browser tests.
+# Lighthouse has its own workflow (lighthouse.yml).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MOCK_BACKEND: "true"
+  SHOP_HOST: localhost:3100
+  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Before npm ci: an unknown install script must not get the chance to run.
+      - run: node scripts/ci/check-install-scripts.mjs
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm run lint -- --max-warnings 0
+      - run: npm run format:check
+      - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      E2E_TLS_DIR: ${{ github.workspace }}/.lighthouseci/tls
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: node scripts/ci/check-install-scripts.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Throwaway certificate (Safari keeps secure cookies only on https)
+        run: |
+          mkdir -p "$E2E_TLS_DIR"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout "$E2E_TLS_DIR/key.pem" -out "$E2E_TLS_DIR/cert.pem"
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: browser-test-results
+          path: |
+            playwright-report
+            test-results

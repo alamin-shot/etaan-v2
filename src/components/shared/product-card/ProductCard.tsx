@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { ProductCardBadges } from "./ProductCardBadges";
 import { ProductCardMedia } from "./ProductCardMedia";
+import { QuickAddTrigger } from "@/components/features/cart/QuickAddTrigger";
 import { PriceTag } from "@/components/ui/price-tag";
+import { fill } from "@/lib/text/fill";
 import { cn } from "@/lib/cn";
 import type { ProductCardProps } from "@/types/components/shared/product-card";
 
@@ -20,6 +22,17 @@ export function ProductCard({
       <div className="relative">
         <ProductCardMedia product={product} sizes={sizes} priority={priority} />
         <ProductCardBadges product={product} labels={labels} />
+        {product.availability === "out" ? null : (
+          <QuickAddTrigger
+            target={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              colour: product.colours[0]?.code ?? "",
+            }}
+            label={fill(labels.quickAdd, { name: product.name })}
+          />
+        )}
       </div>
       <div className={cn("flex flex-col gap-1 px-1", imageOnly && "sr-only")}>
         <h3 className="text-sm leading-snug">

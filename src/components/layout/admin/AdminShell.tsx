@@ -1,6 +1,7 @@
 import { AdminSessionWatcher } from "./AdminSessionWatcher";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminTopbar } from "./AdminTopbar";
+import { OrdersToConfirm } from "./OrdersToConfirm";
 import { SkipLink } from "@/components/layout/skip-link";
 import { CommandPalette } from "@/components/shared/admin/CommandPalette";
 import { IdleWarning } from "@/components/shared/admin/IdleWarning";
@@ -19,13 +20,16 @@ export function AdminShell({
   const items = ADMIN_NAV.filter((item) =>
     staff.permissions.includes(item.permission),
   );
+  const badges = staff.permissions.includes("orders.view")
+    ? { orders: <OrdersToConfirm t={t} /> }
+    : undefined;
   return (
     <AdminSessionProvider init={staff}>
       <SkipLink />
       <div className="flex min-h-dvh">
-        <AdminSidebar t={t} items={items} />
+        <AdminSidebar t={t} items={items} badges={badges} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <AdminTopbar t={t} items={items} />
+          <AdminTopbar t={t} items={items} badges={badges} />
           <main
             id="main"
             tabIndex={-1}

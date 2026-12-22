@@ -12,5 +12,6 @@ export function productCardLabels(t: Messages["catalog"]): ProductCardLabels {
       sold_out: t.badgeSoldOut,
     },
     price: { current: t.priceNow, original: t.priceWas },
+    quickAdd: t.quickAdd,
   };
 }

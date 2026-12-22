@@ -7,8 +7,8 @@ import type { RateLimiter } from "@/types/security/rate-limit";
 
 const TIMEOUT_MS = 1_000;
 
-// Upstash sliding-window limiter, one instance per rule. If Redis does not answer within 1 s the
-// request is allowed (fail open), so an Upstash outage never takes the shop down.
+// Upstash sliding-window limiter, one instance per rule. If Redis does not answer within 1 s, or
+// answers with an error, the request is allowed (fail open): an Upstash outage never closes the shop.
 export function createUpstashLimiter(url: string, token: string): RateLimiter {
   const redis = new Redis({ url, token });
   const limiters = new Map<string, Ratelimit>();
@@ -23,10 +23,12 @@ export function createUpstashLimiter(url: string, token: string): RateLimiter {
       });
       limiters.set(rule.name, limiter);
     }
-    const { success, reset } = await limiter.limit(key);
-    return {
-      allowed: success,
-      retryAfterSeconds: Math.max(0, Math.ceil((reset - Date.now()) / 1000)),
-    };
+    try {
+      const { success, reset } = await limiter.limit(key);
+      const seconds = Math.ceil((reset - Date.now()) / 1000);
+      return { allowed: success, retryAfterSeconds: Math.max(0, seconds) };
+    } catch {
+      return { allowed: true, retryAfterSeconds: 0 };
+    }
   };
 }

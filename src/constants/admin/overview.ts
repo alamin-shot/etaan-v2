@@ -20,6 +20,9 @@ export const AUDIT_ACTIONS = [
   "deleted",
   "changedStatus",
   "changedStock",
+  "addedNote",
+  // A move the order steps do not allow (plan 22 §4.6).
+  "refusedStatus",
   "signedIn",
   "signedOut",
 ] as const;

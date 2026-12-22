@@ -1,0 +1,18 @@
+import { TrackOrder } from "./sections/TrackOrder";
+import { SimplePage } from "@/components/shared/simple-page";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+
+// /track (L9): a static page; the form and its answer are the client part.
+export async function TrackView() {
+  const [t, tAuth] = await Promise.all([
+    getDictionary("orders"),
+    getDictionary("auth"),
+  ]);
+  return (
+    <SimplePage title={t.trackTitle}>
+      <div className="flex w-full max-w-lg flex-col gap-6">
+        <TrackOrder t={t} tAuth={tAuth} />
+      </div>
+    </SimplePage>
+  );
+}

@@ -2,6 +2,7 @@ import { NameRow } from "@/components/pages/account/rows/NameRow";
 import { ContactRow } from "@/components/pages/account/rows/ContactRow";
 import { LogoutButton } from "@/components/pages/account/sections/LogoutButton";
 import { FormAlert } from "@/components/shared/form";
+import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/require-user";
 import type { AccountTextProps } from "@/types/components/pages/account";
 
@@ -29,6 +30,9 @@ export async function AccountDetails({ t }: AccountTextProps) {
           verified={user.emailVerified}
         />
       </div>
+      <Button href="/account/orders" prefetch={false} className="self-start">
+        {t.myOrders}
+      </Button>
       <LogoutButton t={t} />
     </div>
   );

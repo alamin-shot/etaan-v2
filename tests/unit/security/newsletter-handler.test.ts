@@ -4,7 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { newsletterSubscribe } from "@/lib/api-handlers/newsletter-subscribe";
 
 vi.mock("server-only", () => ({}));
-const state = vi.hoisted(() => ({ bot: false, blocked: "" }));
+const state = vi.hoisted(() => ({ bot: false, blocked: "", on: true }));
+vi.mock("@/config/features", () => ({
+  features: {
+    get newsletter() {
+      return state.on;
+    },
+  },
+}));
 vi.mock("@/lib/security/bot-check", () => ({
   isBotRequest: async () => state.bot,
 }));
@@ -35,6 +42,12 @@ describe("POST /api/newsletter/subscribe guards (D-215)", () => {
   beforeEach(() => {
     state.bot = false;
     state.blocked = "";
+    state.on = true;
+  });
+
+  it("is closed while the newsletter is switched off (D-282 Q17)", async () => {
+    state.on = false;
+    expect((await subscribe()).status).toBe(404);
   });
 
   it("accepts a person", async () => {

@@ -1,0 +1,21 @@
+/* Invoice and packing slip (plan 22 §4.8): A4, dark text on white in every theme. */
+.print-sheet {
+  --color-bg: #ffffff;
+  --color-fg: #111111;
+  --color-fg-muted: #555555;
+  --color-border: #cccccc;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  html[data-app="admin"],
+  html[data-app="admin"] body {
+    background-color: #ffffff;
+  }
+}

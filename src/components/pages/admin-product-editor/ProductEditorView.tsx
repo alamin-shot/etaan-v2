@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { EditorHeader } from "@/components/pages/admin-product-editor/EditorHeader";
 import { ProductEditor } from "@/components/pages/admin-product-editor/editor/ProductEditor";
-import { ProductHistory } from "@/components/pages/admin-product-editor/ProductHistory";
 import { Panel } from "@/components/shared/admin";
+import { ItemHistory } from "@/components/shared/admin/ItemHistory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDITOR_TABS } from "@/constants/admin/products";
 import {
@@ -74,7 +74,7 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
           showHistory ? (
             <Panel id="editor-history" title={t.productEditor.tabs.history}>
               <Suspense fallback={<Skeleton className="m-5 h-24" />}>
-                <ProductHistory productId={id} />
+                <ItemHistory entityId={id} />
               </Suspense>
             </Panel>
           ) : undefined

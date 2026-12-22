@@ -6,10 +6,10 @@ import {
   DEMO_MAILBOX_ID,
 } from "@/constants/demo/demo-mailbox";
 
-const NEEDS_MAILBOX = ["/api/auth/", "/demo/"];
+const NEEDS_MAILBOX = ["/api/auth/", "/api/checkout/", "/demo/"];
 
 // Demo only (caller checks isDemoEnabled): gives this browser a mailbox id the first time it uses an
-// auth form or the mailbox page. The id goes on the request too, so the handler sees it at once.
+// auth form, the checkout or the mailbox page. The id goes on the request too, so the handler sees it at once.
 export function demoMailboxCookie(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!NEEDS_MAILBOX.some((prefix) => pathname.startsWith(prefix))) {

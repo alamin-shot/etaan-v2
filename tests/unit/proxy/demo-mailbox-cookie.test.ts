@@ -8,7 +8,7 @@ const request = (path: string, cookie?: string) =>
     headers: cookie ? { cookie } : {},
   });
 
-// Demo mailbox id per browser (D-229, D-237): only on auth calls and demo pages.
+// Demo mailbox id per browser (D-229, D-237): only on auth and checkout calls and demo pages.
 describe("demo mailbox cookie", () => {
   it("sets a random httpOnly id on the first auth call", () => {
     const res = demoMailboxCookie(request("/api/auth/otp/send"));
@@ -16,6 +16,11 @@ describe("demo mailbox cookie", () => {
     expect(line).toMatch(/^demo_mbx=[0-9a-f-]{36}; Path=\/;/);
     expect(line).toMatch(/HttpOnly/i);
     expect(line).toMatch(/Secure/i);
+  });
+
+  it("sets it for the phone code of a checkout too (L8)", () => {
+    const res = demoMailboxCookie(request("/api/checkout/co_1/phone-code"));
+    expect(res?.headers.getSetCookie()[0]).toMatch(/^demo_mbx=/);
   });
 
   it("keeps an existing id and ignores other pages", () => {

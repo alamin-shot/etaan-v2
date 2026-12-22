@@ -1,6 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { ADMIN_SPECS, DEV_SPECS } from "./tests/helpers/e2e-spec-groups";
+import {
+  ADMIN_SPECS,
+  BROWSER_SPECS,
+  DEV_SPECS,
+  OTHER_BROWSERS,
+} from "./tests/helpers/e2e-spec-groups";
+import { STATISTICS_REJECTED } from "./tests/helpers/e2e-consent";
 import { devURL, E2E_SERVERS, prodURL } from "./tests/helpers/e2e-servers";
 
 // Most specs run against a fresh production build (fast, no on-demand compiling, like real users).
@@ -21,7 +27,11 @@ export default defineConfig({
   // around everything, server start and stop included.
   timeout: 30_000,
   globalTimeout: 30 * 60_000,
-  use: { actionTimeout: 15_000, navigationTimeout: 30_000 },
+  use: {
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
+    storageState: STATISTICS_REJECTED,
+  },
   // Every run keeps its full result (names, errors) in its own file, so no failure is ever lost.
   reporter: [
     ["list"],
@@ -30,7 +40,7 @@ export default defineConfig({
   projects: [
     {
       name: "prod",
-      testIgnore: [...DEV_SPECS, ADMIN_SPECS],
+      testIgnore: [...DEV_SPECS, ADMIN_SPECS, BROWSER_SPECS],
       grepInvert: /@dev-only/,
       use: { ...chrome, baseURL: prodURL },
     },
@@ -49,10 +59,16 @@ export default defineConfig({
     },
     {
       name: "dev-tagged",
-      testIgnore: DEV_SPECS,
+      testIgnore: [...DEV_SPECS, BROWSER_SPECS],
       grep: /@dev-only/,
       use: { ...chrome, baseURL: devURL },
     },
+    ...Object.entries(OTHER_BROWSERS).map(([name, device]) => ({
+      name,
+      testMatch: BROWSER_SPECS,
+      workers: 2,
+      use: { ...devices[device], baseURL: prodURL },
+    })),
   ],
   webServer: E2E_SERVERS,
 });

@@ -1,9 +1,12 @@
 import { ProductFilters } from "./filters/ProductFilters";
 import { DensityToggle } from "./header/DensityToggle";
-import { ProductsPager } from "./ProductsPager";
 import { ProductsSummary } from "./summary/ProductsSummary";
 import { ProductsTable } from "./table/ProductsTable";
-import { ListEmpty, ListSummary } from "@/components/shared/admin/list";
+import {
+  ListEmpty,
+  ListPager,
+  ListSummary,
+} from "@/components/shared/admin/list";
 import { Button } from "@/components/ui/button";
 import { displayRows } from "@/lib/admin/products/display-rows";
 import { parseProductParams } from "@/lib/admin/products/parse-product-params";
@@ -56,8 +59,9 @@ export async function ProductsData({ searchParams }: ProductsViewProps) {
           </Button>
         </ListEmpty>
       )}
-      <ProductsPager
-        query={query}
+      <ListPager
+        page={query.page}
+        hrefFor={(n) => productsHref(query, n)}
         total={total}
         pageSize={pageSize}
         t={t.list}

@@ -10,6 +10,8 @@ export type ProductBadge = (typeof PRODUCT_BADGES)[number];
 export type ProductCardLabels = {
   badges: Record<ProductBadge | "sold_out", string>;
   price: { current: string; original: string };
+  /** "Quick add {name}" (D-138). */
+  quickAdd: string;
 };
 
 export type ProductCardProps = {

@@ -2,12 +2,14 @@ import { EmptyResults } from "./EmptyResults";
 import { ListingGrid } from "./ListingGrid";
 import { LoadMore } from "./LoadMore";
 import { PageLinks } from "./PageLinks";
+import { TrackEvent } from "@/components/features/analytics";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ProductCard } from "@/components/shared/product-card";
 import {
   FIRST_ROW_COUNT,
   LISTING_IMAGE_SIZES,
 } from "@/constants/catalog/listing-grid";
+import { listingViewed } from "@/lib/analytics/listing-viewed";
 import { serializeListingParams } from "@/lib/params/listing/serialize-listing-params";
 import { searchUrl } from "@/lib/params/search/search-url";
 import { itemListJsonLd } from "@/lib/seo/json-ld/item-list";
@@ -38,6 +40,9 @@ export function ListingResultsView(props: ListingResultsViewProps) {
   return (
     <section className="flex flex-col gap-4">
       <JsonLd data={itemListJsonLd(props.listName, links)} />
+      <TrackEvent
+        event={listingViewed(props.q ? "Search" : props.listName, products)}
+      />
       <h2 className="text-sm font-normal text-fg-muted tabular-nums">
         {fill(text.productCount, {
           count: formatNumber(pagination.total),

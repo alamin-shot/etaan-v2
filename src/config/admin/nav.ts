@@ -10,6 +10,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     permission: "overview.view",
   },
   {
+    id: "orders",
+    href: "/admin/orders",
+    icon: "cart",
+    permission: "orders.view",
+  },
+  {
     id: "products",
     href: "/admin/products",
     icon: "box",
@@ -21,4 +27,5 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     icon: "folder",
     permission: "categories.view",
   },
+  { id: "seo", href: "/admin/seo", icon: "search", permission: "seo.view" },
 ];

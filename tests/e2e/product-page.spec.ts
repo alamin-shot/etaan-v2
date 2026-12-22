@@ -44,7 +44,7 @@ test("a colour swaps the photos and clears the size; refresh restores it", async
   await expect(page).toHaveURL(/colour=navy&size=L$/);
   await page.reload();
   await expect(page.getByRole("radio", { name: /^L/ })).toBeChecked();
-  await expect(page.getByRole("button", { name: "Add to bag" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Add to bag" })).toBeEnabled();
 });
 
 test("size guide opens from both places, Esc closes and returns focus", async ({

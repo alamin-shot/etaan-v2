@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { ADMIN_NAV } from "@/config/admin/nav";
-import { ADMIN_ACTIONS, ADMIN_MODULES } from "@/constants/admin/permissions";
+import {
+  ADMIN_ACTIONS,
+  ADMIN_MODULES,
+  EXTRA_PERMISSIONS,
+} from "@/constants/admin/permissions";
 import { STAFF_ROLES } from "@/constants/admin/roles";
 import { permissionsForRole } from "@/lib/admin/permissions-for-role";
 
@@ -21,6 +25,12 @@ const TABLE: [(typeof STAFF_ROLES)[number], string, boolean][] = [
   ["orderManager", "products.edit", false],
   ["support", "orders.notes", true],
   ["support", "orders.edit", false],
+  ["admin", "orders.settle", true],
+  ["admin", "orders.cancel", true],
+  ["orderManager", "orders.settle", false],
+  ["orderManager", "orders.cancel", false],
+  ["orderManager", "orders.notes", true],
+  ["viewer", "orders.notes", false],
   ["support", "customers.edit", true],
   ["contentEditor", "content.delete", true],
   ["contentEditor", "orders.view", false],
@@ -35,8 +45,9 @@ describe("staff roles and permissions (Part 7 §7)", () => {
   });
 
   it("Owner has every code; only the Owner may see staff", () => {
-    const all = ADMIN_MODULES.length * Object.keys(ADMIN_ACTIONS).length + 1;
-    expect(permissionsForRole("owner")).toHaveLength(all);
+    const all = ADMIN_MODULES.length * Object.keys(ADMIN_ACTIONS).length;
+    const every = all + EXTRA_PERMISSIONS.length;
+    expect(permissionsForRole("owner")).toHaveLength(every);
     for (const role of STAFF_ROLES.filter((r) => r !== "owner")) {
       expect(has(role, "staff.view")).toBe(false);
     }

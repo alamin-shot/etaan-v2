@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { retryBusy } from "@/mocks/store/retry-busy";
 import { assertStoreKey, clampTtl } from "@/mocks/store/store-key";
 import type { MockStore, StoredEntry } from "@/types/mocks/store";
 
@@ -17,7 +18,7 @@ export function createFileStore(dir: string): MockStore {
     `${path.join(dir, ...assertStoreKey(key))}.json`;
 
   async function del(key: string) {
-    await rm(fileOf(key), { force: true });
+    await retryBusy(() => rm(fileOf(key), { force: true }));
   }
 
   return {
@@ -25,7 +26,7 @@ export function createFileStore(dir: string): MockStore {
       const file = fileOf(key);
       let text: string;
       try {
-        text = await readFile(file, "utf8");
+        text = await retryBusy(() => readFile(file, "utf8"));
       } catch {
         return undefined;
       }
@@ -46,7 +47,7 @@ export function createFileStore(dir: string): MockStore {
       await mkdir(path.dirname(file), { recursive: true });
       const temp = `${file}.${randomUUID()}.tmp`;
       await writeFile(temp, JSON.stringify(entry), "utf8");
-      await rename(temp, file);
+      await retryBusy(() => rename(temp, file));
     },
     del,
   };

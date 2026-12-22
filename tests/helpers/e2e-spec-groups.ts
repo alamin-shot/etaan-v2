@@ -3,6 +3,16 @@
 // the same small thread pool, so they get their own project with fewer workers.
 export const ADMIN_SPECS = /admin-[a-z-]+\.spec\.ts$/;
 
+// The main flows again in Firefox, Safari's engine and on phones (plan 22 §4.9).
+export const BROWSER_SPECS = /browsers-[a-z-]+\.spec\.ts$/;
+
+export const OTHER_BROWSERS = {
+  firefox: "Desktop Firefox",
+  safari: "Desktop Safari",
+  iphone: "iPhone 15",
+  android: "Pixel 7",
+} as const;
+
 export const DEV_SPECS = [
   "dev-ui-a11y.spec.ts",
   "drawer.spec.ts",

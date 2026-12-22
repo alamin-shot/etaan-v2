@@ -29,5 +29,10 @@ export const ADMIN_ACTIONS = {
   A: "approve",
 } as const;
 
-// Support may add order notes without editing orders (Part 7 §7 notes).
-export const EXTRA_PERMISSIONS = ["orders.notes"] as const;
+// Single codes outside the letters. orders.notes: add a note without editing orders (Part 7 §7).
+// orders.settle and orders.cancel (after confirmation): Owner and Admin only (D-264, plan 22 §4.8).
+export const EXTRA_PERMISSIONS = [
+  "orders.notes",
+  "orders.settle",
+  "orders.cancel",
+] as const;

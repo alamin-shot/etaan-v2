@@ -13,7 +13,7 @@ Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path belo
 - Error: `{ error: { status, code, message, fieldErrors?: { [field]: code[] }, requestId } }`.
   `message` is a safe default text; the UI shows translated text by `code` (D-066 dictionaries).
 - Standard codes: `VALIDATION_FAILED` 422, `UNAUTHENTICATED` 401, `TOKEN_EXPIRED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404,
-  `CONFLICT` 409, `OUT_OF_STOCK` 409, `PRICE_CHANGED` 409, `RESERVATION_EXPIRED` 410, `RATE_LIMITED` 429, `INTERNAL` 500, `UNAVAILABLE` 503.
+  `CONFLICT` 409, `OUT_OF_STOCK` 409, `PRICE_CHANGED` 409, `ORDERS_PAUSED` 409 (our server only, `ORDERS_OPEN=false`), `RESERVATION_EXPIRED` 410, `RATE_LIMITED` 429, `INTERNAL` 500, `UNAVAILABLE` 503.
 - Client-only code (never sent by a server): `NOT_REPLAYED` — a write without an `Idempotency-Key` hit an expired session; the session is renewed but the write is not repeated (§12.12, D-235).
 - Auth: httpOnly cookies only (§12.1); no tokens in bodies the browser can read (§11.9). Auth column: P = public, U = signed-in user, G = guest or user.
 - State-changing requests: same-origin + origin check (Part 3); payment/order creation carries `Idempotency-Key` header (§18.8).
@@ -53,14 +53,16 @@ Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` �
 | Method | Path | Request | Response `data` | Errors |
 |---|---|---|---|---|
 | GET | `/cart` | — | `Cart` | — |
-| POST | `/cart/items` | `{ skuId, qty }` | `Cart` | OUT_OF_STOCK, NOT_FOUND, VALIDATION_FAILED |
-| PATCH | `/cart/items/{lineId}` | `{ qty }` | `Cart` | OUT_OF_STOCK, NOT_FOUND |
+| GET | `/cart/count` | — | `{ count }` (sum of quantities; L5, for the header) | — |
+| POST | `/cart/items` **RL** | `{ skuId, qty 1–10 }` (adds to the SKU's line) | `Cart` | OUT_OF_STOCK, QTY_LIMIT (409), CART_FULL (409, 30 lines), NOT_FOUND (unknown or unpublished), VALIDATION_FAILED |
+| PATCH | `/cart/items/{lineId}` **RL** | `{ qty 1–10 }` | `Cart` | OUT_OF_STOCK, QTY_LIMIT, NOT_FOUND |
 | DELETE | `/cart/items/{lineId}` | — | `Cart` | NOT_FOUND |
 | POST | `/cart/coupon` **RL** | `{ code }` | `Cart` | VALIDATION_FAILED (`COUPON_INVALID`, `COUPON_EXCLUDES_SALE`, `COUPON_MIN_NOT_MET`) |
 | DELETE | `/cart/coupon` | — | `Cart` | — |
-| POST | `/cart/merge` | — (guest session → user, on login) | `Cart` + `warnings[{ code: QTY_REDUCED, lineId, requested, applied }]` (D-076) | UNAUTHENTICATED |
+| POST | `/cart/merge` **RL** | — (guest session → user, right after sign-in) | `Cart` with `warnings[{ code: QTY_REDUCED, lineId, requested, applied }]` (D-076); the guest bag is empty afterwards, so a repeat adds nothing | UNAUTHENTICATED |
 
-`Cart = { id, lines[{ lineId, skuId, product, colour, size, qty, unitPrice, lineTotal, stockStatus, priceChanged? }], coupon?, pricing: PricingBreakdown, warnings[] }`.
+**L5 (D-280), mock done:** the BFF creates the guest cart session (random UUID) on the first add, keeps it in the httpOnly cookie `cart_sid` (30 days, renewed on each change) plus the flag cookie `cart_has=1` (no data, read by the header), and sends it to the backend as header `x-cart-session`; no cookie → empty cart / `{count:0}` without a backend call. Limits on the server: 10 per line, 2 for flash-sale items (D-119), never above stock. Writes: origin check + rate limit per IP (60/min) and per cart (30/min).
+`Cart = { id, lines[{ lineId, skuId, product{id,slug,name,image}, colour{code,name}, size{code,label}, qty, maxQty, unitPrice, lineTotal, stockStatus, status: ok|sold_out|unavailable, priceChanged: { from: Money } | null }], pricing{subtotal,total}, warnings[] }`. **L6 (D-282, D-283):** a line that can no longer be bought stays in the bag with `status` ≠ ok and `lineTotal` 0; `priceChanged` = the price when it was added, if different now; a quantity above stock is lowered with `QTY_REDUCED` until the customer changes that line. Signed in: the bag belongs to the user (Bearer token); guest: to `x-cart-session`. `coupon` joins after launch.
 `PricingBreakdown` = items subtotal → coupon discount → (points, delivery, gift card only in checkout) → total (D-051; full engine in Part 4).
 
 ## Wishlist (G or U — guests allowed, server-side, D-077)
@@ -86,28 +88,33 @@ Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` �
 
 | GET | `/auth/oauth/{google\|facebook}/start` · `/callback` | redirect flow through BFF (D-032) |
 
-## Checkout (G; reservation D-050; steps D-035)
-
-| Method | Path | Request | Response `data` | Errors |
+## Checkout (G or U, never cached) — L7–L8, mock done; pending backend agreement
+Every call carries `x-cart-session` and, when signed in, `Authorization: Bearer`. A checkout that belongs to someone else answers exactly like an unknown one (404). COD only at launch (D-282 Q6).
+| Method | Path | Body | Response | Errors |
 |---|---|---|---|---|
-| POST | `/checkout/sessions` | — (from current cart) | `{ checkoutId, expiresAt, steps }` reserves stock 15 min | OUT_OF_STOCK, CONFLICT (empty cart) |
-| GET | `/checkout/{id}` | — | `CheckoutSession` (address, delivery, loyalty, giftCards, pricing, expiresAt) | NOT_FOUND, RESERVATION_EXPIRED |
-| PUT | `/checkout/{id}/address` | `Address = { name, phone, divisionCode, districtCode, area, street }` (+ contact email for guests); server derives zone (D-081); stored server-side only (D-075) | `CheckoutSession` | VALIDATION_FAILED |
-| GET | `/checkout/{id}/delivery` | — | `{ zone (derived from district, D-081), fee, etaDays }` | VALIDATION_FAILED (no address yet) |
-| PUT | `/checkout/{id}/loyalty` | `{ points }` (D-052, D-058) | `CheckoutSession` | `POINTS_INSUFFICIENT`, `POINTS_LIMIT` |
-| POST/DELETE | `/checkout/{id}/gift-cards` **RL** | `{ code }` / `{ code }` | `CheckoutSession` | `GIFT_CARD_INVALID`, `GIFT_CARD_EXPIRED` |
-| PUT | `/checkout/{id}/payment-method` | `{ method: sslcommerz\|bkash\|nagad\|cod }` | `CheckoutSession` | `COD_LIMIT` (D-049), `COD_OTP_REQUIRED` |
-| POST | `/checkout/{id}/place-order` **RL** | header `Idempotency-Key` | `{ orderId, next: { type: redirect\|cod_confirmed, url? } }` | PRICE_CHANGED, OUT_OF_STOCK, RESERVATION_EXPIRED |
+| POST | `/checkout/sessions` **RL** | — (the bag as it is now; continues this owner's open checkout, address kept) | `CheckoutSession`; holds the items | CART_EMPTY, OUT_OF_STOCK (409) |
+| GET | `/checkout/{id}` | — | `CheckoutSession`; reading never holds anything again | NOT_FOUND |
+| PUT | `/checkout/{id}/address` **RL** | `{ name, phone (+8801…), email \| null, divisionCode, districtCode, area ≤100, street ≤200, note ≤200 }`; the server works out the zone from the district (D-081) | `CheckoutSession` | VALIDATION_FAILED, RESERVATION_EXPIRED, ALREADY_PLACED (409) |
+| POST | `/checkout/{id}/phone-code` **RL** | — (SMS to the phone of the saved address; the browser never names a number) | `{ resendAfter }` | CHECKOUT_INCOMPLETE (409), RATE_LIMITED |
+| POST | `/checkout/{id}/phone-code/verify` **RL** | `{ code }` | `CheckoutSession` | OTP_INCORRECT, OTP_INVALIDATED (422) |
+| PUT | `/checkout/{id}/payment-method` **RL** | `{ method: cod }` | `CheckoutSession` | COD_OTP_REQUIRED, COD_LIMIT, CHECKOUT_INCOMPLETE, RESERVATION_EXPIRED, ALREADY_PLACED (409) |
+| POST | `/checkout/{id}/place-order` **RL** | header `Idempotency-Key`; no body, no amounts | `{ orderId }` | PRICE_CHANGED (409; new prices are saved, the next call may succeed), OUT_OF_STOCK, RESERVATION_EXPIRED, COD_LIMIT, COD_OTP_REQUIRED, CHECKOUT_INCOMPLETE (409), ORDER_LIMIT (429) |
 
-Payment initiation, IPN/webhooks, verification and refunds: **Part 4**.
+- `CheckoutSession = { id, status: open|placed, orderId | null, step: address|payment|review (first unfinished), heldUntil, lines[], address | null, customer{ name, phone, email } | null, delivery{ zone, zoneName, etaDays } | null, pricing{ subtotal, delivery | null, total }, paymentMethods[{ id, available }], paymentMethod | null, codMaxAmount }`.
+- **One checkout makes at most one order:** any later `place-order`, same key or not, answers with the same `orderId`.
+- **Hold (D-282 Q3):** guest 5 min, started again after each finished screen, 15 min at most; signed in 15 min. A hold that ran out is taken again by the next write if the items are still free.
+- **Phone code:** needed unless the signed-in customer already verified that same number, or a code was confirmed in this checkout.
+- **Order limits (backend):** 3 COD orders a day per phone, 10 a day per account. BFF limits: start 30/h per IP and 10/10 min per bag; other writes 60/min per IP and 30/min per bag; place-order 60/h per IP and 5/min per bag. BotID: Basic on start, Deep on phone-code and place-order.
+- **The browser gets only `{ id, step, orderId }`** from `/api/checkout/*`; address and amounts are rendered on the server (D-075).
+- After launch: `/checkout/{id}/loyalty`, `/checkout/{id}/gift-cards`, online payment methods with `next: { type: redirect, url }`.
 
 ## Orders, tracking, returns
 
 | Method | Path | Auth | Request | Response `data` |
 |---|---|---|---|---|
-| GET | `/orders` | U | `page, pageSize` | `OrderSummary[]` + pagination |
-| GET | `/orders/{id}` | U / G (order token cookie) | — | `Order` (lines, pricing, payment, status, timeline) |
-| POST | `/orders/track` **RL** | P | `{ orderNumber, phoneOrEmail }` | `{ status, timeline[] }` (D-032 guest tracking) |
+| GET | `/orders` **(L9, mock done)** | U | `page` | `{ items: OrderSummary[], page, pageSize, total }`; `OrderSummary = { id, number, placedAt, status{ delivery, money }, itemCount, total }`, newest first |
+| GET | `/orders/{id}` **(L8, mock done)** | U (owner) / G (`x-cart-session` of the device that ordered) | — | `Order = { id, number "ET-" + 8 random digits, placedAt, status{ delivery, money }, paymentMethod, lines[], address, delivery, pricing{ subtotal, delivery, total } }`; `timeline[{ status, at }]` (every step so far, oldest first) and `courier { courier: pathao\|steadfast\|redx\|paperfly\|other, trackingNumber, url (https) \| null } \| null` (L9). Unknown or someone else's → 404 |
+| POST | `/orders/track` **RL (L9, mock done)** | P | `{ orderNumber, phone }` | `{ number, placedAt, status, timeline[], courier }`: no name, address, items or amounts. A wrong number and a wrong phone give the same 404 (D-032 guest tracking) |
 | GET | `/returns` | U | `page` | `ReturnRequest[]` |
 | POST | `/returns` | U | `{ orderId, items[{ lineId, qty, reason }], resolution: refund\|exchange\|store_credit, refundAccount?: { method: bkash\|nagad, number } }` (D-053) | `ReturnRequest` |
 | GET | `/returns/{id}` | U | — | `ReturnRequest` (incl. refund split D-064) |
@@ -241,7 +248,15 @@ clears cookies, network/5xx keeps them; logout → always 204 + cookies cleared;
 `{ user: null, session: null }` (no backend call), only `rt` → 401 TOKEN_EXPIRED (client refreshes), else backend answer.
 Login is rate-limited 5 / 15 min per IP + email/phone (D-090) and BotID Deep (D-117).
 
-## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2)
+## Admin page SEO (L4, D-278) — mock done; pending backend agreement
+- Pages: `home`, `about`, `contact`, `faq`, `shipping`, `returns-policy`, `privacy`, `terms`, `size-guide`. Type `home` only for `home`; the rest are `page`.
+- `GET /admin/api/seo/pages` (seo.view) → `{ items: [{ type, id, title, description, version, updatedAt | null }] }`, every page in that order; never saved = empty text, version 1.
+- `GET /admin/api/seo/pages/{type}/{id}` (seo.view) → one item; wrong type or id → 404.
+- `PUT /admin/api/seo/pages/{type}/{id}` (seo.edit; same-origin; 60/min `adminCatalogWrite`) `{ title ≤60, description ≤160, version }` → the item, version+1. 409 `VERSION_CONFLICT`; 422; one audit entry (entity `page-seo`). The BFF refreshes tag `page-seo` in the background.
+- `GET /content/page-seo` (public, cached, tag `page-seo`) → `{ pages: { [id]: { title, description } } }`, only pages with text. The shop uses a non-empty field, else the page's own text (home and size guide: our texts; content pages: their `title`/`description`).
+- The sitemap/robots card on `/admin/seo` is computed by the BFF from the shop's own sitemap and robots code (no endpoint).
+
+## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2). `pages/{type}/{id}` for home and content pages is built in L4 with `{ title, description, version }` only (D-278)
 Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 401/403/404/409 (version)/422.
 
 | Method | Path (`/admin/api/seo/...`) | Request | Response `data` |
@@ -277,8 +292,8 @@ Aggregates only, no personal data; small groups folded into "Other".
 | GET | `web-vitals` | `page?` | `[{ path, lcpP75, inpP75, clsP75, samples }]` |
 | GET | `{screen}/export` | same as the screen | `text/csv` |
 
-## Guest order linking (D-230) — pending (M8)
-| POST | `/orders/claim` | U | after phone OTP sign-in: `{ orderId? }` (order token cookie proves the just-placed order) | `{ linked: orderId[] }`: the just-placed order plus every other guest order with the same verified phone (D-232) |
+## Guest order linking (D-230) — L9, mock done; pending backend agreement
+| POST | `/orders/claim` | U | right after every sign-in: `{ orderId? }` (the device's `x-cart-session` proves the just-placed order) | `{ linked: orderId[] }`: the just-placed order plus every other guest order with the same **verified** phone (D-232). 401 `UNAUTHENTICATED` without a customer |
 ## M5 batch 5 additions (D-239) — SUPERSEDED by D-240 (passwordless); kept as history
 - `POST /auth/login`: right password but email not confirmed → **403 `EMAIL_NOT_VERIFIED`**, and a new confirm link is sent (D-237). Wrong details stay one 401.
 - `POST /auth/register`: `acceptTerms: false` → 422 `TERMS_NOT_ACCEPTED`; common password → 422 `fieldErrors.password: ["PASSWORD_TOO_COMMON"]`. Email: new address → confirm link; known address → a "someone tried to sign up" email. Phone: an SMS code (purpose `register`) for new and known numbers alike; the account is created by `otp/verify`; a known number gets a "sign-up attempt" text instead.
@@ -311,9 +326,18 @@ Aggregates only, no personal data; small groups folded into "Other".
 | same two | SMS: `OTP_GLOBAL_PER_HOUR` per hour, `OTP_DAILY_BUDGET` per day; email: `OTP_EMAIL_GLOBAL_PER_HOUR` (300), `OTP_EMAIL_DAILY_BUDGET` (2000) | whole site, per channel | 503 `OTP_UNAVAILABLE` + `Retry-After` |
 | `POST /api/auth/otp/verify`, `POST /api/account/contact/verify` | 5 per 10 min (`otp-verify`) | hashed phone/email | 429 |
 | `GET /api/auth/oauth/{p}/start` + `/callback` | 20 per 10 min (`oauth`, D-244) | IP | 429 `RATE_LIMITED` + `Retry-After` |
+| `PATCH /api/account/profile` | 20 per minute (`account-write`) | IP | 429 |
 | `POST /api/newsletter/subscribe` | 5 per hour; 1 per day; 500 per day | IP; email; whole site | 429 (generic) |
 | `GET /api/search`, `/api/search/suggest` (catch-all) | 60 per min (`search`) | IP | 429 |
 | `POST /api/revalidate` | 60 per min (`revalidate`) | IP | 429 |
+| `/api/cart/*` writes, merge included | 60 per min; 30 per min (`cart-write-*`) | IP; bag | 429 |
+| `POST /api/checkout/sessions` | 30 per hour; 10 per 10 min (`checkout-start-*`) | IP; bag | 429 |
+| `PUT /api/checkout/{id}/address`, `/payment-method`, `POST …/phone-code`, `…/phone-code/verify` | 60 per min; 30 per min (`checkout-write-*`) | IP; bag | 429 |
+| `POST /api/checkout/{id}/phone-code`, also | the `otp-send` limit and the site-wide SMS caps above | IP + hashed phone; whole site | 429; 503 `OTP_UNAVAILABLE` |
+| `POST /api/checkout/{id}/place-order` | 60 per hour; 5 per min (`place-order-*`) | IP; bag | 429 |
+| `POST /api/orders/track` | 10 per 10 min; 5 per 10 min (`order-track-*`) | IP; order number | 429 |
+| `POST /api/orders/claim` | 20 per 10 min (`order-claim-ip`) | IP | 429 |
+| `/admin/api/orders/*` writes | 60 per min (`admin-order-write`) | staff member | 429 |
 Sign-in and add-contact share the same buckets (same rule names), so adding a phone cannot be used to get extra codes.
 
 ## Admin A1 (plan 16, D-250) — mock done; pending backend agreement
@@ -367,3 +391,21 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `POST /admin/categories/move` (categories.edit) `{ id, direction up|down }` → 204; swaps with the neighbour in its group (no-op at the edge); "text" rows 422.
 - Every write: same-origin, 60/min `adminCatalogWrite`, one audit entry (entity `category`); BFF refreshes `categoryTags` (old and new path on a slug change).
 - Shop: category tree nodes may carry `formerPaths`; `/api/catalog-exists/c/<old-path>` → 200 `{ redirectTo: "/c/<path>" }` → proxy 308. Category page `category` may carry `seoTitle`, `seoDescription`. `/content/navigation` "Clothing" column and Juniors' groups are built from visible categories.
+
+## Admin orders (L10–L11, plan 22 §4.6–§4.8, D-284, D-285) — mock done; pending backend agreement
+Types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`. The browser calls `/admin/api/orders/*` for writes; pages read on the server.
+- `GET /admin/orders?q&status&payment&from&to&page` (orders.view) → `{ items: [{ id, number, placedAt, status{ delivery, money }, customer{ name, phone }, itemCount, total }], page, pageSize, total, counts }`. `q` = order number or phone; `from`/`to` = Bangladesh days, both included; newest first. `counts` = `GET /admin/orders/counts`.
+- `GET /admin/orders/counts` (orders.view) → `{ toConfirm (placed), toShip (packed), onTheWay (shipped), failed (delivery_failed) }`, all orders whatever the filters.
+- `GET /admin/orders/{id}` (orders.view) → the customer's `Order` + `version, guest, cancelReason | null, notes[{ id, at, author, text }]` (newest first). Unknown → 404.
+- `POST /admin/orders/{id}/status` → the order, version+1. Body by step: `{ to: confirmed|packed|delivered|delivery_failed|returned, version }`, `{ to: shipped, version, courier }`, `{ to: cancelled, version, reason ≤200 }`. **Permissions:** confirm `orders.approve`; cancel after confirmation `orders.cancel`; everything else `orders.edit`. 409 `VERSION_CONFLICT`; 409 `INVALID_TRANSITION` (audit entry `refusedStatus`); 403.
+- Allowed steps: placed → confirmed | cancelled; confirmed → packed | cancelled; packed → shipped | cancelled; shipped → delivered | delivery_failed; delivery_failed → shipped | returned. Money: delivered → `collected`; cancelled and returned → `nothing_due`; `settled` only through `/settle`.
+- Stock goes back on `cancelled` and on `returned`; the BFF then refreshes those products' stock pages.
+- `PATCH /admin/orders/{id}/contact` (orders.edit) `{ version, address }` → the order. Until the parcel ships, else 409 `ORDER_SHIPPED`. A district with another delivery fee → 409 `FEE_WOULD_CHANGE`. The audit entry names the changed fields, never their values.
+- `POST /admin/orders/{id}/notes` (orders.notes) `{ text ≤500 }` → the order. Notes don't raise the version.
+- `POST /admin/orders/settle` (orders.settle) `{ ids: 1–100 }` → `{ updated: ids }`; only orders whose money is `collected` change, the others are left as they are.
+- New permission codes: `orders.settle`, `orders.cancel` (Owner, Admin); `orders.notes` (Owner, Admin, Order manager, Support).
+- `GET /admin/overview` gains `ordersByStatus[{ status, count }]` (the chosen period) and `recentOrders` (the five newest list rows; `null` without orders.view). Revenue and order numbers count every order of the period except cancelled and returned ones.
+
+## Switches of our own server (L12, D-287)
+- `ORDERS_OPEN=false`: `POST /api/checkout/sessions` and `POST /api/checkout/{id}/place-order` answer 409 `ORDERS_PAUSED`; the backend is not asked.
+- `features.newsletter=false`: `POST /api/newsletter/subscribe` answers 404.

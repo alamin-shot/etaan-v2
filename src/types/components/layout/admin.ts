@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { AdminNavItem } from "@/types/admin/nav";
+import type { AdminNavId, AdminNavItem } from "@/types/admin/nav";
 import type { Staff } from "@/types/api/admin/auth";
 import type { AdminMessages } from "@/types/forms/admin";
 
@@ -11,10 +11,14 @@ export type AdminShellProps = {
   children: ReactNode;
 };
 
+export type AdminNavBadges = Partial<Record<AdminNavId, ReactNode>>;
+
 /** The pages this staff member may open (already filtered on the server). */
 export type AdminNavProps = {
   t: AdminMessages;
   items: readonly AdminNavItem[];
+  /** A count next to a link, e.g. orders to confirm; rendered on the server. */
+  badges?: AdminNavBadges;
 };
 
 export type AdminNavListProps = AdminNavProps & {

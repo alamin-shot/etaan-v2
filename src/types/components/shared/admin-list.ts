@@ -2,7 +2,6 @@ import type { RowData } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 
 import type { AdminMessages } from "@/types/forms/admin";
-import type { ProductStatus } from "@/types/catalog/product-status";
 import type { TABLE_DENSITIES } from "@/constants/admin/list";
 import type { TableRowView } from "@/types/hooks/admin-list";
 
@@ -69,12 +68,10 @@ export type ListSummaryProps = {
   t: AdminListText;
 };
 
-export type MenuBadgeProps = {
-  hidden: boolean;
-  t: Pick<AdminMessages["categories"], "hidden" | "shown">;
+export type ListPagerProps = Omit<ListSummaryProps, "t"> & {
+  hrefFor: (page: number) => `/admin/${string}`;
+  t: AdminListText;
 };
-
-export type StatusBadgeProps = { status: ProductStatus; label: string };
 
 export type DataTableBodyProps<T extends RowData> = Omit<
   DataTableProps<T>,

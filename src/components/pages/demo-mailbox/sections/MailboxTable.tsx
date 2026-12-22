@@ -7,7 +7,10 @@ const CELL = "border-b border-border px-3 py-2 text-left align-top";
 export function MailboxTable({ t, messages }: MailboxTableProps) {
   if (messages.length === 0)
     return <p className="text-fg-muted">{t.mailboxEmpty}</p>;
-  const typeLabel = { "sign-in-code": t.mailboxSignInCode };
+  const typeLabel = {
+    "sign-in-code": t.mailboxSignInCode,
+    "order-code": t.mailboxOrderCode,
+  };
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">

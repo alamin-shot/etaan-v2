@@ -1,13 +1,11 @@
 import type {
   AdminProductList,
-  AdminProductQuery,
   AdminProductRow,
   ProductOptions,
 } from "@/types/api/admin/products";
 import type { AdminMessages } from "@/types/forms/admin";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
 import type { FilterOption } from "@/types/components/shared/admin-filters";
-import type { AdminListText } from "@/types/components/shared/admin-list";
 import type {
   ProductBulkState,
   ProductRowActionsState,
@@ -72,13 +70,6 @@ export type ProductBulkDialogsProps = {
   bulk: ProductBulkState;
   categories: FilterOption[];
   t: AdminMessages;
-};
-
-export type ProductsPagerProps = {
-  query: AdminProductQuery;
-  total: number;
-  pageSize: number;
-  t: AdminListText;
 };
 
 export type DensityToggleProps = { t: AdminProductsText };

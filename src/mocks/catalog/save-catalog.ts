@@ -1,6 +1,7 @@
 import { CATALOG_STORE_KEYS as KEYS } from "@/constants/catalog/product-status";
 import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { mockStockOverlaySchema } from "@/mocks/catalog/catalog-schemas";
+import { createQueue } from "@/mocks/helpers/create-queue";
 import type {
   MockCategory,
   MockProduct,
@@ -8,15 +9,9 @@ import type {
 } from "@/types/mocks/catalog";
 import type { MockStore } from "@/types/mocks/store";
 
-// Admin writes read, change and save a whole list: one at a time per server process, so two
-// saves never overwrite each other (the same idea as the audit store).
-let queue: Promise<unknown> = Promise.resolve();
-
-function serialize<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
-  queue = run.catch(() => undefined);
-  return run;
-}
+// Admin writes read, change and save a whole list: one at a time, so two saves never overwrite
+// each other (the same idea as the audit store).
+const serialize = createQueue();
 
 // Saved products never carry the merged stock map: stock lives in its own record.
 function withoutStock(product: MockProduct): MockProduct {

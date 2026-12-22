@@ -15,6 +15,7 @@ export const cacheTags = {
   home: () => "home",
   landing: (audience: string) => `landing:${audience}`,
   page: (slug: string) => `page:${slug}`,
+  pageSeo: () => "page-seo",
   sizeGuide: (id: string) => `size-guide:${id}`,
   sizeGuidePage: () => "size-guide-page",
   settings: (section: string) => `settings:${section}`,

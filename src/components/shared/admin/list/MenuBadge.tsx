@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { MenuBadgeProps } from "@/types/components/shared/admin-list";
+import type { MenuBadgeProps } from "@/types/components/shared/admin-badges";
 
 // Whether a category shows in the shop menu.
 export function MenuBadge({ hidden, t }: MenuBadgeProps) {

@@ -51,7 +51,7 @@ test("size guide: each guide keeps its own size", async ({ page }) => {
 test("a known route without a page yet still shows our 404", async ({
   page,
 }) => {
-  await page.goto("/cart", { waitUntil: "networkidle" });
+  await page.goto("/gift-cards", { waitUntil: "networkidle" });
   await expect(
     page.getByRole("heading", { level: 1, name: "Page not found" }),
   ).toBeVisible();

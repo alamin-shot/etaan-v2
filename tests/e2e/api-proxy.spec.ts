@@ -44,7 +44,7 @@ test.describe("/api catch-all", () => {
     });
     for (const path of [
       "/api/nope",
-      "/api/cart",
+      "/api/orders",
       "/api/catalog/products/..%2Fadmin",
     ]) {
       expect((await request.get(path)).status(), path).toBe(404);

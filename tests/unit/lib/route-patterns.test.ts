@@ -14,14 +14,11 @@ describe("matchRoutePattern", () => {
     expect(
       matchRoutePattern(
         "checkout/payment",
-        "checkout/(address|delivery|payment|review)",
+        "checkout/(address|payment|review)",
       ),
     ).toBe(true);
     expect(
-      matchRoutePattern(
-        "checkout/pay",
-        "checkout/(address|delivery|payment|review)",
-      ),
+      matchRoutePattern("checkout/pay", "checkout/(address|payment|review)"),
     ).toBe(false);
   });
 });
@@ -31,7 +28,9 @@ describe("classifyPath", () => {
     ["/", "known"],
     ["/c/men", "known"],
     ["/c/men/", "known"],
-    ["/order/42/track", "known"],
+    ["/track", "known"],
+    ["/checkout/review", "known"],
+    ["/checkout/delivery", "unknown"],
     ["/dev/ui", "known"],
     ["/faq", "known"],
     ["/nope", "unknown"],

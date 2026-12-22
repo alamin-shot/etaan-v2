@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProductCard } from "@/components/shared/product-card";
+import { CartStoreProvider } from "@/store/provider/CartStoreProvider";
 import type { ProductCard as Card } from "@/types/api/catalog";
 
 const labels = {
@@ -13,6 +14,7 @@ const labels = {
     sold_out: "Sold out",
   },
   price: { current: "Price", original: "Was" },
+  quickAdd: "Quick add {name}",
 };
 const image = {
   src: "/mock/a.webp",
@@ -36,12 +38,14 @@ const product: Card = {
 
 const renderCard = (overrides: Partial<Card> = {}, imageOnly = false) =>
   render(
-    <ProductCard
-      product={{ ...product, ...overrides }}
-      labels={labels}
-      sizes="25vw"
-      imageOnly={imageOnly}
-    />,
+    <CartStoreProvider>
+      <ProductCard
+        product={{ ...product, ...overrides }}
+        labels={labels}
+        sizes="25vw"
+        imageOnly={imageOnly}
+      />
+    </CartStoreProvider>,
   );
 
 describe("ProductCard", () => {

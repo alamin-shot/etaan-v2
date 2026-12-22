@@ -1,8 +1,8 @@
 "use client";
 
 import { ChannelTabs } from "./ChannelTabs";
-import { TermsNotice } from "@/components/pages/login/sections/TermsNotice";
 import { Form, FormAlert } from "@/components/shared/form";
+import { TermsNotice } from "@/components/shared/terms-notice";
 import { Button } from "@/components/ui/button";
 import type { ContactStepProps } from "@/types/components/pages/login";
 
@@ -29,7 +29,11 @@ export function ContactStep({
       >
         {t.sendCode}
       </Button>
-      <TermsNotice t={t} />
+      <TermsNotice
+        text={t.termsNotice}
+        terms={t.termsLink}
+        privacy={t.privacyLink}
+      />
     </Form>
   );
 }

@@ -3,10 +3,15 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
+import { features } from "@/config/features";
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
 import { forwardHeaders } from "@/lib/api-proxy/forward-headers";
 import { guardStateChange } from "@/lib/api-proxy/guard-state-change";
-import { jsonError, jsonNoContent } from "@/lib/api-proxy/json-response";
+import {
+  jsonError,
+  jsonErrorOf,
+  jsonNoContent,
+} from "@/lib/api-proxy/json-response";
 import { readJsonBody } from "@/lib/api-proxy/read-json-body";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { tooManyRequests } from "@/lib/api-proxy/too-many-requests";
@@ -20,6 +25,9 @@ import { newsletterRequestSchema } from "@/validations/api/newsletter-request-sc
 // POST /api/newsletter/subscribe: origin → BotID Basic → Zod again (§7.4) → limits (D-145, D-215).
 export async function newsletterSubscribe(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
+  if (!features.newsletter) {
+    return jsonErrorOf(404, "NOT_FOUND", "Not available.", requestId);
+  }
   const rejected = await guardStateChange(request, requestId, "basic");
   if (rejected) return rejected;
   const parsed = newsletterRequestSchema.safeParse(await readJsonBody(request));

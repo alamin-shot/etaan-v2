@@ -27,3 +27,13 @@ export const signIn = async () => {
   expect(res.status).toBe(200);
   return tokensOf(res.body);
 };
+
+// Signs a phone in (a new phone makes a new customer) and returns the access token.
+export const signUpByPhone = async (phone: string) => {
+  const target = { channel: "sms", phone };
+  await post("/auth/otp/send", { ...target, purpose: "login" });
+  const code = TEST_MOCK_SETTINGS.otpCode;
+  const res = await post("/auth/otp/verify", { ...target, code });
+  expect(res.status).toBe(200);
+  return tokensOf(res.body).accessToken;
+};

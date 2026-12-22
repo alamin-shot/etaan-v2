@@ -1,4 +1,5 @@
 import { KpiGrid } from "./sections/KpiGrid";
+import { OrdersOverview } from "./sections/OrdersOverview";
 import { OverviewLists } from "./sections/OverviewLists";
 import { RevenueSection } from "./sections/RevenueSection";
 import { parseOverviewParams } from "@/lib/admin/parse-overview-params";
@@ -27,6 +28,7 @@ export async function OverviewData({ searchParams }: OverviewViewProps) {
     <>
       <KpiGrid overview={result.data} t={t} />
       <RevenueSection overview={result.data} t={t} />
+      <OrdersOverview overview={result.data} t={t} />
       <OverviewLists overview={result.data} t={t} />
     </>
   );

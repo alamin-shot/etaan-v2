@@ -21,6 +21,8 @@ const paths = [
   "/privacy",
   "/terms",
   "/login",
+  "/cart",
+  "/track",
 ];
 
 const median = (minScore) => [
@@ -28,7 +30,7 @@ const median = (minScore) => [
   { minScore, aggregationMethod: "median" },
 ];
 
-// Every page: Accessibility and Best Practices ≥ 90. SEO 100 except search and login, which are noindex on
+// Every page: Accessibility and Best Practices ≥ 90. SEO 100 except the pages that are noindex on
 // purpose (§3.7).
 const common = [
   {
@@ -39,7 +41,7 @@ const common = [
     },
   },
   {
-    matchingUrlPattern: "^(?!.*/(search|login)).*$",
+    matchingUrlPattern: "^(?!.*/(search|login|cart|track)).*$",
     assertions: { "categories:seo": median(1) },
   },
 ];

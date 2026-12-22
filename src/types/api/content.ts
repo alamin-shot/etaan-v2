@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import type { AUDIENCES } from "@/constants/catalog/audiences";
+import type { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
 import type { pathSchema } from "@/validations/api/common-schemas";
 import type { contentPageSchema } from "@/validations/api/content/content-page-schema";
 import type {
@@ -10,6 +11,7 @@ import type {
 import type { navigationSchema } from "@/validations/api/content/navigation-schema";
 
 export type AudienceId = (typeof AUDIENCES)[number];
+export type ContentPageSlug = (typeof CONTENT_PAGE_SLUGS)[number];
 
 // Site paths ("/c/men/shirts"), used as links as they are (D-238).
 export type NavPath = z.infer<typeof pathSchema>;

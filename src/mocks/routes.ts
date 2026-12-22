@@ -24,7 +24,11 @@ import { search } from "@/mocks/handlers/search/search";
 import { suggest } from "@/mocks/handlers/search/suggest";
 import { ADMIN_ROUTES } from "@/mocks/routes-admin";
 import { AUTH_ROUTES } from "@/mocks/routes-auth";
+import { CART_ROUTES } from "@/mocks/routes-cart";
+import { CHECKOUT_ROUTES } from "@/mocks/routes-checkout";
 import { MEDIA_ROUTES } from "@/mocks/routes-media";
+import { ORDER_ROUTES } from "@/mocks/routes-orders";
+import { SEO_ROUTES } from "@/mocks/routes-seo";
 import type { MockRoute } from "@/types/mocks/handler";
 
 // Route table, first match wins: fixed paths before patterns with params.
@@ -70,4 +74,8 @@ export const MOCK_ROUTES: MockRoute[] = [
   ...AUTH_ROUTES,
   ...ADMIN_ROUTES,
   ...MEDIA_ROUTES,
+  ...SEO_ROUTES,
+  ...CART_ROUTES,
+  ...CHECKOUT_ROUTES,
+  ...ORDER_ROUTES,
 ];

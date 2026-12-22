@@ -14,6 +14,7 @@ const link =
 export function AdminNavList({
   t,
   items,
+  badges,
   pathname,
   collapsed,
   onNavigate,
@@ -31,6 +32,11 @@ export function AdminNavList({
           >
             <AdminIcon name={item.icon} size={20} />
             <span className={cn(collapsed && "sr-only")}>{t.nav[item.id]}</span>
+            {badges?.[item.id] ? (
+              <span className={cn("ms-auto", collapsed && "sr-only")}>
+                {badges[item.id]}
+              </span>
+            ) : null}
           </Link>
         </li>
       ))}
