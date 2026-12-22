@@ -14,7 +14,7 @@ import type { MockHandler } from "@/types/mocks/handler";
 
 // POST /admin/auth/login { email, password } → { challengeId, expiresAt } (plan 16 §3).
 // Wrong email or wrong password → the same 401 (no enumeration, D-251). The D-121 delay runs
-// before the answer, per account + IP (`x-client-ip` from the BFF).
+// before the answer, per account + IP (`x-client-ip` from our server).
 export const staffLogin: MockHandler = async (request, { store }) => {
   const input = validateInput(staffLoginRequestSchema, request.body);
   if (!input.ok) return input.response;

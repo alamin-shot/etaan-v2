@@ -15,7 +15,7 @@ vi.mock("@/config/env", () => ({
   env: { MOCK_BACKEND: "false", STOREFRONT_API_KEY: "test-key" },
 }));
 
-const request = new NextRequest("https://shop.example.com/api/x", {
+const request = new NextRequest("https://shop.example.com/x", {
   headers: { "x-forwarded-for": "203.0.113.7", "user-agent": "A".repeat(400) },
 });
 

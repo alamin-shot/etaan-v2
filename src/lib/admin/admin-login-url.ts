@@ -13,9 +13,9 @@ export function adminLoginUrl(returnTo: string, reason?: AdminLoginReason) {
   return url;
 }
 
-// GET /admin/api/auth/refresh?returnTo=… renews the session, then goes back (D-234 pattern).
+// GET /admin/session/renew?returnTo=… renews the session, then goes back (D-234 pattern).
 export function adminRefreshUrl(returnTo: string) {
   const query = new URLSearchParams({ returnTo }).toString();
-  const url: `/admin/api/auth/refresh?${string}` = `/admin/api/auth/refresh?${query}`;
+  const url: `/admin/session/renew?${string}` = `/admin/session/renew?${query}`;
   return url;
 }

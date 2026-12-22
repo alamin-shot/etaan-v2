@@ -20,9 +20,9 @@ describe("proxy route protection (plan 14 §4, D-234)", () => {
     );
   });
 
-  it("access token gone but a session stamp → renew first via the refresh route", () => {
+  it("access token gone but a session stamp → renew first via the renewal address", () => {
     expect(locationOf("/account", "sx=123")).toBe(
-      "http://localhost/api/auth/refresh?returnTo=%2Faccount",
+      "http://localhost/session/renew?returnTo=%2Faccount",
     );
   });
 

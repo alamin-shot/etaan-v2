@@ -16,7 +16,7 @@ import { placedOrderSchema } from "@/validations/api/checkout/checkout-schemas";
 
 const KEY = /^[0-9a-f-]{36}$/;
 
-// POST /api/checkout/{id}/place-order (L8): sends no amounts, only the checkout id and the
+// POST /checkout/{id}/place-order (L8): sends no amounts, only the checkout id and the
 // idempotency key (§18.2, §18.8). The backend checks prices, stock and limits again; the same
 // checkout always answers with the same order.
 export async function placeOrder(request: NextRequest, id: string) {

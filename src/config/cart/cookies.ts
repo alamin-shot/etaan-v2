@@ -10,7 +10,7 @@ const base = {
 } as const;
 
 // Cart cookies (L5, D-280): the id is httpOnly; the flag is readable so the header can skip the
-// count request for visitors without a cart. Both renew on every cart change.
+// count request for visitors without a cart. Both renew once a day (setCartCookies).
 export const CART_COOKIE_OPTIONS = {
   session: { ...base, httpOnly: true },
   has: { ...base, httpOnly: false },

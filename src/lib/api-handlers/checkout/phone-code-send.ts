@@ -19,7 +19,7 @@ import { callDataSource } from "@/lib/data-source/call-data-source";
 import { otpSendResponseSchema } from "@/validations/api/auth/otp-schemas";
 import { checkoutSessionSchema } from "@/validations/api/checkout/checkout-schemas";
 
-// POST /api/checkout/{id}/phone-code (L8): an SMS code to the saved address's phone. The number is
+// POST /checkout/{id}/phone-code (L8): an SMS code to the saved address's phone. The number is
 // read from the backend, never from the browser, and gets the same limits and site-wide SMS caps
 // as sign-in codes (D-090, D-241).
 export async function phoneCodeSend(request: NextRequest, id: string) {

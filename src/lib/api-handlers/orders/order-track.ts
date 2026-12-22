@@ -20,7 +20,7 @@ import {
 } from "@/validations/api/orders/tracking-schemas";
 import type { OrderTrackRequest } from "@/types/api/orders";
 
-// POST /api/orders/track (L9): limits per IP and per order number, so numbers and phones cannot be
+// POST /orders/track (L9): limits per IP and per order number, so numbers and phones cannot be
 // guessed. Nothing about the customer comes back.
 export async function orderTrack(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

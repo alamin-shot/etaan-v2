@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { adminUrl } from "../helpers/admin-e2e";
 import { choose, openAs } from "../helpers/admin-editor-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
+import { expectMoved } from "../helpers/moved-address-e2e";
 import { prerenderErrors } from "../helpers/server-log";
 
 // Categories minimum (L3, D-268) on the isolated admin-data server: create (hidden), show in the
@@ -52,11 +53,7 @@ test("create, show, re-address and delete a category", async ({
   await text(page, "Web address").fill("e2e-linen-2");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page).toHaveURL(/\/categories\/men\/e2e-linen-2$/);
-  const old = await page.request.get(`${baseURL}/c/men/e2e-linen`, {
-    maxRedirects: 0,
-  });
-  expect(old.status()).toBe(308);
-  expect(old.headers().location).toContain("/c/men/e2e-linen-2");
+  await expectMoved(page, `${baseURL}/c/men/e2e-linen`, "/c/men/e2e-linen-2");
   expect(
     (await page.request.get(`${baseURL}/c/men/e2e-linen-2`)).status(),
   ).toBe(200);

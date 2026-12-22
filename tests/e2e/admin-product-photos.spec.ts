@@ -3,6 +3,7 @@ import sharp from "sharp";
 
 import { choose, openAs, tab } from "../helpers/admin-editor-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
+import { expectMoved } from "../helpers/moved-address-e2e";
 import { prerenderErrors } from "../helpers/server-log";
 
 // Product photos (L1, D-264) on the isolated admin-data server: a big PNG is shrunk in the
@@ -80,7 +81,7 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
     .getByRole("img", { name: "White linen shirt, front" })
     .first();
   await expect(photo).toBeVisible();
-  expect(await photo.getAttribute("src")).toContain("%2Fapi%2Fmedia%2Fmed_");
+  expect(await photo.getAttribute("src")).toContain("%2Fmedia%2Fmed_");
   expect(prerenderErrors()).toEqual([]);
 
   await page.goto(editor);
@@ -89,9 +90,9 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
   await address.fill("e2e-photo-shirt-2");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
-  const old = await page.request.get(`${baseURL}/p/e2e-photo-shirt`, {
-    maxRedirects: 0,
-  });
-  expect(old.status()).toBe(308);
-  expect(old.headers().location).toContain("/p/e2e-photo-shirt-2");
+  await expectMoved(
+    page,
+    `${baseURL}/p/e2e-photo-shirt`,
+    "/p/e2e-photo-shirt-2",
+  );
 });

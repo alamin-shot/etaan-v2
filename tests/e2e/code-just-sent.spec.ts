@@ -4,13 +4,13 @@ import { enterLatestCode } from "../helpers/account-e2e";
 import { fillAddress, startCheckout } from "../helpers/checkout-e2e";
 import { freshPhone } from "../helpers/demo-mailbox-e2e";
 import { live } from "../helpers/live";
+import { asksFor } from "../helpers/server-calls-e2e";
 
 // Asking again within 60 s continues with the code just sent, without a new one (D-289).
-const countSends = (page: Page, path: RegExp) => {
+const countSends = (page: Page, url: RegExp) => {
   const sent: string[] = [];
   page.on("request", (request) => {
-    if (request.method() === "POST" && path.test(request.url()))
-      sent.push(request.url());
+    if (asksFor(request, url)) sent.push(request.url());
   });
   return sent;
 };
@@ -42,7 +42,7 @@ test("checkout: reload the payment page, ask again, use the first code", async (
 test("sign-in: the same number after a reload; another number gets its own code", async ({
   page,
 }) => {
-  const sent = countSends(page, /\/auth\/otp\/send$/);
+  const sent = countSends(page, /^\/auth\/otp\/send$/);
   const phone = freshPhone();
   const ask = async (number: string) => {
     await page.goto("/login");

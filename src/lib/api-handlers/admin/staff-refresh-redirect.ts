@@ -12,7 +12,7 @@ import { safeAdminReturnTo } from "@/lib/admin/safe-admin-return-to";
 const go = (request: NextRequest, path: string) =>
   NextResponse.redirect(new URL(path, request.url), 303);
 
-// GET /admin/api/auth/refresh?returnTo= (D-234 pattern): proxy.ts sends a page here when
+// GET /auth/refresh?returnTo= (D-234 pattern): proxy.ts sends a page here when
 // `adm_at` is gone but the `adm_sx` stamp exists. New tokens → back to returnTo; session over →
 // cookies cleared, /admin/login?reason=expired; a passing failure → /admin/login, nothing cleared. Safe as a
 // GET: `adm_rt` is SameSite=Strict, so another site cannot start a rotation.

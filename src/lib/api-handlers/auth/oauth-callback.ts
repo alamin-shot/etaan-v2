@@ -16,7 +16,7 @@ import { safeReturnTo } from "@/lib/auth/safe-return-to";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { backendLoginResponseSchema } from "@/validations/api/auth/token-schemas";
 
-// GET /api/auth/oauth/{p}/callback?code&state (Part 3 §2, D-243). `state` must match our cookie
+// GET /auth/oauth/{p}/callback?code&state (Part 3 §2, D-243). `state` must match our cookie
 // (stops forged sign-ins); the backend swaps the code + PKCE verifier for the sign-in. The cookie
 // is cleared every time. Success → cookies + 303 to the checked returnTo.
 export async function oauthCallback(request: NextRequest, rawProvider: string) {

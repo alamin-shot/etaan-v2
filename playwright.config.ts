@@ -12,11 +12,7 @@ import { devURL, E2E_SERVERS, prodURL } from "./tests/helpers/e2e-servers";
 // Most specs run against a fresh production build (fast, no on-demand compiling, like real users).
 // Specs that open the dev-only UI preview (D-193), or tests tagged @dev-only because they use the
 // dev-only x-mock-fault header, run against next dev. Servers: tests/helpers/e2e-servers.ts.
-export {
-  E2E_REVALIDATE_SECRET,
-  REAL_URL,
-  STUB_URL,
-} from "./tests/helpers/e2e-servers";
+export { REAL_URL, STUB_URL } from "./tests/helpers/e2e-servers";
 
 const chrome = devices["Desktop Chrome"];
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toBdPhone } from "@/lib/auth/to-bd-phone";
 import type { AuthMessages } from "@/types/forms/auth";
 
-// Client-side form rules (§7.2); the /api handlers validate again with the contract schemas.
+// Client-side form rules (§7.2); the server handlers validate again with the contract schemas.
 // The contact form holds both fields; only the one for the chosen channel is checked (D-240).
 export const createContactSchema = (t: AuthMessages) =>
   z

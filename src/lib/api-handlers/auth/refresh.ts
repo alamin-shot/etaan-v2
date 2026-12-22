@@ -16,7 +16,7 @@ import { setAuthCookies } from "@/lib/auth/set-auth-cookies";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { backendRefreshResponseSchema } from "@/validations/api/auth/token-schemas";
 
-// POST /api/auth/refresh: the `rt` cookie → backend rotation → new cookies, 204 (§12).
+// POST /auth/refresh: the `rt` cookie → backend rotation → new cookies, 204 (§12).
 // 401/403 = the session is over: cookies cleared, the client does not retry (§12.6).
 // Network/5xx errors keep the cookies, so the client's retry with backoff can still succeed.
 export async function refresh(request: NextRequest) {

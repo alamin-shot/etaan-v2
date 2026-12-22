@@ -7,10 +7,10 @@ export const OAUTH_PROVIDER_NAMES = {
   facebook: "Facebook",
 } as const;
 
-// state + PKCE verifier + returnTo, sent only to /api/auth/oauth, gone after 10 minutes.
+// state + PKCE verifier + returnTo, sent only to /login/oauth, gone after 10 minutes.
 export const OAUTH_TX_COOKIE = "oauth_tx";
 export const OAUTH_TX_TTL_S = 10 * 60;
-export const OAUTH_COOKIE_PATH = "/api/auth/oauth";
+export const OAUTH_COOKIE_PATH = "/login/oauth";
 
 // `/login?error=` values after a failed provider sign-in (D-243); anything else is ignored.
 export const OAUTH_ERRORS = [

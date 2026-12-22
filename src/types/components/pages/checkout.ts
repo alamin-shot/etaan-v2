@@ -44,14 +44,16 @@ export type PaymentFormProps = {
   checkoutId: string;
   /** E.164, from the saved address. */
   phone: string;
+  /** Is a phone code expected? Only changes the line under the methods. */
+  askCode: boolean;
   t: CheckoutMessages;
   tAuth: AuthMessages;
 };
 
 export type MethodFormProps = {
   api: PaymentFormApi;
-  /** Local form (01…). */
-  phone: string;
+  /** The line under the methods: what we use the phone number for. */
+  phoneNote: string;
   t: CheckoutMessages;
 };
 

@@ -8,10 +8,7 @@ import { demoStaffAccountsSchema } from "@/validations/api/admin/auth-schemas";
 
 // The demo-accounts panel (D-250 Q8): only on mocks outside production, otherwise null.
 export async function loadDemoStaff() {
-  const enabled = isDemoEnabled({
-    MOCK_BACKEND: process.env.MOCK_BACKEND,
-    VERCEL_ENV: process.env.VERCEL_ENV,
-  });
+  const enabled = isDemoEnabled();
   if (!enabled) return null;
   await connection(); // a live mock call, never part of a prefetch
   const result = await callDataSource(

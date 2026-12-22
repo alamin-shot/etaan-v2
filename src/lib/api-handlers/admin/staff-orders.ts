@@ -32,7 +32,7 @@ const stockIsBack = ({ status, lines }: AdminOrder) =>
     ? lines.flatMap((line) => stockTags(line.product.id))
     : [];
 
-// POST /admin/api/orders/{id}/status: orders.edit here; the backend also asks for orders.approve
+// POST /orders/{id}/status: orders.edit here; the backend also asks for orders.approve
 // (confirm) or orders.cancel (cancel after confirmation), because it knows the current step.
 export const staffOrderMove = (request: NextRequest, id: string) =>
   known(id)
@@ -46,7 +46,7 @@ export const staffOrderMove = (request: NextRequest, id: string) =>
       })
     : notFound(request);
 
-// PATCH /admin/api/orders/{id}/contact: orders.edit.
+// PATCH /orders/{id}/contact: orders.edit.
 export const staffOrderContact = (request: NextRequest, id: string) =>
   known(id)
     ? staffOrderWrite(request, {
@@ -58,7 +58,7 @@ export const staffOrderContact = (request: NextRequest, id: string) =>
       })
     : notFound(request);
 
-// POST /admin/api/orders/{id}/notes: orders.notes.
+// POST /orders/{id}/notes: orders.notes.
 export const staffOrderNote = (request: NextRequest, id: string) =>
   known(id)
     ? staffOrderWrite(request, {
@@ -70,7 +70,7 @@ export const staffOrderNote = (request: NextRequest, id: string) =>
       })
     : notFound(request);
 
-// POST /admin/api/orders/settle: orders.settle.
+// POST /orders/settle: orders.settle.
 export const staffOrdersSettle = (request: NextRequest) =>
   staffOrderWrite(request, {
     permission: "orders.settle",

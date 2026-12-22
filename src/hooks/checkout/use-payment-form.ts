@@ -21,7 +21,8 @@ import type { PaymentFormProps } from "@/types/components/pages/checkout";
 const service = () => import("@/services/checkout/checkout");
 
 // The payment screen (L8): the chosen method goes to the server. If it answers that the phone must
-// be confirmed first (D-282 Q5), a code is sent and the code step opens in place.
+// be confirmed first (D-282 Q5), a code is sent and the code step opens in place. At launch the
+// backend never asks (D-300).
 export function usePaymentForm(props: PaymentFormProps): PaymentFormApi {
   const { checkoutId, phone, t, tAuth } = props;
   const { leaving, goTo } = useCheckoutNavigation();

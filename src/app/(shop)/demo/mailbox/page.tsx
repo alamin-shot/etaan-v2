@@ -20,12 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function DemoMailboxPage() {
-  if (
-    !isDemoEnabled({
-      MOCK_BACKEND: process.env.MOCK_BACKEND,
-      VERCEL_ENV: process.env.VERCEL_ENV,
-    })
-  ) {
+  if (!isDemoEnabled()) {
     notFound();
   }
   return <MailboxView />;

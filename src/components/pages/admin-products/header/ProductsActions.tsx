@@ -21,7 +21,7 @@ export async function ProductsActions({ searchParams }: ProductsViewProps) {
     <div className="flex flex-wrap items-center gap-3">
       {staff.permissions.includes("products.export") ? (
         <a
-          href={`/admin/api/products/export${productsSearch(query)}`}
+          href={`/admin/products/export${productsSearch(query)}`}
           download
           className={buttonClasses({
             variant: "outline",

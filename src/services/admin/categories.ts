@@ -8,7 +8,7 @@ import type {
   CategoryUpdate,
 } from "@/types/api/admin/categories";
 
-// Category services (L3, D-268): /admin/api/categories/* only. Paths keep their "/".
+// Category services (L3, D-268): /categories/* only. Paths keep their "/".
 export const createCategory = (body: CategoryCreate) =>
   adminRequest(
     { method: "POST", url: "/categories", data: body },

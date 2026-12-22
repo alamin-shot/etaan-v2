@@ -9,6 +9,10 @@ import {
 } from "../../helpers/auth-handler-mocks";
 import { otpVerify } from "@/lib/api-handlers/auth/otp-verify";
 
+vi.mock(
+  "@/config/env",
+  async () => (await import("../../helpers/auth-handler-mocks")).fakes.env,
+);
 vi.mock("server-only", () => ({}));
 vi.mock(
   "@/config/env-public",
@@ -42,7 +46,7 @@ beforeEach(() =>
   }),
 );
 
-describe("POST /api/auth/otp/verify (D-240)", () => {
+describe("POST /auth/otp/verify (D-240)", () => {
   it("sets the cookies; the body has the user and no token", async () => {
     const res = await send();
     expect(res.status).toBe(200);
@@ -53,9 +57,7 @@ describe("POST /api/auth/otp/verify (D-240)", () => {
     expect(at).toMatch(/^at=access-token; Path=\/; Expires=.+; Max-Age=\d+;/);
     expect(at).toMatch(/Secure; HttpOnly; SameSite=lax$/i);
     const rt = cookieLine(res, "rt");
-    expect(rt).toMatch(
-      /^rt=refresh-token; Path=\/api\/auth; Expires=.+; Max-Age=\d+;/,
-    );
+    expect(rt).toMatch(/^rt=refresh-token; Path=\/; Expires=.+; Max-Age=\d+;/);
     expect(rt).toMatch(/Secure; HttpOnly; SameSite=strict$/i);
     const sx = cookieLine(res, "sx");
     expect(sx).toMatch(

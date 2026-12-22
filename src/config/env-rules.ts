@@ -3,12 +3,14 @@ import type { z } from "zod";
 // Type-only import: erased at runtime, so next.config.ts (no @/ alias) can still load this file.
 import type { ServerEnvInput } from "@/types/config/env";
 
-// Rules between variables (D-056, D-062, D-226). "production" = a Vercel production deployment;
-// "preview" = a Vercel preview, which may run on mocks as a demo with its store in Upstash Redis.
+// Rules between variables (D-056, D-062, D-226). "production" = the live site: a Vercel production
+// deployment, or APP_ENV=production on our own server (D-301); "preview" = a Vercel preview, which
+// may run on mocks as a demo with its store in Upstash Redis.
 export function checkEnvRules(env: ServerEnvInput, ctx: z.RefinementCtx) {
   const issue = (path: string, message: string) =>
     ctx.addIssue({ code: "custom", path: [path], message });
-  const production = env.VERCEL_ENV === "production";
+  const production =
+    env.VERCEL_ENV === "production" || env.APP_ENV === "production";
   const mock = env.MOCK_BACKEND === "true";
   const upstashSet = [
     env.UPSTASH_REDIS_REST_URL,

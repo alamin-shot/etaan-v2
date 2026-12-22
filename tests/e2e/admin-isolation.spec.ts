@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
 
 import { adminUrl } from "../helpers/admin-e2e";
+import { functionId } from "../helpers/server-call";
 
 // The admin at /admin on the shop's own domain (D-269): its own strict CSP, never indexed or
 // cached, no analytics; the shop never loads admin code; the old admin-host paths are gone.
@@ -48,23 +49,25 @@ test.describe("admin isolation", () => {
       expect(res.headers()["x-robots-tag"], path).toBeUndefined();
       for (const src of scriptsOf(await res.text())) {
         if (!src.startsWith("/_next/")) continue;
-        // The BotID route list on every page names the staff sign-in API (D-215); nothing else.
-        const code = (await (await request.get(src)).text()).replace(
-          '"/admin/api/auth/login"',
-          "",
-        );
-        expect(code, src).not.toContain("/admin/api");
+        // The staff Server Function's id: without it a page cannot ask for staff data (D-297).
+        const code = await (await request.get(src)).text();
+        expect(code, src).not.toContain(functionId("callStaff"));
         expect(code, src).not.toContain("__Secure-adm_");
       }
     }
   });
 
-  test("the old admin-host paths and the old staff API are gone", async ({
+  test("the old admin-host paths and every /api address are gone", async ({
     request,
   }) => {
     for (const path of [
       "/api/admin/auth/me",
-      "/api/admin/products",
+      "/api/cart",
+      "/api/revalidate",
+      "/revalidate",
+      "/catalog-exists/p/oxford-shirt",
+      "/bff/cart",
+      "/admin/api/auth/me",
       "/products",
       "/login/2fa",
       "/admin/robots.txt",

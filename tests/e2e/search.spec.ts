@@ -1,12 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { animationsSettled } from "../helpers/animations";
+import { asksFor, onServerCall } from "../helpers/server-calls-e2e";
 
 // Header search dialog with suggestions and the results page (D-140, D-174, D-217).
 const dialog = (page: Page) => page.locator("dialog[data-search]");
-// Next.js keeps the page you came from hidden in the document, so only visible cards count.
+// Next.js keeps the last page hidden in the document: only visible cards count.
 const cards = "main ul li a[href*='/p/']:visible";
 
 async function openSearch(page: Page, path = "/") {
@@ -31,10 +31,8 @@ for (const width of [390, 1280]) {
     await expect(
       dialog(page).getByRole("button", { name: "Close" }),
     ).toBeInViewport({ ratio: 1 });
-    const axe = await new AxeBuilder({ page })
-      .include("dialog[data-search]")
-      .analyze();
-    expect(axe.violations).toEqual([]);
+    const axe = new AxeBuilder({ page }).include("dialog[data-search]");
+    expect((await axe.analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     await expect(
@@ -44,13 +42,15 @@ for (const width of [390, 1280]) {
 }
 
 test("a slow older answer never replaces a newer one", async ({ page }) => {
-  await page.route(/suggest\?.*q=jea(&|$)/, async (route) => {
+  await onServerCall(page, /suggest\?.*q=jea(&|$)/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.continue().catch(() => undefined);
   });
   await openSearch(page);
   const field = dialog(page).getByRole("textbox");
-  const slow = page.waitForRequest(/suggest\?.*q=jea(&|$)/);
+  const slow = page.waitForRequest((request) =>
+    asksFor(request, /suggest\?.*q=jea(&|$)/),
+  );
   await field.fill("jea");
   await slow;
   await field.fill("polo");
@@ -73,7 +73,6 @@ test("Enter opens the results; filter, refresh and back keep the search", async 
   await page.getByRole("button", { name: "Load more" }).click();
   await expect(page).toHaveURL(/q=shirt&page=2/);
   await expect.poll(() => page.locator(cards).count()).toBeGreaterThan(24);
-  // Not "networkidle": Chrome never reports its background cache refreshes as finished.
   await page.reload();
   await expect.poll(() => page.locator(cards).count()).toBeGreaterThan(24);
   await expect(page.locator("main").getByRole("textbox")).toHaveValue("shirt");

@@ -1,7 +1,7 @@
 import { ADMIN_LOCK_NAME } from "@/constants/admin/session";
+import { staffRefreshHttp } from "@/lib/admin/http/staff-refresh-http";
 import { readStaffStamp } from "@/lib/admin/http/staff-stamp";
 import { callRefresh } from "@/lib/http/refresh/refresh-call";
-import { REFRESH_RETRY_DELAYS_MS } from "@/constants/auth/session";
 
 let inFlight: Promise<boolean> | null = null;
 
@@ -16,7 +16,7 @@ async function run() {
     // Another tab renewed the session while we waited: its new cookies are ours too.
     const now = readStaffStamp();
     if (before !== null && now !== null && now > before) return true;
-    return callRefresh(REFRESH_RETRY_DELAYS_MS, "/admin/auth/refresh");
+    return callRefresh(staffRefreshHttp);
   });
 }
 

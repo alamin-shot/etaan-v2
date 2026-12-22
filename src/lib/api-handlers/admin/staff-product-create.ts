@@ -21,7 +21,7 @@ import {
   productIdSchema,
 } from "@/validations/api/admin/product-editor-schemas";
 
-// POST /admin/api/products: products.create → the new product. Published at once → its page and
+// POST /products: products.create → the new product. Published at once → its page and
 // "does it exist" caches refresh at once, menus and lists in the background (D-219, D-265).
 export async function staffProductCreate(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
@@ -45,7 +45,7 @@ export async function staffProductCreate(request: NextRequest) {
   return jsonData(result.data, undefined, requestId);
 }
 
-// POST /admin/api/products/{id}/duplicate: products.create → the copy (a draft, D-262).
+// POST /products/{id}/duplicate: products.create → the copy (a draft, D-262).
 export async function staffProductDuplicate(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
   const auth = await staffCatalogWrite(request, requestId, "products.create");

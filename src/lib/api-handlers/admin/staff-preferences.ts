@@ -15,7 +15,7 @@ import {
   staffResponseSchema,
 } from "@/validations/api/admin/staff-schemas";
 
-// PATCH /admin/api/me/preferences { theme } → { staff } (D-156): any signed-in staff member.
+// PATCH /me/preferences { theme } → { staff } (D-156): any signed-in staff member.
 export async function staffPreferences(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const rejected = await guardStateChange(request, requestId);

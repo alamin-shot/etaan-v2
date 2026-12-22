@@ -10,6 +10,8 @@ export type CartLabels = Messages["cart"];
 export type AddToBagButtonProps = {
   /** The chosen SKU; undefined until a size is chosen. */
   skuId?: string;
+  /** The same, read when the button is pressed. */
+  skuNow: () => string | undefined;
   soldOut: boolean;
   label: string;
   labels: Pick<

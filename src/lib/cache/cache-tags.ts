@@ -1,5 +1,5 @@
 // Cache tag names from the Part 7 §9 tag map (D-153, D-213). Cached reads tag themselves with these;
-// admin writes and POST /api/revalidate invalidate the same names.
+// staff changes refresh the same names (D-299).
 export const cacheTags = {
   nav: () => "nav",
   announcement: () => "announcement",

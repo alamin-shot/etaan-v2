@@ -8,10 +8,10 @@ const request = (path: string, cookie?: string) =>
     headers: cookie ? { cookie } : {},
   });
 
-// Demo mailbox id per browser (D-229, D-237): only on auth and checkout calls and demo pages.
+// Demo mailbox id per browser (D-229, D-237): only on sign-in, account, checkout and demo pages.
 describe("demo mailbox cookie", () => {
-  it("sets a random httpOnly id on the first auth call", () => {
-    const res = demoMailboxCookie(request("/api/auth/otp/send"));
+  it("sets a random httpOnly id on the sign-in page", () => {
+    const res = demoMailboxCookie(request("/login"));
     const line = res?.headers.getSetCookie()[0] ?? "";
     expect(line).toMatch(/^demo_mbx=[0-9a-f-]{36}; Path=\/;/);
     expect(line).toMatch(/HttpOnly/i);
@@ -19,7 +19,7 @@ describe("demo mailbox cookie", () => {
   });
 
   it("sets it for the phone code of a checkout too (L8)", () => {
-    const res = demoMailboxCookie(request("/api/checkout/co_1/phone-code"));
+    const res = demoMailboxCookie(request("/checkout/code/co_1"));
     expect(res?.headers.getSetCookie()[0]).toMatch(/^demo_mbx=/);
   });
 
@@ -29,6 +29,6 @@ describe("demo mailbox cookie", () => {
       demoMailboxCookie(request("/demo/mailbox", `demo_mbx=${id}`)),
     ).toBeNull();
     expect(demoMailboxCookie(request("/c/men"))).toBeNull();
-    expect(demoMailboxCookie(request("/api/search"))).toBeNull();
+    expect(demoMailboxCookie(request("/search"))).toBeNull();
   });
 });

@@ -1,5 +1,3 @@
-import { notFound } from "next/navigation";
-
 import { ProductGallery } from "./gallery";
 import { InfoRows } from "./sections/InfoRows";
 import { ProductDescription } from "./sections/ProductDescription";
@@ -7,6 +5,7 @@ import { PurchaseSection } from "./sections/PurchaseSection";
 import { RelatedProducts } from "./sections/RelatedProducts";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { JsonLd } from "@/components/shared/json-ld";
+import { leaveMissingItem } from "@/lib/catalog/leave-missing-item";
 import { productBreadcrumbs } from "@/lib/catalog/product-breadcrumbs";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { breadcrumbListJsonLd } from "@/lib/seo/json-ld/breadcrumb-list";
@@ -23,7 +22,7 @@ export async function ProductView({ slug }: ProductViewProps) {
     getDictionary("common"),
   ]);
   if (!result.ok) {
-    if (result.error.status === 404) notFound();
+    if (result.error.status === 404) await leaveMissingItem("p", slug);
     throw new Error(`Product ${result.error.code}`);
   }
   const product = result.data;

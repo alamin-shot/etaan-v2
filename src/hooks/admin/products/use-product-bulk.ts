@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { useBulkSelection } from "@/hooks/admin/common/use-bulk-selection";
+import { useAdminUiStore } from "@/hooks/store/use-admin-ui-store";
 import { fill } from "@/lib/text/fill";
+import { selectSetNotice } from "@/store/admin/ui/admin-ui-selectors";
 import type { AdminProductsText } from "@/types/components/pages/admin-products";
 import type {
-  BulkNotice,
   ProductBulkAction,
   ProductBulkState,
 } from "@/types/hooks/admin-products";
@@ -25,7 +26,7 @@ export function useProductBulk(
   const selection = useBulkSelection(resetKey);
   const [dialog, setDialog] = useState<ProductBulkAction | null>(null);
   const [categoryId, setCategoryId] = useState("");
-  const [notice, setNotice] = useState<BulkNotice | null>(null);
+  const setNotice = useAdminUiStore(selectSetNotice);
   const [pending, startTransition] = useTransition();
   const confirm = () => {
     if (!dialog || (dialog === "setCategory" && !categoryId)) return;
@@ -60,7 +61,6 @@ export function useProductBulk(
     categoryId,
     setCategoryId,
     pending,
-    notice,
     setNotice,
     confirm,
   };

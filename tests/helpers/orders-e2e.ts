@@ -2,6 +2,7 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 import { enterLatestCode } from "./account-e2e";
 import { fillAddress, payOnDelivery, startCheckout } from "./checkout-e2e";
+import { live } from "./live";
 
 // A guest order from bag to success page (L8–L9). Returns its number, id and local phone.
 export async function placeGuestOrder(page: Page, context: BrowserContext) {
@@ -34,5 +35,5 @@ export async function signInFromPrompt(
 export async function track(page: Page, number: string, phone: string) {
   await page.getByLabel("Order number").fill(number);
   await page.getByLabel("Mobile number").fill(phone);
-  await page.getByRole("button", { name: "Track order" }).click();
+  await (await live(page.getByRole("button", { name: "Track order" }))).click();
 }

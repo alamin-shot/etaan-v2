@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { live } from "./live";
+import { asksFor } from "./server-calls-e2e";
 
 // An admin page of the server under test (D-269): "/" is /admin, "/products" is /admin/products;
 // a path that already starts with /admin is kept.
@@ -29,21 +30,21 @@ export async function fillPassword(
   await page
     .getByRole("textbox", { name: "Password", exact: true })
     .fill(password);
-  await clickForApi(page, "Sign in", "/admin/api/auth/login");
+  await clickForApi(page, "Sign in", "/auth/login");
 }
 
 // Under full parallel load the server can take longer than an assertion's 5 s: wait for the
-// real answer of the API the button calls, then assert on what it changed.
+// real answer of the call the button makes, then assert on what it changed.
 export async function clickForApi(page: Page, button: string, api: string) {
   const press = await live(page.getByRole("button", { name: button }));
   await Promise.all([
-    page.waitForResponse((res) => new URL(res.url()).pathname === api),
+    page.waitForResponse((res) => asksFor(res.request(), api)),
     press.click(),
   ]);
 }
 
 export const verifyCode = (page: Page) =>
-  clickForApi(page, "Verify", "/admin/api/auth/verify-2fa");
+  clickForApi(page, "Verify", "/auth/verify-2fa");
 
 // From any admin page that sent us to /admin/login: password, then the code → back to returnTo.
 export async function staffSignIn(page: Page, email = "owner@staff.test") {
@@ -76,24 +77,3 @@ async function consoleReady(page: Page) {
   await input.press("Escape");
   await expect(input).toBeHidden();
 }
-
-// A same-origin fetch from inside the page, so the staff cookies (Path=/admin) go with it.
-// Returns the status and the body text.
-export const pageFetch = (
-  page: Page,
-  path: string,
-  init?: { method: string; body: string },
-) =>
-  page.evaluate(
-    async ([url, options]) => {
-      const res = await fetch(
-        url,
-        options && {
-          ...options,
-          headers: { "content-type": "application/json" },
-        },
-      );
-      return { status: res.status, text: await res.text() };
-    },
-    [path, init] as const,
-  );

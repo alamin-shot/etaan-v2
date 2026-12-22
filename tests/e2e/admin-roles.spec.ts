@@ -1,16 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-import { adminUrl, pageFetch, staffSignIn } from "../helpers/admin-e2e";
+import { adminUrl, staffSignIn } from "../helpers/admin-e2e";
+import { staffCall } from "../helpers/server-calls-e2e";
 
 // Roles (D-149) and logout across tabs (plan 16 §1).
 test.describe("admin roles and logout", () => {
-  test("Viewer: the audit API is 403, and /403 names the role with status 403", async ({
+  test("Viewer: the audit log is 403, and /403 names the role with status 403", async ({
     page,
     baseURL,
   }) => {
     await page.goto(adminUrl(baseURL, "/"));
     await staffSignIn(page, "viewer@staff.test");
-    expect((await pageFetch(page, "/admin/api/audit")).status).toBe(403);
+    expect((await staffCall(page, "GET", "/audit")).status).toBe(403);
     const forbidden = await page.goto(adminUrl(baseURL, "/403"));
     expect(forbidden?.status()).toBe(403);
     await expect(

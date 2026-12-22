@@ -1,10 +1,12 @@
 import { OrderSignIn } from "@/components/pages/order-success/forms/OrderSignIn";
 import { OrderDetails, PaymentLine } from "@/components/features/orders";
 import { Button } from "@/components/ui/button";
+import { customerSignInOpen } from "@/lib/auth/customer-sign-in-open";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { OrderPlacedProps } from "@/types/components/pages/order-success";
 
-// The thank-you: order number, what to pay, the whole order, and the sign-in offer (D-230).
+// The thank-you: order number, what to pay, the whole order, and the sign-in offer (D-230) when
+// customers can sign in (D-293).
 export async function OrderPlaced({ order, t }: OrderPlacedProps) {
   const tAuth = await getDictionary("auth");
   return (
@@ -21,7 +23,9 @@ export async function OrderPlaced({ order, t }: OrderPlacedProps) {
         />
       </div>
       <OrderDetails order={order} t={t} />
-      <OrderSignIn orderId={order.id} phone={order.address.phone} t={tAuth} />
+      {customerSignInOpen() && (
+        <OrderSignIn orderId={order.id} phone={order.address.phone} t={tAuth} />
+      )}
       <Button href="/" variant="outline" className="self-start">
         {t.continueShopping}
       </Button>

@@ -4,7 +4,7 @@ import type * as CreateHttpClient from "@/lib/http/create-http-client";
 
 import { useSessionStoreBase } from "@/store/session/session-store";
 
-// A fake /api behind the real browser axios instances (interceptors included; wire it with
+// A fake server behind the real browser axios instances (interceptors included; wire it with
 // vi.mock of create-http-client). Business requests
 // answer 401 TOKEN_EXPIRED until they are replayed; /auth/refresh answers `refreshStatus`.
 export const api = {
@@ -57,7 +57,7 @@ export function installFakeApi() {
   useSessionStoreBase.setState({ status: "active", refreshStartedAt: null });
 }
 
-// Module factory for vi.mock("@/lib/http/create-http-client"): every client gets the fake /api.
+// Module factory for vi.mock("@/lib/http/create-http-client"): every client gets the fake server.
 export const withFakeAdapter = (real: typeof CreateHttpClient) => ({
   createHttpClient: (baseURL: string | undefined) => {
     const client = real.createHttpClient(baseURL);

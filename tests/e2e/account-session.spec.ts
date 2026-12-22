@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInToAccount } from "../helpers/account-e2e";
+import { onServerCall } from "../helpers/server-calls-e2e";
 
 // D-248 #3 and #5: a live session on /login moves on; a logout in another tab clears private pages.
 test.describe("account session", () => {
@@ -12,7 +13,7 @@ test.describe("account session", () => {
     await context.clearCookies({ name: "at" });
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route("**/api/auth/me", async (route) => {
+    const stop = await onServerCall(page, "/auth/me", async (route) => {
       await held;
       await route.continue();
     });
@@ -25,7 +26,7 @@ test.describe("account session", () => {
     release();
     await page.waitForURL("**/c/men");
 
-    await page.unroute("**/api/auth/me");
+    await stop();
     await context.clearCookies({ name: "at" });
     await page.goto("/login");
     await page.waitForURL("**/account");

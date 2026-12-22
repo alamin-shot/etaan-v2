@@ -26,7 +26,7 @@ import {
 
 const PATH = "/admin/seo/pages";
 
-// GET /admin/api/seo/pages (seo.view, L4, D-278).
+// GET /seo/pages (seo.view, L4, D-278).
 export async function staffPageSeoList(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await assertStaff(request, requestId, "seo.view");
@@ -41,7 +41,7 @@ export async function staffPageSeoList(request: NextRequest) {
     : jsonError(r.error, requestId);
 }
 
-// GET or PUT /admin/api/seo/pages/{type}/{id}. A save refreshes the shop's page SEO in the
+// GET or PUT /seo/pages/{type}/{id}. A save refreshes the shop's page SEO in the
 // background (content tag, D-265): the new text shows from the next visit on.
 export async function staffPageSeo(
   request: NextRequest,

@@ -17,6 +17,6 @@ export async function getHomeCached(): Promise<Result<HomeContent>> {
     { method: "GET", path: "/content/home" },
     homeContentSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

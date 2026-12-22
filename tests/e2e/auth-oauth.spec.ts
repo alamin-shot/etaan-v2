@@ -11,8 +11,8 @@ const notice = (page: Page) =>
 test.describe("Google and Facebook sign-in", () => {
   test("the buttons are plain links in the first HTML", async ({ request }) => {
     const html = await (await request.get("/login")).text();
-    expect(html).toContain('href="/api/auth/oauth/google/start"');
-    expect(html).toContain('href="/api/auth/oauth/facebook/start"');
+    expect(html).toContain('href="/login/oauth/google/start"');
+    expect(html).toContain('href="/login/oauth/facebook/start"');
   });
 
   test("Google, verified email → back to returnTo, signed in", async ({

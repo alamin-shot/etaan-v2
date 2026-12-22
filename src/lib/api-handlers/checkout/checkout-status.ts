@@ -17,7 +17,7 @@ import {
   checkoutSessionSchema,
 } from "@/validations/api/checkout/checkout-schemas";
 
-// GET /api/checkout/{id} (L8): after a lost connection the review screen asks whether the order
+// GET /checkout/{id} (L8): after a lost connection the review screen asks whether the order
 // exists. Only the id, the step and the order id leave the server.
 export async function checkoutStatus(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);

@@ -10,7 +10,11 @@ vi.mock(
     (await import("../../helpers/auth-handler-mocks")).fakes.publicEnv,
 );
 vi.mock("@/config/env", () => ({
-  env: { MOCK_BACKEND: "false", OAUTH_GOOGLE_ENABLED: "true" },
+  env: {
+    MOCK_BACKEND: "false",
+    OAUTH_GOOGLE_ENABLED: "true",
+    CUSTOMER_SIGN_IN: "true",
+  },
 }));
 vi.mock(
   "@/lib/rate-limit/rate-limiter",
@@ -27,7 +31,7 @@ beforeEach(() =>
   resetAuthState({ ok: true, data: { url: "https://accounts.example/auth" } }),
 );
 
-describe("GET /api/auth/oauth/{p}/start (D-243)", () => {
+describe("GET /login/oauth/{p}/start (D-243)", () => {
   it("unknown or switched-off provider → 404; limited → 429", async () => {
     expect((await oauthStart(oauthGet("x/start"), "twitter")).status).toBe(404);
     expect((await oauthStart(oauthGet("x/start"), "facebook")).status).toBe(
@@ -45,7 +49,7 @@ describe("GET /api/auth/oauth/{p}/start (D-243)", () => {
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("https://accounts.example/auth");
     expect(setCookieOf(res)).toMatch(
-      /oauth_tx=.+Path=\/api\/auth\/oauth;.*HttpOnly; SameSite=lax/i,
+      /oauth_tx=.+Path=\/login\/oauth;.*HttpOnly; SameSite=lax/i,
     );
     const call = authState.calls[0] as {
       path: string;
@@ -53,7 +57,7 @@ describe("GET /api/auth/oauth/{p}/start (D-243)", () => {
     };
     expect(call.path).toBe("/auth/oauth/google/start");
     expect(call.body).toMatchObject({
-      redirectUri: "https://etaan.test/api/auth/oauth/google/callback",
+      redirectUri: "https://etaan.test/login/oauth/google/callback",
       codeChallengeMethod: "S256",
     });
     expect(setCookieOf(res)).not.toContain(call.body.codeChallenge);

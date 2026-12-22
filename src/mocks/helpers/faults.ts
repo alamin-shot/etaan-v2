@@ -18,7 +18,7 @@ const FAULTS: Record<string, number> = {
   UNAVAILABLE: 503,
 };
 
-// A forced fault (header, development only: the /api handler forwards it only there) or a
+// A forced fault (header, development only: our handler forwards it only there) or a
 // random 503 at MOCK_FAULT_RATE. Null = answer normally.
 export function mockFault(request: DataSourceRequest, settings: MockSettings) {
   const forced = request.headers?.["x-mock-fault"];

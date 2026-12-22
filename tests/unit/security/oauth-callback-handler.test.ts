@@ -20,7 +20,11 @@ vi.mock(
     (await import("../../helpers/auth-handler-mocks")).fakes.publicEnv,
 );
 vi.mock("@/config/env", () => ({
-  env: { MOCK_BACKEND: "false", OAUTH_GOOGLE_ENABLED: "true" },
+  env: {
+    MOCK_BACKEND: "false",
+    OAUTH_GOOGLE_ENABLED: "true",
+    CUSTOMER_SIGN_IN: "true",
+  },
 }));
 vi.mock(
   "@/lib/rate-limit/rate-limiter",
@@ -43,7 +47,7 @@ beforeEach(() =>
   }),
 );
 
-describe("GET /api/auth/oauth/{p}/callback (D-243)", () => {
+describe("GET /login/oauth/{p}/callback (D-243)", () => {
   it("state mismatch or no cookie → /login notice, no backend call", async () => {
     const res = await back("code=c&state=other");
     expect(locationOf(res)).toBe("/login?error=oauth&provider=google");

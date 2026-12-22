@@ -5,7 +5,7 @@ import {
 } from "@/validations/api/auth/otp-schemas";
 import type { OtpTarget } from "@/types/api/auth";
 
-// Browser: POST /api/auth/otp/send → { resendAfter } (seconds). SMS or email (D-240).
+// Browser: POST /auth/otp/send → { resendAfter } (seconds). SMS or email (D-240).
 export function sendOtp(target: OtpTarget) {
   return clientRequest(
     {
@@ -17,7 +17,7 @@ export function sendOtp(target: OtpTarget) {
   );
 }
 
-// Browser: POST /api/auth/otp/verify → { user, isNew } + cookies (a new account when unknown).
+// Browser: POST /auth/otp/verify → { user, isNew } + cookies (a new account when unknown).
 export function verifyOtp(target: OtpTarget, code: string, remember: boolean) {
   return clientRequest(
     {

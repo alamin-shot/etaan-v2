@@ -77,7 +77,7 @@ describe("mock photo uploads (L1, D-264)", () => {
     const { colours } = dataOf<{
       colours: { images: { src: string; alt: string }[] }[];
     }>(shop.body);
-    expect(colours[0]?.images[0]?.src).toMatch(/^\/api\/media\/med_/);
+    expect(colours[0]?.images[0]?.src).toMatch(/^\/media\/med_/);
     expect(colours[0]?.images[0]?.alt).toBe("Test photo, white");
   });
 });

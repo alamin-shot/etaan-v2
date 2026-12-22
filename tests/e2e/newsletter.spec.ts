@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 
 import { features } from "../../src/config/features";
 
-test("switched off: no form in the footer, and its API is closed", async ({
+test("switched off: no form in the footer, and its address is closed", async ({
   request,
 }) => {
   test.skip(features.newsletter, "The newsletter is on.");
   expect(await (await request.get("/")).text()).not.toContain(
     "Be the first to know",
   );
-  const sent = await request.post("/api/newsletter/subscribe", { data: {} });
+  const sent = await request.post("/newsletter/subscribe", { data: {} });
   expect(sent.status()).toBe(404);
 });
 
@@ -22,7 +22,7 @@ test.describe("newsletter sign-up (D-145, D-213)", () => {
   }) => {
     const ownOrigin = new URL(baseURL ?? "http://localhost").origin;
     const send = (data: unknown, origin = ownOrigin) =>
-      request.post("/api/newsletter/subscribe", { data, headers: { origin } });
+      request.post("/newsletter/subscribe", { data, headers: { origin } });
     expect(
       (await send({ email: "a@example.com" }, "https://evil.example")).status(),
     ).toBe(403);
@@ -55,7 +55,7 @@ test.describe("newsletter sign-up (D-145, D-213)", () => {
     },
     async ({ page }) => {
       let fault = "RATE_LIMITED";
-      await page.route("**/api/newsletter/subscribe", (route) =>
+      await page.route("**/newsletter/subscribe", (route) =>
         route.continue({
           headers: { ...route.request().headers(), "x-mock-fault": fault },
         }),

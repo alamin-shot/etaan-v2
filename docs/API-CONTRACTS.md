@@ -3,7 +3,7 @@
 Source of truth for mock and real backend (D-001, D-074). Approved with Plan Part 2 (D-085). Mock status per endpoint: **pending** for all, except **`GET /content/navigation` — done (M2, D-208)**: `src/mocks/handlers/content/get-navigation.ts` (no `locale` since D-238); `collectionTiles` empty until mock images exist (D-079).
 
 Proposed contract for BOTH the mock and the real backend (D-001, §11.7). Types will live in `src/types/api/<domain>.ts`.
-Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
+Browser: `callShop` with the path below, or `callStaff` with the staff path (D-297); there is no `/api`. Backend path = `BACKEND_API_URL` + path below. Money is always `{ amount: integer poisha, currency: "BDT" }` (D-029).
 **English only (D-238) — changed, pending backend agreement:** every text field is a plain English string. No `?locale=` query param on any read, no `locale` in request bodies, no `Accept-Language` header. (Supersedes the `{ en, bn }` / `?locale=` proposal of D-066.)
 
 ## Conventions
@@ -29,8 +29,8 @@ Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path belo
 |---|---|---|---|---|
 | GET | `/catalog/categories` | — **(changed, pending backend agreement, D-238)** | category tree `[{ id, slug, path[], name, children[], image? }]` | — |
 | GET | `/catalog/categories/{path...}` | — **(changed, pending backend agreement, D-238)** | `{ category, breadcrumbs[], facets }` facets = available sizes, colours, price range | NOT_FOUND |
-| GET | `/catalog/products` | `category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock, flashSale? (sale id, D-219)` **(changed, pending backend agreement, D-238)** | `ProductCard[]` + pagination | VALIDATION_FAILED · also called from the browser through `/api` by Load more (`services/catalog/list-products.ts`, M4, done) |
-| GET | `/catalog/product-index` | — (server only, not on `/api`) | `[{ slug, updatedAt }]` every published product (D-219; mock done) | — |
+| GET | `/catalog/products` | `category, sort (relevance\|newest\|price_asc\|price_desc), page, pageSize, size[], colour[], priceMin, priceMax, inStock, flashSale? (sale id, D-219)` **(changed, pending backend agreement, D-238)** | `ProductCard[]` + pagination | VALIDATION_FAILED · also called from the browser (`callShop`) by Load more (`services/catalog/list-products.ts`, M4, done) |
+| GET | `/catalog/product-index` | — (server only, not for the browser) | `[{ slug, updatedAt }]` every published product (D-219; mock done) | — |
 | GET | `/catalog/products/{slug}` | — **(changed, pending backend agreement, D-238)** | `ProductDetail` (descriptions, images, colours, sizes, SKUs, sizeGuideId, categoryPaths[]) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/availability` | — | `[{ skuId, price, compareAtPrice?, flashSaleId?, stock: { status: in_stock\|low\|out, qty? } }]` (~60 s cache, D-068) | NOT_FOUND |
 | GET | `/catalog/products/{slug}/related` | — **(changed, pending backend agreement, D-238)** | `ProductCard[]` (max 12) | NOT_FOUND |
@@ -50,7 +50,7 @@ Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path belo
 | GET | `/time` | — | `{ now: ISO string }` server time for countdowns (D-034) |
 | GET | `/delivery/zones` | — **(changed, pending backend agreement, D-238)** | `[{ id: inside_dhaka\|outside_dhaka, fee, etaDays: { min, max } }]` + `freeShippingThreshold` (D-048) |
 
-Own route (no backend call of its own): `GET /api/catalog-exists/{c|p}/{path}` → 204 exists, 404 missing, 503 unknown; used by `proxy.ts` (D-219).
+Unknown products and categories: `proxy.ts` looks in the lists from `GET /catalog/product-index` and `GET /catalog/categories`, kept in memory for seconds (D-299) → 404, or 308 for a former address.
 
 ## Cart (G, never cached)
 
@@ -108,8 +108,9 @@ Every call carries `x-cart-session` and, when signed in, `Authorization: Bearer`
 - **One checkout makes at most one order:** any later `place-order`, same key or not, answers with the same `orderId`.
 - **Hold (D-282 Q3):** guest 5 min, started again after each finished screen, 15 min at most; signed in 15 min. A hold that ran out is taken again by the next write if the items are still free.
 - **Phone code:** needed unless the signed-in customer already verified that same number, or a code was confirmed in this checkout.
+- **Phone code (D-300):** off at launch; the backend accepts `cod` and `place-order` without one. The two `phone-code` calls are used only if it answers `COD_OTP_REQUIRED`.
 - **Order limits (backend):** 3 COD orders a day per phone, 10 a day per account. BFF limits: start 30/h per IP and 10/10 min per bag; other writes 60/min per IP and 30/min per bag; place-order 60/h per IP and 5/min per bag. BotID: Basic on start, Deep on phone-code and place-order.
-- **The browser gets only `{ id, step, orderId }`** from `/api/checkout/*`; address and amounts are rendered on the server (D-075).
+- **The browser gets only `{ id, step, orderId }`** from `/checkout/*`; address and amounts are rendered on the server (D-075).
 - After launch: `/checkout/{id}/loyalty`, `/checkout/{id}/gift-cards`, online payment methods with `next: { type: redirect, url }`.
 
 ## Orders, tracking, returns
@@ -185,17 +186,17 @@ Delivery: email only (SMS later). Payment flow: Part 4.
 Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169). Written in detail at milestone 7.
 
 ## Back-in-stock (D-170) — mock: pending
-- `POST /api/stock-alerts` — body `{ skuId: string, email?: string }` (email required for guests, ignored when logged in; Zod). Rate limit per D-047 (IP + email + global), BotID Basic, origin check. Response `202 { ok: true }` always on valid input (no enumeration; duplicates are silent). Errors: `400` validation, `429` rate limit (standard error shape).
-- `GET /api/stock-alerts/me` — logged-in user's active alerts `{ items: { skuId, createdAt }[] }` (so the button shows "We'll notify you"). `401` when logged out.
-- `DELETE /api/stock-alerts/:skuId` — logged-in user cancels. `204`.
-- Admin: `GET /admin/api/inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).
+- `POST /stock-alerts` — body `{ skuId: string, email?: string }` (email required for guests, ignored when logged in; Zod). Rate limit per D-047 (IP + email + global), BotID Basic, origin check. Response `202 { ok: true }` always on valid input (no enumeration; duplicates are silent). Errors: `400` validation, `429` rate limit (standard error shape).
+- `GET /stock-alerts/me` — logged-in user's active alerts `{ items: { skuId, createdAt }[] }` (so the button shows "We'll notify you"). `401` when logged out.
+- `DELETE /stock-alerts/:skuId` — logged-in user cancels. `204`.
+- Admin: `GET /inventory/stock-alerts?sort=&page=` → `{ items: { skuId, productName, size, colour, waiting: number, oldest: string }[], page, total }`. Role: Owner, Admin, Inventory (D-149). Emails are sent by the backend when stock returns (D-104).
 
 ## M3 status (2026-12-06, D-214)
 - Every read endpoint above has a done mock, checked against the Zod contract schemas in unit tests. Mock store (writes) is M5.
 - Query arrays are repeated keys (`?size=M&size=L`). Unknown `category` on `GET /catalog/products` → 404 NOT_FOUND.
 - Real backend responses are validated with the same schemas; a mismatch → 500 INTERNAL, logged without data.
-- Newsletter: dedicated `POST /api/newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
-- `POST /api/revalidate`: headers `x-signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<raw body>")>`, `x-timestamp` (unix seconds, ±5 min); body `{ tags: string[1..64], immediate?: boolean }`; 204 / 401 / 422 / 429; 404 if no secret configured. Price, stock and "does it exist" tags (`price:`, `stock:`, `product-slug:`, `category:`, `page:`, `size-guide:`, `product-index`, `category-index`) always expire at once; content tags refresh in the background. `immediate: true` with any content tag → 422 `IMMEDIATE_NOT_ALLOWED`, nothing refreshed (D-265).
+- Newsletter: dedicated `POST /newsletter/subscribe` (origin check, 422 `fieldErrors.email: ["INVALID"]`, 429 + `Retry-After`, repeat email within 1 d → silent 204). Invisible BotID Basic (403 FORBIDDEN on a bot verdict; passes everywhere off Vercel); site-wide cap 500/day → 429 (D-215).
+- The backend never calls us (D-299). Staff changes refresh pages at once; changes on the backend's side show after about 1 minute (price, stock, lists) or 5 minutes (the rest).
 
 ## Auth contract (M5 batch 1, D-228) — mock: refresh, logout, me (batch 2); OTP sign-in by SMS or email (D-240) done; OAuth pending
 - Schemas: `src/validations/api/auth/` (fields, user, logout, otp, mailbox, token); types `src/types/api/auth.ts`.
@@ -248,22 +249,22 @@ types `src/types/api/auth-backend.ts`. `Tokens` = `{ accessToken, refreshToken, 
 | GET | `/auth/me` | header `Authorization: Bearer <access token>` | `{ user, session: { expiresAt } }` | 401 TOKEN_EXPIRED · 401 UNAUTHENTICATED |
 
 BFF (browser-facing) behaviour: OTP verify → `Set-Cookie` `at`/`rt`/`sx`, body `{ user, isNew }`; refresh → 204 + new cookies, 401/403
-clears cookies, network/5xx keeps them; logout → always 204 + cookies cleared; `GET /api/auth/me` with no cookies → 200
+clears cookies, network/5xx keeps them; logout → always 204 + cookies cleared; `GET /auth/me` with no cookies → 200
 `{ user: null, session: null }` (no backend call), only `rt` → 401 TOKEN_EXPIRED (client refreshes), else backend answer.
 Login is rate-limited 5 / 15 min per IP + email/phone (D-090) and BotID Deep (D-117).
 
 ## Admin page SEO (L4, D-278) — mock done; pending backend agreement
 - Pages: `home`, `about`, `contact`, `faq`, `shipping`, `returns-policy`, `privacy`, `terms`, `size-guide`. Type `home` only for `home`; the rest are `page`.
-- `GET /admin/api/seo/pages` (seo.view) → `{ items: [{ type, id, title, description, version, updatedAt | null }] }`, every page in that order; never saved = empty text, version 1.
-- `GET /admin/api/seo/pages/{type}/{id}` (seo.view) → one item; wrong type or id → 404.
-- `PUT /admin/api/seo/pages/{type}/{id}` (seo.edit; same-origin; 60/min `adminCatalogWrite`) `{ title ≤60, description ≤160, version }` → the item, version+1. 409 `VERSION_CONFLICT`; 422; one audit entry (entity `page-seo`). The BFF refreshes tag `page-seo` in the background.
+- `GET /seo/pages` (seo.view) → `{ items: [{ type, id, title, description, version, updatedAt | null }] }`, every page in that order; never saved = empty text, version 1.
+- `GET /seo/pages/{type}/{id}` (seo.view) → one item; wrong type or id → 404.
+- `PUT /seo/pages/{type}/{id}` (seo.edit; same-origin; 60/min `adminCatalogWrite`) `{ title ≤60, description ≤160, version }` → the item, version+1. 409 `VERSION_CONFLICT`; 422; one audit entry (entity `page-seo`). The BFF refreshes tag `page-seo` in the background.
 - `GET /content/page-seo` (public, cached, tag `page-seo`) → `{ pages: { [id]: { title, description } } }`, only pages with text. The shop uses a non-empty field, else the page's own text (home and size guide: our texts; content pages: their `title`/`description`).
 - The sitemap/robots card on `/admin/seo` is computed by the BFF from the shop's own sitemap and robots code (no endpoint).
 
 ## Admin → SEO (Module 16, D-231) — mock: pending (A5; page SEO fields with A2). `pages/{type}/{id}` for home and content pages is built in L4 with `{ title, description, version }` only (D-278)
 Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 401/403/404/409 (version)/422.
 
-| Method | Path (`/admin/api/seo/...`) | Request | Response `data` |
+| Method | Path (`/seo/...`) | Request | Response `data` |
 |---|---|---|---|
 | GET | `pages/{type}/{id}` (type `product\|category\|collection\|page\|home`) | — | `{ seo: SeoFields, canonical, index: boolean, ogImage?, version }` (English only, D-238); `SeoFields = { title, description, ogTitle? }` |
 | PUT | `pages/{type}/{id}` | same + `version` | same; tags of that record invalidated |
@@ -283,7 +284,7 @@ Permission codes `seo.*`. List shape `{ items, page, pageSize, total }`; errors 
 Permission `analytics.view` / `analytics.export`. Every request: `from, to` (ISO dates), `compare?: previous`.
 Aggregates only, no personal data; small groups folded into "Other".
 
-| Method | Path (`/admin/api/analytics/...`) | Extra request | Response `data` |
+| Method | Path (`/analytics/...`) | Extra request | Response `data` |
 |---|---|---|---|
 | GET | `overview` | `interval: day\|week` | `{ totals{ visitors, sessions, pageViews, bounceRate, avgSessionSeconds }, previous?, series[{ date, visitors, sessions, pageViews }] }` |
 | GET | `realtime` | — | `{ visitorsNow, pages[{ path, visitors }] }` |
@@ -315,48 +316,47 @@ Aggregates only, no personal data; small groups folded into "Other".
 - Linking rule (D-243): a provider-**verified** email equal to an account's email signs in to that account and adds the provider as a sign-in method (not a merge of two accounts). No matching account → new account. Phone-only accounts are never linked automatically (D-095).
 - Errors: 422 `OAUTH_EMAIL_UNVERIFIED` (email not verified by the provider), 422 `OAUTH_NO_EMAIL` (provider gave no email, e.g. Facebook), 400 `OAUTH_FAILED` (bad code / PKCE / provider).
 ### BFF (Etaan)
-- `GET /api/auth/oauth/{p}/start?returnTo=` → creates `state` + PKCE verifier, sets `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min), 302 to `url`. Unknown or switched-off provider → 404; 20 per 10 min per IP → 429; backend failure → `/login?error=oauth`.
-- `GET /api/auth/oauth/{p}/callback?code&state` → state/provider must match `oauth_tx` (else `/login?error=oauth&provider=`); provider `error` (cancel) → `/login?returnTo=` with no notice; success → auth cookies + 303 to safe `returnTo`. `oauth_tx` is cleared every time. `redirectUri` = request origin + `/api/auth/oauth/{p}/callback`.
+- `GET /login/oauth/{p}/start?returnTo=` → creates `state` + PKCE verifier, sets `oauth_tx` (httpOnly, Lax, path `/login/oauth`, 10 min), 302 to `url`. Unknown or switched-off provider → 404; 20 per 10 min per IP → 429; backend failure → `/login?error=oauth`.
+- `GET /login/oauth/{p}/callback?code&state` → state/provider must match `oauth_tx` (else `/login?error=oauth&provider=`); provider `error` (cancel) → `/login?returnTo=` with no notice; success → auth cookies + 303 to safe `returnTo`. `oauth_tx` is cleared every time. `redirectUri` = request origin + `/login/oauth/{p}/callback`.
 - **Mock only, never on a real backend:** `GET /demo/oauth/{p}?state&redirect_uri&code_challenge` → `{ choices: [{ choice: verified|unverified|no-email, href }], cancelHref }` for the `/demo/oauth/[provider]` page.
 ## M5 batch 8 — account and route protection (D-246, D-247) — mock done
-- `GET /api/auth/refresh?returnTo=` (BFF only): proxy.ts / `requireUser` send a protected page here when `at` is gone but `sx` exists. New tokens → 303 to the checked `returnTo`; backend 401/403 → cookies cleared, 303 `/login?returnTo=…&reason=expired`; no `rt` cookie or a passing failure → 303 `/login?returnTo=…`, nothing cleared.
-- `/api/account/profile` (PATCH), `/api/account/contact/send`, `/api/account/contact/verify` (POST): origin check; `at` → bearer to the backend; no `at` → 401 (`TOKEN_EXPIRED` when `sx` exists, so the client refreshes and replays; else `UNAUTHENTICATED`). No BotID (signed in).
+- `GET /session/renew?returnTo=` (BFF only): proxy.ts / `requireUser` send a protected page here when `at` is gone but `sx` exists. New tokens → 303 to the checked `returnTo`; backend 401/403 → cookies cleared, 303 `/login?returnTo=…&reason=expired`; no `rt` cookie or a passing failure → 303 `/login?returnTo=…`, nothing cleared.
+- `/account/profile` (PATCH), `/account/contact/send`, `/account/contact/verify` (POST): origin check; `at` → bearer to the backend; no `at` → 401 (`TOKEN_EXPIRED` when `sx` exists, so the client refreshes and replays; else `UNAUTHENTICATED`). No BotID (signed in).
 - OAuth redirect address (D-246): request host only when it equals `SHOP_HOST`, `VERCEL_URL` or `VERCEL_BRANCH_URL` exactly; else `NEXT_PUBLIC_SITE_URL`.
 
 ### BFF rate limits (every current limit)
 | Endpoint | Limit | Key | Over the limit |
 |---|---|---|---|
-| `POST /api/auth/otp/send`, `POST /api/account/contact/send` | 3 per 10 min (`otp-send`) | IP + hashed phone/email | 429 + `Retry-After` |
+| `POST /auth/otp/send`, `POST /account/contact/send` | 3 per 10 min (`otp-send`) | IP + hashed phone/email | 429 + `Retry-After` |
 | same two | SMS: `OTP_GLOBAL_PER_HOUR` per hour, `OTP_DAILY_BUDGET` per day; email: `OTP_EMAIL_GLOBAL_PER_HOUR` (300), `OTP_EMAIL_DAILY_BUDGET` (2000) | whole site, per channel | 503 `OTP_UNAVAILABLE` + `Retry-After` |
-| `POST /api/auth/otp/verify`, `POST /api/account/contact/verify` | 5 per 10 min (`otp-verify`) | hashed phone/email | 429 |
-| `GET /api/auth/oauth/{p}/start` + `/callback` | 20 per 10 min (`oauth`, D-244) | IP | 429 `RATE_LIMITED` + `Retry-After` |
-| `PATCH /api/account/profile` | 20 per minute (`account-write`) | IP | 429 |
-| `POST /api/newsletter/subscribe` | 5 per hour; 1 per day; 500 per day | IP; email; whole site | 429 (generic) |
-| `GET /api/search`, `/api/search/suggest` (catch-all) | 60 per min (`search`) | IP | 429 |
-| `POST /api/revalidate` | 60 per min (`revalidate`) | IP | 429 |
-| `/api/cart/*` writes, merge included | 60 per min; 30 per min (`cart-write-*`) | IP; bag | 429 |
-| `POST /api/checkout/sessions` | 30 per hour; 10 per 10 min (`checkout-start-*`) | IP; bag | 429 |
-| `PUT /api/checkout/{id}/address`, `/payment-method`, `POST …/phone-code`, `…/phone-code/verify` | 60 per min; 30 per min (`checkout-write-*`) | IP; bag | 429 |
-| `POST /api/checkout/{id}/phone-code`, also | the `otp-send` limit and the site-wide SMS caps above | IP + hashed phone; whole site | 429; 503 `OTP_UNAVAILABLE` |
-| `POST /api/checkout/{id}/place-order` | 60 per hour; 5 per min (`place-order-*`) | IP; bag | 429 |
-| `POST /api/orders/track` | 10 per 10 min; 5 per 10 min (`order-track-*`) | IP; order number | 429 |
-| `POST /api/orders/claim` | 20 per 10 min (`order-claim-ip`) | IP | 429 |
-| `/admin/api/orders/*` writes | 60 per min (`admin-order-write`) | staff member | 429 |
+| `POST /auth/otp/verify`, `POST /account/contact/verify` | 5 per 10 min (`otp-verify`) | hashed phone/email | 429 |
+| `GET /login/oauth/{p}/start` + `/callback` | 20 per 10 min (`oauth`, D-244) | IP | 429 `RATE_LIMITED` + `Retry-After` |
+| `PATCH /account/profile` | 20 per minute (`account-write`) | IP | 429 |
+| `POST /newsletter/subscribe` | 5 per hour; 1 per day; 500 per day | IP; email; whole site | 429 (generic) |
+| `GET /search`, `/search/suggest` (catch-all) | 60 per min (`search`) | IP | 429 |
+| `/cart/*` writes, merge included | 60 per min; 30 per min (`cart-write-*`) | IP; bag | 429 |
+| `POST /checkout/sessions` | 30 per hour; 10 per 10 min (`checkout-start-*`) | IP; bag | 429 |
+| `PUT /checkout/{id}/address`, `/payment-method`, `POST …/phone-code`, `…/phone-code/verify` | 60 per min; 30 per min (`checkout-write-*`) | IP; bag | 429 |
+| `POST /checkout/{id}/phone-code`, also | the `otp-send` limit and the site-wide SMS caps above | IP + hashed phone; whole site | 429; 503 `OTP_UNAVAILABLE` |
+| `POST /checkout/{id}/place-order` | 60 per hour; 5 per min (`place-order-*`) | IP; bag | 429 |
+| `POST /orders/track` | 10 per 10 min; 5 per 10 min (`order-track-*`) | IP; order number | 429 |
+| `POST /orders/claim` | 20 per 10 min (`order-claim-ip`) | IP | 429 |
+| `/orders/*` writes | 60 per min (`admin-order-write`) | staff member | 429 |
 Sign-in and add-contact share the same buckets (same rule names), so adding a phone cannot be used to get extra codes.
 
 ## Admin A1 (plan 16, D-250) — mock done; pending backend agreement
-- `POST /admin/api/auth/login` {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
-- `POST /admin/api/auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
-- `POST|GET /admin/api/auth/refresh` (rotate; 8 h cap), `POST /admin/api/auth/logout`, `GET /admin/api/auth/me`.
-- `GET /admin/api/overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view). `lowStock: [{ id, name, left, threshold }]`: `threshold` = the product's own low-stock limit, ≥ 1 (D-274).
-- `GET /admin/api/audit` → recent activity (audit.view). `PATCH /admin/api/me/preferences` {theme: light|dark|system} → {staff}; `staff.theme` is light|dark|system|null (**"system" added by D-273, pending backend agreement**).
+- `POST /auth/login` (staff) {email,password} → {challenge}; 401 one generic error; 429 limits (5/15 min account, 20/h IP, 200/h global); BotID deep.
+- `POST /auth/verify-2fa` {code} → {staff}; CODE_WRONG, CODE_TOO_MANY (5 tries), CHALLENGE_EXPIRED (5 min). Sets `__Secure-adm_at/rt/sx` (Path=/admin, Secure, SameSite=Strict; D-269).
+- `POST /auth/refresh (staff) · GET /admin/session/renew` (rotate; 8 h cap), `POST /auth/logout`, `GET /auth/me`.
+- `GET /overview?range=&from=&to=` → KPIs + change, daily revenue, lists (permission overview.view). `lowStock: [{ id, name, left, threshold }]`: `threshold` = the product's own low-stock limit, ≥ 1 (D-274).
+- `GET /audit` → recent activity (audit.view). `PATCH /me/preferences` {theme: light|dark|system} → {staff}; `staff.theme` is light|dark|system|null (**"system" added by D-273, pending backend agreement**).
 - Demo accounts list (mocks only, never production).
 
 ## Admin products list (A2 batch 3, D-260) — mock done; pending backend agreement
-- `GET /admin/api/products?q&status&category&type&season&fit&stock&sort&page` (products.view) → `{ items: [{ id, slug, name, status, price {amount,currency}, image, category {id,name}, stock in_stock|low|out, skuCount, deletable, updatedAt }], page, pageSize 50, total, summary { total, active, lowStock, outOfStock } }`. `summary` (D-275) counts the whole catalogue, whatever the filters; each number equals `total` of the list with no filter, `status=active`, `stock=low`, `stock=out`. `stock` word (D-277): `out` = every size 0; `low` = at least one size from 1 up to the product's limit; else `in_stock`. `deletable` (D-277) = a draft that was never published. Every status. `sort` = name|-name|price|-price|updated|-updated (default -updated). Bad value → 422.
-- `GET /admin/api/products/options` (products.view) → `{ categories, types, seasons, fits }` as `{ value, label }` (categories: leaf categories, label "Men · Shirts").
-- `POST /admin/api/products/bulk` (products.edit; same-origin; 60/min per staff member) `{ action: publish|archive|setCategory, ids (1–100), categoryId? }` → `{ updated: [{ id, slug }] }` (only products that changed). Unknown category → 422. Each change: version+1, updatedAt, one audit entry; the BFF refreshes shop cache tags.
-- `GET /admin/api/products/export?…filters | ids=a,b` (products.export) → CSV file (BFF builds it from the backend's JSON `{ items }`, max 5,000 rows): id, slug, name, status, category, type, fit, season, price_taka, compare_at_taka, colours, sizes (joined by `|`), stock, updated_at.
+- `GET /products?q&status&category&type&season&fit&stock&sort&page` (products.view) → `{ items: [{ id, slug, name, status, price {amount,currency}, image, category {id,name}, stock in_stock|low|out, skuCount, deletable, updatedAt }], page, pageSize 50, total, summary { total, active, lowStock, outOfStock } }`. `summary` (D-275) counts the whole catalogue, whatever the filters; each number equals `total` of the list with no filter, `status=active`, `stock=low`, `stock=out`. `stock` word (D-277): `out` = every size 0; `low` = at least one size from 1 up to the product's limit; else `in_stock`. `deletable` (D-277) = a draft that was never published. Every status. `sort` = name|-name|price|-price|updated|-updated (default -updated). Bad value → 422.
+- `GET /products/options` (products.view) → `{ categories, types, seasons, fits }` as `{ value, label }` (categories: leaf categories, label "Men · Shirts").
+- `POST /products/bulk` (products.edit; same-origin; 60/min per staff member) `{ action: publish|archive|setCategory, ids (1–100), categoryId? }` → `{ updated: [{ id, slug }] }` (only products that changed). Unknown category → 422. Each change: version+1, updatedAt, one audit entry; the BFF refreshes shop cache tags.
+- `GET /admin/products/export?…filters | ids=a,b` (products.export) → CSV file (BFF builds it from the backend's JSON `{ items }`, max 5,000 rows): id, slug, name, status, category, type, fit, season, price_taka, compare_at_taka, colours, sizes (joined by `|`), stock, updated_at.
 
 ## Catalogue reads and product status (A2, D-258)
 - Shop catalogue endpoints (`/catalog/products*`, `/catalog/product-index`, `/catalog/categories*`, `/search*`) return **active** products only; drafts and archived products answer 404 like a missing product. Backend: same rule.
@@ -368,16 +368,16 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `DELETE /admin/products/:id` (products.delete) → 204; 409 NOT_DELETABLE unless a never-published draft.
 - `POST /admin/products/:id/duplicate` (products.create) → 201 draft copy (`-copy`, `-copy-2`…).
 - `GET /admin/products/options` adds `editorCategories` (with sizeSet), `ageGroups`, `colours` (swatch), `sizeSets`. Audit list accepts `entityId`.
-- Shop: product index items may carry `formerSlugs`; product detail may carry `seoTitle`, `seoDescription`. `/api/catalog-exists/p/<old-slug>` → 200 `{ redirectTo }` → proxy 308.
+- Shop: product index items may carry `formerSlugs`; product detail may carry `seoTitle`, `seoDescription`. `/p/<old-slug>` → proxy 308.
 - Every write (create included, D-265): one audit entry; for public products the BFF expires price, stock and "does it exist" tags at once (incl. former slugs) and refreshes content tags in the background.
 
 ## Product photos (L1, D-266) — mock done; pending backend agreement
 - `POST /admin/media/upload-url` (products.edit; same-origin; 200/min `adminMediaUpload`) `{ contentType: "image/webp", bytes (≤3 MB), width, height (≤2000) }` → 201 `{ mediaId (med_…), upload { url, method: "PUT", headers }, expiresAt }` (15 min). Bad body → 422.
-- PUT raw bytes to `upload.url` with `upload.headers` (production: the storage host, `MEDIA_UPLOAD_ORIGIN`; mock: `/admin/api/media/{id}/upload`). Not the announced size/type → 422.
+- PUT raw bytes to `upload.url` with `upload.headers` (production: the storage host, `MEDIA_UPLOAD_ORIGIN`; otherwise through `callStaff`). Not the announced size/type → 422.
 - `POST /admin/media/{id}/confirm` (products.edit) → `{ mediaId, url, width, height }`; unknown or expired → 404.
 - Product editable fields add `photos: [{ mediaId, colour, alt (1–200) }]`, max 8 per colour, 48 total, order = display order, first per colour = main. Detail returns each with `url, width, height`. Active (create, update, bulk publish) needs ≥1 photo per chosen colour, every photo's colour chosen; else 422 field `photos` (bulk publish leaves such products unchanged). Unknown or not-confirmed mediaId → 422 `photos`.
 - Admin list row `image` may be `null`. Shop card/detail images come from the photos (alt = staff alt text).
-- Mock only: `GET /api/media/{id}` → the WebP (public, `immutable`).
+- Mock only: `GET /media/{id}` → the WebP (public, `immutable`).
 
 ## Stock per SKU (L2, D-267) — mock done; pending backend agreement
 - Product editable fields add `lowStockThreshold` (int 0–99; default 5). Detail adds `stock: [{ colour, size, qty }]` for every colour × size (read-only there).
@@ -394,10 +394,10 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `DELETE /admin/categories/{path}` (categories.delete) → 204; 409 NOT_EMPTY unless a "full" row with no products (any status) and no children.
 - `POST /admin/categories/move` (categories.edit) `{ id, direction up|down }` → 204; swaps with the neighbour in its group (no-op at the edge); "text" rows 422.
 - Every write: same-origin, 60/min `adminCatalogWrite`, one audit entry (entity `category`); BFF refreshes `categoryTags` (old and new path on a slug change).
-- Shop: category tree nodes may carry `formerPaths`; `/api/catalog-exists/c/<old-path>` → 200 `{ redirectTo: "/c/<path>" }` → proxy 308. Category page `category` may carry `seoTitle`, `seoDescription`. `/content/navigation` "Clothing" column and Juniors' groups are built from visible categories.
+- Shop: category tree nodes may carry `formerPaths`; `/c/<old-path>` → proxy 308 to `/c/<path>`. Category page `category` may carry `seoTitle`, `seoDescription`. `/content/navigation` "Clothing" column and Juniors' groups are built from visible categories.
 
 ## Admin orders (L10–L11, plan 22 §4.6–§4.8, D-284, D-285) — mock done; pending backend agreement
-Types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`. The browser calls `/admin/api/orders/*` for writes; pages read on the server.
+Types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`. The browser calls `/orders/*` for writes; pages read on the server.
 - `GET /admin/orders?q&status&payment&from&to&page` (orders.view) → `{ items: [{ id, number, placedAt, status{ delivery, money }, customer{ name, phone }, itemCount, total }], page, pageSize, total, counts }`. `q` = order number or phone; `from`/`to` = Bangladesh days, both included; newest first. `counts` = `GET /admin/orders/counts`.
 - `GET /admin/orders/counts` (orders.view) → `{ toConfirm (placed), toShip (packed), onTheWay (shipped), failed (delivery_failed) }`, all orders whatever the filters.
 - `GET /admin/orders/{id}` (orders.view) → the customer's `Order` + `version, guest, cancelReason | null, notes[{ id, at, author, text }]` (newest first). Unknown → 404.
@@ -411,5 +411,5 @@ Types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`. The 
 - `GET /admin/overview` gains `ordersByStatus[{ status, count }]` (the chosen period) and `recentOrders` (the five newest list rows; `null` without orders.view). Revenue and order numbers count every order of the period except cancelled and returned ones.
 
 ## Switches of our own server (L12, D-287)
-- `ORDERS_OPEN=false`: `POST /api/checkout/sessions` and `POST /api/checkout/{id}/place-order` answer 409 `ORDERS_PAUSED`; the backend is not asked.
-- `features.newsletter=false`: `POST /api/newsletter/subscribe` answers 404.
+- `ORDERS_OPEN=false`: `POST /checkout/sessions` and `POST /checkout/{id}/place-order` answer 409 `ORDERS_PAUSED`; the backend is not asked.
+- `features.newsletter=false`: `POST /newsletter/subscribe` answers 404.

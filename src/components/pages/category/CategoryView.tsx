@@ -1,7 +1,6 @@
-import { notFound } from "next/navigation";
-
 import { CategoryPageView } from "./CategoryPageView";
 import { LandingView } from "./LandingView";
+import { leaveMissingItem } from "@/lib/catalog/leave-missing-item";
 import { getCategoryCached } from "@/services/catalog/get-category-cached";
 import type { CategoryViewProps } from "@/types/components/pages/category";
 
@@ -10,7 +9,7 @@ import type { CategoryViewProps } from "@/types/components/pages/category";
 export async function CategoryView({ path, searchParams }: CategoryViewProps) {
   const result = await getCategoryCached(path);
   if (!result.ok) {
-    if (result.error.status === 404) notFound();
+    if (result.error.status === 404) await leaveMissingItem("c", path);
     throw new Error(`Category ${result.error.code}`);
   }
   if (result.data.category.kind === "audience") {

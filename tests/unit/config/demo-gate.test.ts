@@ -35,6 +35,12 @@ describe("demo pages gate", () => {
     ).toBe(false);
   });
 
+  it("our own server, marked as the live site: off (D-301)", () => {
+    expect(isDemoEnabled({ MOCK_BACKEND: "true", APP_ENV: "production" })).toBe(
+      false,
+    );
+  });
+
   it("the mailbox route is known, other demo paths are not", () => {
     expect(classifyPath("/demo/mailbox")).toBe("known");
     expect(classifyPath("/demo/other")).toBe("unknown");

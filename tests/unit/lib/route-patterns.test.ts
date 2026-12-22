@@ -37,9 +37,13 @@ describe("classifyPath", () => {
     ["/p", "unknown"],
     ["/en/c/men", "unknown"],
     ["/fr/c/men", "unknown"],
-    ["/robots.txt", "root"],
-    ["/sitemaps/sitemap/products-0.xml", "root"],
-    ["/api/cart", "root"],
+    ["/icon.svg", "root"],
+    ["/sitemaps/sitemap/products-9.xml", "unknown"],
+    ["/api/cart", "unknown"],
+    ["/bff/cart", "unknown"],
+    ["/revalidate", "unknown"],
+    ["/newsletter/subscribe", "unknown"],
+    ["/checkout/start", "unknown"],
     ["/mock/products/shirt-navy-front.webp", "root"],
   ])("%s → %s", (path, expected) => {
     expect(classifyPath(path)).toBe(expected);

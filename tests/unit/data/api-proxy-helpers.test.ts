@@ -4,7 +4,7 @@ import { queryFromUrl } from "@/lib/api-proxy/query-from-url";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
 
-describe("/api proxy helpers", () => {
+describe("request helpers of the handlers", () => {
   it("turns repeated keys into arrays and rejects oversized queries", () => {
     expect(queryFromUrl(new URLSearchParams("size=M&size=L"))).toEqual({
       size: ["M", "L"],

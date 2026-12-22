@@ -28,7 +28,7 @@ export const confirmUpload: MockHandler = async (
   });
 };
 
-// GET /media/{id} (public, mock only): the photo bytes for /api/media/{id}.
+// GET /media/{id} (public, mock only): the photo bytes for /media/{id}.
 export const getMediaFile: MockHandler = async (
   _request,
   { store, params },

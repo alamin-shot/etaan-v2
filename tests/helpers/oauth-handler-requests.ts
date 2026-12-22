@@ -10,7 +10,7 @@ export const oauthTx = {
 };
 
 export const oauthGet = (path: string, cookie?: object) =>
-  new NextRequest(`https://etaan.test/api/auth/oauth/${path}`, {
+  new NextRequest(`https://etaan.test/login/oauth/${path}`, {
     headers: cookie
       ? { cookie: `oauth_tx=${encodeURIComponent(JSON.stringify(cookie))}` }
       : {},

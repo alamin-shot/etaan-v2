@@ -29,7 +29,7 @@ test.describe("account protection", () => {
     await expect(
       page.getByRole("heading", { name: "My account" }),
     ).toBeVisible();
-    expect(visited).toContain("/api/auth/refresh");
+    expect(visited).toContain("/session/renew");
     expect((await context.cookies()).some((c) => c.name === "at")).toBe(true);
   });
 

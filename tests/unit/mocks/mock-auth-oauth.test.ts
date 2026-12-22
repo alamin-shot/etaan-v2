@@ -4,7 +4,7 @@ import { errorCode, post } from "../../helpers/mock-auth";
 import { testRouter } from "../../helpers/mock-router";
 import { pkceChallenge, randomUrlToken } from "@/lib/auth/pkce";
 
-const redirectUri = "https://etaan.test/api/auth/oauth/google/callback";
+const redirectUri = "https://etaan.test/login/oauth/google/callback";
 
 // One trip through the demo provider: start → choices → a code for `choice`.
 async function codeFor(provider: "google" | "facebook", choice: string) {

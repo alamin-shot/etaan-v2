@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
 
+import { shopGet } from "../helpers/server-call.ts";
+
 // A tiny "real backend" for the e2e cache test (D-219): it starts without the new items, answers 404
 // for them, and creates one on POST /__create. Everything else is read from the mock-backed
-// production server's public /api, which has the same contract.
+// production server through its Server Function, which has the same contract.
 const [port, source] = [process.argv[2], process.argv[3]];
 const created = { products: new Set(), categories: new Set() };
 
@@ -14,7 +16,7 @@ const notFound = (res) =>
   send(res, 404, {
     error: { status: 404, code: "NOT_FOUND", message: "Not found." },
   });
-const read = async (path) => (await fetch(`${source}/api${path}`)).json();
+const read = async (path) => (await shopGet(source, path)).body;
 
 async function category(res, path, search) {
   const body = await read(`/catalog/categories/men/shirts${search}`);
@@ -62,6 +64,6 @@ createServer(async (req, res) => {
     searchParams.set("category", "men/shirts");
     return send(res, 200, await read(`${pathname}?${searchParams}`));
   }
-  const upstream = await fetch(`${source}/api${pathname}${search}`);
-  send(res, upstream.status, await upstream.json());
+  const upstream = await shopGet(source, `${pathname}${search}`);
+  send(res, upstream.status, upstream.body);
 }).listen(Number(port));

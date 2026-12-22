@@ -13,6 +13,7 @@ import type { AddToBagButtonProps } from "@/types/components/features/cart";
 // message line keeps its height so nothing moves when it fills.
 export function AddToBagButton({
   skuId,
+  skuNow,
   soldOut,
   label,
   labels,
@@ -39,7 +40,11 @@ export function AddToBagButton({
         loading={adding}
         loadingLabel={labels.adding}
         iconRight={<Icon name="bag" />}
-        onClick={() => (skuId ? void add(skuId) : setAskSize(true))}
+        onClick={() => {
+          const sku = skuNow();
+          if (sku) void add(sku);
+          else setAskSize(true);
+        }}
       >
         {label}
       </Button>

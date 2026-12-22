@@ -66,6 +66,8 @@ test.describe("admin products bulk actions", () => {
     await expect(
       page.getByText("Nothing matches these filters."),
     ).toBeVisible();
+    // The list is empty now and the result can still be read (D-301).
+    await expect(page.getByText("2 products updated.")).toBeVisible();
   });
 
   test("change the category of one product", async ({ page, baseURL }) => {

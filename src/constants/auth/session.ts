@@ -25,5 +25,4 @@ export const UNBUCKETED_AUTH_PATHS = [
   "/auth/refresh",
   "/auth/logout",
   "/auth/otp/",
-  "/auth/oauth/",
 ] as const;

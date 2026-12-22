@@ -10,6 +10,8 @@ export function defaultDetail(data: PurchaseData): ProductDetailApi {
   const selection = parseVariant(new URLSearchParams(), data);
   return {
     selection,
+    latest: () => selection,
+    skuNow: ignore,
     selectColour: ignore,
     selectSize: ignore,
     ...variantState(data.skus, data.availability, selection),

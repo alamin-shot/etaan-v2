@@ -17,6 +17,6 @@ export async function getDeliveryZonesCached(): Promise<Result<DeliveryZones>> {
     { method: "GET", path: "/delivery/zones" },
     deliveryZonesSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

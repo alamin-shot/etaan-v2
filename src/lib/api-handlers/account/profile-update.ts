@@ -17,7 +17,7 @@ import { rateLimit } from "@/lib/rate-limit/rate-limiter";
 import { profileUpdateSchema } from "@/validations/api/account/profile-schemas";
 import { userResponseSchema } from "@/validations/api/auth/user-schema";
 
-// PATCH /api/account/profile { firstName, lastName } → { user } (D-247): origin check, signed in,
+// PATCH /account/profile { firstName, lastName } → { user } (D-247): origin check, signed in,
 // the same name rules as the form, then the backend.
 export async function profileUpdate(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

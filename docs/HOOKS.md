@@ -9,7 +9,7 @@ Location `src/hooks/<domain>/`. Return types in `src/types/hooks/`.
 | Super hook | Composes (one file each) | Returns (summary) | Called by (client leaf) |
 |---|---|---|---|
 | `useAuth` | `use-auth-store` selectors, `use-login`, `use-logout` (no register: passwordless, D-240) | `user, status, isAuthenticated, login(), logout()` | `AccountButton`, auth forms |
-| `useHydrateAuth` | **built (M5 batch 4)**: `use-auth-store`, `readSessionStamp`, `getMe` | `void`: no `sx` → anonymous (no request); else `GET /api/auth/me` (D-227 Q1 B) | `useAuthSync` → `AuthSync` |
+| `useHydrateAuth` | **built (M5 batch 4)**: `use-auth-store`, `readSessionStamp`, `getMe` | `void`: no `sx` → anonymous (no request); else `GET /auth/me` (`callShop`) (D-227 Q1 B) | `useAuthSync` → `AuthSync` |
 | `useSessionWatcher` | **built (M5 batch 3)**: `useSessionStore(selectSessionStatus)` + `endExpiredSession` (`src/lib/auth/`) | `void`: once per page, `logout({reason:"expired"})` then full navigation to `/login?returnTo=…&reason=expired` (D-020, D-236, D-238). Toast added in batch 4 | `SessionWatcher` (batch 4) |
 | `useRefreshOverlay` | **built (M5 batch 4)**: `use-session-store`, `use-delayed-flag` (400 ms) | `visible` | `RefreshOverlay` |
 | `useToasts` | `ui` selectors | `toasts, dismiss` | `ToastRegion` |
@@ -86,8 +86,8 @@ Generic hooks (`src/hooks/common/`): `use-debounced-value`, `use-focus-trap`, `u
 ### Product page and flash sale (D-219, D-220)
 | Hook | Composes | Returns | Used by |
 |---|---|---|---|
-| `useProductDetail(data)` (super) | `useVariantParams` + `variantState` | selection, selectColour, selectSize, priced, stock, isColourSoldOut, isSizeSoldOut | `SelectedPurchase` |
-| `useVariantParams(options)` | `useSearchParams`, `history.replaceState` | selection, selectColour (clears size), selectSize | gallery, `useProductDetail` |
+| `useProductDetail(data)` (super) | `useVariantParams` + `variantState` | selection, selectColour, selectSize, priced, stock, isColourSoldOut, isSizeSoldOut, skuNow() (the SKU at the moment of a press, D-302) | `SelectedPurchase` |
+| `useVariantParams(options)` | `useSearchParams`, `history.replaceState` | selection, latest() (from the address right now), selectColour (clears size), selectSize | gallery, `useProductDetail` |
 | `useProductDrawer(id)` | `ui` store `productDrawer` | open, onOpen, onClose; closes on leaving the page | `DrawerTrigger`, `InfoDrawer` |
 | `useCountdown(endsAt)` | `fetchServerTime`, 1 s timer | ms left by server time, null until known | `FlashSaleCountdown` |
 
@@ -155,7 +155,8 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 
 ## A2 batch 3 — products list (D-260)
 - `admin/products/useProductsTable(t)` (super hook) → `{ list (useListParams), bulk (useProductBulk), density (useTableDensity), actions (useProductRowActions), bulkButtons }`; takes all admin texts. Used by ProductsTable.
-- `admin/products/useProductBulk(resetKey, t)` → `{ selection, dialog, open(action), close, categoryId, setCategoryId, pending, notice, confirm }`; calls `services/admin/products.bulkProducts`, then `router.refresh()`.
+- `admin/products/useProductBulk(resetKey, t)` → `{ selection, dialog, open(action), close, categoryId, setCategoryId, pending, setNotice, confirm }`; calls `services/admin/products.bulkProducts`, then `router.refresh()`. The result goes to `adminUi.notice` (D-301).
+- `admin/products/useProductsNotice()` → the result of the last products change (`adminUi.notice`); cleared on leaving the list. ProductsNotice.
 - `admin/products/useTableDensity()` → `{ density, setDensity }` (admin ui store). DensityToggle, useProductsTable.
 
 ## A2 batch 4 — product editor (D-262)

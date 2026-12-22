@@ -18,7 +18,7 @@ export async function getCategoryCached(
 ): Promise<Result<CategoryPage>> {
   "use cache";
   if (!isCategoryPath(path)) {
-    settleCacheLife(notFoundResult(), "hours");
+    settleCacheLife(notFoundResult(), "content");
     return notFoundResult();
   }
   cacheTag(
@@ -31,6 +31,6 @@ export async function getCategoryCached(
     { method: "GET", path: `/catalog/categories/${path}` },
     categoryPageSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

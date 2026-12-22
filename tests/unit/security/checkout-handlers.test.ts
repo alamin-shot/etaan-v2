@@ -28,7 +28,7 @@ vi.mock(
 
 const BAG = "cart_sid=0b6f4a52-3c1e-4b8a-9d2f-7e5c1a0b9d33";
 const call = (init: { cookie?: string; origin?: string; key?: string } = {}) =>
-  new NextRequest("http://localhost/api/checkout/co_1/place-order", {
+  new NextRequest("http://localhost/checkout/co_1/place-order", {
     method: "POST",
     body: JSON.stringify(TEST_ADDRESS),
     headers: {

@@ -6,7 +6,7 @@ import type {
   SeoPageType,
 } from "@/types/api/admin/page-seo";
 
-// Page SEO service (L4, D-278): /admin/api/seo/pages/* only.
+// Page SEO service (L4, D-278): /seo/pages/* only.
 export const updatePageSeo = (
   type: SeoPageType,
   id: SeoPageId,

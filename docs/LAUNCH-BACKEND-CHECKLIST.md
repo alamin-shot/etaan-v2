@@ -14,7 +14,7 @@
 
 **2026-12-22, backend reply (D-288):** the developer built against the handoff and sent 12 points and a few differences. The differences are accepted and part of `BACKEND-HANDOFF.md`; its section 20 has the open questions. What we did about each point: D-288. The rows below stay "Proposed" until each one has passed against the test server (L12B).
 
-**Settings that must match on both sides, per environment:** `STOREFRONT_API_KEY` (sent as `x-storefront-key` on every call) and `REVALIDATE_SECRET`. Set the key on our side first, then on the backend.
+**Settings that must match on both sides, per environment:** `STOREFRONT_API_KEY` (sent as `x-storefront-key` on every call). Set the key on our side first, then on the backend.
 
 ## 1. Customer auth (passwordless)
 | Endpoint | Purpose | Status |
@@ -34,7 +34,7 @@
 | `GET /catalog/product-index` (every published slug + `updatedAt` + `formerSlugs`) | Proposed |
 | `GET /catalog/size-guides/{id}`, `GET /search`, `GET /search/suggest` | Proposed |
 | `GET /content/home`, `GET /content/pages/{slug}`, `GET /delivery/zones`, `GET /time` | Proposed |
-| On every catalogue change: call our `POST /api/revalidate` (signed) with the cache tags. Don't send `immediate: true` with content tags (nav, home, listing, sitemap, llms…): it's refused with 422 `IMMEDIATE_NOT_ALLOWED`. Price, stock and "does it exist" tags always refresh at once anyway. | Proposed |
+| Nothing to call on our side after a change (D-299): our pages ask again by themselves, after about 1 minute (price, stock, lists) or 5 minutes (the rest). `GET /catalog/product-index` and `GET /catalog/categories` are asked often and must be fast | Proposed |
 
 ## 3. Images
 | Endpoint | Purpose | Status |
@@ -59,7 +59,7 @@
 | `POST /checkout/sessions`: stock hold of 5 min for a guest (started again after each finished screen, 15 at most), 15 min signed in; one open checkout per owner | Proposed (L7) |
 | `GET /checkout/{id}`, `PUT /checkout/{id}/address` (zone and fee worked out from the district by you) | Proposed (L7) |
 | `POST /checkout/{id}/phone-code` + `/verify` (SMS to the saved address's phone), `PUT /checkout/{id}/payment-method` (`COD_LIMIT` ৳20,000 on the total, `COD_OTP_REQUIRED`) | Proposed (L8) |
-| `POST /checkout/{id}/place-order` with `Idempotency-Key`: checks prices, stock and limits again (`PRICE_CHANGED`, `OUT_OF_STOCK`, `RESERVATION_EXPIRED`, `ORDER_LIMIT`: 3 COD orders a day per phone, 10 per account); **one checkout makes at most one order**, a repeat answers with the same order; lowers the stock and then calls our `/api/revalidate` | Proposed (L8) |
+| `POST /checkout/{id}/place-order` with `Idempotency-Key`: checks prices, stock and limits again (`PRICE_CHANGED`, `OUT_OF_STOCK`, `RESERVATION_EXPIRED`, `ORDER_LIMIT`: 3 COD orders a day per phone, 10 per account); **one checkout makes at most one order**, a repeat answers with the same order; lowers the stock | Proposed (L8) |
 | Loyalty and gift-card checkout endpoints | **Not needed at launch** |
 
 ## 6. Orders (customer)
@@ -84,7 +84,7 @@
 **What the business owner must get (online payment):** for each provider a live merchant account (trade licence, bank account, NID, a live website showing prices, contact details and refund/privacy/terms pages are typically required — confirm with each provider). Then give **you** (never the frontend): SSLCommerz store ID + store password (sandbox and live); bKash tokenized-checkout app key, app secret, username, password; Nagad merchant ID + merchant private key + Nagad public key. You set the IPN/callback URLs in each merchant panel and tell us which provider hosts to allow in our CSP.
 
 ## 8. Admin (staff)
-**Admin address (2026-12-19, D-269):** the staff console moved from `admin.<domain>` to `<domain>/admin`, and our staff BFF from `/api/admin/*` to `/admin/api/*`. **No backend contract changes:** we call the same `/admin/*` paths on `BACKEND_API_URL`, with the same bodies and tokens. Our staff cookies are now `__Secure-adm_*` with Path=/admin and SameSite=Strict; you never see them (we forward the tokens as a Bearer header, as before). If you allow-list our admin's origin anywhere, it is now the shop's origin.
+**Admin address (2026-12-19, D-269):** the staff console moved from `admin.<domain>` to `<domain>/admin`, and our staff BFF from `/api/admin/*` to `/admin/api/*` (both gone since D-297: staff calls are Server Functions). **No backend contract changes:** we call the same `/admin/*` paths on `BACKEND_API_URL`, with the same bodies and tokens. Our staff cookies are now `__Secure-adm_*` with Path=/admin and SameSite=Strict; you never see them (we forward the tokens as a Bearer header, as before). If you allow-list our admin's origin anywhere, it is now the shop's origin.
 
 | Endpoint | Status |
 |---|---|

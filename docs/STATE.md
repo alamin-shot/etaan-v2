@@ -21,7 +21,7 @@ Providers (`src/store/provider/`, thin, children only, D-019): `AuthStoreProvide
 `WishlistStoreProvider`, `CheckoutStoreProvider` (checkout layout only). Root layout composes them; `SessionWatcher` is a child
 of the auth provider (D-026).
 
-**Replaced by D-227 (M5-Q1 B):** pages stay fully static; a small client leaf reads the non-httpOnly `sx` cookie and only then calls `GET /api/auth/me`; protected pages check on the server. Old text, for history: **Auth on first load (Cache Components-safe):** root layout renders `<Suspense fallback={null}><AuthHydrator/></Suspense>`
+**Replaced by D-227 (M5-Q1 B):** pages stay fully static; a small client leaf reads the non-httpOnly `sx` cookie and only then calls `GET /auth/me` (`callShop`); protected pages check on the server. Old text, for history: **Auth on first load (Cache Components-safe):** root layout renders `<Suspense fallback={null}><AuthHydrator/></Suspense>`
 inside the auth provider. `AuthHydrator` is a server component that reads cookies (dynamic hole), calls `get-me`, and renders
 a tiny client leaf that seeds the store via `useHydrateAuth`. The shell stays static; header account slot has fixed size
 (no CLS). Same pattern seeds `cart` count and `wishlist` ids.
@@ -104,11 +104,11 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Cookie `demo_mbx` (httpOnly, mocks outside production only): the demo mailbox id of this browser (D-229).
 ## M5 batch 7 — Google / Facebook (D-243)
 - No new store. URL params: `/login?error=oauth|oauth-unverified|oauth-no-email&provider=google|facebook&returnTo=` (read by `parse-oauth-notice` in the notice hole; unknown values ignored).
-- Cookie `oauth_tx` (httpOnly, Lax, path `/api/auth/oauth`, 10 min): `{ provider, state, verifier, returnTo }`; cleared on every callback.
+- Cookie `oauth_tx` (httpOnly, Lax, path `/login/oauth`, 10 min): `{ provider, state, verifier, returnTo }`; cleared on every callback.
 ## M5 batch 8 (D-246, D-247)
 - No new store. `/account` reads the user on the server (`requireUser`); after a change the client sets `auth.user` and calls `router.refresh()`.
 - Open/closed and "saved/added" flags of the inline forms are local state inside `useNameEdit` / `useAddContact` (one component's UI only, §10.5).
-- Protection: proxy `authGate` (`at` → pass; `sx` only → `GET /api/auth/refresh?returnTo=`; none → `/login?returnTo=`); signed in on `/login` → `/account`.
+- Protection: proxy `authGate` (`at` → pass; `sx` only → `GET /session/renew?returnTo=`; none → `/login?returnTo=`); signed in on `/login` → `/account`.
 ## Batch 8 fixes (D-248, D-249)
 - Cross-tab: one BroadcastChannel object per tab (send + listen). Private paths (`isPrivatePath`: /account…) leave for login on another tab's logout; PrivateArea hides content at once.
 - `<html data-session>` (set by the theme script when `sx` exists) keeps the /login form invisible until the first auth check ends.
@@ -142,6 +142,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 
 ## Admin theme (plan 20 A, D-273)
 - `adminUi` gains `themeChoice: "light" | "dark" | "system"` (starts "dark") + `setThemeChoice`. Not part of the persisted `admin-ui` value: it has its own localStorage key `admin-theme`, read by the admin's no-flash script. The staff member's saved choice (`me.theme`) wins on load. The shop's `theme` key and `ui.theme` are never touched by the admin.
+- `adminUi` gains `notice` + `setNotice` (D-301): the result of the last products change; not persisted, cleared on leaving the list.
 
 ## Orders (L9–L11, D-284, D-285)
 - No new store. The admin orders list keeps ticked rows in the `adminUi` store (`useBulkSelection`, cleared when the list's URL changes). Which step dialog is open and whether the address is being edited are visual states of one component.

@@ -1,22 +1,21 @@
 import "server-only";
 
-import { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
-import { absoluteUrl } from "@/lib/seo/json-ld/absolute-url";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
-import { getContentPageCached } from "@/services/content/get-content-page-cached";
+import { absoluteUrl } from "@/lib/seo/json-ld/absolute-url";
+import { categoryTreeMemory } from "@/services/catalog/catalog-memory";
+import { contentPagesMemory } from "@/services/content/content-pages-memory";
 import type { LlmsLink } from "@/types/seo/llms";
 
 // Links for llms.txt: top categories, the size guide and the content pages.
 export async function listLlmsLinks(): Promise<LlmsLink[]> {
-  const [tree, product, content, pages] = await Promise.all([
-    getCategoryTreeCached(),
+  const [tree, pages, product, content] = await Promise.all([
+    categoryTreeMemory.current(),
+    contentPagesMemory.current(),
     getDictionary("product"),
     getDictionary("content"),
-    Promise.all(CONTENT_PAGE_SLUGS.map((slug) => getContentPageCached(slug))),
   ]);
   return [
-    ...(tree.ok ? tree.data : []).map(({ name, href }) => ({
+    ...(tree ?? []).map(({ name, href }) => ({
       title: name,
       url: absoluteUrl(href),
     })),
@@ -25,14 +24,10 @@ export async function listLlmsLinks(): Promise<LlmsLink[]> {
       url: absoluteUrl("/size-guide"),
       description: content.sizeGuideDescription,
     },
-    ...pages.flatMap((page) =>
-      page.ok
-        ? {
-            title: page.data.title,
-            url: absoluteUrl(`/${page.data.slug}`),
-            description: page.data.description,
-          }
-        : [],
-    ),
+    ...(pages ?? []).map(({ title, slug, description }) => ({
+      title,
+      url: absoluteUrl(`/${slug}`),
+      description,
+    })),
   ];
 }

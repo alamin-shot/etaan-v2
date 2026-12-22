@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { ownPageUrl } from "@/lib/proxy/own-page-url";
 import type { StatusPageOptions } from "@/types/proxy/status-page";
 
 // Status pages: a real status AND our page in the HTML (D-181, D-210; 403 /forbidden, D-087): the
@@ -18,14 +19,13 @@ export async function statusPageResponse(
   status: number,
   options: StatusPageOptions = {},
 ) {
-  const target = new URL(pagePath, request.url);
   // Client data requests (RSC) for the same URL get the page's data; only HTML needs the status.
   if (request.headers.has("rsc")) {
     return NextResponse.rewrite(new URL(pagePath, request.url));
   }
   // The admin 403 page names the staff member's role, so it reads their cookies.
   const cookie = options.admin ? request.headers.get("cookie") : null;
-  const page = await fetch(target, {
+  const page = await fetch(ownPageUrl(pagePath, request.url), {
     headers: {
       [INTERNAL_HEADER]: options.admin ? "admin" : "1",
       ...(cookie && { cookie }),

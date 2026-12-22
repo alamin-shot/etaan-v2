@@ -13,7 +13,7 @@ filling `.env` and setting `MOCK_BACKEND=false` — zero refactoring of componen
 - Rulebook: `CLAUDE.md` (project root).
 
 ## Scope (Batch 3, D-026–D-041)
-- Market: Bangladesh, BDT only, money in poisha (D-029). Host: Vercel (D-028).
+- Market: Bangladesh, BDT only, money in poisha (D-029). Host: own VPS, together with the backend (D-304; was Vercel, D-028).
 - Brand: name pending; logo/tokens placeholders in `src/config/site/` (D-030).
 - Language: English only (D-238; supersedes D-031). URLs have no language prefix; old `/en/*` and `/bn/*` URLs answer 308 to the same page. Text lives in `src/messages/en/` dictionaries, not in components.
 - Auth: email+password, phone+OTP, Google, Facebook, guest checkout; account linking planned (D-032).
@@ -35,7 +35,7 @@ Amounts shown in ৳; stored as integers in poisha (D-029).
 - Loyalty detail: earn on product amount actually paid (after flash sale, coupon, points used); gift-card-paid part earns; delivery never earns (D-057). Max 20% of product subtotal after coupon (D-058).
 - Free-shipping threshold checked after coupon only (D-059).
 - Store credit = account-bound gift-card balance, same rules; one balance system (D-060).
-- Rate limiter chosen by Upstash env presence; Vercel production deployment fails without it (D-056, D-062). Previews may run on mocks with the mock store in Upstash (D-226).
+- Rate limiter chosen by Upstash env presence; the live site refuses to start without it (D-056, D-062, D-301). Previews may run on mocks with the mock store in Upstash (D-226).
 - Returns paid with points/balance: points back with original expiry (min 30 days), earned points removed (D-063); gift-card/store-credit part back to balance, same 30-day minimum; partial refunds: points → balance → original method (D-064).
 - Brand placeholder "Brand", only in `src/config/site/` (D-030).
 - Gift cards: digital; ৳500 / 1,000 / 2,000 / 5,000; 12 months; multi-order balance; not bought with gift card; non-refundable.
@@ -128,6 +128,5 @@ Only with `MOCK_BACKEND=true`: locally and on the Vercel preview (`main` deploys
 | MOCK_TOTP_CODE | `246810` (optional) |
 | MOCK_OTP_CODE | `123456` (optional) |
 | ADMIN_IP_ALLOWLIST | empty (= off), or your IPs comma-separated |
-| REVALIDATE_SECRET | 32+ random characters (optional) |
 
-Do NOT set on Preview: `BACKEND_API_URL` (not needed on mocks). `ADMIN_HOST` and `ADMIN_DEV_COOKIES` no longer exist (D-269): remove them from Vercel. Optional mock tuning: `MOCK_LATENCY_MIN_MS`, `MOCK_LATENCY_MAX_MS`, `MOCK_FAULT_RATE`, `MOCK_NOW`, `MOCK_ACCESS_TTL_S`. `NEXT_PUBLIC_*` values are fixed at build time: redeploy after changing them.
+Do NOT set on Preview: `BACKEND_API_URL` (not needed on mocks). `ADMIN_HOST` and `ADMIN_DEV_COOKIES` no longer exist (D-269), nor does `REVALIDATE_SECRET` (D-299): remove them from Vercel. Optional mock tuning: `MOCK_LATENCY_MIN_MS`, `MOCK_LATENCY_MAX_MS`, `MOCK_FAULT_RATE`, `MOCK_NOW`, `MOCK_ACCESS_TTL_S`. `NEXT_PUBLIC_*` values are fixed at build time: redeploy after changing them.

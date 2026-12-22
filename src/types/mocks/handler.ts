@@ -15,6 +15,8 @@ export type MockSettings = {
   store: MockStoreConfig;
   // Access-token lifetime (default 15 min, D-088) and the dev/demo OTP code (D-078, D-227).
   accessTtlSeconds: number;
+  /** false = cash on delivery needs no phone code, as at launch (D-300). */
+  phoneCodes: boolean;
   otpCode?: string;
   // Staff 2FA code (MOCK_TOTP_CODE, D-167); unset → the demo default.
   totpCode?: string;

@@ -15,7 +15,7 @@ import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { mediaIdSchema } from "@/validations/api/admin/media-schemas";
 
-// PUT /admin/api/media/{id}/upload (raw WebP bytes): the upload target unless the backend
+// PUT /media/{id}/upload (raw WebP bytes): the upload target unless the backend
 // hands out its own storage address (MEDIA_DIRECT_UPLOAD there, D-288).
 export async function staffMediaUpload(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);

@@ -7,6 +7,7 @@ import type * as RefreshCall from "@/lib/http/refresh/refresh-call";
 import { clientRequest } from "@/lib/http/client-request";
 import { useSessionStoreBase } from "@/store/session/session-store";
 
+vi.mock("@/lib/server-functions/call-shop", () => ({ callShop: vi.fn() }));
 vi.mock("@/lib/http/create-http-client", async (original) =>
   (await import("../../helpers/fake-api")).withFakeAdapter(
     await original<typeof CreateHttpClient>(),
@@ -14,7 +15,10 @@ vi.mock("@/lib/http/create-http-client", async (original) =>
 );
 vi.mock("@/lib/http/refresh/refresh-call", async (original) => {
   const real = await original<typeof RefreshCall>();
-  return { callRefresh: () => real.callRefresh([0, 0, 0]) };
+  return {
+    callRefresh: (http: Parameters<typeof real.callRefresh>[0]) =>
+      real.callRefresh(http, [0, 0, 0]),
+  };
 });
 
 const sessionStatus = () => useSessionStoreBase.getState().status;

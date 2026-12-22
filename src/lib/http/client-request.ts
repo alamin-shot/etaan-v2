@@ -19,7 +19,7 @@ const CANCELLED: AppError = {
   isCancelled: true,
 };
 
-// Every client service goes through here: /api only, retry policy, cancellation (AbortSignal).
+// Every client service goes through here: our own server only, retry policy, cancellation (AbortSignal).
 export async function clientRequest<S extends z.ZodType>(
   config: ClientRequestConfig,
   schema: S,

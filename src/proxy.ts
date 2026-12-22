@@ -9,6 +9,7 @@ import { demoMailboxCookie } from "@/lib/proxy/demo-mailbox-cookie";
 import { checkCatalogItem } from "@/lib/proxy/check-catalog-item";
 import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
 import { adminProxy } from "@/lib/proxy/admin-proxy";
+import { answerAddress } from "@/lib/proxy/answer-address";
 import { authGate } from "@/lib/proxy/auth-gate";
 import { isInternalAdminStatusPage } from "@/lib/proxy/is-internal-admin-status-page";
 import {
@@ -16,6 +17,7 @@ import {
   notFoundResponse,
   statusPageResponse,
 } from "@/lib/proxy/not-found-response";
+import { isServerFunctionCall } from "@/lib/server-functions/is-server-function-call";
 import { classifyPath } from "@/lib/routing/classify-path";
 
 function isAdminPath(pathname: string) {
@@ -30,15 +32,12 @@ function isDevPath(pathname: string) {
   return pathname.split("/")[1] === DEV_ROUTE_SEGMENT;
 }
 
-// Demo pages (D-229): only on mocks outside production, previews included.
-const demoEnabled = () =>
-  isDemoEnabled({
-    MOCK_BACKEND: process.env.MOCK_BACKEND,
-    VERCEL_ENV: process.env.VERCEL_ENV,
-  });
+// Demo mailbox id for this browser (D-229, D-237); mocks outside production only.
+const passOn = (request: NextRequest) =>
+  (isDemoEnabled() && demoMailboxCookie(request)) || NextResponse.next();
 
 function isClosedDemoPath(pathname: string) {
-  return pathname.split("/")[1] === DEMO_ROUTE_SEGMENT && !demoEnabled();
+  return pathname.split("/")[1] === DEMO_ROUTE_SEGMENT && !isDemoEnabled();
 }
 
 // The admin under /admin (D-269), old language URLs (D-238), real 404s (D-181), 403 page and route
@@ -46,7 +45,7 @@ function isClosedDemoPath(pathname: string) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Admin pages and the staff API: their own branch, never the shop's catalogue or sign-in checks.
+  // Admin pages and staff calls: their own branch, never the shop's catalogue or sign-in checks.
   if (isAdminPath(pathname) || isInternalAdminStatusPage(request)) {
     return adminProxy(request);
   }
@@ -56,6 +55,11 @@ export async function proxy(request: NextRequest) {
   if (legacy) return legacy;
 
   if (isInternalStatusPage(request)) return NextResponse.next();
+  // The browser's calls are posted to its current page (D-297), whatever that page is; each handler
+  // checks the caller itself.
+  if (isServerFunctionCall(request)) return passOn(request);
+  const answer = await answerAddress(request);
+  if (answer) return answer;
 
   const devInProduction =
     process.env.NODE_ENV === "production" && isDevPath(pathname);
@@ -79,8 +83,7 @@ export async function proxy(request: NextRequest) {
   const gate = authGate(request);
   if (gate) return gate;
 
-  // Demo mailbox id for this browser (D-229, D-237); mocks outside production only.
-  return (demoEnabled() && demoMailboxCookie(request)) || NextResponse.next();
+  return passOn(request);
 }
 
 export const config = {

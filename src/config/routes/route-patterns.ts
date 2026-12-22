@@ -27,14 +27,10 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "demo/oauth/(google|facebook)",
 ] as const;
 
-// Root files and handlers that must never be treated as unknown pages.
+// Files that must never be treated as unknown pages. robots.txt, the sitemaps and llms.txt are
+// answered before this list is asked (lib/proxy/seo-addresses.ts).
 export const ROOT_PATHS = [
-  "robots.txt",
-  "sitemap.xml",
-  "sitemaps",
-  "llms.txt",
   "icon.svg",
-  "api",
   // Generated placeholder images in public/mock (D-213); goes away with the mocks.
   "mock",
   // BotID client script and challenge, rewritten to Vercel by withBotId (D-215).

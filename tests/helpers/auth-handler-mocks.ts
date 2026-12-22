@@ -11,7 +11,13 @@ export const authState = {
 };
 
 export const fakes = {
-  env: { env: { MOCK_BACKEND: "true", ORDERS_OPEN: "true" } },
+  env: {
+    env: {
+      MOCK_BACKEND: "true",
+      ORDERS_OPEN: "true",
+      CUSTOMER_SIGN_IN: "true",
+    },
+  },
   publicEnv: { publicEnv: { NEXT_PUBLIC_SITE_URL: "https://etaan.test" } },
   botCheck: { isBotRequest: async () => authState.bot },
   rateLimiter: {
@@ -54,7 +60,7 @@ export function authRequest(
   path: string,
   init: { body?: unknown; cookie?: string; origin?: string } = {},
 ) {
-  return new NextRequest(`http://localhost/api/auth/${path}`, {
+  return new NextRequest(`http://localhost/auth/${path}`, {
     method: init.body === undefined ? "GET" : "POST",
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     headers: {

@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   poweredByHeader: false,
+  // Product photos (3 MB at most) are sent through a Server Function (D-297).
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: images(env.MEDIA_PUBLIC_ORIGIN),
   turbopack: {
     rules: {

@@ -9,7 +9,7 @@ import { getMe } from "@/services/auth/get-me";
 import { selectAuthActions } from "@/store/auth/auth-selectors";
 
 // D-227 Q1 B: pages stay static. After load, no `sx` cookie = anonymous at once (no request);
-// with it, GET /api/auth/me fills the store. Returns a re-check for other tabs' "login".
+// with it, GET /auth/me fills the store. Returns a re-check for other tabs' "login".
 export function useHydrateAuth() {
   const { setUser, setAnonymous } = useAuthStore(useShallow(selectAuthActions));
   useEffect(() => {

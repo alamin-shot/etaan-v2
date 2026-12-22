@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 
 import { AUTH_COOKIE } from "@/constants/auth/cookie-names";
 
-// The tokens the browser sent, if any. `rt` arrives only on /api/auth/* (its cookie path).
+// The tokens the browser sent, if any.
 export function readAuthCookies(request: NextRequest) {
   return {
     accessToken: request.cookies.get(AUTH_COOKIE.access)?.value || undefined,

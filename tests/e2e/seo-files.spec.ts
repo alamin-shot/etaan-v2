@@ -9,7 +9,7 @@ test("robots.txt allows the shop, blocks private paths and filter params", async
   const text = await res.text();
   expect(text).toContain("Allow: /");
   for (const rule of [
-    "/api/",
+    "/session/",
     "/cart",
     "/checkout",
     "/account",
@@ -33,6 +33,8 @@ test("the sitemap index leads to every page, without a language prefix", async (
     ...(await index.text()).matchAll(/<loc>[^<]*(\/sitemaps\/[^<]+)<\/loc>/g),
   ].map((match) => match[1] ?? "");
   expect(files).toHaveLength(3);
+  const unknown = await request.get("/sitemaps/sitemap/products-9.xml");
+  expect(unknown.status()).toBe(404);
   let xml = "";
   for (const file of files) {
     const res = await request.get(file);

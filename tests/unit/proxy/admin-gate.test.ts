@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import { adminGate } from "@/lib/proxy/admin-gate";
 import { isAdminIpAllowed } from "@/lib/proxy/admin-ip-allowed";
-import { adminProxy } from "@/lib/proxy/admin-proxy";
 
 const SITE = "http://localhost";
 const visit = (path: string, cookie = "", extra: Record<string, string> = {}) =>
@@ -24,7 +23,7 @@ describe("admin proxy gate (D-149 layer 1, D-269)", () => {
       `${SITE}/admin/login?returnTo=%2Fadmin%3Frange%3D30d`,
     );
     expect(locationOf("/admin", "__Secure-adm_sx=1")).toBe(
-      `${SITE}/admin/api/auth/refresh?returnTo=%2Fadmin`,
+      `${SITE}/admin/session/renew?returnTo=%2Fadmin`,
     );
   });
 
@@ -74,19 +73,5 @@ describe("admin routing under /admin", () => {
     expect(isAdminIpAllowed(from("1.2.3.4"), "")).toBe(true);
     expect(isAdminIpAllowed(from("1.2.3.4"), "1.2.3.4, 5.6.7.8")).toBe(true);
     expect(isAdminIpAllowed(from("1.2.3.40"), "1.2.3.4")).toBe(false);
-  });
-
-  it("the staff API goes straight to its handlers (they check origin and permission)", async () => {
-    const res = await adminProxy(visit("/admin/api/auth/me"));
-    expect(res.headers.get("x-middleware-next")).toBe("1");
-  });
-
-  it("console pages carry their path for returnTo", async () => {
-    const res = await adminProxy(
-      visit("/admin/products?page=2", "__Secure-adm_at=x"),
-    );
-    expect(res.headers.get("x-middleware-request-x-admin-path")).toBe(
-      "/admin/products?page=2",
-    );
   });
 });

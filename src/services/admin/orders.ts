@@ -8,7 +8,7 @@ import type {
   OrderSettle,
 } from "@/types/api/admin/orders";
 
-// Order services for staff (L11): /admin/api/orders/* only.
+// Order services for staff (L11): /orders/* only.
 export const moveOrder = (id: string, data: OrderMove) =>
   adminRequest(
     { method: "POST", url: `/orders/${id}/status`, data },

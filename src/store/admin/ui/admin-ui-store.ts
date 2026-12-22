@@ -19,6 +19,8 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         selection: [],
         density: "comfortable",
         themeChoice: DEFAULT_ADMIN_THEME,
+        notice: null,
+        setNotice: (notice) => set({ notice }, false, "admin/setNotice"),
         toggleNavCollapsed: () =>
           set(
             (state) => ({ navCollapsed: !state.navCollapsed }),

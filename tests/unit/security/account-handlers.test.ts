@@ -31,7 +31,7 @@ const call = (
   cookie = "at=tok",
   origin = "http://localhost",
 ) =>
-  new NextRequest(`http://localhost/api/account/${path}`, {
+  new NextRequest(`http://localhost/account/${path}`, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
@@ -48,7 +48,7 @@ const name = { firstName: "Rahim", lastName: "Uddin" };
 
 beforeEach(() => resetAuthState({ ok: true, data: { resendAfter: 60 } }));
 
-describe("/api/account/* (D-246, D-247)", () => {
+describe("/account/* (D-246, D-247)", () => {
   it("not signed in → 401; a session stamp only → TOKEN_EXPIRED (the client refreshes)", async () => {
     expect(await codeOf(await profileUpdate(call("profile", name, "")))).toBe(
       "UNAUTHENTICATED",

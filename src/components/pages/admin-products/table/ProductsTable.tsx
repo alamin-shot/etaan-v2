@@ -20,17 +20,6 @@ export function ProductsTable({ rows, categories, t }: ProductsTableProps) {
         (list.pending || actions.pending) && "opacity-60",
       )}
     >
-      {bulk.notice ? (
-        <p
-          role={bulk.notice.kind === "error" ? "alert" : "status"}
-          className={cn(
-            "text-sm",
-            bulk.notice.kind === "error" ? "text-danger" : "text-success",
-          )}
-        >
-          {bulk.notice.text}
-        </p>
-      ) : null}
       <DataTable
         caption={t.products.heading}
         rows={rows}

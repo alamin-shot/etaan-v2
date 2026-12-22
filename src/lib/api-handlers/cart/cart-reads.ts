@@ -13,7 +13,7 @@ import {
   cartSchema,
 } from "@/validations/api/cart/cart-schemas";
 
-// GET /api/cart and /api/cart/count (L5): a guest without a cart cookie has an empty cart, with no
+// GET /cart and /cart/count (L5): a guest without a cart cookie has an empty cart, with no
 // backend call; a signed-in customer always has their own.
 async function read(request: NextRequest, count: boolean) {
   const requestId = requestIdOf(request.headers);

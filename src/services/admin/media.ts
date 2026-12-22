@@ -1,5 +1,7 @@
+import { z } from "zod";
+
 import { adminRequest } from "@/lib/admin/http/admin-request";
-import { uploadHttp } from "@/lib/http/upload-http";
+import { UPLOAD_TIMEOUT_MS, uploadHttp } from "@/lib/http/upload-http";
 import {
   mediaSchema,
   uploadTargetSchema,
@@ -20,12 +22,26 @@ export const confirmUpload = (mediaId: string) =>
     mediaSchema,
   );
 
-// The bytes go straight to the target, with progress; true when stored.
+// The bytes go to our server, or straight to the storage address when the backend hands one out
+// (MEDIA_UPLOAD_ORIGIN); true when stored. Only the direct way can report progress on the way.
 export async function sendPhoto(
   target: UploadTarget,
   blob: Blob,
   onProgress: UploadProgress,
 ): Promise<boolean> {
+  if (!/^https?:/.test(target.upload.url)) {
+    const stored = await adminRequest(
+      {
+        method: "PUT",
+        url: `/media/${target.mediaId}/upload`,
+        data: blob,
+        timeout: UPLOAD_TIMEOUT_MS,
+      },
+      z.undefined(),
+    );
+    if (stored.ok) onProgress(100);
+    return stored.ok;
+  }
   try {
     await uploadHttp.request({
       method: target.upload.method,

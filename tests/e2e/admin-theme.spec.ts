@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { adminUrl, staffSignIn } from "../helpers/admin-e2e";
+import { asksFor } from "../helpers/server-calls-e2e";
 
 const html = (page: Page) => page.locator("html");
 const themeButton = (page: Page, name: string) =>
@@ -45,7 +46,7 @@ test.describe("admin theme", () => {
     await page.goto(adminUrl(baseURL, "/"));
     await staffSignIn(page, "support@staff.test");
     const saved = page.waitForResponse((res) =>
-      res.url().endsWith("/admin/api/me/preferences"),
+      asksFor(res.request(), "/me/preferences"),
     );
     await themeButton(page, "System").click();
     expect((await saved).status()).toBe(200);

@@ -15,7 +15,7 @@ import { meResponseSchema } from "@/validations/api/auth/user-schema";
 
 const SIGNED_OUT = { user: null, session: null };
 
-// GET /api/auth/me. No cookies → 200 signed out (no backend call). `at` gone but `rt` still
+// GET /auth/me. No cookies → 200 signed out (no backend call). `at` gone but `rt` still
 // there → 401 TOKEN_EXPIRED, so the client refreshes (§12) and asks again. Otherwise the
 // backend answers with the access token as bearer; its 401 TOKEN_EXPIRED passes through.
 export async function me(request: NextRequest) {

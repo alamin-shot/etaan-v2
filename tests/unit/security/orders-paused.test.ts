@@ -28,7 +28,7 @@ vi.mock(
 );
 
 const request = () =>
-  new NextRequest("http://localhost/api/checkout", {
+  new NextRequest("http://localhost/checkout", {
     method: "POST",
     headers: {
       host: "localhost",

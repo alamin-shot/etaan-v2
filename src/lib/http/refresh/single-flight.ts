@@ -1,6 +1,7 @@
 import { postAuthMessage } from "@/lib/auth/broadcast";
 import { withAuthLock } from "@/lib/http/refresh/cross-tab-lock";
 import { callRefresh } from "@/lib/http/refresh/refresh-call";
+import { shopRefreshHttp } from "@/lib/http/refresh/shop-refresh-http";
 import { readSessionStamp } from "@/lib/http/refresh/session-stamp";
 import {
   isSessionExpired,
@@ -20,7 +21,7 @@ async function run(): Promise<boolean> {
     if (stampBefore !== null && stampNow !== null && stampNow > stampBefore) {
       return true;
     }
-    return callRefresh();
+    return callRefresh(shopRefreshHttp);
   });
   if (ok) {
     markActive();

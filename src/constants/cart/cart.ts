@@ -7,7 +7,7 @@ export const CART_LIMITS = {
 
 export const CART_COOKIE = {
   session: "cart_sid", // httpOnly: the cart's id
-  has: "cart_has", // readable flag, no data: "this browser has a cart" (D-280)
+  has: "cart_has", // readable flag "this browser has a cart" (D-280); its value is the day it was renewed
   maxAgeSeconds: 30 * 24 * 60 * 60,
 } as const;
 

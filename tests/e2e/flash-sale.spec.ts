@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+import { onServerCall, withTime } from "../helpers/server-calls-e2e";
+
 // Home flash-sale strip (D-034, D-219): server time, no layout shift while ticking, reduced motion.
 const strip = "[data-flash-sale]";
 
 test("countdown follows the server clock, not the visitor's", async ({
   page,
 }) => {
-  await page.route("**/api/time", (route) =>
-    route.fulfill({ json: { data: { now: "2020-01-01T00:00:00Z" } } }),
-  );
+  await onServerCall(page, "/time", withTime("2020-01-01T00:00:00Z"));
   await page.goto("/");
   // Years left by the (faked) server time; by the visitor's clock it would be under 3 days.
   const days = page.locator(`${strip} ul[aria-hidden] li`).first();
@@ -38,9 +38,7 @@ test("ticks without moving anything and links to the sale", async ({
 });
 
 test("a finished sale says so in the same space", async ({ page }) => {
-  await page.route("**/api/time", (route) =>
-    route.fulfill({ json: { data: { now: "2099-01-01T00:00:00Z" } } }),
-  );
+  await onServerCall(page, "/time", withTime("2099-01-01T00:00:00Z"));
   await page.goto("/");
   await expect(page.locator(strip)).toContainText("This sale has ended");
 });

@@ -19,7 +19,7 @@ import { contactVerifySchema } from "@/validations/api/account/contact-schemas";
 import { userResponseSchema } from "@/validations/api/auth/user-schema";
 import type { ContactVerifyRequest } from "@/types/api/account";
 
-// POST /api/account/contact/verify: the code for a new phone or email → { user } with it added
+// POST /account/contact/verify: the code for a new phone or email → { user } with it added
 // and verified. Per phone/email limit as at sign-in (D-090, D-246).
 export async function contactVerify(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

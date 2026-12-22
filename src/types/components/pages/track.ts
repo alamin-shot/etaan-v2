@@ -3,7 +3,9 @@ import type { OrderMessages } from "@/types/components/features/orders";
 import type { AuthMessages } from "@/types/forms/auth";
 import type { TrackOrderApi } from "@/types/hooks/orders";
 
-export type TrackOrderProps = { t: OrderMessages; tAuth: AuthMessages };
+export type TrackPromptProps = { t: OrderMessages; tAuth: AuthMessages };
+
+export type TrackOrderProps = TrackPromptProps & { signInOpen: boolean };
 
 export type TrackFormProps = Pick<TrackOrderApi, "form" | "onSubmit"> & {
   t: OrderMessages;
@@ -14,5 +16,3 @@ export type TrackResultProps = {
   t: OrderMessages;
   onAgain: () => void;
 };
-
-export type TrackPromptProps = TrackOrderProps;

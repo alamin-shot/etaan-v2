@@ -15,6 +15,7 @@ vi.mock(
 );
 vi.mock("@/config/env", () => ({
   env: {
+    CUSTOMER_SIGN_IN: "true",
     OTP_DAILY_BUDGET: 500,
     OTP_GLOBAL_PER_HOUR: 60,
     OTP_EMAIL_DAILY_BUDGET: 2000,
@@ -44,7 +45,7 @@ const send = (body: unknown, init: { origin?: string; cookie?: string } = {}) =>
 
 beforeEach(() => resetAuthState({ ok: true, data: { resendAfter: 60 } }));
 
-describe("POST /api/auth/otp/send (D-240)", () => {
+describe("POST /auth/otp/send (D-240)", () => {
   it("SMS and email both reach the backend; the demo mailbox id is passed on", async () => {
     const first = await send(sms, { cookie: `demo_mbx=${mailbox}` });
     expect(first.status).toBe(200);

@@ -26,8 +26,7 @@ import type {
 } from "@/types/data-source/request";
 
 // One cart change (L5, D-280): same origin → body checked again (§7.4) → limits per IP and per
-// cart (§14.6) → backend with the cart id and the customer's token → the cart, with both cookies
-// renewed.
+// cart (§14.6) → backend with the cart id and the customer's token → the cart.
 export async function cartWrite(
   request: NextRequest,
   method: HttpMethod,
@@ -59,5 +58,9 @@ export async function cartWrite(
     cartSchema,
   );
   if (!result.ok) return jsonError(result.error, requestId);
-  return setCartCookies(jsonData(result.data, undefined, requestId), session);
+  return setCartCookies(
+    request,
+    jsonData(result.data, undefined, requestId),
+    session,
+  );
 }

@@ -24,7 +24,7 @@ vi.mock(
 const renew = (returnTo: string, cookie = "rt=refresh-token; sx=1") =>
   refreshRedirect(
     new NextRequest(
-      `http://localhost/api/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`,
+      `http://localhost/session/renew?returnTo=${encodeURIComponent(returnTo)}`,
       { headers: { cookie } },
     ),
   );
@@ -32,7 +32,7 @@ const where = (res: Response) => res.headers.get("location");
 
 beforeEach(() => resetAuthState({ ok: true, data: { tokens: testTokens } }));
 
-describe("GET /api/auth/refresh?returnTo= (D-234)", () => {
+describe("GET /session/renew?returnTo= (D-234)", () => {
   it("new tokens → 303 back to returnTo with the new cookies", async () => {
     const res = await renew("/account?tab=1");
     expect(res.status).toBe(303);

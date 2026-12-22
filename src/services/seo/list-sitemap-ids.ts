@@ -1,16 +1,10 @@
 import "server-only";
 
-import { PRODUCTS_PER_SITEMAP, SITEMAP_IDS } from "@/constants/seo/sitemap";
+import { sitemapIds } from "@/lib/seo/sitemap/sitemap-ids";
 import { getProductIndexCached } from "@/services/catalog/get-product-index-cached";
 
-// "pages", "categories", "products-0", "products-1", …
-export async function listSitemapIds(): Promise<string[]> {
+// The ids of all sitemap files, from the cached product list.
+export async function listSitemapIds() {
   const index = await getProductIndexCached();
-  const total = index.ok ? index.data.length : 0;
-  const files = Math.max(1, Math.ceil(total / PRODUCTS_PER_SITEMAP));
-  return [
-    SITEMAP_IDS.pages,
-    SITEMAP_IDS.categories,
-    ...Array.from({ length: files }, (_, n) => `${SITEMAP_IDS.products}${n}`),
-  ];
+  return sitemapIds(index.ok ? index.data.length : 0);
 }

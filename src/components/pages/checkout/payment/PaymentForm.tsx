@@ -13,7 +13,8 @@ export function PaymentForm(props: PaymentFormProps) {
   const api = usePaymentForm(props);
   const phone = toLocalPhone(props.phone);
   if (!api.step.target) {
-    return <MethodForm api={api} phone={phone} t={t} />;
+    const note = props.askCode ? t.codPhoneNote : t.codCallNote;
+    return <MethodForm api={api} phoneNote={fill(note, { phone })} t={t} />;
   }
   return (
     <CodeStep

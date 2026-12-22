@@ -32,6 +32,7 @@
   "cod": "Cash on delivery",
   "codHint": "Pay in cash when your parcel arrives.",
   "codPhoneNote": "We may send a code to {phone} to confirm your number.",
+  "codCallNote": "We may call {phone} to confirm your order.",
   "codLimit": "Cash on delivery is available for orders up to {max}. Remove an item from your bag to continue.",
   "toReview": "Continue to review",
   "change": "Change",

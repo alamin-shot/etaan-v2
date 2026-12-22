@@ -23,7 +23,7 @@ import {
   orderClaimResponseSchema,
 } from "@/validations/api/orders/tracking-schemas";
 
-// POST /api/orders/claim (D-230, D-232): for a signed-in customer. The device's bag id proves the
+// POST /orders/claim (D-230, D-232): for a signed-in customer. The device's bag id proves the
 // order just placed here; the backend knows the verified phone.
 export async function orderClaim(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

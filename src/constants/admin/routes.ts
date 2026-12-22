@@ -24,9 +24,8 @@ export const ADMIN_STATUS_PAGES = [
   "/admin/page-not-found",
 ] as const;
 
-// The staff BFF. Admin cookies are limited to Path=/admin, so they reach only these handlers and
-// the admin pages, never the shop.
-export const ADMIN_API_PREFIX = "/admin/api/";
+// Not a page: renews the staff session, then goes back (D-234, answered by proxy.ts, D-297).
+export const ADMIN_RENEW_PATH = "/admin/session/renew";
 
 // Set by proxy.ts on every admin page request: the page's path + query (layouts get no pathname).
 export const ADMIN_PATH_HEADER = "x-admin-path";

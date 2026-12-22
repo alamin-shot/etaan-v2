@@ -1,8 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
 
 import { reachReview } from "../helpers/checkout-e2e";
+import { onServerCall } from "../helpers/server-calls-e2e";
 
-const PLACE = "**/api/checkout/*/place-order";
+const PLACE = "**/checkout/place-order/*";
 
 // A lost connection while ordering (§18.8, §18.10): never two orders, never a dead end.
 test("the answer is lost but the order exists: the customer lands on it", async ({
@@ -26,12 +27,15 @@ test("offline: the button asks again, and ordering works once back", async ({
 }) => {
   test.setTimeout(60_000);
   await reachReview(page, context);
-  await page.route("**/api/checkout/**", (route) => route.abort());
+  const abort = (route: Route) => route.abort();
+  await page.route(PLACE, abort);
+  const stop = await onServerCall(page, "/checkout/", abort);
   await page.getByRole("button", { name: "Place order" }).click();
   const again = page.getByRole("button", { name: "Check again" });
   await expect(again).toBeVisible({ timeout: 25_000 });
   await expect(page.getByText(/We couldn't reach the shop/)).toBeVisible();
-  await page.unroute("**/api/checkout/**");
+  await stop();
+  await page.unroute(PLACE, abort);
   await again.click();
   await page.waitForURL("**/order/*/success");
 });

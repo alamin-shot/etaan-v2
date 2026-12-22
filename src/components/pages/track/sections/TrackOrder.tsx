@@ -7,13 +7,13 @@ import { useTrackOrder } from "@/hooks/orders/use-track-order";
 import type { TrackOrderProps } from "@/types/components/pages/track";
 
 // The client leaf of /track: the form, or the order that was found with the sign-in offer below.
-export function TrackOrder({ t, tAuth }: TrackOrderProps) {
+export function TrackOrder({ t, tAuth, signInOpen }: TrackOrderProps) {
   const { form, order, onSubmit, again } = useTrackOrder(t);
   if (!order) return <TrackForm t={t} form={form} onSubmit={onSubmit} />;
   return (
     <>
       <TrackResult order={order} t={t} onAgain={again} />
-      <TrackPrompt t={t} tAuth={tAuth} />
+      {signInOpen && <TrackPrompt t={t} tAuth={tAuth} />}
     </>
   );
 }

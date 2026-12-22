@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { asksFor, shopCall } from "../helpers/server-calls-e2e";
 import type { Availability } from "@/types/api/catalog";
 
 // Cart A (L5, D-280): add from the product page, the drawer, the header count, server limits.
@@ -42,10 +43,7 @@ test("no size asks for one; adding opens the drawer; the count survives a reload
 
 test("a new visitor's page asks nothing about the bag", async ({ page }) => {
   const calls: string[] = [];
-  page.on(
-    "request",
-    (r) => r.url().includes("/api/cart") && calls.push(r.url()),
-  );
+  page.on("request", (r) => asksFor(r, "/cart") && calls.push(r.url()));
   await page.goto(PRODUCT, { waitUntil: "networkidle" });
   expect(calls).toEqual([]);
 });
@@ -54,21 +52,20 @@ test("the server refuses more than 10 of one line", async ({
   request,
   baseURL,
 }) => {
-  const res = await request.get(
-    "/api/catalog/products/oxford-shirt/availability",
-  );
-  const skus: Availability = (await res.json()).data;
   const origin = new URL(baseURL ?? "").origin;
+  const stock = "/catalog/products/oxford-shirt/availability";
+  const skus: Availability = (await shopCall(request, origin, "GET", stock))
+    .body.data;
   const sku = skus.find((s) => s.stock.status === "in_stock");
   expect(sku).toBeDefined();
   const post = (qty: number) =>
-    request.post("/api/cart/items", {
-      data: { skuId: sku?.skuId, qty },
-      headers: { origin },
+    shopCall(request, origin, "POST", "/cart/items", {
+      skuId: sku?.skuId,
+      qty,
     });
-  expect((await post(10)).status()).toBe(200);
+  expect((await post(10)).status).toBe(200);
   const over = await post(1);
-  expect(over.status()).toBe(409);
-  expect((await over.json()).error.code).toBe("QTY_LIMIT");
-  expect((await post(11)).status()).toBe(422);
+  expect(over.status).toBe(409);
+  expect(over.body.error.code).toBe("QTY_LIMIT");
+  expect((await post(11)).status).toBe(422);
 });

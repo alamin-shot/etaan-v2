@@ -15,12 +15,12 @@ describe("OAuth helpers (D-243)", () => {
   });
 
   it("start links carry only a safe returnTo", () => {
-    expect(oauthStartHref("google")).toBe("/api/auth/oauth/google/start");
+    expect(oauthStartHref("google")).toBe("/login/oauth/google/start");
     expect(oauthStartHref("google", "/c/men?sort=new")).toBe(
-      "/api/auth/oauth/google/start?returnTo=%2Fc%2Fmen%3Fsort%3Dnew",
+      "/login/oauth/google/start?returnTo=%2Fc%2Fmen%3Fsort%3Dnew",
     );
     expect(oauthStartHref("facebook", "https://evil.example")).toBe(
-      "/api/auth/oauth/facebook/start",
+      "/login/oauth/facebook/start",
     );
   });
 

@@ -15,7 +15,7 @@ vi.mock("@/config/env-public", () => ({
 }));
 
 const start = (host: string) =>
-  new NextRequest(`https://${host}/api/auth/oauth/google/start`, {
+  new NextRequest(`https://${host}/login/oauth/google/start`, {
     headers: { host },
   });
 

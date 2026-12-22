@@ -21,7 +21,7 @@ import { contactSendSchema } from "@/validations/api/account/contact-schemas";
 import { otpSendResponseSchema } from "@/validations/api/auth/otp-schemas";
 import type { ContactSendRequest } from "@/types/api/account";
 
-// POST /api/account/contact/send: add a phone or email (D-246): origin, signed in, Zod, the same
+// POST /account/contact/send: add a phone or email (D-246): origin, signed in, Zod, the same
 // limits as sign-in and the site-wide SMS/email caps; no BotID (the customer is signed in).
 export async function contactSend(request: NextRequest) {
   const requestId = requestIdOf(request.headers);

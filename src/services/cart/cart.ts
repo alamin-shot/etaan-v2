@@ -5,7 +5,7 @@ import {
 } from "@/validations/api/cart/cart-schemas";
 import type { CartAdd } from "@/types/api/cart";
 
-// Browser cart calls (L5, D-280), all through /api. Prices are never sent: the server sets them.
+// Browser cart calls (L5, D-280). Prices are never sent: the server sets them.
 // Each write carries a key, so it can be sent again after a silent session renewal (§12.12).
 const once = () => ({ idempotencyKey: crypto.randomUUID() });
 export const getCart = (signal?: AbortSignal) =>

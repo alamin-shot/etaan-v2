@@ -22,12 +22,13 @@ export const serverEnvObject = z.object({
   BACKEND_API_URL: z.url().optional(),
   STOREFRONT_API_KEY: z.string().min(32).optional(),
   SHOP_HOST: host,
-  REVALIDATE_SECRET: z.string().min(32).optional(),
   MOCK_TOTP_CODE: z
     .string()
     .regex(/^\d{6}$/)
     .optional(),
   ADMIN_IP_ALLOWLIST: z.string().optional(),
+  // "production" on the live site outside Vercel (own server, D-301).
+  APP_ENV: z.enum(["production"]).optional(),
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
   ...mockEnvFields,
   ...rateLimitEnvFields,

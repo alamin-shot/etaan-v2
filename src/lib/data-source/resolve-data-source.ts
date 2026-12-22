@@ -1,6 +1,7 @@
 import "server-only";
 
 import { env } from "@/config/env";
+import { phoneCodeOn } from "@/lib/checkout/phone-code-on";
 import { serverPublicHttp } from "@/lib/http/server-public-http";
 import type { DataSourceFetcher } from "@/types/data-source/request";
 import type { MockStoreConfig } from "@/types/mocks/store";
@@ -48,6 +49,7 @@ export async function resolveDataSource(): Promise<DataSourceFetcher> {
       now: env.MOCK_NOW,
       store: mockStoreConfig(),
       accessTtlSeconds: env.MOCK_ACCESS_TTL_S ?? DEFAULT_ACCESS_TTL_S,
+      phoneCodes: phoneCodeOn(),
       otpCode: env.MOCK_OTP_CODE,
       totpCode: env.MOCK_TOTP_CODE,
     });

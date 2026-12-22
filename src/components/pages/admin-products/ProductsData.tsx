@@ -1,6 +1,7 @@
 import { ProductFilters } from "./filters/ProductFilters";
 import { DensityToggle } from "./header/DensityToggle";
 import { ProductsSummary } from "./summary/ProductsSummary";
+import { ProductsNotice } from "./table/ProductsNotice";
 import { ProductsTable } from "./table/ProductsTable";
 import {
   ListEmpty,
@@ -46,19 +47,22 @@ export async function ProductsData({ searchParams }: ProductsViewProps) {
         <ListSummary page={page} pageSize={pageSize} total={total} t={t.list} />
         <DensityToggle t={t.products} />
       </div>
-      {items.length ? (
-        <ProductsTable
-          rows={displayRows(items)}
-          categories={options.data.editorCategories}
-          t={t}
-        />
-      ) : (
-        <ListEmpty text={t.list.noResults}>
-          <Button href={productsHref({})} variant="outline" size="sm">
-            {t.list.clearFilters}
-          </Button>
-        </ListEmpty>
-      )}
+      <div className="flex flex-col gap-3">
+        <ProductsNotice />
+        {items.length ? (
+          <ProductsTable
+            rows={displayRows(items)}
+            categories={options.data.editorCategories}
+            t={t}
+          />
+        ) : (
+          <ListEmpty text={t.list.noResults}>
+            <Button href={productsHref({})} variant="outline" size="sm">
+              {t.list.clearFilters}
+            </Button>
+          </ListEmpty>
+        )}
+      </div>
       <ListPager
         page={query.page}
         hrefFor={(n) => productsHref(query, n)}

@@ -18,6 +18,6 @@ export async function getPageSeoCached(): Promise<Result<PublicPageSeo>> {
     { method: "GET", path: "/content/page-seo" },
     publicPageSeoSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

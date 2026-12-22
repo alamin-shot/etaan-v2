@@ -17,7 +17,7 @@ export async function getSizeGuideCached(
 ): Promise<Result<SizeGuide>> {
   "use cache";
   if (!isSlug(id)) {
-    settleCacheLife(notFoundResult(), "hours");
+    settleCacheLife(notFoundResult(), "content");
     return notFoundResult();
   }
   cacheTag(cacheTags.sizeGuide(id));
@@ -25,6 +25,6 @@ export async function getSizeGuideCached(
     { method: "GET", path: `/catalog/size-guides/${id}` },
     sizeGuideSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

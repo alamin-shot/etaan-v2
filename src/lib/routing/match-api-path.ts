@@ -1,5 +1,5 @@
 // "/catalog/products/:slug" or "/catalog/categories/*path" against a request path → params or null.
-// Used by the mock router and the /api allowlist.
+// Used by the mock router and the Server Function route tables.
 export function matchPath(pattern: string, path: string) {
   const want = pattern.split("/").filter(Boolean);
   const got = path.split("/").filter(Boolean);

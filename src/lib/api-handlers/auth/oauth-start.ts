@@ -15,7 +15,7 @@ import { safeReturnTo } from "@/lib/auth/safe-return-to";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { oauthStartResponseSchema } from "@/validations/api/auth/oauth-schemas";
 
-// GET /api/auth/oauth/{p}/start?returnTo= (Part 3 §2, D-243): new state + PKCE pair in the
+// GET /auth/oauth/{p}/start?returnTo= (Part 3 §2, D-243): new state + PKCE pair in the
 // `oauth_tx` cookie → the backend builds the provider URL → 302 there. Failure → /login notice.
 export async function oauthStart(request: NextRequest, rawProvider: string) {
   const requestId = requestIdOf(request.headers);

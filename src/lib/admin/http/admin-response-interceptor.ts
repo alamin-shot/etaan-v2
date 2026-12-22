@@ -7,8 +7,7 @@ import { addToBucket, flushBucket } from "@/lib/http/refresh/bucket";
 import { canReplay, notReplayed } from "@/lib/http/refresh/replay-guard";
 import type { ReplayRequest } from "@/types/http/refresh";
 
-const isAuthPath = (url: string | undefined) =>
-  (url ?? "").startsWith("/auth/");
+const isAuthPath = (url = "") => url.startsWith("/auth/");
 
 // The shop's bucket rules (§12.2–12.4) with the staff refresh: 401 TOKEN_EXPIRED waits in the
 // bucket, one refresh runs, then it is replayed once. The refresh failing, or 401

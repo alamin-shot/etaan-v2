@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { StaffCodeText, StaffLoginText } from "@/types/forms/admin";
 
-// Client-side rules for the staff sign-in forms (§7.2); the /api handlers check again.
+// Client-side rules for the staff sign-in forms (§7.2); the server handlers check again.
 export const createStaffLoginSchema = (t: StaffLoginText) =>
   z.object({
     email: z

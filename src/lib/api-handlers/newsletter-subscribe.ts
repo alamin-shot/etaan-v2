@@ -22,7 +22,7 @@ import { rateLimit } from "@/lib/rate-limit/rate-limiter";
 import { hashKey } from "@/lib/security/hash-key";
 import { newsletterRequestSchema } from "@/validations/api/newsletter-request-schema";
 
-// POST /api/newsletter/subscribe: origin → BotID Basic → Zod again (§7.4) → limits (D-145, D-215).
+// POST /newsletter/subscribe: origin → BotID Basic → Zod again (§7.4) → limits (D-145, D-215).
 export async function newsletterSubscribe(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   if (!features.newsletter) {

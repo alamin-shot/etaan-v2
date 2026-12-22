@@ -9,7 +9,11 @@ import { track } from "../helpers/orders-e2e";
 test("find a product, order it and track it", async ({ page, context }) => {
   test.setTimeout(90_000);
   const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("pageerror", ({ message }) => {
+    // Safari's engine reports a page loaded ahead and then left behind as an error; it is none.
+    const leftBehind = /_rsc=\S+ due to access control checks/.test(message);
+    if (!leftBehind) problems.push(message);
+  });
 
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);

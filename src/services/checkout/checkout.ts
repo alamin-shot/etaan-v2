@@ -7,7 +7,7 @@ import {
 import type { Address, PaymentMethod } from "@/types/api/checkout";
 import type { ClientRequestConfig } from "@/types/http/client";
 
-// Browser checkout calls (L7–L8), all through /api. No amounts are ever sent (§18.2). Each write
+// Browser checkout calls (L7–L8). No amounts are ever sent (§18.2). Each write
 // carries a key, so it can be sent again after a silent session renewal (§12.12).
 const once = () => ({ idempotencyKey: crypto.randomUUID() });
 const url = (id: string, action: string): ClientRequestConfig["url"] =>
@@ -41,7 +41,11 @@ export const savePaymentMethod = (id: string, method: PaymentMethod) =>
 
 export const sendPhoneCode = (id: string) =>
   clientRequest(
-    { method: "POST", url: url(id, "/phone-code"), ...once() },
+    {
+      method: "POST",
+      url: url(id, "/phone-code"),
+      ...once(),
+    },
     otpSendResponseSchema,
   );
 

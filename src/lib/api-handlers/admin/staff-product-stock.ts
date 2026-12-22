@@ -22,7 +22,7 @@ import {
   stockUpdateSchema,
 } from "@/validations/api/admin/product-stock-schemas";
 
-// PATCH /admin/api/products/{id}/stock { changes: [{ colour, size, from, to }] }: inventory.edit
+// PATCH /products/{id}/stock { changes: [{ colour, size, from, to }] }: inventory.edit
 // (L2, D-267). 409 STOCK_CHANGED when an order moved a number first. Stock tags expire at once.
 export async function staffProductStock(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);

@@ -42,7 +42,7 @@ describe("refresh, logout, me (M5 batch 2)", () => {
   it("refresh: no rt → 401 and cleared; ok → 204 with new cookies", async () => {
     const none = await refresh(post("refresh"));
     expect(none.status).toBe(401);
-    expect(setCookies(none)).toMatch(/rt=; Path=\/api\/auth; Max-Age=0/);
+    expect(setCookies(none)).toMatch(/rt=; Path=\/; Max-Age=0/);
     const ok = await refresh(post("refresh", "rt=old"));
     expect(ok.status).toBe(204);
     expect(setCookies(ok)).toContain("at=access-token");

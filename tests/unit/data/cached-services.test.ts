@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { testRouter } from "../../helpers/mock-router";
+import { CONTENT_LIFE } from "@/constants/cache/lifetimes";
 import { getProductCached } from "@/services/catalog/get-product-cached";
 import { listProductsCached } from "@/services/catalog/list-products-cached";
 import { getNavigationCached } from "@/services/content/get-navigation-cached";
@@ -8,10 +9,10 @@ import { productListQuerySchema } from "@/validations/api/catalog/product-query-
 
 vi.mock("server-only", () => ({}));
 const tags: string[] = [];
-const lives: string[] = [];
+const lives: unknown[] = [];
 vi.mock("next/cache", () => ({
   cacheTag: (...names: string[]) => tags.push(...names),
-  cacheLife: (profile: string) => lives.push(profile),
+  cacheLife: (profile: unknown) => lives.push(profile),
 }));
 let failing = false;
 const calledPaths: string[] = [];
@@ -30,11 +31,11 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
     lives.length = 0;
   });
 
-  it("navigation is tagged nav + announcement and kept for hours", async () => {
+  it("navigation is tagged nav + announcement and asks again after 5 minutes", async () => {
     const result = await getNavigationCached();
     expect(result.ok).toBe(true);
     expect(tags).toEqual(["nav", "announcement"]);
-    expect(lives).toEqual(["hours"]);
+    expect(lives).toEqual([CONTENT_LIFE]);
   });
 
   it("listing tags category and every card's price and stock, ~60 s", async () => {
@@ -65,7 +66,7 @@ describe("cached services (D-011, Part 7 §9 tags)", () => {
       ok: false,
       error: { code: "NOT_FOUND" },
     });
-    expect(lives).toEqual(["hours"]);
+    expect(lives).toEqual([CONTENT_LIFE]);
     expect(tags).toEqual(["product-slug:nope"]);
   });
 

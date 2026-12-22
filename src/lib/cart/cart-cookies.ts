@@ -15,15 +15,26 @@ export const parseCartSession = (value: string | undefined) =>
 export const readCartSession = (request: NextRequest) =>
   parseCartSession(request.cookies.get(CART_COOKIE.session)?.value);
 
-// A new cart gets a random id; every change renews both cookies for 30 days.
+// A new cart gets a random id.
 export const newCartSession = () => crypto.randomUUID();
 
-export function setCartCookies(response: NextResponse, session: string) {
+const today = () => String(Math.floor(Date.now() / 86_400_000));
+
+// Both cookies live 30 days, renewed by the first change of each day (the flag holds that day). Not by
+// every change: a new cookie makes Next.js send the whole page again with the answer (D-297).
+export function setCartCookies(
+  request: NextRequest,
+  response: NextResponse,
+  session: string,
+) {
+  const day = today();
+  const renewed = request.cookies.get(CART_COOKIE.has)?.value === day;
+  if (renewed && readCartSession(request) === session) return response;
   response.cookies.set(
     CART_COOKIE.session,
     session,
     CART_COOKIE_OPTIONS.session,
   );
-  response.cookies.set(CART_COOKIE.has, "1", CART_COOKIE_OPTIONS.has);
+  response.cookies.set(CART_COOKIE.has, day, CART_COOKIE_OPTIONS.has);
   return response;
 }

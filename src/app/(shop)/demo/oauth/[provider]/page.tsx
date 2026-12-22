@@ -38,10 +38,7 @@ export default async function DemoOauthPage({
   searchParams,
 }: PageProps<"/demo/oauth/[provider]">) {
   const provider = oauthProviderSchema.safeParse((await params).provider);
-  const demo = isDemoEnabled({
-    MOCK_BACKEND: process.env.MOCK_BACKEND,
-    VERCEL_ENV: process.env.VERCEL_ENV,
-  });
+  const demo = isDemoEnabled();
   if (!demo || !provider.success) notFound();
   return <DemoOauthView provider={provider.data} searchParams={searchParams} />;
 }

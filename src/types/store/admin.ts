@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { BulkNotice } from "@/types/hooks/admin-products";
 import type { TableDensity } from "@/types/components/shared/admin-list";
 
 import type { Staff } from "@/types/api/admin/auth";
@@ -42,6 +43,9 @@ export type AdminUiActions = {
   setSelection: (ids: string[]) => void;
   setDensity: (density: TableDensity) => void;
   setThemeChoice: (choice: ThemeChoice) => void;
+  /** Result of the last change to the products list. */
+  notice: BulkNotice | null;
+  setNotice: (notice: BulkNotice | null) => void;
 };
 
 export type AdminUiStore = AdminUiState & AdminUiActions;

@@ -4,6 +4,10 @@
 M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. L1 + D-265 committed; Appendix A approved. L2 committed; Appendix B approved. **L3 (categories minimum, D-268): waiting for review + approval of the new text (plan 18 Appendix C).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Guest order without SMS, and the backend's list** (2026-12-22, D-300 to D-303): a guest orders without a code. On the real test backend 5 orders were placed in Chrome and Safari and 4 of them tracked. Bulk message stays visible; staff stay signed in after 15 minutes (tested); `APP_ENV=production`; "Add to bag" no longer loses a quick press; 404 pages work behind nginx. Not done: admin on the real backend (needs the staff code), Lighthouse, a real nginx.
+- **No `/api` any more** (2026-12-22, D-297): both API folders deleted; the browser's calls go through Server Functions, our server calls the backend directly. Then every other `route.ts` left `src/app` too (D-298, D-299), robots and sitemaps included. tsc 0, lint clean, unit 762/762, e2e 267 passed + 3 skipped (newsletter off), build OK. Real backend on port 3000: 120 products, 37 categories and all other pages load; ordering works since the backend's fix (D-300). Not done: Lighthouse, BotID on a Vercel preview, admin tests on the real backend.
+- **First connection to the real backend** (2026-12-22): the test key works; `.env.local` runs on it (`MOCK_BACKEND=false`). Read-only check on port 3000: 120 products, 37 categories, content pages, search and price/stock load with no contract mismatch. Their data is a copy of our samples (`/mock/...` pictures). Not tested: bag, checkout, orders, admin (they change data or need a staff account). The `/api` question is closed by D-297.
+- **Backend test server** (2026-12-22): `https://etaan.206.162.244.25.nip.io`, API description at `/docs-json`; for us `BACKEND_API_URL=https://etaan.206.162.244.25.nip.io/api` (moved from `/api/store` on 2026-12-22). All handoff paths exist there. It answers 403 "Unknown caller" to every call without `x-storefront-key` and has no CORS, so it is built for calls from our server , not from the browser. The test key arrived the same day.
 - **Backend's second list** (2026-12-22, D-289): going back from the code screen no longer asks for a second code. Their other points were already done in D-288 but not pushed yet, so they couldn't see them.
 - **Backend reply** (2026-12-22, D-288): size filter with capitals, bulk categories, shared key, visitor IP, staff user agent, bigger list-action body; the mock follows the backend on notes and shared devices; `BACKEND-HANDOFF.md` updated (its section 20 has the open questions). No visual change.
 - **L12 hardening** (2026-12-22, D-287): switches, analytics + consent, security, Firefox/Safari/phones, CI. Approved at checkpoint 3 (texts: plan 22 Appendix C). Last fix: the bag page no longer jumps. Unit 727/727, full e2e 262 passed + 3 skipped (newsletter off); after the bag fix the 25 bag and layout-shift tests; Lighthouse: every page ≥ 90, two of them after a second measurement (AUDITS.md).
@@ -68,6 +72,8 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 
 ## Next
 
+- **Hosting decided: own VPS (D-304).** User to decide: rate limits in the server's memory or in Upstash, what replaces BotID, and the new texts.
+- **Then:** test the admin against the test server (staff code typed by the user). No SMS and no customer sign-in at launch: `/login` says "Coming soon" (D-292, D-293).
 - **Plan 22 (D-282): L4–L11 approved (D-286). L12 approved (D-287, D-288): checkpoint 3 passed.** Next: L12B (connect the real backend, needs P1) and L13 (go live). Inputs P1–P13 are still open.
 
 ## Open questions
@@ -80,7 +86,7 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.
 - Backend developer to confirm the Backend ↔ BFF auth contract (D-233).
-- M2-Q3: deploy check of the 404 proxy self-fetch on Vercel (deployment protection, bot cost) — when the host is chosen.
+- ~~M2-Q3: deploy check of the 404 proxy self-fetch on Vercel~~ closed: own VPS (D-304), fixed for nginx in D-303.
 - Checked at plan 19: `__Secure-` staff cookies with Path=/admin are accepted by Chrome on http://localhost (e2e). Firefox and Safari: checked in L12 (e2e on Firefox + WebKit, plan 18).
 - User to update local Node to ≥ 26.14.0 (D-180).
 Teach-back §16 questions (cart drawer, quick add, ATC without size, login, checkout, order/tracking, account, search, mobile filters, header scroll). Later: alert email transport (M5); PSI re-run when `PAGESPEED_API_KEY` set (D-143).
@@ -91,7 +97,7 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 ## Watch list
 - Next.js 16.4.6: immediate expiry of layout-wide tags breaks rendering (500). Re-test on every Next.js upgrade (D-265).
 - Open Graph images for home and category pages (M4-Q10): need the brand (D-030).
-- After the first Vercel deploy: PageSpeed Insights on the mobile pages to re-check the 90 gate (D-223, D-238).
+- After the first deploy: PageSpeed Insights on the mobile pages to re-check the 90 gate (D-223, D-238).
 - First Lighthouse CI run on GitHub (user pushing): check the runners are not too noisy for the 90 gate.
 - After launch: real-user INP ≤ 200 ms p75 from RUM (D-224, D-108).
 - `@lhci/cli` → `glob` moderate advisory (GHSA-c6wh-w8c3-cv3g), dev-only, accepted (D-200): re-check `npm audit` at every milestone.
@@ -100,4 +106,4 @@ Teach-back §16 questions (cart drawer, quick add, ATC without size, login, chec
 - 7-day rule (D-131): re-check every pinned version before install.
 - Notify when `typescript-eslint` supports TypeScript 7 and ESLint plugins (react, import, jsx-a11y) support ESLint 10 (D-009).
 - ~~Zustand `persist` hydration check~~ done in Part 2c (skipHydration + rehydrate after mount).
-- Vercel: exact Node minor can differ between build and function runtime; confirm `engines` `>=26.14.0` is satisfied on Vercel at first deploy (D-027).
+- The VPS needs Node 26.14.0 or newer (`engines`, D-027, D-304).

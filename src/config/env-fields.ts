@@ -80,6 +80,7 @@ export const oauthEnvFields = {
 export const shopSwitchEnvFields = {
   ORDERS_OPEN: z.enum(["true", "false"]).optional(),
   SEARCH_INDEXING: z.enum(["true", "false"]).optional(),
+  CUSTOMER_SIGN_IN: z.enum(["true", "false"]).optional(), // Empty = false (D-293).
 };
 
 // Product photo hosts of the real backend (L1, D-264): where photos are shown from (next/image)

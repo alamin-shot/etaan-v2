@@ -16,7 +16,7 @@ import { backendRefreshResponseSchema } from "@/validations/api/auth/token-schem
 const go = (request: NextRequest, path: string) =>
   NextResponse.redirect(new URL(path, request.url), 303);
 
-// GET /api/auth/refresh?returnTo= (D-234): proxy.ts sends a protected page here when `at` is gone
+// GET /auth/refresh?returnTo= (D-234): proxy.ts sends a protected page here when `at` is gone
 // but the `sx` stamp says a session exists. New tokens → 303 back to the checked returnTo. The
 // session is over (401/403) → cookies cleared, 303 to login with reason=expired. No `rt` or a
 // passing backend failure → login without clearing anything, so a live session is never ended.

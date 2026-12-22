@@ -17,6 +17,6 @@ export async function getNavigationCached(): Promise<Result<Navigation>> {
     { method: "GET", path: "/content/navigation" },
     navigationSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

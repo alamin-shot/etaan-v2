@@ -1,48 +1,28 @@
 import "server-only";
 
-import type { MetadataRoute } from "next";
 import { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
-import { PRODUCTS_PER_SITEMAP, SITEMAP_IDS } from "@/constants/seo/sitemap";
-import { categoryPaths } from "@/lib/catalog/category-paths";
-import { sitemapEntries } from "@/lib/seo/sitemap/sitemap-entries";
+import { sitemapFile } from "@/lib/seo/sitemap/sitemap-file";
 import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
 import { getProductIndexCached } from "@/services/catalog/get-product-index-cached";
 import { getContentPageCached } from "@/services/content/get-content-page-cached";
+import type { SitemapSource } from "@/types/seo/sitemap";
 
-async function pageEntries() {
-  const content = await Promise.all(
-    CONTENT_PAGE_SLUGS.map(async (slug) => {
-      const page = await getContentPageCached(slug);
-      return page.ok ? sitemapEntries(`/${slug}`, page.data.updatedAt) : [];
-    }),
-  );
-  return [
-    ...sitemapEntries(""),
-    ...sitemapEntries("/size-guide"),
-    ...content.flat(),
-  ];
-}
+const CACHED: SitemapSource = {
+  products: async () => {
+    const index = await getProductIndexCached();
+    return index.ok ? index.data : null;
+  },
+  categories: async () => {
+    const tree = await getCategoryTreeCached();
+    return tree.ok ? tree.data : null;
+  },
+  pages: async () => {
+    const pages = await Promise.all(
+      CONTENT_PAGE_SLUGS.map((slug) => getContentPageCached(slug)),
+    );
+    return pages.flatMap((page) => (page.ok ? [page.data] : []));
+  },
+};
 
-async function categoryEntries() {
-  const tree = await getCategoryTreeCached();
-  if (!tree.ok) return [];
-  return categoryPaths(tree.data).flatMap((path) =>
-    sitemapEntries(`/c/${path}`),
-  );
-}
-
-async function productEntries(file: number) {
-  const index = await getProductIndexCached();
-  if (!index.ok) return [];
-  const start = file * PRODUCTS_PER_SITEMAP;
-  return index.data
-    .slice(start, start + PRODUCTS_PER_SITEMAP)
-    .flatMap(({ slug, updatedAt }) => sitemapEntries(`/p/${slug}`, updatedAt));
-}
-
-// The entries of one sitemap file. If the backend fails, the file is short until the next try.
-export async function getSitemap(id: string): Promise<MetadataRoute.Sitemap> {
-  if (id === SITEMAP_IDS.pages) return pageEntries();
-  if (id === SITEMAP_IDS.categories) return categoryEntries();
-  return productEntries(Number(id.replace(SITEMAP_IDS.products, "")));
-}
+// The entries of one sitemap file for the staff SEO page, from the same builder as the public file.
+export const getSitemap = (id: string) => sitemapFile(id, CACHED);

@@ -11,7 +11,7 @@ import { useTableDensity } from "@/hooks/admin/products/use-table-density";
 import type { AdminMessages } from "@/types/forms/admin";
 import type { ProductsTableState } from "@/types/hooks/admin-products";
 
-const EXPORT_URL = "/admin/api/products/export";
+const EXPORT_URL = "/admin/products/export";
 
 // The products table (plan 17 §1): sort in the URL, ticked rows + bulk actions, row height,
 // and what this role may do. The selection resets whenever the list view (URL) changes.

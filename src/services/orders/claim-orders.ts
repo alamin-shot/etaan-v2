@@ -1,7 +1,7 @@
 import { clientRequest } from "@/lib/http/client-request";
 import { orderClaimResponseSchema } from "@/validations/api/orders/tracking-schemas";
 
-// Browser: POST /api/orders/claim → { linked }. Safe to repeat: a linked order stays linked.
+// Browser: POST /orders/claim → { linked }. Safe to repeat: a linked order stays linked.
 export const claimOrders = (orderId?: string) =>
   clientRequest(
     {

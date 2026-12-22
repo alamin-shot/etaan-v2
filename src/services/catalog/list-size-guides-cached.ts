@@ -17,6 +17,6 @@ export async function listSizeGuidesCached(): Promise<Result<SizeGuideList>> {
     { method: "GET", path: "/catalog/size-guides" },
     sizeGuideListSchema,
   );
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

@@ -24,7 +24,6 @@ export type ProductBulkState = {
   categoryId: string;
   setCategoryId: (id: string) => void;
   pending: boolean;
-  notice: BulkNotice | null;
   setNotice: (notice: BulkNotice | null) => void;
   confirm: () => void;
 };

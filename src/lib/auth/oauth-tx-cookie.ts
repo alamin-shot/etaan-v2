@@ -7,7 +7,7 @@ import { OAUTH_TX_COOKIE } from "@/constants/auth/oauth";
 import { oauthTxSchema } from "@/validations/api/auth/oauth-schemas";
 import type { OauthTx } from "@/types/auth/oauth";
 
-// The `oauth_tx` cookie (Part 3 §1): httpOnly, only sent to /api/auth/oauth, 10 minutes.
+// The `oauth_tx` cookie (Part 3 §1): httpOnly, only sent to /auth/oauth, 10 minutes.
 export function setOauthTx(response: NextResponse, tx: OauthTx) {
   response.cookies.set(
     OAUTH_TX_COOKIE,

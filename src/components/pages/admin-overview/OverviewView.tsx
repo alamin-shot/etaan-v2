@@ -9,12 +9,6 @@ import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { OverviewViewProps } from "@/types/components/pages/admin-overview";
 
-const demo = () =>
-  isDemoEnabled({
-    MOCK_BACKEND: process.env.MOCK_BACKEND,
-    VERCEL_ENV: process.env.VERCEL_ENV,
-  });
-
 // The overview (plan 16 §6): the heading paints with the shell; the date range (URL) and the
 // numbers stream into their own holes. React holds a streamed hole back for about 300 ms after
 // the first paint, so nothing that is ready earlier belongs inside one.
@@ -24,7 +18,7 @@ export async function OverviewView({ searchParams }: OverviewViewProps) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.overview.heading}
-        description={demo() ? t.overview.mockNotice : undefined}
+        description={isDemoEnabled() ? t.overview.mockNotice : undefined}
       >
         <Suspense
           fallback={<Skeleton className="h-12.5 w-80 rounded-control" />}

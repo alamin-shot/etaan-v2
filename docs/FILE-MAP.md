@@ -102,7 +102,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/lib/routing/` — `match-route-pattern.ts`, `classify-path.ts`; `src/config/routes/route-patterns.ts` — every storefront route pattern (404 check).
 - `src/config/fonts/fonts.ts` — Inter only: basic-Latin cut (preloaded) + rest of Latin (`next/font/local`, files in `src/config/fonts/files/`). `src/config/fonts/font-variables.ts` — the `<html>` font classes. `src/lib/seo/build-metadata.ts`, `build-llms-txt.ts`; `src/config/seo/robots-rules.ts`.
 - `src/app/icon.svg` — placeholder icon (D-212).
-- `src/app/robots.ts`, `sitemaps/sitemap.ts`, `sitemap.xml/route.ts`, `llms.txt/route.ts`; `(shop)/page-not-found/page.tsx` (static 404 the proxy serves); `(shop)/layout.tsx` — skip link, header, `<main id="main">`, footer.
+- `(shop)/page-not-found/page.tsx` (static 404 the proxy serves); `(shop)/layout.tsx` — skip link, header, `<main id="main">`, footer.
 - Data slice: `src/types/api/{result,content}.ts`, `src/types/data-source/request.ts`, `src/types/mocks/{handler,navigation}.ts`; `src/lib/http/{create-http-client,server-public-http,normalize-error}.ts`; `src/lib/data-source/{resolve-data-source,call-data-source}.ts` (the only mock switch); `src/mocks/{router.ts,helpers/{respond,localize}.ts,handlers/content/get-navigation.ts,data/content/{navigation-men,navigation-women,navigation-juniors,announcement}.ts}`; `src/services/content/get-navigation-cached.ts`; `src/constants/catalog/audiences.ts`, `src/lib/catalog/is-audience.ts`.
 - Components: `layout/{skip-link,announcement-bar,header,menu,footer}/`; `shared/{nav-link,form,not-found-view}/`; `ui/icon-button/` (+ `IconButtonGlyph`, `icon-button-classes.ts`, `is-icon-link-props.ts`); `ui/drawer` `nav` side; `ui/dialog/DialogHeader` `closePosition`.
 - Hooks: `hooks/navigation/{use-site-menu,use-close-on-link-click}.ts`, `hooks/common/{use-hide-on-scroll,use-hydrated}.ts`, `hooks/i18n/{use-error-messages}.ts`, `hooks/form/use-form-field.ts`, `hooks/newsletter/use-newsletter-form.ts`.
@@ -113,17 +113,17 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/i18n/`, `tests/unit/lib/route-patterns.test.ts`, `tests/unit/seo/build-metadata.test.ts`, `tests/unit/data/{mock-navigation,normalize-error}.test.ts`; e2e `i18n-404`, `shell-menu`, `shell-header`, `shell-a11y`, `seo-files`.
 
 ## M3 data layer (2026-12-06, D-213, D-214)
-- `src/validations/api/` — contract Zod schemas (common, query helpers, catalog/, search/, content/, newsletter, revalidate); types in `src/types/api/` are `z.infer` of these.
+- `src/validations/api/` — contract Zod schemas (common, query helpers, catalog/, search/, content/, newsletter); types in `src/types/api/` are `z.infer` of these.
 - `src/lib/data-source/` — `fetch-envelope`, `call-data-source(-with-meta)` (Zod check; mismatch → INTERNAL, logged as paths/codes only), `resolve-data-source` (only mock switch).
 - `src/lib/cache/` — `cache-tags` (§9 names), `settle-cache-life`.
 - `src/lib/http/` — client instance, request interceptor, retry policy, `client-request`, `to-result`.
-- `src/lib/api-proxy/` — public-read allowlist + forwarding helpers for `src/app/api/[...path]/route.ts`.
-- `src/lib/api-handlers/` — newsletter subscribe, revalidate tags. `src/lib/security/` — origin, HMAC signature, hashing. `src/lib/rate-limit/` — Upstash / no-op limiters, client IP.
+- `src/lib/api-proxy/` — public-read allowlist + forwarding helpers for (route file gone, D-297).
+- `src/lib/api-handlers/` — newsletter subscribe. `src/lib/security/` — origin, hashing. `src/lib/rate-limit/` — Upstash / no-op limiters, client IP.
 - `src/services/{catalog,content,search,newsletter}/` — cached server reads + client calls.
 - `src/mocks/` — router, routes, helpers/, data/catalog (120 products, categories, size guides, flash sale), data/content, handlers/.
-- `src/app/api/{[...path],newsletter/subscribe,revalidate}/route.ts`.
+- (route file gone, D-297).
 - `scripts/generate-mock-images.mjs` + `scripts/mock-images/svg.mjs` → `public/mock/{products,banners}/`.
-- Tests: `tests/unit/{data,mocks,security}/`, `tests/helpers/{mock-router,contract}.ts`, `tests/e2e/{api-proxy,newsletter,revalidate}.spec.ts`.
+- Tests: `tests/unit/{data,mocks,security}/`, `tests/helpers/{mock-router,contract}.ts`, `tests/e2e/newsletter.spec.ts`.
 
 ## M3 review + M4 batch 0 (2026-12-06, D-215, D-216)
 - `src/instrumentation-client.ts` — starts the invisible BotID check for `BOT_PROTECTED_ROUTES`.
@@ -149,19 +149,19 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/app/(shop)/c/[...slug]/page.tsx`; `src/app/(shop)/page.tsx` (home view).
 - `src/store/listing/` (create-listing-store, listing-selectors); `src/store/provider/` (listing-store-context, ListingStoreProvider C).
 - `src/hooks/listing/` (use-listing-params, use-listing-navigation, use-filters, use-price-range, use-load-more, use-added-cards); `src/hooks/store/use-listing-store.ts`; `src/hooks/common/` (use-selected-tab, use-debounced-callback).
-- `src/services/catalog/list-products.ts` (client, `/api`).
+- `src/services/catalog/list-products.ts` (client).
 - `src/types/`: params/listing, seo/json-ld, routes/category, store/listing(+provider), hooks/listing, components/shared/{product-card, content-sections, listing, listing-filters, listing-results}, components/pages/{home, category}.
 - `src/messages/en/catalog.json`; `src/styles/tokens.css` (on-image, image-scrim), `utilities.css` (gap-section, pb-section).
 - Tests: unit `params/listing-params`, `seo/json-ld`, `catalog/product-card`; e2e `catalog-listing.spec.ts`, `catalog-a11y.spec.ts`. `vitest.config.mts`: lower-case drive guard.
 
 ## M4 review + batches 7–8 (2026-12-07, D-219, D-220)
-- Real 404: `src/lib/proxy/{check-catalog-item,not-found-response}.ts`, `src/lib/api-handlers/catalog-exists.ts`, `src/app/api/catalog-exists/[kind]/[...path]/route.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
+- Real 404: `src/lib/proxy/{check-catalog-item,not-found-response}.ts`, `src/lib/catalog/{find-catalog-item,leave-missing-item}.ts`, `src/services/catalog/{catalog-memory,get-product-index,get-category-tree}.ts`, `src/services/catalog/get-product-index-cached.ts`, `src/validations/api/catalog/product-index-schema.ts`, `src/mocks/handlers/catalog/get-product-index.ts`.
 - Cache: `src/lib/cache/settle-cache-life.ts` (NOT_FOUND kept), `is-immediate-tag.ts`.
 - Flash sale: `src/components/pages/home/sections/flash-sale/` (FlashSaleStrip, FlashSaleCountdown C, CountdownUnit), `src/hooks/flash-sale/use-countdown.ts`, `src/services/content/fetch-server-time.ts`, `src/lib/date/{split-duration,format-date-time}.ts`, `src/lib/text/{format-two-digits,slide-label}.ts`.
 - Product page: `src/app/(shop)/p/[slug]/page.tsx`; `src/components/pages/product/`: ProductView, `gallery/` (C), `purchase/` (C: PurchasePanel, SelectedPurchase, view, ColourPicker, SizePicker), `drawers/` (DrawerTrigger C, InfoDrawer C, InfoRow), `info/` (server: DeliveryInfo, InfoList), `sections/` (PurchaseSection, InfoRows, ProductDescription, RelatedProducts).
 - Shared: `src/components/shared/size-guide/` (see the next section). Hooks: `src/hooks/product/`. Params: `src/lib/params/product/`. Logic: `src/lib/catalog/{variant-state,default-detail,product-breadcrumbs,is-hex-colour}.ts`, `src/lib/seo/json-ld/product.ts`. Constants: `catalog/product-drawers.ts`. Messages: `product.json`.
 - Types: `types/{params,hooks,components/pages}/product.ts`, `types/components/shared/size-guide.ts`.
-- Tests: unit `catalog/variant-state`, `date/flash-sale-time`; e2e `created-items`, `flash-sale`, `product-page`, `layout-shift`; `tests/stubs/stub-backend.mjs`, `tests/helpers/revalidate.ts`.
+- Tests: unit `catalog/variant-state`, `date/flash-sale-time`; e2e `created-items`, `flash-sale`, `product-page`, `layout-shift`; `tests/stubs/stub-backend.mjs`.
 
 ## M4 review 2 + batches 9–10 (2026-12-07, D-221)
 - Size guide: `src/components/shared/size-guide/` (SizeGuidePanel, SizeMeasurements C, MeasurementTable, GarmentDiagram); `src/hooks/size-guide/use-selected-size.ts`; `src/constants/catalog/{size-guide,size-diagrams}.ts`; `src/lib/catalog/{cm-to-inch,measure-letter}.ts`; `src/types/catalog/size-guide.ts`, `types/hooks/size-guide.ts`; mock `data/catalog/size-guides/{index,measurements,size-tables}.ts`, `helpers/size-guide-id.ts`.
@@ -169,7 +169,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Lightbox: `src/components/ui/lightbox/` (Lightbox C, LightboxSlides, LightboxArrows); `src/hooks/common/{use-open-lightbox,use-lightbox-track}.ts`; `src/lib/dom/{zoom-math,photo-zoom,photo-gestures,photo-touch}.ts`; `src/styles/lightbox.css`; `src/types/components/ui/lightbox.ts`, `types/dom/zoom.ts`; `pages/product/gallery/GalleryPhoto.tsx`.
 - Search: `src/app/(shop)/search/page.tsx`; `src/components/pages/search/` (SearchView, sections/SearchResults); `src/components/features/search/` (`launcher/` SearchLauncher C — own folder so RHF stays off other pages, D-222; SearchDialog C, SearchField C, SearchPageForm C, SearchSuggestions, SuggestedCategories, SuggestedProducts); `src/hooks/search/`, `src/hooks/store/use-search-store.ts`, `src/store/search/`; `src/lib/params/search/{parse-search-text,search-url}.ts`; `src/lib/catalog/merge-pages.ts`; `src/lib/api-proxy/too-many-requests.ts`; `src/services/search/search-page.ts`; `src/validations/search-form-schema.ts`; `src/constants/search/search.ts`; `search` types in `types/{forms,store,hooks}` and `types/components/{features,pages}`; `messages/*/search.json`.
 - Content pages: `src/app/(shop)/[page]/page.tsx`; `src/components/pages/content/` (ContentView, sections/ContentBlocks, sections/FaqSection); `src/components/shared/simple-page/` (SimplePage, JumpLinks); `src/constants/content/content-pages.ts`; `src/lib/content/is-content-page.ts`; `src/lib/date/format-long-date.ts`; `src/lib/seo/json-ld/faq-page.ts`; `types/components/pages/content.ts`, `types/components/shared/simple-page.ts`; `messages/*/content.json`.
-- Sitemap and llms.txt: `src/services/seo/{get-sitemap,list-sitemap-ids,list-llms-links}.ts`; `src/lib/seo/sitemap/{sitemap-entries,sitemap-index-xml}.ts`; `src/constants/seo/sitemap.ts`; `types/routes/sitemap.ts`, `types/seo/llms.ts`.
+- Sitemap and llms.txt: `src/services/seo/{get-sitemap,list-sitemap-ids,list-llms-links}.ts`; `src/services/content/content-pages-memory.ts`; `src/lib/seo/sitemap/{sitemap-entries,sitemap-ids,sitemap-file,sitemap-file-xml,sitemap-index-xml}.ts`; `src/lib/seo/build-robots-txt.ts`; `src/lib/api-handlers/seo/{seo-file,robots-txt,sitemaps,llms-txt}.ts`; `src/lib/proxy/seo-addresses.ts` (D-299); `src/constants/seo/sitemap.ts`; `types/seo/{sitemap,seo-file,llms}.ts`.
 - Loaded on first use: `src/lib/form/lazy-resolver.ts`, `src/lib/catalog/load-listing-page.ts`; `src/lib/dom/page-loaded.ts` (flash-sale clock waits for the page), `src/lib/dom/next-task.ts`, `src/lib/flash-sale/load-server-time.ts` (D-222).
 - Newsletter: `src/components/layout/footer/newsletter/` (NewsletterForm = plain HTML form, NewsletterFormLive C, NewsletterFields); `src/hooks/newsletter/use-newsletter-loader.ts`; `src/lib/dom/when-near.ts` (D-222).
 - Numbers: `src/lib/text/local-digits.ts`, `format-number.ts` (fast path), `format-two-digits.ts`; test `tests/unit/lib/format-number.test.ts`.
@@ -177,7 +177,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: unit `lib/zoom-math`, `params/search-params`, `seo/sitemap`; e2e `lightbox`, `lightbox-touch`, `search`, `content-pages`.
 
 ## M5 batch 1 (2026-12-15, D-226–D-228)
-- `src/config/env-rules.ts` — rules between env vars (production refuses mocks; preview on mocks needs Upstash; dev-only mock knobs); `src/types/config/env.ts`. New env: `MOCK_OTP_CODE`, `MOCK_ACCESS_TTL_S` (`env-fields.ts`, `.env.example`).
+- `src/config/env-rules.ts` — rules between env vars (production = Vercel production or `APP_ENV=production` (D-301), refuses mocks; preview on mocks needs Upstash; dev-only mock knobs); `src/types/config/env.ts`. New env: `MOCK_OTP_CODE`, `MOCK_ACCESS_TTL_S` (`env-fields.ts`, `.env.example`).
 - Mock store: `src/mocks/store/{mock-store,file-store,redis-store,store-key,record-schemas}.ts`; types `src/types/mocks/{store,auth}.ts`. Resolver passes the store config (`resolve-data-source.ts`); handlers get `store` and `settings` in their context.
 - Mock auth helpers: `src/mocks/helpers/{secure-token,tokens,token-rotation,users,device-session}.ts` (`password-hash` removed, D-240); demo accounts `src/mocks/data/users.ts`.
 - Auth contract: `src/validations/api/auth/{fields,user-schema,logout-schema,otp-schemas}.ts` (login/password schemas removed, D-240); `src/types/api/auth.ts`.
@@ -185,7 +185,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Demo pages gate (D-229): `src/constants/demo/demo-routes.ts`, `src/lib/demo/is-demo-enabled.ts`, `src/types/config/demo.ts`; `proxy.ts` 404s `/demo/*` unless enabled; route pattern `demo/mailbox`; robots `/demo/`; test `tests/unit/config/demo-gate.test.ts`.
 
 ## M5 batch 2 (2026-12-15)
-- Routes: `src/app/api/auth/{logout,refresh,me}/route.ts` → logic in `src/lib/api-handlers/auth/{logout,refresh,me}.ts` (password `login` removed, D-240).
+- Routes: (route file gone, D-297) → logic in `src/lib/api-handlers/auth/{logout,refresh,me}.ts` (password `login` removed, D-240).
 - Cookies: `src/constants/auth/cookie-names.ts` (`at`, `rt`, `sx`), `src/config/auth/cookies.ts` (attributes; Secure from the site URL), `src/lib/auth/{set-auth-cookies,clear-auth-cookies,read-auth-cookies,backend-auth-headers}.ts`.
 - Shared handler pieces: `src/lib/api-proxy/{guard-state-change,validation-failed}.ts` (origin + BotID; 422 shape), also used by the newsletter handler.
 - Backend ↔ BFF contract: `src/validations/api/auth/token-schemas.ts`, `src/types/api/auth-backend.ts`. BotID Deep route in `bot-protected-routes.ts` (the password-login limit and route were removed, D-240).
@@ -215,7 +215,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Removed: `src/messages/bn/`, `shared/locale-switcher/`, `constants/{locales,locale-names}.ts`, `constants/dev-ui/{preview-copy,preview-copy-bn,preview-more,preview-more-bn}.ts`, `hooks/i18n/use-locale-options.ts`, `lib/i18n/{get-locale,negotiate-locale,switch-locale-path,is-locale}.ts`, `lib/text/local-digits.ts`, `mocks/helpers/localize.ts`, `types/i18n/locale.ts`, `types/routes/category.ts`, `types/components/shared/locale-switcher.ts`, `validations/api/locale-schema.ts`, `tests/unit/i18n/negotiate-locale.test.ts`, `tests/e2e/i18n-404.spec.ts`.
 ## M5 batch 5 + passwordless rework (2026-12-17, D-239, D-240)
 - `src/app/(shop)/{login,demo/mailbox}/page.tsx` — sign-in (noindex) and the demo mailbox (mocks outside production only). `/register` → 308 `/login` in `next.config.ts`.
-- `src/app/api/auth/otp/{send,verify}/route.ts` → `src/lib/api-handlers/auth/{otp-send,otp-verify,check-limits,limit-keys,otp-global-limits}.ts` (SMS and email caps apart; used-up cap → 503 `OTP_UNAVAILABLE`).
+- (route file gone, D-297) → `src/lib/api-handlers/auth/{otp-send,otp-verify,check-limits,limit-keys,otp-global-limits}.ts` (SMS and email caps apart; used-up cap → 503 `OTP_UNAVAILABLE`).
 - `src/lib/auth/` — `auth-forward-headers.ts` (adds the demo mailbox id), `safe-return-to.ts`, `parse-login-reason.ts`, `to-bd-phone.ts`, `to-otp-target.ts`, `otp-address-of.ts` (phone or lower-case email), `auth-error-text.ts`, `schema-loaders.ts`.
 - `src/lib/security/is-common-password.ts` + `data/common-passwords.txt` (SecLists, MIT) + `data/common-passwords.NOTICE.txt` — kept for the future admin login only (D-241); no caller yet.
 - `src/lib/proxy/demo-mailbox-cookie.ts`; `src/constants/demo/demo-mailbox.ts`.
@@ -230,7 +230,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/mocks/mock-auth-otp-flows.test.ts`, `tests/unit/security/{auth-action-handlers,auth-otp-verify-handler,common-password,otp-global-limits}.test.ts`, `tests/unit/auth/{auth-helpers,contact-form-schema}.test.ts`, `tests/unit/proxy/demo-mailbox-cookie.test.ts`, `tests/e2e/auth-{login,login-page,api}.spec.ts`, helpers `tests/helpers/{mock-mailbox,demo-mailbox-e2e,otp-api-e2e}.ts`.
 - Removed (D-240): pages `register`, `forgot-password`, `reset-password`, `verify-email`; routes `api/auth/{login,register,password/*,email/*}`; handlers `forward-auth-action`, `email-actions`, `login`, `password-too-common`; mocks `handlers/auth/{login,register,password,email}`, `helpers/{password-hash,dummy-password,one-time-links,pending-registration}`; `PasswordField`, `EmailActionFields`, `AuthDone`, `AuthAltLink`, `EmailLoginForm`, `OtherWays`, `PhoneStep`, `PhoneLoginForm`; hooks `use-phone-login`, `use-phone-form`, `use-email-login`, `use-email-action-form`, `use-forgot-password`, `use-reset-password`, `use-resend-verification`, `use-verify-email`, `use-register`, `use-register-form`, `use-password-visibility`; `services/auth/{login,account-actions}`, `lib/auth/read-link-token`, `validations/api/auth/password-schemas`, `validations/auth/register-form-schema`; tests `mock-auth-email-flows`, `register-form-schema`, `auth-login-handler` (now `auth-otp-verify-handler`), `e2e/auth-register.spec.ts`.
 ## M5 batch 7 — Google / Facebook (2026-12-17, D-243)
-- `src/app/api/auth/oauth/[provider]/{start,callback}/route.ts` → `src/lib/api-handlers/auth/{oauth-guard,oauth-start,oauth-callback,oauth-outcome,oauth-rejected}.ts`.
+- (route file gone, D-297) → `src/lib/api-handlers/auth/{oauth-guard,oauth-start,oauth-callback,oauth-outcome,oauth-rejected}.ts`.
 - `src/lib/auth/{pkce,oauth-enabled,oauth-redirect-uri,oauth-tx-cookie,oauth-login-url,oauth-start-href,parse-oauth-notice}.ts`.
 - `src/constants/auth/oauth.ts`; `src/types/auth/oauth.ts`; `src/validations/api/auth/oauth-schemas.ts`; `oauthTx` in `src/config/auth/cookies.ts`; `oauthEnvFields` in `src/config/env-fields.ts`; `oauth` rule in `src/constants/security/rate-limits.ts`.
 - Mock: `src/mocks/handlers/auth/{oauth,oauth-finish}.ts`, `src/mocks/handlers/demo/get-oauth-choices.ts`, `src/mocks/helpers/oauth-codes.ts`, `src/types/mocks/oauth.ts`; user records gain `providers`.
@@ -240,7 +240,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 ## M5 batch 8 — account, protection, 403 (2026-12-17, D-246, D-247)
 - `src/app/(shop)/account/page.tsx` → `src/components/pages/account/` (`AccountView`; `sections/{AccountDetails,AccountRow,LogoutButton}`; `rows/{NameRow,ContactRow}`; `forms/{NameForm,AddContactForm}`).
 - `src/app/(shop)/forbidden/page.tsx` → `src/components/pages/forbidden/ForbiddenView.tsx` (served with 403 by proxy.ts).
-- `src/app/api/account/{profile,contact/send,contact/verify}/route.ts` → `src/lib/api-handlers/account/{profile-update,contact-send,contact-verify,access-token-of,account-headers}.ts`; `src/lib/api-handlers/auth/{refresh-redirect,otp-unavailable}.ts`; `GET` added to `src/app/api/auth/refresh/route.ts`.
+- (route file gone, D-297) → `src/lib/api-handlers/account/{profile-update,contact-send,contact-verify,access-token-of,account-headers}.ts`; `src/lib/api-handlers/auth/{refresh-redirect,otp-unavailable}.ts`; `GET` added to (route file gone, D-297).
 - `src/lib/proxy/auth-gate.ts`; `src/lib/proxy/not-found-response.ts` now also serves `/forbidden` (403) via `statusPageResponse`.
 - `src/lib/auth/{require-user,refresh-url,oauth-redirect-origin}.ts`; `loadNameSchema` in `schema-loaders.ts`.
 - `src/validations/api/account/{profile-schemas,contact-schemas}.ts`, `src/validations/account/name-form-schema.ts`; types `src/types/api/account.ts`, `src/types/forms/account.ts`, `src/types/hooks/account.ts`, `src/types/components/pages/account.ts`.
@@ -260,7 +260,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Constants/config: `src/constants/admin/*`, `src/config/admin/{role-matrix,cookies,nav}.ts`, `src/config/next/admin-{csp,headers}.ts`.
 - Proxy: `src/lib/proxy/{admin-proxy,admin-gate,admin-ip-allowed,is-internal-admin-status-page}.ts`; `not-found-response.ts` gains `{ admin }`.
 - Lib: `src/lib/admin/*` (cookies, permissions, require-staff/permission, overview period, formatting), `src/lib/admin/http/*` (axios + refresh with Web Lock), `src/lib/admin/session/*`, `src/lib/api-handlers/admin/*`.
-- Routes: `src/app/admin/{(auth),(console),page-not-found,api}` (staff API at `/admin/api/*`, D-269; the admin robots.txt is gone).
+- Routes: `src/app/admin/{(auth),(console),page-not-found,session}` (staff calls through `callStaff`, D-297; the admin robots.txt is gone).
 - Mocks: `src/mocks/admin/{staff,auth,audit,overview}/*`, `src/mocks/routes-admin.ts`.
 - UI: `src/components/{layout/admin,shared/admin,pages/admin-login,pages/admin-errors,pages/admin-overview}`, `shared/form/PasswordField.tsx`.
 - State: `src/store/admin/{session,ui}`, `src/store/provider/AdminSessionProvider.tsx`; hooks `src/hooks/admin/*`.
@@ -271,7 +271,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `src/mocks/catalog/{load-catalog,save-catalog,catalog-schemas}.ts` — seed + overlay catalogue in the mock store; serialized writes; Zod checks on every read.
 - `src/mocks/helpers/sku-id.ts` — SKU id and per-product stock key. Helpers `find-category`, `category-products`, `category-tile`, `collection-sets`, `to-product-card`, `to-product-detail`, `stock` now take the loaded catalogue.
 - `src/constants/catalog/product-status.ts` (statuses, store keys), `src/types/catalog/product-status.ts`, `src/types/cache/catalog-tags.ts`.
-- `src/lib/cache/{catalog-tags,refresh-tags}.ts` — tag lists per admin change; refresh by tag (used by /api/revalidate too).
+- `src/lib/cache/{catalog-tags,refresh-tags}.ts` — tag lists per admin change; refresh by tag.
 - Tests: `tests/unit/mocks/catalog-overlay-{shop,store}.test.ts`, `tests/unit/cache/catalog-tags.test.ts`, helper `tests/helpers/mock-catalog.ts`.
 
 ## A2 batch 2 (2026-12-18, D-259)
@@ -285,7 +285,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## A2 batch 3 — products list (D-260)
 - Page: `src/app/admin/(console)/products/page.tsx`; `src/components/pages/admin-products/` — ProductsView, ProductsPager, header/{ProductsActions, DensityToggle (C)}, filters/ProductFilters, table/{ProductsTable (C), product-columns, ProductThumb, ProductNameCell}, dialogs/ProductBulkDialogs.
-- BFF: `src/app/admin/api/products/{route,options/route,export/route,bulk/route}.ts` → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
+- BFF: (route file gone, D-297) → `src/lib/api-handlers/admin/{staff-products,staff-product-bulk}.ts`.
 - Lib: `src/lib/admin/products/{parse-product-params,products-href,display-rows,products-csv,csv-safe}.ts`.
 - Mocks: `src/mocks/admin/products/{rows,list,bulk,bulk-change,options}.ts` (registered in `routes-admin.ts`).
 - Service `src/services/admin/products.ts`; hooks `src/hooks/admin/products/use-{products-table,product-bulk,table-density}.ts`.
@@ -294,7 +294,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - D-261: `tests/helpers/e2e-servers.ts` (Playwright servers, incl. the isolated admin-data server), `tests/e2e/admin-products-bulk.spec.ts`; icon `tag` in `src/constants/ui/icon-shapes.ts`.
 
 ## A2 batch 4 — product editor (D-262)
-- Routes: `src/app/admin/(console)/products/{new,[id]}/page.tsx`; BFF `src/app/admin/api/products/route.ts` (GET list, POST create), `[id]/route.ts` (GET, PATCH, DELETE), `[id]/duplicate/route.ts` (POST).
+- Routes: `src/app/admin/(console)/products/{new,[id]}/page.tsx`; BFF (route file gone, D-297) (GET list, POST create), `[id]/route.ts` (GET, PATCH, DELETE), `[id]/duplicate/route.ts` (POST).
 - BFF handlers `src/lib/api-handlers/admin/`: `staff-catalog-write.ts` (origin + staff + 60/min, shared with bulk), `staff-product-editor.ts`, `staff-product-create.ts`, `product-refresh.ts` (shop cache tags incl. former slugs).
 - Pages `src/components/pages/admin-product-editor/`: `ProductEditorView`, `EditorHeader`, `editor/{ProductEditor,EditorActions,EditorDialogs}`, `tabs/{BasicsTab,VariantsTab,SeoTab}`, `fields/{ColoursField,SizesField,SkuGrid}`, `index.ts`.
 - Shared form: `src/components/shared/form/{SelectField,TextareaField}.tsx`; hooks `src/hooks/form/use-form-{select,textarea}-field.ts`; types `src/types/components/shared/form-fields.ts`.
@@ -305,8 +305,8 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/unit/mocks/mock-admin-editor{,-remove}.test.ts`, `tests/unit/admin/product-editor-form.test.ts`, `tests/unit/proxy/check-catalog-item.test.ts`, `tests/e2e/admin-product-editor.spec.ts`; helpers `tests/helpers/{mock-admin-editor,admin-editor-e2e}.ts`.
 
 ## L1 — product photos (D-265, D-266)
-- Routes: `src/app/admin/api/media/{upload-url,[id]/upload,[id]/confirm}/route.ts`, `src/app/api/media/[id]/route.ts` (mock photo bytes).
-- BFF: `src/lib/api-handlers/admin/{staff-media,staff-media-upload}.ts`, `src/lib/api-handlers/media-file.ts`; `read-json-body.ts` takes a size cap; `/api/revalidate` refuses immediate content tags.
+- Routes: (route file gone, D-297), (route file gone, D-297) (mock photo bytes).
+- BFF: `src/lib/api-handlers/admin/{staff-media,staff-media-upload}.ts`, `src/lib/api-handlers/media-file.ts`; `read-json-body.ts` takes a size cap.
 - Lib: `src/lib/media/{webp-size,check-photo-file,prepare-photo}.ts`, `src/lib/http/upload-http.ts`; service `src/services/admin/media.ts`.
 - Hooks: `src/hooks/admin/products/use-{photo-uploads,photos-field}.ts`.
 - Components: `src/components/pages/admin-product-editor/photos/{PhotosTab,ColourPhotos,PhotoDropZone,UploadTile,PhotoTile}.tsx`.
@@ -316,7 +316,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/helpers/mock-media.ts`, `tests/unit/media/webp-size.test.ts`, `tests/unit/mocks/mock-{media,photo-rules}.test.ts`, `tests/e2e/admin-product-photos.spec.ts`.
 
 ## L2 — stock per SKU (D-267)
-- Route `src/app/admin/api/products/[id]/stock/route.ts` → `src/lib/api-handlers/admin/staff-product-stock.ts`; service `updateStock` in `src/services/admin/products.ts`.
+- Route (route file gone, D-297) → `src/lib/api-handlers/admin/staff-product-stock.ts`; service `updateStock` in `src/services/admin/products.ts`.
 - Validations `src/validations/api/admin/product-stock-schemas.ts`; types `StockLine`, `StockUpdate`, `StockResult` (`src/types/api/admin/products.ts`), `src/types/hooks/admin-product-stock.ts`, `src/types/components/pages/admin-product-variants.ts`.
 - Lib `src/lib/admin/products/stock-changes.ts`; hook `src/hooks/admin/products/use-stock-save.ts`.
 - Components `src/components/pages/admin-product-editor/editor/{VariantsPanel,SaveAlerts}.tsx`, `fields/StockCell.tsx`; `SkuGrid` now edits stock.
@@ -325,7 +325,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## L3 — categories minimum (D-268)
 - Pages `src/app/admin/(console)/categories/{page,new/page,[...path]/page}.tsx`; components `src/components/pages/admin-categories/{CategoriesView,CategoriesTable,CategoryRowActions}.tsx`, `src/components/pages/admin-category-editor/{CategoryEditorView,CategoryForm,CategoryFields}.tsx`.
-- BFF `src/app/admin/api/categories/{route,move/route,[...path]/route}.ts` → `src/lib/api-handlers/admin/{staff-categories,staff-category-call}.ts`; service `src/services/admin/categories.ts`.
+- BFF (route file gone, D-297) → `src/lib/api-handlers/admin/{staff-categories,staff-category-call}.ts`; service `src/services/admin/categories.ts`.
 - Hooks `src/hooks/admin/categories/use-category-{editor,row}.ts`; lib `src/lib/admin/categories/category-form-values.ts`, `src/lib/catalog/moved-category.ts`.
 - Constants `src/constants/admin/categories.ts`; validations `src/validations/api/admin/category-schemas.ts`, `src/validations/admin/category-form-schema.ts`; types `src/types/api/admin/categories.ts`, `src/types/forms/admin-category.ts`, `src/types/hooks/admin-categories.ts`, `src/types/components/pages/admin-categor{ies,y-editor}.ts`, `src/types/admin/category-call.ts`, `src/types/mocks/category.ts`.
 - Mocks `src/mocks/admin/categories/{category-info,detail,audit-category,list,read,create,update,remove,move}.ts`, `src/mocks/routes-categories.ts`, `src/mocks/helpers/menu-links.ts`; navigation data files no longer list Clothing links or groups.
@@ -374,9 +374,12 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Categories list `src/components/pages/admin-categories/`: `CategoriesView` (heading), `CategoriesData` (streamed), `NewCategoryButton`, `CategoriesTable`, `CategoryTableRow`, `CategoryRowActions` (C), `LazyDeleteDialog` (C), `DeleteCategoryDialog`.
 - Category editor `src/components/pages/admin-category-editor/`: `CategoryEditorView`, `CategoryEditorSkeleton`, `CategoryForm` (C), `CategoryFields`.
 - Tests: `tests/unit/admin/row-menu-items.test.ts`, `tests/e2e/admin-products-row-actions.spec.ts`.
+- Products notice (D-301): `src/components/pages/admin-products/table/ProductsNotice.tsx`, hook `src/hooks/admin/products/use-products-notice.ts`; tests `tests/e2e/admin-renewal.spec.ts`, `tests/unit/config/env-own-server.test.ts`.
+- Quick press on "Add to bag" (D-302): `src/lib/catalog/chosen-sku.ts`; test `tests/e2e/bag-quick-press.spec.ts`.
+- Status pages behind nginx (D-303): `src/lib/proxy/own-page-url.ts`; test `tests/unit/proxy/own-page-url.test.ts`; guide `docs/DEPLOY-VPS.md`.
 
 ## L4 page SEO (2026-12-22, D-278)
-- Admin pages `src/app/admin/(console)/seo/{page,pages/[page]/page}.tsx`; BFF `src/app/admin/api/seo/pages/{route,[type]/[id]/route}.ts`, `src/lib/api-handlers/admin/staff-page-seo.ts`.
+- Admin pages `src/app/admin/(console)/seo/{page,pages/[page]/page}.tsx`; BFF (route file gone, D-297), `src/lib/api-handlers/admin/staff-page-seo.ts`.
 - Components `src/components/pages/admin-seo/{SeoView,SitemapStatus,SeoPagesData,SeoPagesTable}.tsx`, `src/components/pages/admin-seo-editor/{PageSeoEditorView,PageSeoForm (C)}.tsx`; shared `src/components/shared/admin/seo/{GooglePreview,SeoFields (C)}.tsx` (also in the category editor).
 - Hooks `src/hooks/admin/seo/use-{seo-fields,page-seo-editor}.ts`; service `src/services/admin/page-seo.ts`; shop read `src/services/content/get-page-seo-cached.ts`.
 - Lib `src/lib/seo/page-seo/{page-seo,page-seo-defaults}.ts`, `src/lib/seo/display-url.ts`, `src/lib/admin/seo/{sitemap-status,page-seo-href}.ts`.
@@ -385,7 +388,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests `tests/unit/mocks/mock-admin-page-seo.test.ts`, `tests/unit/admin/seo-fields.test.tsx`, `tests/e2e/admin-seo.spec.ts`.
 
 ## L5 cart A (2026-12-22, D-280)
-- `src/app/api/cart/{route,count/route,items/route,items/[lineId]/route}.ts` — BFF cart handlers; `src/lib/api-handlers/cart/{cart-write,cart-reads}.ts` — origin check, Zod, rate limits, session header, cookies.
+- (route file gone, D-297) — BFF cart handlers; `src/lib/api-handlers/cart/{cart-write,cart-reads}.ts` — origin check, Zod, rate limits, session header, cookies.
 - `src/lib/cart/{cart-cookies,empty-cart,colour-sizes}.ts`; `src/config/cart/cookies.ts`; `src/constants/cart/cart.ts` — limits, cookie names.
 - `src/validations/api/cart/cart-schemas.ts`; `src/types/api/cart.ts`; `src/types/store/cart.ts`; `src/types/hooks/cart.ts`; `src/types/components/features/cart.ts`.
 - `src/mocks/handlers/cart/{cart-store,find-sku,build-cart,cart-handlers}.ts`, `src/mocks/routes-cart.ts` — mock cart (prices and stock from the catalogue).
@@ -397,14 +400,14 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## L6 bag page (2026-12-22, D-283)
 - `src/app/(shop)/cart/page.tsx`, `src/components/pages/cart/` (`CartView`, `sections/{BagContent,BagLoadFailed}`), `src/types/components/pages/cart.ts`.
-- `src/app/api/cart/merge/route.ts`; `src/lib/api-handlers/cart/cart-headers.ts` — bag id + customer token for every bag and checkout call.
+- (route file gone, D-297); `src/lib/api-handlers/cart/cart-headers.ts` — bag id + customer token for every bag and checkout call.
 - `src/lib/cart/{merge-cart-at-login,is-checkout-blocked}.ts`, `src/lib/text/count-text.ts`; `src/hooks/cart/{use-load-cart,use-cart-page,use-cart-owner-change}.ts`.
 - `src/components/features/cart/` adds CartLineNotes, CartLineList, CheckoutButton. `CartArea` (server) is imported by its own path, never through the index.
 - `src/mocks/handlers/cart/{cart-owner,cart-line,cart-items}.ts`; `src/types/mocks/cart.ts`.
 
 ## L7–L8 checkout and orders (2026-12-22, D-283)
-- Routes: `src/app/(shop)/checkout/{layout.tsx,[step]/page.tsx}`, `src/app/(shop)/order/[orderId]/success/page.tsx`; `src/app/api/checkout/{sessions,[id],[id]/address,[id]/payment-method,[id]/phone-code,[id]/phone-code/verify,[id]/place-order}/route.ts`.
-- `src/lib/api-handlers/checkout/` — `open-gate` (origin, bot, ownership, limits), `start-checkout`, `checkout-step`, `phone-code-send`, `place-order`, `checkout-status`.
+- Routes: `src/app/(shop)/checkout/{layout.tsx,[step]/page.tsx}`, `src/app/(shop)/order/[orderId]/success/page.tsx`; (route file gone, D-297).
+- `src/lib/api-handlers/checkout/` — `open-gate` (origin, bot, ownership, limits), `start-checkout`, `checkout-step`, `phone-code-send`, `place-order`, `checkout-status`. `src/lib/checkout/phone-code-on.ts`: do we expect a phone code (text and mock only, D-300); tests `tests/unit/mocks/order-without-code.test.ts`, `tests/e2e/order-without-code.spec.ts`.
 - `src/components/pages/checkout/` — `CheckoutView`; `sections/{CheckoutSteps,CheckoutBody,CheckoutSummary,HoldTimer,ProblemNote}`; `address/{AddressScreen,AddressForm,ContactFields,RegionFields}`; `payment/{PaymentScreen,PaymentForm,MethodForm}`; `review/{ReviewScreen,ReviewBlock,ReviewActions}`.
 - `src/components/pages/order-success/` — `OrderSuccessView`, `sections/{OrderSuccessBody,OrderPlaced,OrderNotHere}`. `src/components/features/orders/` — OrderLines, OrderTotals, AddressBlock, DeliveryTime.
 - `src/components/shared/terms-notice/` (moved out of the login page), `src/components/shared/form/RadioGroupField.tsx`.
@@ -418,7 +421,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: unit `mocks/{mock-cart-merge,mock-cart-changes,mock-checkout,mock-checkout-holds,mock-orders}`, `checkout/*`, `geo/*`, `orders/*`, `pricing/compute-breakdown`, `security/checkout-handlers`; e2e `cart-page`, `checkout`, `checkout-connection`; helpers `mock-checkout.ts`, `checkout-e2e.ts`, `checkout-store-wrapper.tsx`.
 
 ## L9 customer order pages (2026-12-22, D-284)
-- Routes: `src/app/(shop)/{track,account/orders,account/orders/[orderId]}/page.tsx`, `src/app/api/orders/{track,claim}/route.ts`.
+- Routes: `src/app/(shop)/{track,account/orders,account/orders/[orderId]}/page.tsx`, (route file gone, D-297).
 - `src/lib/api-handlers/orders/{order-track,order-claim}.ts` — BFF; `src/services/orders/{claim-orders,track-order,get-my-orders}.ts`; `src/lib/http/settle-soon.ts` — waits 4 s at most; `src/lib/orders/{claim-orders-at-login,schema-loaders}.ts`.
 - `src/components/features/orders/` adds OrderTimeline, CourierInfo, PaymentLine, OrderHelp, OrderStatusBadge, OrderDetails, OrderNotHere; `src/components/pages/{track,account-orders,account-order}/`; `order-success/forms/OrderSignIn`.
 - `src/hooks/orders/{use-order-sign-in,use-track-order}.ts`; `src/constants/orders/courier-names.ts`; `src/validations/api/orders/{tracking-schemas,page-query-schema}.ts`, `src/validations/orders/track-form-schema.ts`.
@@ -426,7 +429,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Mocks: `src/mocks/handlers/orders/{order-store,my-orders,track-order,get-order,create-order}.ts`, `src/mocks/routes-orders.ts`.
 
 ## L10–L11 admin orders (2026-12-22, D-285)
-- Routes: `src/app/admin/(console)/orders/{page,[id]/page}.tsx`, `src/app/admin/(print)/orders/[id]/{invoice,packing-slip}/page.tsx`, `src/app/admin/api/orders/{settle,[id]/status,[id]/contact,[id]/notes}/route.ts`.
+- Routes: `src/app/admin/(console)/orders/{page,[id]/page}.tsx`, `src/app/admin/(print)/orders/[id]/{invoice,packing-slip}/page.tsx`, (route file gone, D-297).
 - `src/components/pages/admin-orders/` — OrdersView, OrdersData, `summary/OrdersSummary`, `filters/OrderFilters`, `table/{OrdersTable,order-columns}`.
 - `src/components/pages/admin-order/` — OrderView, `sections/{OrderHeader,OrderItems,OrderProgress}`, `actions/{OrderActions,LazyOrderDialogs,OrderDialogs,ShipDialog,CancelDialog}`, `contact/{OrderCustomer,OrderContact}`, `notes/{OrderNotes,NoteForm}`.
 - `src/components/pages/admin-order-print/` — OrderPrintView, PrintData, PrintButton, `sections/{PrintSheet,PrintLines,PrintTotals}`; `src/styles/admin-print.css`.
@@ -448,3 +451,14 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - Tests: `tests/e2e/{browsers-shop,browsers-account,browsers-admin,analytics,form-before-scripts}.spec.ts`, `tests/helpers/{browsers-e2e,e2e-consent,e2e-https,live}.ts`, `tests/unit/analytics/*`, `tests/unit/security/{orders-paused,upstash-outage}.test.ts`, `tests/unit/data/backend-headers.test.ts`, `tests/unit/mocks/mock-order-access.test.ts`, `tests/unit/params/listing-sizes.test.ts`, `tests/unit/config/shop-switches.test.ts`, `tests/unit/mocks/retry-busy.test.ts`, `tests/unit/scripts/install-scripts.test.ts`.
 - Removed (unused, found by `knip`): `hooks/i18n/use-search-query.ts`, `services/content/get-server-time.ts`, `types/geo/geo.ts`.
 - Code just sent (D-289): `src/store/auth/{code-sent-store,code-sent-outside}.ts`, `src/lib/auth/code-sent-key.ts`, `src/constants/auth/code-sent.ts`, `src/types/store/code-sent.ts`, `src/validations/store/code-sent-schema.ts`; tests `tests/unit/auth/otp-step.test.ts`, `tests/e2e/code-just-sent.spec.ts`.
+- Customer sign-in closed (D-293): `src/lib/auth/customer-sign-in-open.ts` (setting `CUSTOMER_SIGN_IN`), `src/components/pages/login/sections/ComingSoon.tsx`; tests `tests/unit/security/customer-sign-in-closed.test.ts`, `tests/e2e/sign-in-closed.spec.ts` (next dev, @dev-only).
+- `docs/BACKEND-SECRET-KEY.md` — explains the two shared secrets to the backend developer, with our open questions (D-295).
+
+## Server Functions instead of /api (D-297)
+- `src/lib/server-functions/{call-shop,call-staff}.ts` — the two `"use server"` functions the browser calls; `run-server-call` (shape check → table → handler → cookies → answer), `build-request`, `find-route`, `apply-cookies`, `is-server-function-call` (used by `proxy.ts` and `adminProxy`).
+- `src/lib/server-functions/routes/` — tables: `shop-routes`, `cart-routes`, `checkout-routes`, `staff-routes`, `staff-catalog-routes`, `staff-product-routes`.
+- `src/lib/http/{server-function-adapter,abortable}.ts`, `src/lib/http/refresh/shop-refresh-http.ts`, `src/lib/admin/http/staff-refresh-http.ts` — the browser side.
+- `src/constants/security/bot-pages.ts` (pages with the Deep check, calls with the Basic one), `src/lib/security/{with-bot-check,bot-level}.ts` (D-298); `src/validations/server-functions/server-call-schema.ts`; `src/types/server-functions/server-call.ts`; `src/lib/api-handlers/cart/cart-line-write.ts`.
+- `src/lib/proxy/answer-address.ts` + `src/types/proxy/address.ts` — addresses that are not pages, answered by `proxy.ts`: session renewal (shop, staff), Google/Facebook, CSV download, `/media/<id>` (D-298).
+- No `route.ts` in `src/app` (D-299). `src/lib/cache/remember.ts` + `src/types/cache/memory.ts` + `src/constants/cache/lifetimes.ts` — public data in memory for `proxy.ts`, and how long content is kept; `src/services/content/get-content-page.ts`; tests `tests/unit/cache/remember.test.ts`, `tests/unit/security/origin-and-keys.test.ts` (was `signature-origin`), helper `tests/helpers/moved-address-e2e.ts`.
+- Tests: `tests/unit/server-functions/`, `tests/unit/cart/cart-cookies.test.ts`, `tests/unit/security/with-bot-check.test.ts`, `tests/unit/proxy/{answer-address,admin-proxy}.test.ts`, `tests/e2e/server-calls.spec.ts` (was `api-proxy`), helpers `tests/helpers/{server-call,server-calls-e2e}.ts`.

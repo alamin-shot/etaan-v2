@@ -13,7 +13,7 @@ import {
   checkoutSessionSchema,
 } from "@/validations/api/checkout/checkout-schemas";
 
-// POST /api/checkout/sessions (L7): the backend holds the bag's items. The browser gets only the
+// POST /checkout/sessions (L7): the backend holds the bag's items. The browser gets only the
 // id and the first unfinished screen.
 export async function startCheckout(request: NextRequest) {
   const gate = await openGate(request, {
@@ -33,5 +33,9 @@ export async function startCheckout(request: NextRequest) {
   );
   if (!result.ok) return jsonError(result.error, requestId);
   const progress = checkoutProgressSchema.parse(result.data);
-  return setCartCookies(jsonData(progress, undefined, requestId), session);
+  return setCartCookies(
+    request,
+    jsonData(progress, undefined, requestId),
+    session,
+  );
 }

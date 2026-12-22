@@ -16,7 +16,7 @@ const isAuthPath = (url: string | undefined) =>
 // replayed once. Auth endpoints and replays are never bucketed; writes without an
 // Idempotency-Key are not replayed (§12.12) but still trigger the refresh. 401 UNAUTHENTICATED while this
 // browser still has a session stamp = the session was revoked → expired (the SessionWatcher
-// signs out through /api/auth/logout, which clears the cookies, D-233).
+// signs out through /auth/logout, which clears the cookies, D-233).
 export function createResponseInterceptor(replay: ReplayRequest) {
   return (response: AxiosResponse): AxiosResponse | Promise<AxiosResponse> => {
     if (response.status !== 401 || isAuthPath(response.config.url)) {

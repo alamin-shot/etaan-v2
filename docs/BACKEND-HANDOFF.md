@@ -2,11 +2,15 @@
 
 **For:** the backend developer. **From:** the Etaan frontend (Next.js). **Date:** 2026-12-22.
 
-**Updated 2026-12-22** after the backend's reply: your differences are now part of this file. Section 20 has the questions still open.
+**Updated 2026-12-22** after the backend's reply: your differences are now part of this file. Section 20 has what is still open.
+
+**Your reply of 2026-12-22 is included.** The three changes (no phone code, no cache call, `/media/<mediaId>` addresses) are done on your side. What we still need from you is in section 20.
 
 This file is self-contained: you can build the whole backend from it without reading the frontend code. Where the code is the final word, the file is named.
 
 **Status.** The shop and the staff admin are built and tested against a mock backend that follows this contract. You have built against it and told us where you differ; this version includes those differences. If you want to change something, tell us first.
+
+**No customer sign-in and no SMS at launch.** We never call `/auth/*` or `/account/*` for customers. In checkout send `customer: null` and never answer `COD_OTP_REQUIRED` (our code screen stays, so `COD_PHONE_CODE=true` can work later; tell us before you switch it on). Keep the order limits per phone. Order messages go by email when the customer gave one. Staff sign-in, the guest's bag, the guest's order page and order tracking are needed.
 
 ## Contents
 
@@ -23,7 +27,7 @@ This file is self-contained: you can build the whole backend from it without rea
 11. Admin: products, stock, photos, categories, SEO
 12. Admin: orders
 13. Admin: dashboard and audit log
-14. Calling us: cache refresh
+14. How our pages get your changes
 15. SMS and email
 16. Security and limits
 17. Data that needs a source (no admin screen yet)
@@ -49,9 +53,7 @@ You own: the database, prices, stock, orders, accounts, tokens, SMS, email and p
 ## 2. How the pieces connect
 
 ```
-Browser ──> Etaan's Next.js server ("BFF") ──> your API (BACKEND_API_URL)
-                     ^                                   │
-                     └── POST /api/revalidate (signed) ──┘
+Browser ──> Etaan's Next.js server ─────────> your API (BACKEND_API_URL)
 Staff browser ── PUT photo ──> our server ──> your API (or straight to your storage, section 11)
 ```
 
@@ -59,7 +61,7 @@ Staff browser ── PUT photo ──> our server ──> your API (or straight 
 - The one possible exception is photo upload. By default photos go through our server too. Only if you turn on direct uploads does the staff browser send the file straight to your storage; **the storage host then needs CORS** for `PUT` from our site's origin, with the headers you return.
 - We join `BACKEND_API_URL` and the paths in this file. If you version the API, put the version in that URL (`https://api.example.com/v1`).
 - We wait **15 seconds** at most for an answer. Aim for well under 1 second.
-- Public pages are cached by us. We ask you again when you tell us something changed (section 14) or when the cache runs out.
+- Public pages are cached by us. We ask you again every few minutes, and at once after a change in our admin (section 14).
 
 ## 3. Rules for every call
 
@@ -135,7 +137,7 @@ Failure, with the matching HTTP status:
 
 ```ts
 Money      = { amount: int >= 0, currency: "BDT" }
-Image      = { src, alt, width, height }              // src: "/api/media/<mediaId>", or a full https URL on your photo host
+Image      = { src, alt, width, height }              // src: "/media/<mediaId>", or a full https URL on your photo host
 Link       = { label, href }                          // href: a path on our site, "/c/men/shirts"
 Colour     = { code, name, swatch }                   // swatch: "#1F2A44"
 StockWord  = "in_stock" | "low" | "out"
@@ -421,7 +423,7 @@ OrderLine = { skuId, product, colour, size, qty, unitPrice, lineTotal }    // as
 7. A price changed → save the new prices and answer `PRICE_CHANGED`. The next call may succeed.
 8. Total above ৳20,000 → `COD_LIMIT`.
 9. Create the order, lower the stock, end the hold, remove the ordered items from the bag.
-10. After the commit, call our cache refresh with the stock tags (section 14).
+10. Commit. You don't have to tell us: our pages ask for the stock again within a minute (section 14).
 
 The customer can press twice, reload or lose the connection after step 9. All of these must end in one order.
 
@@ -583,12 +585,12 @@ Options = {
 
 1. `POST /admin/media/upload-url` (`products.edit`), `{ contentType: "image/webp", bytes, width, height }`, at most 3 MB and 2,000 px a side → `{ mediaId, upload: { url, method: "PUT", headers }, expiresAt }`. Valid 15 minutes. `mediaId` matches `^med_[a-z0-9]{10,40}$`.
 2. The browser sends the bytes to `upload.url` with exactly `upload.headers`. There are two ways:
-   - **Through our server (default):** answer with `upload.url` = `/admin/api/media/{id}/upload` and `headers` = `{ "Content-Type": "image/webp" }`. We then call `PUT /admin/media/{id}/upload` on you with `{ contentType: "image/webp", data }` (`data` in base64); answer 204, or 422 when it isn't the announced photo.
+   - **Through our server (default):** answer with `upload.url` = `/media/{id}/upload` (any address that doesn't start with `https:` means this way) and `headers` = `{ "Content-Type": "image/webp" }`. We then call `PUT /admin/media/{id}/upload` on you with `{ contentType: "image/webp", data }` (`data` in base64); answer 204, or 422 when it isn't the announced photo.
    - **Straight to storage** (`MEDIA_DIRECT_UPLOAD=true` on your side): a short-lived https address on your upload host. We must set that host in `MEDIA_UPLOAD_ORIGIN`.
 3. `POST /admin/media/{id}/confirm` → `{ mediaId, url, width, height }`. Check that the file really is the announced WebP. Unknown or expired: 404.
 4. The product is saved with `photos`: 8 per colour at most, in display order, the first one per colour is the main photo. `alt` is 1–200 characters. An unknown or unconfirmed `mediaId` is a 422.
 
-**Showing photos.** Without a public photo host, use `/api/media/{id}` as the photo's URL. We fetch it from `GET /media/{id}` (public, no token) → `{ contentType: "image/webp", data }`, 404 for an unknown or unconfirmed one. With a public host, use full https URLs and tell us the host for `MEDIA_PUBLIC_ORIGIN`; both media settings accept only https. Either way a photo's URL is permanent and safe to cache for a long time: a new photo gets a new URL. Remove unused photos on your own schedule.
+**Showing photos.** Without a public photo host, use `/media/{id}` as the photo's URL. We fetch it from `GET /media/{id}` (public, no token) → `{ contentType: "image/webp", data }`, 404 for an unknown or unconfirmed one. With a public host, use full https URLs and tell us the host for `MEDIA_PUBLIC_ORIGIN`; both media settings accept only https. Either way a photo's URL is permanent and safe to cache for a long time: a new photo gets a new URL. Remove unused photos on your own schedule.
 
 ### Categories
 
@@ -700,53 +702,21 @@ AuditEntry = {
 
 Every staff write makes exactly one entry (a bulk action makes one per changed product). Never store passwords, codes, tokens, or a customer's old and new contact details: for a contact change, name the field and leave `before` and `after` null. Nobody can edit or delete entries.
 
-## 14. Calling us: cache refresh
+## 14. How our pages get your changes
 
-We cache public pages, so tell us when something changes.
+You never call us. We keep copies of public pages to be fast, and ask you again by ourselves:
 
-```
-POST https://<shop-domain>/api/revalidate
-Content-Type: application/json
-x-timestamp: <Unix seconds>
-x-signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<raw body>" with REVALIDATE_SECRET>
-
-{ "tags": ["stock:prd_1", "listing"] }
-```
-
-```js
-import { createHmac } from "node:crypto";
-
-const body = JSON.stringify({ tags: ["stock:prd_1", "listing"] });
-const timestamp = Math.floor(Date.now() / 1000).toString();
-const signature = createHmac("sha256", process.env.REVALIDATE_SECRET)
-  .update(`${timestamp}.${body}`)
-  .digest("hex");
-// Send exactly this `body` string; sign what you send.
-```
-
-Check your code with this example: secret `test-secret`, timestamp `1798000000`, body `{"tags":["stock:prd_1","listing"]}` gives
-`6f5700291f5ec12d2b0d359d89fb9a50e56c2eacebb10eb07970e1087b6a5add`.
-
-- 1–64 tags a call, body up to 8 KB, your clock within 5 minutes, 60 calls a minute.
-- Answers: 204 done, 401 bad signature or clock, 422 bad body, 429 too many, 404 the secret isn't set on our side.
-- Call it **after** your database commit. On 429, 5xx or no answer, try again a few times with growing waits.
-- Leave `immediate` out. Price, stock and "does it exist" tags always refresh at once.
-
-| What changed | Tags |
+| What changed | When visitors see it |
 |---|---|
-| Stock of a product (order placed, cancelled, returned, import) | `stock:<productId>`, `listing` |
-| Price, or a flash sale starting or ending | `price:<productId>`, `stock:<productId>`, `listing`, `home` |
-| Product created, edited, published, archived | `product:<id>`, `product-slug:<slug>` (and the old slug), `price:<id>`, `stock:<id>`, `product-index`, `listing`, `home`, `nav`, `sitemap`, `llms` |
-| Category | `category:<path>`, `facets:<path>`, `category-index`, `listing`, `home`, `nav`, `sitemap`, `llms` |
-| Home page | `home` |
-| Audience landing page | `landing:<audience>` |
-| Content page | `page:<slug>` |
-| Size guide | `size-guide:<id>`, `size-guide-page` |
-| Menu, announcement bar | `nav`, `announcement` |
-| Page SEO | `page-seo` |
-| Delivery fees, delivery days, free-delivery amount | `settings:delivery` |
+| Anything staff change in our admin | at once |
+| Price, stock, product lists, flash sales (changed on your side: an order, an import, a scheduled sale) | after about 1 minute |
+| Product texts and photos, categories, menu, home page, content pages, size guides, delivery fees (changed on your side) | after about 5 minutes |
+| A new product or category made on your side: its address works | at once |
+| A changed web address (`formerSlugs`, `formerPaths`): the old one leads to the new one | after about 1 minute at most |
 
-When staff change something in our admin, we refresh these ourselves. You call us for everything that happens on your side: **every placed order**, imports, scheduled sales, direct database changes.
+The first visitor after that time may still see the old page once; we fetch the new one in the background. The bag, the checkout and orders are never kept: they always come straight from you, so check price and stock there.
+
+For this we call `GET /catalog/product-index` and `GET /catalog/categories` often: up to once every 10 seconds per server of ours, or once a second when someone tries unknown addresses. Keep both fast (under 200 ms).
 
 ## 15. SMS and email
 
@@ -833,7 +803,7 @@ Never build these paths; they belong to our mock: `/demo/*`.
 
 | | What |
 |---|---|
-| 1 | Your answers to the open points in section 20 |
+| 1 | The two points in section 20 |
 | 2 | A test API address with test data, then the live address |
 | 3 | The region your server is in (we place ours near it) |
 | 4 | The public photo host and the upload host, only if you use them |
@@ -841,23 +811,21 @@ Never build these paths; they belong to our mock: `/demo/*`.
 | 6 | A way to read test SMS codes without a real phone |
 | 7 | Dates for each step in section 21 |
 
-`REVALIDATE_SECRET` and `STOREFRONT_API_KEY` are two different long random values (32 characters or more) per environment, the same on both sides, shared through a password manager. Never send it by email or chat, and never put it in the code.
+`STOREFRONT_API_KEY` is a long random value (32 characters or more), different per environment, the same on both sides, shared through a password manager. Never send it by email or chat, and never put it in the code.
 
 ## 20. Open questions for you
 
-1. Do you follow the 10-second rule for refresh tokens (section 5)?
-2. Is an early or a 6th code answered with 429 `RATE_LIMITED`, as section 5 now says?
-3. Which SMS and email services do you use, and what are the daily limits?
-4. Who fills the data in section 17, and how?
-5. Where does the API run, and who watches it when something breaks? You suggest a private network; our site is planned on Vercel, which normally calls you over the public internet. So plan on https plus the shared key, unless we agree on a private connection.
-6. When can we have the address of a test server?
+Your five answers are settled: refresh tokens (10 seconds), 429 for early codes, SMS and email, the seed data, and hosting on one server with `BACKEND_API_URL=http://127.0.0.1:4600/api`. Still open:
+
+1. Who watches the server and the backups when something breaks?
+2. Which email service sends the order messages, and from when? Without SMS it is the only message a customer gets.
 
 ## 21. Suggested build order
 
 Each step can be connected and tested on its own.
 
 1. **Base:** environments, answer format, errors, logging, `/time`, `/delivery/zones`.
-2. **Catalogue:** categories, products, availability, search, size guides, content, and the signed cache refresh.
+2. **Catalogue:** categories, products, availability, search, size guides, content.
 3. **Staff:** sign-in with 2FA, permissions, audit log, products, stock, photos, categories, page SEO.
 4. **Customers:** codes, tokens, profile.
 5. **Bag and checkout:** bag, merge, stock holds, place order.
@@ -942,5 +910,4 @@ Return the codes written out: `["overview.view", "products.view", …]`. The ful
 | Checks for every answer | `src/validations/api/` |
 | A working example of every call | `src/mocks/` |
 | Order steps | `src/lib/orders/order-transitions.ts` |
-| Signature check | `src/lib/security/` and `src/lib/api-handlers/revalidate-tags.ts` |
 | Tag names | `src/lib/cache/cache-tags.ts` |

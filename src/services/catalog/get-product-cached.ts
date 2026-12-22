@@ -17,7 +17,7 @@ export async function getProductCached(
 ): Promise<Result<ProductDetail>> {
   "use cache";
   if (!isSlug(slug)) {
-    settleCacheLife(notFoundResult(), "hours");
+    settleCacheLife(notFoundResult(), "content");
     return notFoundResult();
   }
   cacheTag(cacheTags.productSlug(slug));
@@ -32,6 +32,6 @@ export async function getProductCached(
       ...result.data.categoryPaths.map((p) => cacheTags.category(p.join("/"))),
     );
   }
-  settleCacheLife(result, "hours");
+  settleCacheLife(result, "content");
   return result;
 }

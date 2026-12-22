@@ -12,10 +12,10 @@ Client leaf → Super hook              src/hooks/<domain>/
    ↓ calls
 Service (one per domain)              src/services/<domain>/
    ↓ axios
-Browser: client instance → same-origin /api/...
+Browser: client instance → Server Function             src/lib/server-functions/
 Server Components: server-side axios instance ─────────┐
-   ↓                                                   │
-Route Handler (BFF)  src/app/api/...                   │
+   ↓ callShop / callStaff → route table                │
+Handler              src/lib/api-handlers/...          │
    ↓                                                   ↓
 Data Source Resolver (server-only, the ONLY mock/real decision)
    ├─ MOCK_BACKEND=true  → src/mocks/<domain>/ (data, handlers, helpers)
@@ -61,12 +61,16 @@ Not started.
 `src/app/(shop)/layout.tsx` (storefront, route group, `lang="en"`, D-238) and `src/app/admin/layout.tsx` (admin). No top-level `app/layout.tsx`. `proxy.ts` sends `/admin` and `/admin/*` to `adminProxy` (D-269), answers old `/en/*` and `/bn/*` URLs with 308 to the same page without the prefix (D-238), then the 404 logic. Unknown URLs hit `(shop)/[...rest]` or `admin/[...rest]`, which call `notFound()` and render our own not-found pages (no experimental flag). Hooks live in `src/hooks/`, types in `src/types/` (D-178).
 
 ## Admin (Part 7)
-Plan: `docs/plan/07-admin-dashboard.md`. A1 built (plan 16, D-250–D-253); moved to `<domain>/admin` (plan 19, D-269): `/admin` and `/admin/*` → `src/proxy.ts` → `adminProxy` (IP allowlist → staff API `/admin/api/*` straight through → status pages → gate, with one same-site reload for links from other sites → header `x-admin-path`). Headers by path in `next.config.ts`: admin CSP, noindex, no-store on /admin and /admin/*; no third-party scripts in the admin layout. Routes: `src/app/admin/(auth)` (login, 2fa; dynamic, noindex) and `(console)` (overview, 403, products, categories, SEO; dynamic, per staff). Page SEO (L4, D-278): `/admin/seo` (status card + pages) and `/admin/seo/pages/<page>`; the shop's home, content pages and size guide read their search text through `lib/seo/page-seo/page-seo.ts` (cached `GET /content/page-seo` + the page's own text). Products list (D-260): rows and pages rendered on the server; one client leaf (`ProductsTable`: sort, ticks, bulk dialogs) plus `FilterBar` and `DensityToggle`; CSV export is a BFF route that returns a file. Product editor (D-262): `/admin/products/new` and `/admin/products/<id>` (proxy pattern `ADMIN_PAGE_PATTERNS`), server-loaded options + product + history, one client leaf (`ProductEditor`, super hook `useProductEditor`). Data: admin services → `/admin/api/*` (staff cookies `__Secure-adm_*`, Path=/admin, SameSite=Strict) → resolver → `src/mocks/admin/` or backend. The revenue chart is server SVG (d3), no client JS. Status pages are fetched by the proxy with `x-internal-status-page: admin`.
+Plan: `docs/plan/07-admin-dashboard.md`. A1 built (plan 16, D-250–D-253); moved to `<domain>/admin` (plan 19, D-269): `/admin` and `/admin/*` → `src/proxy.ts` → `adminProxy` (IP allowlist → staff calls straight to their handlers → status pages → gate, with one same-site reload for links from other sites → header `x-admin-path`). Headers by path in `next.config.ts`: admin CSP, noindex, no-store on /admin and /admin/*; no third-party scripts in the admin layout. Routes: `src/app/admin/(auth)` (login, 2fa; dynamic, noindex) and `(console)` (overview, 403, products, categories, SEO; dynamic, per staff). Page SEO (L4, D-278): `/admin/seo` (status card + pages) and `/admin/seo/pages/<page>`; the shop's home, content pages and size guide read their search text through `lib/seo/page-seo/page-seo.ts` (cached `GET /content/page-seo` + the page's own text). Products list (D-260): rows and pages rendered on the server; one client leaf (`ProductsTable`: sort, ticks, bulk dialogs) plus `FilterBar` and `DensityToggle`; CSV export is an address that returns a file (`/admin/products/export`, answered by `proxy.ts`). Product editor (D-262): `/admin/products/new` and `/admin/products/<id>` (proxy pattern `ADMIN_PAGE_PATTERNS`), server-loaded options + product + history, one client leaf (`ProductEditor`, super hook `useProductEditor`). Data: admin services → `/admin/api/*` (staff cookies `__Secure-adm_*`, Path=/admin, SameSite=Strict) → resolver → `src/mocks/admin/` or backend. The revenue chart is server SVG (d3), no client JS. Status pages are fetched by the proxy with `x-internal-status-page: admin`.
 
 ## Data flow as built (M3)
 Server: Server Component → `services/*/…-cached` (`'use cache'` + `cacheTag` + `cacheLife`) → `callDataSource(request, schema)` → `fetchEnvelope` → `resolveDataSource` → mock router | real axios client.
-Browser: client leaf → super hook → service → `clientRequest` (retry idempotent only, AbortController, Zod) → `/api` route handler → same server path.
-Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
+Browser: client leaf → super hook → service → `clientRequest` (retry idempotent only, AbortController, Zod) → `clientHttp` (axios with `serverFunctionAdapter`) → `callShop` (staff: `callStaff`) → `runServerCall` (shape check, route table, real headers and cookies) → handler → same server path.
+No `/api` folder (D-297) and no `route.ts` at all in `src/app` (D-299). Addresses that are not pages (session renewal, Google/Facebook, CSV download, `/media/<id>`) and the SEO files (`/robots.txt`, `/sitemap.xml` with `/sitemaps/sitemap/<id>.xml`, `/llms.txt`) are answered by `proxy.ts` from `lib/proxy/answer-address.ts` and `seo-addresses.ts`, which loads a handler only when it is asked for.
+Does a product or category exist? `proxy.ts` → `check-catalog-item` → `services/catalog/catalog-memory` (`lib/cache/remember.ts`): the two lists in this server's memory, up to 10 s old as they are, up to 60 s while a new one loads, then the visitor waits (3 s at most). An unknown address waits for a newer list first (loaded once a second at most), so something created a moment ago is always found. Backend down: the last list stays. Right after an address change the page itself forwards (`lib/catalog/leave-missing-item.ts`).
+BotID protects addresses and calls are posted to the current page, so it protects pages: Deep on `/login`, `/checkout/payment`, `/checkout/review`, `/admin/login`; Basic on the current page only while a checkout is being started or the newsletter form is sent (`lib/security/with-bot-check.ts`).
+Server Functions run one at a time per tab. When a handler sets a cookie, Next.js sends the current page again with the answer; the bag cookies are therefore renewed once a day, not on every change.
+Fresh data: staff changes → `refreshTags` in the handler, at once. Changes on the backend's side: `cacheLife` "minutes" for price, stock and lists (about 1 minute), `CONTENT_LIFE` for the rest (5 minutes), in the background. The backend never calls us (D-299).
 
 ## First-load performance (D-222, D-223)
 - Server HTML carries all content; no route-level `loading.tsx` under `(shop)`.
@@ -85,7 +89,7 @@ Invalidation: backend → signed `POST /api/revalidate` → `revalidateTag`.
 | `/demo/oauth/[provider]` | SSG (google, facebook) + per-request hole; 404 unless mocks outside production | none |
 | `/demo/mailbox` | static frame + per-request hole (cookie); 404 unless mocks outside production | none |
 Header account icon: server HTML links to `/login`; a client leaf under `<Suspense>` adds `returnTo` or switches to `/account` (D-236).
-Flow: form → `useOtpLogin` → `services/auth/otp` → `/api/auth/otp/*` (origin, BotID Deep on send, Zod, per-address limits, SMS/email caps) → resolver → mock/real.
+Flow: form → `useOtpLogin` → `services/auth/otp` → `callShop` `/auth/otp/send` and `/auth/otp/verify` (origin, BotID Deep on send, Zod, per-address limits, SMS/email caps) → resolver → mock/real.
 
 CSP (D-086 option A): static header from `src/config/next/csp.ts` on every storefront response; `'unsafe-inline'` scripts/styles, no eval in production (dev adds `'unsafe-eval'` + `ws:`), GA4/Meta domains, `form-action` self + SSLCommerz; BotID same-origin. Zod runs jitless in the browser.
 
@@ -103,7 +107,7 @@ The shop and the admin share every `ui/` and `shared/` piece. The look comes fro
 | `/order/[orderId]/success` | static frame; the order is read per request inside `<Suspense>`, safe to reload | none |
 
 - **Ownership:** `src/services/checkout/get-own.ts` reads a checkout or order with the device's httpOnly bag cookie and the customer's token; it starts with `connection()`, so a prefetch never reads personal data.
-- **Placing an order:** button → `beginPlacing` (one key) → `POST place-order` → order page. Answer lost → `GET /api/checkout/{id}`: order exists → order page; none → message, same key again; unreachable → "Check again".
+- **Placing an order:** button → `beginPlacing` (one key) → `POST place-order` → order page. Answer lost → `GET /checkout/{id}` (`callShop`): order exists → order page; none → message, same key again; unreachable → "Check again".
 - **Google/Facebook sign-in (off, D-245)** does not join the bags yet: add the merge when it is switched on.
 
 ## Order pages (L9–L11, D-284, D-285) — all noindex

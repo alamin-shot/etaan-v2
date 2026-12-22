@@ -7,7 +7,7 @@ import type { StaffLogoutRequest } from "@/types/api/admin/auth";
 
 const service = () => import("@/services/admin/staff-auth");
 
-// "Log out" (and the idle logout): the BFF ends the sign-in and clears the cookies, then every
+// "Log out" (and the idle logout): our server ends the sign-in and clears the cookies, then every
 // tab goes to /login (plan 16 §1). The page leaves even if the call failed.
 export function useStaffLogout() {
   const [pending, setPending] = useState(false);

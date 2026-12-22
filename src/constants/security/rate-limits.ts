@@ -6,7 +6,6 @@ export const RATE_LIMITS = {
   newsletterGlobal: { name: "newsletter-global", tokens: 500, window: "1 d" },
   // Search and suggestions together, per IP (Part 6 §3.7).
   search: { name: "search", tokens: 60, window: "1 m" },
-  revalidate: { name: "revalidate", tokens: 60, window: "1 m" },
   // Sign-in codes (D-090, D-240): send per phone/email + IP, verify per phone/email. The
   // site-wide caps per channel come from env (otp-global-limits).
   otpSend: { name: "otp-send", tokens: 3, window: "10 m" },

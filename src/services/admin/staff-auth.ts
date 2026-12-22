@@ -8,7 +8,7 @@ import type {
   StaffVerifyRequest,
 } from "@/types/api/admin/auth";
 
-// Staff sign-in services (plan 16 §3): /admin/api/auth/* only, never the backend directly.
+// Staff sign-in services (plan 16 §3), through our server only.
 export const staffLogin = (body: StaffLoginRequest) =>
   adminRequest(
     { method: "POST", url: "/auth/login", data: body },

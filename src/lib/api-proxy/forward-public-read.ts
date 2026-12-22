@@ -21,7 +21,7 @@ import { matchPath } from "@/lib/routing/match-api-path";
 
 const SEGMENT = /^[a-z0-9-]{1,120}$/;
 
-// GET /api/<path>: allow-listed public reads only, forwarded through the data source (mock or real,
+// GET /<path>: allow-listed public reads only, forwarded through the data source (mock or real,
 // decided only in the resolver) and checked against the contract before reaching the browser.
 export async function forwardPublicRead(
   request: NextRequest,

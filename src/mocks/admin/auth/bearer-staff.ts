@@ -35,7 +35,7 @@ export async function bearerStaff(
   };
 }
 
-// The backend checks permissions again, whatever the BFF did (D-149, defence in depth).
+// The backend checks permissions again, whatever our server did (D-149, defence in depth).
 export async function requireStaffPermission(
   store: MockStore,
   request: DataSourceRequest,

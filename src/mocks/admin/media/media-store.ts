@@ -39,4 +39,4 @@ export async function readMediaFile(store: MockStore, id: string) {
 export const saveMediaFile = (store: MockStore, id: string, file: MediaFile) =>
   store.set(fileKey(id), file);
 
-export const mediaUrl = (id: string) => `/api/media/${id}`;
+export const mediaUrl = (id: string) => `/media/${id}`;

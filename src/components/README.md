@@ -159,16 +159,16 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 
 ## Cart (L5, D-280)
 
-| Component                                                  | Purpose                                                                             | Props                            |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------- |
-| features/cart/AddToBagButton (C)                           | product page "Add to bag"; asks for a size first; message line with reserved height | `skuId?, soldOut, label, labels` |
-| features/cart/CartBagButton (C)                            | header bag; opens the drawer; count badge over the icon (no layout shift)           | `label, countLabel`              |
-| features/cart/CartArea                                     | server: cart text for CartLayer + QuickAddLayer (shop layout)                       | —                                |
-| features/cart/CartLayer (C) → CartDrawerView (lazy)        | bag drawer: lines, subtotal, View bag, Checkout, empty state                        | `labels, soldOutLabel`           |
-| features/cart/CartLine (C) / CartLineView                  | one line: photo, name, colour/size, stepper (max = server limit), price, remove     | `line, labels`                   |
-| features/cart/QuickAddTrigger (C)                          | card "+" (in ProductCard, hidden when sold out)                                     | `target, label`                  |
-| features/cart/QuickAddLayer (C) → QuickAddSheetView (lazy) | the one shared size sheet                                                           | `labels, soldOutLabel`           |
-| shared/toast/Toast                                         | now takes an optional `action` (e.g. "View bag")                                    | `ToastProps`                     |
+| Component                                                  | Purpose                                                                             | Props                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------- |
+| features/cart/AddToBagButton (C)                           | product page "Add to bag"; asks for a size first; message line with reserved height | `skuId?, skuNow, soldOut, label, labels` |
+| features/cart/CartBagButton (C)                            | header bag; opens the drawer; count badge over the icon (no layout shift)           | `label, countLabel`                      |
+| features/cart/CartArea                                     | server: cart text for CartLayer + QuickAddLayer (shop layout)                       | —                                        |
+| features/cart/CartLayer (C) → CartDrawerView (lazy)        | bag drawer: lines, subtotal, View bag, Checkout, empty state                        | `labels, soldOutLabel`                   |
+| features/cart/CartLine (C) / CartLineView                  | one line: photo, name, colour/size, stepper (max = server limit), price, remove     | `line, labels`                           |
+| features/cart/QuickAddTrigger (C)                          | card "+" (in ProductCard, hidden when sold out)                                     | `target, label`                          |
+| features/cart/QuickAddLayer (C) → QuickAddSheetView (lazy) | the one shared size sheet                                                           | `labels, soldOutLabel`                   |
+| shared/toast/Toast                                         | now takes an optional `action` (e.g. "View bag")                                    | `ToastProps`                             |
 
 ## Bag page, checkout and orders (L6–L8, D-283)
 

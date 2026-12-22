@@ -4,10 +4,10 @@ import {
   adminUrl,
   DEMO_PASSWORD,
   fillPassword,
-  pageFetch,
   staffSignIn,
   verifyCode,
 } from "../helpers/admin-e2e";
+import { staffCall } from "../helpers/server-calls-e2e";
 
 // Staff sign-in (plan 16 §1, §3): password + 2FA, returnTo, limits on codes, roles, logout.
 test.describe("admin sign-in", () => {
@@ -78,11 +78,10 @@ test.describe("admin sign-in", () => {
       "Too many wrong codes. Sign in again.",
     );
     await expect(code).toHaveCount(0);
-    const sixth = await pageFetch(page, "/admin/api/auth/verify-2fa", {
-      method: "POST",
-      body: JSON.stringify({ code: "000000" }),
+    const sixth = await staffCall(page, "POST", "/auth/verify-2fa", {
+      code: "000000",
     });
     expect(sixth.status).toBe(401);
-    expect(JSON.parse(sixth.text).error.code).toBe("CHALLENGE_EXPIRED");
+    expect(sixth.body.error.code).toBe("CHALLENGE_EXPIRED");
   });
 });

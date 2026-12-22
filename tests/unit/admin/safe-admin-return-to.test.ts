@@ -13,12 +13,12 @@ describe("safeAdminReturnTo", () => {
     );
   });
 
-  it("sends shop pages, look-alikes, the staff API and other sites to the overview", () => {
+  it("sends shop pages, look-alikes, handler addresses and other sites to the overview", () => {
     for (const value of [
       "/",
       "/cart",
       "/administrator",
-      "/admin/api/auth/me",
+      "/admin/session/renew?returnTo=%2Fadmin",
       "//evil.test/admin",
       "https://evil.test/admin",
       null,

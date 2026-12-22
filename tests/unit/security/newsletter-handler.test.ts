@@ -27,7 +27,7 @@ vi.mock("@/lib/data-source/call-data-source", () => ({
 
 const subscribe = () =>
   newsletterSubscribe(
-    new NextRequest("http://localhost/api/newsletter/subscribe", {
+    new NextRequest("http://localhost/newsletter/subscribe", {
       method: "POST",
       body: JSON.stringify({ email: "a@example.com" }),
       headers: {
@@ -38,7 +38,7 @@ const subscribe = () =>
     }),
   );
 
-describe("POST /api/newsletter/subscribe guards (D-215)", () => {
+describe("POST /newsletter/subscribe guards (D-215)", () => {
   beforeEach(() => {
     state.bot = false;
     state.blocked = "";

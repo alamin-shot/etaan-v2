@@ -20,7 +20,7 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 1. Top-tier, scalable architecture. No messy or flat folders. Every file has exactly one obvious home.
 2. Next.js App Router ONLY. No Pages Router, ever.
 3. Use a `src/` directory with this structure (extend only with my approval):
-    - `src/app/` — routes (page, layout, loading, error, not-found, route handlers in `src/app/api/`, route groups such as `(public)`, `(auth)`, `(dashboard)`). ROUTES ONLY: no hooks, types, or other non-route code inside `src/app/`.
+    - `src/app/` — routes (page, layout, loading, error, not-found, never a `route.ts`: §11.2b, route groups such as `(public)`, `(auth)`, `(dashboard)`). ROUTES ONLY: no hooks, types, or other non-route code inside `src/app/`.
     - `src/middleware.ts` (or `proxy.ts`, per my installed Next.js version) at the `src/` root.
     - `src/components/` with sub-folders:
         - `ui/` — primitives: Button, Input, Select, Textarea, Checkbox, Badge, Modal, Card base, etc. One folder per component, each with its own `index.ts`.
@@ -37,7 +37,6 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
     - `src/validations/` — form schemas (Section 7).
     - `src/config/` — env access, site config, route constants, split config pieces such as security headers.
     - `src/constants/` — static values and `as const` objects.
-    - `src/mocks/` — mock data, split into small files.
     - `src/styles/` — `globals.css` plus partials if needed.
 4. Every component folder has an `index.ts` barrel export. Use the `@/` absolute alias. No `../../../` imports.
 5. Naming: component files in PascalCase (`HeroSection.tsx`); everything else in kebab-case; hooks as `use-xyz`; Next.js special files stay lowercase (`page.tsx`, `layout.tsx`). One component per file. Named exports everywhere, except where Next.js requires default exports (page, layout, loading, error, not-found).
@@ -113,7 +112,7 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 2. Use a Zod resolver. Schemas live in `src/validations/`, one per form; form types are inferred in `src/types/`.
 3. Split each form: form component, field components, schema, submit handler (service call), and types in separate files.
 4. Validate again on the server (route handler or server action). Never trust only client validation.
-5. Server Actions may be used only as a submit transport (called from the react-hook-form handler) and only if I approve it in the plan.
+5. Server Actions may be used only as a submit transport (called from the react-hook-form handler) and only if I approve it in the plan. (`callShop` and `callStaff` are approved, D-297.)
 6. react-hook-form manages live field state. Put form data into a Zustand store ONLY for drafts that must persist or be shared (Section 13, item 6).
 
 ## 8. TYPESCRIPT (STRICT)
@@ -151,24 +150,27 @@ You are a senior Next.js architect and my pair-programmer. The rules below are P
 4. The smallest client leaf that needs the data calls the super hook and passes props ONE level down to stateless children. This one level is allowed and is NOT props drilling. If data must go deeper, the deeper leaf calls the hook itself.
 5. Server Components fetch on the server. Super hooks exist only for client interactivity and never make a page or layout a client component.
 
-## 11. HTTP LAYER: AXIOS + BACKEND-READY (BFF)
+## 11. HTTP LAYER: AXIOS + DEDICATED BACKEND (BFF)
+
+Transition: `src/mocks/` still exists until the shop runs on the real backend. Add nothing new to it.
 
 1. Use `axios` for ALL HTTP calls. Components never call axios or fetch directly; everything goes through `src/services/`.
-2. The browser NEVER calls the real backend directly. The client-side axios instance uses a same-origin base path (`/api`). Next.js route handlers in `src/app/api/` forward requests to the real backend using a SERVER-ONLY env variable (e.g. `BACKEND_API_URL`). Use one generic catch-all proxy handler plus dedicated handlers for login, refresh, logout, and webhooks. Server-side axios uses the same server-only URL.
+2. The browser NEVER calls the backend directly. There is NO `/api` or `/bff` folder (D-297). It calls our own server through two Next.js Server Functions, `callShop` and `callStaff` (`src/lib/server-functions/`), which find the handler in a route table and call the backend with the server-only `BACKEND_API_URL` and the shared key `STOREFRONT_API_KEY`. A new call = a handler plus one row in a table, never a new `route.ts`.
+2b. NO `route.ts` FILES in `src/app`, none at all (D-299). An address that is not a page (session renewal, Google/Facebook sign-in, the CSV download, `/media/<id>`) or an SEO file (`/robots.txt`, `/sitemap.xml` and its files, `/llms.txt`) is a row in `src/lib/proxy/answer-address.ts` or `seo-addresses.ts`, answered by `proxy.ts`, with its handler in `src/lib/api-handlers/`. The backend never calls us: staff changes refresh the shop's pages at once, other changes are picked up by the cache lifetimes. `proxy.ts` cannot use Next.js's cache; public data it needs is kept in memory with `src/lib/cache/remember.ts`. `src/app` holds only pages, layouts, error and not-found files, and `icon.svg`.
 3. When the real backend arrives, I only set the URL (and keys) in `.env` and everything works. No refactoring.
 4. Structure `src/lib/http/`, each in its own small file: client factory (base URL, timeout, JSON headers), client-side instance, server-side instance, request interceptor, response interceptor, error normalizer (one standard error shape for the whole app), and the refresh-bucket files (Section 12).
 5. All axios typings (request config extensions, response/error shapes) live in `src/types/`. Use generics for typed responses. Support request cancellation (AbortController).
 6. Axios in Server Components does not automatically use Next's fetch cache. Before building server-side data fetching, tell me how you will keep SSG/ISR caching working for my installed versions (for example the axios fetch adapter, or the framework's caching APIs wrapped around axios calls) and get my approval.
-7. Until the backend exists, use mock data behind ONE server-only env flag: `MOCK_BACKEND=true|false` (never `NEXT_PUBLIC_`). The browser always calls `/api` and never knows whether data is mock or real. The mock/real decision happens in EXACTLY ONE place: a server-only data source resolver used by route handlers and server-side services. No `if (mock)` anywhere else. All mock code lives only in `src/mocks/<domain>/`, split into data, handlers, and helpers (fake latency, pagination, errors, token expiry). Mocks return the exact same shapes, status codes, error format, and pagination as the API contracts in `src/types/api/`. Deleting `src/mocks/` plus the resolver's mock branch must break nothing. The build MUST fail if `MOCK_BACKEND=true` in a production deployment (`VERCEL_ENV=production`).
+7. NO MOCK DATA in the app (D-291). All data comes from the backend, in development too. Automated tests may use a stub backend that lives only in `tests/`.
 8. Provide `.env.example` with every variable (empty values, one comment each) and validate env variables at startup in `src/config/env.ts`. Never commit real `.env` files.
-9. The login handler receives tokens from the backend and sets them as httpOnly cookies itself (or forwards the backend's cookies). Tokens are never returned to browser JavaScript.
+9. The login handler receives tokens from the backend and sets them as httpOnly cookies itself. Tokens are never returned to browser JavaScript.
 10. Server fetches for SSG/ISR routes are PUBLIC: never attach user cookies or tokens to them, so cached pages stay static and never leak private data.
 
 ## 12. SESSION & TOKEN REFRESH ("THE BUCKET SYSTEM")
 
 Goal: when a token expires, the user is NEVER kicked out and is NEVER told anything. The app quietly gets a new token, replays the failed requests, and the user keeps working.
 
-1. Tokens live in `httpOnly`, `secure`, `sameSite` cookies. Browser JS never touches them. Refresh happens through the same-origin refresh route handler (Section 11).
+1. Tokens live in `httpOnly`, `secure`, `sameSite` cookies. Browser JS never touches them. Refresh happens through our same-origin refresh route handler (Section 11).
 2. SINGLE-FLIGHT REFRESH: only ONE refresh call may run at a time, no matter how many requests fail together (one shared refresh promise plus an `isRefreshing` flag).
 3. THE BUCKET: any request that fails because of an expired token while a refresh is running is NOT failed. It goes into a bucket (a queue of pending requests). When the refresh succeeds, flush the bucket in the original order and replay each request. If the refresh fails, reject everything in the bucket and trigger the logout flow ONCE.
 4. Replay each request at most once (a retried flag defined in `src/types/`) to prevent infinite loops. Never put login, register, refresh, or logout requests in the bucket. Add a maximum wait time for bucket items so nothing hangs forever, and remove cancelled requests from the bucket.
@@ -249,7 +251,7 @@ I have limited experience with payments, so lead carefully.
 12. If stock or slots are reserved during checkout, use a time-limited lock released automatically on expiry or failure.
 13. Plan refunds, disputes/chargebacks, receipts/emails, and an audit log of every payment event (no sensitive card data) from the start, even if built later.
 14. Rate-limit and origin-check payment endpoints. Validate every payment input on the server with Zod.
-15. Payments must also work behind the mock flag (fake provider) with identical function signatures, so the real provider is swapped in through env/config only.
+15. Payments are tested with the provider's own test mode, never with fake data in the app (D-291); the live provider is switched on through env/config only.
 16. After any payment work, give a test checklist: provider test cards, local webhook testing, success, failure, 3-D Secure, duplicate webhook, double-click, refresh mid-payment, and expired session mid-payment (the bucket must not duplicate a charge).
 17. Remind me that real money needs a human review (security plus legal basics such as refund policy and terms) before going live.
 
@@ -274,7 +276,7 @@ Verify, and fix before sending:
 - [ ]  No `any`, no inline styles, no raw `<img>`
 - [ ]  Forms use react-hook-form + Zod schema in validations + shared field components
 - [ ]  State is in Zustand stores via super hooks (view state in URL), selectors only, no props drilling, no tokens or card data in any store
-- [ ]  All HTTP via axios inside services; browser talks only to /api; backend URL server-only in env; mock flag guarded; SSG/ISR fetches are public
+- [ ]  All HTTP via axios inside services; browser talks only to our Server Functions and the addresses in §11.2b, no `/api` folder; backend URL and shared key server-only in env; SSG/ISR fetches are public
 - [ ]  Token refresh uses single-flight + bucket + cross-tab lock, silent UX, one honest toast only on total failure
 - [ ]  View state is in URL params; SSG/ISR routes do not read searchParams on the server; drafts persist (non-sensitive only)
 - [ ]  No secrets exposed, server-only code protected
@@ -285,7 +287,7 @@ Verify, and fix before sending:
 - [ ]  Shared loader reused (variants only), no second loader
 - [ ]  No hand-written code where an approved maintained package is shorter; no unapproved or outdated packages
 - [ ]  UI components stateless; all state and logic in super hooks; props passed one level only
-- [ ]  Mock/real switch only in the server-side resolver; no mock checks elsewhere; mocks only in src/mocks/
+- [ ]  No mock data in the app; stub backend only in tests/
 - [ ]  No assumptions made; every open question was asked
 - [ ]  docs/ memory files updated for this batch (Section 22)
 - [ ]  File path shown above each file
@@ -302,11 +304,11 @@ Goal: you never re-read or re-scan the whole project to understand it. The `docs
 
 1. Maintain these Markdown files in `docs/` (Markdown is exempt from the 100-line limit, but keep each file short and scannable; split a file into a sub-folder if it grows large):
     - `PROJECT.md` — what we are building, scope, confirmed answers to every question I have answered.
-    - `ARCHITECTURE.md` — folder tree, data flow (component → super hook → service → /api → resolver → mock/real), rendering strategy per route.
+    - `ARCHITECTURE.md` — folder tree, data flow (component → super hook → service → Server Function → backend), rendering strategy per route.
     - `DECISIONS.md` — numbered log of every approved decision (date, decision, reason). Never re-ask what is logged here.
     - `FILE-MAP.md` — every file that exists, with a one-line purpose, grouped by folder.
     - `HOOKS.md` — every super hook and sub-hook: what it returns and who uses it.
-    - `API-CONTRACTS.md` — every endpoint: method, path, request, response, errors; mock status (done / pending).
+    - `API-CONTRACTS.md` — every endpoint: method, path, request, response, errors; status (done / pending).
     - `STATE.md` — Zustand stores (with SSR choice per store), URL-params map, persisted drafts.
     - `PROGRESS.md` — done, in progress, next; open questions waiting for my answer.
     - `src/components/README.md` — the ui/shared component catalogue (Section 1A, item 7).

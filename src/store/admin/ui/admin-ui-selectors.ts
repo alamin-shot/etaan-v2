@@ -28,3 +28,7 @@ export const selectThemeChoice = (state: AdminUiStore) => state.themeChoice;
 
 export const selectSetThemeChoice = (state: AdminUiStore) =>
   state.setThemeChoice;
+
+export const selectNotice = (state: AdminUiStore) => state.notice;
+
+export const selectSetNotice = (state: AdminUiStore) => state.setNotice;

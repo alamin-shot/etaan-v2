@@ -15,7 +15,7 @@ const INVALID_RESPONSE = {
   isCancelled: false,
 };
 
-// A /api response → Result, with `data` checked against the contract schema (204 = no data).
+// Our server's answer → Result, with `data` checked against the contract schema (204 = no data).
 export function toResult<S extends z.ZodType>(
   response: AxiosResponse,
   schema: S,

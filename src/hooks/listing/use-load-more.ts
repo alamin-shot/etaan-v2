@@ -13,7 +13,7 @@ import {
 } from "@/store/listing/listing-selectors";
 import type { LoadMoreApi, LoadMoreOptions } from "@/types/hooks/listing";
 
-// Load more (D-136, D-217): fetch the next page through /api, append it, and write `?page=n` with
+// Load more (D-136, D-217): fetch the next page append it, and write `?page=n` with
 // history.replaceState. That updates the URL (and useSearchParams) without asking the server to
 // render the grid again, which would repeat the added cards. Refresh/back restore pages 1..n.
 export function useLoadMore({

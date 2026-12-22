@@ -24,17 +24,17 @@ export const STUB_URL = `http://localhost:${STUB_PORT}`;
 export const REAL_URL = `http://localhost:${REAL_PORT}`;
 export const ADMIN_DATA_URL = `http://localhost:${ADMIN_DATA_PORT}`;
 
-export const E2E_REVALIDATE_SECRET = "e2e-only-revalidate-secret-0123456789";
-
-// Test-only secret for the signed /api/revalidate checks (never a real one). Google/Facebook are
-// off by default (D-245): the tests switch them on, with each server's own host as SHOP_HOST.
+// Google/Facebook are off by default (D-245): the tests switch them on, with each server's own
+// host as SHOP_HOST.
 // A made-up ID: the banner and events are tested without ever reaching Google (analytics.spec.ts).
 export const E2E_GA_ID = "G-E2ETEST000";
 
+// MOCK_BACKEND: never the real backend, whatever .env.local says (D-296).
 const envFor = (port: number) => ({
-  REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
+  MOCK_BACKEND: "true",
   SHOP_HOST: `localhost:${port}`,
   NEXT_PUBLIC_GA_ID: E2E_GA_ID,
+  CUSTOMER_SIGN_IN: "true",
   OAUTH_GOOGLE_ENABLED: "true",
   OAUTH_FACEBOOK_ENABLED: "true",
 });
@@ -81,7 +81,12 @@ export const E2E_SERVERS = [
     command: `${wipe(DEV_STORE)} && npx next dev --port ${DEV_PORT}`,
     url: `${devURL}/dev/ui`,
     reuseExistingServer: true,
-    env: { ...envFor(DEV_PORT), MOCK_STORE_DIR: DEV_STORE },
+    // As at launch: customer sign-in closed (sign-in-closed.spec.ts, D-293).
+    env: {
+      ...envFor(DEV_PORT),
+      CUSTOMER_SIGN_IN: "false",
+      MOCK_STORE_DIR: DEV_STORE,
+    },
     timeout: 180_000,
   },
   ...httpsFrontOf(PROD_PORT),

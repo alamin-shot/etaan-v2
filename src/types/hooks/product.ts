@@ -3,6 +3,8 @@ import type { VariantSelection } from "@/types/params/product";
 
 export type VariantParamsApi = {
   selection: VariantSelection;
+  /** The choice in the address right now; `selection` follows it a moment later. */
+  latest: () => VariantSelection;
   selectColour: (colour: string) => void;
   selectSize: (size: string) => void;
 };
@@ -16,7 +18,11 @@ export type VariantState = {
   isSizeSoldOut: (size: string) => boolean;
 };
 
-export type ProductDetailApi = VariantParamsApi & VariantState;
+export type ProductDetailApi = VariantParamsApi &
+  VariantState & {
+    /** The SKU chosen at this moment, for a press right after choosing the size. */
+    skuNow: () => string | undefined;
+  };
 
 export type ProductDrawerApi = {
   open: boolean;

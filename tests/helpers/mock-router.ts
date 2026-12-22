@@ -19,6 +19,7 @@ export const TEST_MOCK_SETTINGS: MockSettings = {
     dir: mkdtempSync(path.join(tmpdir(), "etaan-mock-")),
   },
   accessTtlSeconds: 15 * 60,
+  phoneCodes: true,
   otpCode: "123456",
 };
 

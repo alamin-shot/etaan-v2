@@ -1,5 +1,6 @@
 import { PaymentForm } from "./PaymentForm";
 import { ProblemNote } from "@/components/pages/checkout/sections/ProblemNote";
+import { phoneCodeOn } from "@/lib/checkout/phone-code-on";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { formatMoney } from "@/lib/money/format-money";
 import { fill } from "@/lib/text/fill";
@@ -22,6 +23,7 @@ export async function PaymentScreen({ checkout, t }: CheckoutScreenProps) {
           key={phone}
           checkoutId={checkout.id}
           phone={phone}
+          askCode={phoneCodeOn()}
           t={t}
           tAuth={tAuth}
         />

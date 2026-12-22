@@ -31,6 +31,8 @@ export async function choose(page: Page, label: string, option: string) {
 
 export async function fillAddress(page: Page) {
   const phone = freshPhone();
+  // While the bag slides away, the page behind it takes no typing yet.
+  await expect(page.getByRole("dialog", { name: "Your bag" })).toBeHidden();
   await page.getByLabel("Full name").fill("Rahim Uddin");
   await page.getByLabel("Mobile number").fill(phone);
   await choose(page, "Division", "Dhaka");
