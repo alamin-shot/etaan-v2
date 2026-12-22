@@ -364,3 +364,11 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 - `scripts/timeouts/{run-with-timeout,kill-tree,wait-for-http}.mjs` — stop a command and all it started after a limit; bounded wait for a server.
 - `scripts/lighthouse-admin.mjs` + `scripts/lighthouse/{run-lighthouse,staff-cookie}.mjs` — signed-in Lighthouse for the admin (reports in `.lighthouseci/admin/`).
 - Test: `tests/unit/scripts/run-with-timeout.test.ts`.
+
+## Plan 20 batch D — row menu, categories (2026-12-21, D-277)
+- Product rows: `src/components/pages/admin-products/actions/{RowActions,RowActionsMenu,LazyRowDialogs,RowDialogs}.tsx`; hook `src/hooks/admin/products/use-product-row-actions.ts`; lib `src/lib/admin/products/{row-menu-items,bulk-actions}.ts`; mock rules `src/mocks/admin/products/facts.ts` (stock word, deletable).
+- Menu: `src/components/ui/dropdown/MenuPopover.tsx`, hooks `src/hooks/common/use-{menu-keys,row-menu}.ts`, types `src/types/hooks/menu.ts`.
+- Shared: `src/components/shared/admin/{StickyActions,EditorTitle}.tsx`, `data-table/TableFrame.tsx`, `list/MenuBadge.tsx`.
+- Categories list `src/components/pages/admin-categories/`: `CategoriesView` (heading), `CategoriesData` (streamed), `NewCategoryButton`, `CategoriesTable`, `CategoryTableRow`, `CategoryRowActions` (C), `LazyDeleteDialog` (C), `DeleteCategoryDialog`.
+- Category editor `src/components/pages/admin-category-editor/`: `CategoryEditorView`, `CategoryEditorSkeleton`, `CategoryForm` (C), `CategoryFields`.
+- Tests: `tests/unit/admin/row-menu-items.test.ts`, `tests/e2e/admin-products-row-actions.spec.ts`.

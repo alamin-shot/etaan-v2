@@ -1,4 +1,4 @@
-import { productStock } from "@/mocks/helpers/stock";
+import { adminStock } from "@/mocks/admin/products/facts";
 import type { AdminProductList } from "@/types/api/admin/products";
 import type { MockProduct } from "@/types/mocks/catalog";
 
@@ -7,7 +7,7 @@ import type { MockProduct } from "@/types/mocks/catalog";
 export function productsSummary(
   products: readonly MockProduct[],
 ): AdminProductList["summary"] {
-  const stock = products.map(productStock);
+  const stock = products.map(adminStock);
   return {
     total: products.length,
     active: products.filter((p) => p.status === "active").length,

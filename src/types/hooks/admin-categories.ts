@@ -25,6 +25,8 @@ export type CategoryRowState = {
   move: (direction: "up" | "down") => void;
   moving: boolean;
   askDelete: () => void;
+  /** The confirm was opened once: its code is loaded from then on. */
+  deleteAsked: boolean;
   deleteOpen: boolean;
   confirmDelete: () => void;
   cancelDelete: () => void;

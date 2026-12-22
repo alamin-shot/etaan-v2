@@ -28,6 +28,8 @@ export type ButtonAsButtonProps = ButtonBaseProps &
 export type ButtonAsLinkProps<T extends string = string> = ButtonBaseProps &
   Omit<ComponentPropsWithoutRef<"a">, "children" | "className" | "href"> & {
     href: Route<T>;
+    /** false: the page is not fetched until it is opened. */
+    prefetch?: false;
   };
 
 // Generic so typed routes check dynamic paths such as /c/men (next typedRoutes).

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { CategoryForm } from "./CategoryForm";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { EditorTitle } from "@/components/shared/admin/EditorTitle";
+import { MenuBadge } from "@/components/shared/admin/list/MenuBadge";
 import {
   categoryEditorHref,
   emptyCategoryForm,
@@ -17,18 +17,16 @@ import {
 } from "@/validations/api/admin/category-schemas";
 import type { CategoryEditorViewProps } from "@/types/components/pages/admin-category-editor";
 
-// New (`/admin/categories/new`) or edit (`/admin/categories/{path}`) a category (L3, D-268). Loads on the
-// server in parallel; the form is one client leaf.
+// New (`/admin/categories/new`) or edit (`/admin/categories/{path}`) a category (L3, D-268). The
+// permission check and the data load side by side (a refusal wins); the form is one client leaf.
 export async function CategoryEditorView({ params }: CategoryEditorViewProps) {
   const path = params ? (await params).path.join("/") : null;
-  const [staff, t] = await Promise.all([
+  const [staff, t, list, category] = await Promise.all([
     requirePermission(
       path ? "categories.view" : "categories.create",
       path ? categoryEditorHref(path) : "/admin/categories/new",
     ),
     getDictionary("admin"),
-  ]);
-  const [list, category] = await Promise.all([
     path
       ? null
       : staffData(
@@ -50,19 +48,16 @@ export async function CategoryEditorView({ params }: CategoryEditorViewProps) {
   const saved = category?.data ?? null;
   const e = t.categoryEditor;
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
-      <Button
-        href="/admin/categories"
-        variant="link"
-        size="sm"
-        iconLeft={<Icon name="chevron-left" />}
-        className="self-start"
+    <div className="flex max-w-3xl flex-col gap-5">
+      <EditorTitle
+        backHref="/admin/categories"
+        backLabel={e.back}
+        title={saved ? saved.name : e.newHeading}
       >
-        {e.back}
-      </Button>
-      <h1 className="text-2xl font-bold">
-        {saved ? saved.name : e.newHeading}
-      </h1>
+        {saved?.scope === "full" ? (
+          <MenuBadge hidden={saved.hidden} t={t.categories} />
+        ) : null}
+      </EditorTitle>
       <CategoryForm
         key={saved?.id ?? "new"}
         category={saved}

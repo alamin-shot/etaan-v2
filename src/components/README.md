@@ -142,3 +142,12 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `shared/breadcrumbs/Breadcrumbs` gains `separator?: "slash" | "chevron"`.
 - `shared/theme-script/ThemeScript` gains `app?: "shop" | "admin"`. `ThemeToggle` (shop) no longer has `onChange`.
 - Colours and corners of shared pieces come from role tokens: `bg-primary text-on-primary`, `text-accent`, `bg-accent-soft`, `rounded-control | card | tick | badge`.
+
+## Admin design, batch D (plan 20, D-277)
+
+- `ui/dropdown/MenuPopover` (C) — the open menu itself, used by Dropdown and by a table's shared row menu. Dropdown items gain `danger?` (red, for Delete).
+- `ui/button/Button` as a link gains `prefetch?: false` (long lists).
+- `shared/admin/data-table/TableFrame` — card, scroll area and caption around an admin table. DataTable, CategoriesTable.
+- `shared/admin/StickyActions` — save bar that stays at the bottom of an editor; `children`.
+- `shared/admin/EditorTitle` — back link, title and badges above an editor.
+- `shared/admin/list/MenuBadge` — "in the shop menu" or "hidden" for a category.

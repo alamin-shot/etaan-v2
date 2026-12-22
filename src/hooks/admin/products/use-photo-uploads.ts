@@ -4,17 +4,15 @@ import { useState } from "react";
 
 import { PHOTO_UPLOAD_TYPE } from "@/constants/admin/media";
 import { checkPhotoFile } from "@/lib/media/check-photo-file";
-import { preparePhoto } from "@/lib/media/prepare-photo";
-import {
-  confirmUpload,
-  requestUpload,
-  sendPhoto,
-} from "@/services/admin/media";
 import type {
   FormPhoto,
   PhotoUploadsState,
 } from "@/types/hooks/admin-product-photos";
 import type { PhotoUpload } from "@/types/media/photo-upload";
+
+// Loaded with the first photo: opening the editor stays light (D-277).
+const service = () => import("@/services/admin/media");
+const preparer = () => import("@/lib/media/prepare-photo");
 
 // Picked files → shrunk in the browser → uploaded → confirmed → added to the form (D-264), one at
 // a time. Failures stay in the list with their reason until dismissed.
@@ -30,9 +28,11 @@ export function usePhotoUploads(
     patch(key, { stage: "failed", error });
 
   async function run(job: PhotoUpload, file: File) {
+    const { preparePhoto } = await preparer();
     const prepared = await preparePhoto(file);
     if (!prepared.ok) return failed(job.key, prepared.error);
     patch(job.key, { stage: "uploading" });
+    const { confirmUpload, requestUpload, sendPhoto } = await service();
     const { blob, width, height } = prepared.photo;
     const target = await requestUpload({
       contentType: PHOTO_UPLOAD_TYPE,

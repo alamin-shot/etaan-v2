@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import type { ReactNode } from "react";
 
 export type PageHeaderProps = {
@@ -23,4 +24,14 @@ export type MeterBarProps = {
   /** 0–100; the number itself always stands next to the bar. */
   percent: number;
   tone?: MeterTone;
+};
+
+export type StickyActionsProps = { children: ReactNode };
+
+export type EditorTitleProps<T extends string = string> = {
+  backHref: Route<T>;
+  backLabel: string;
+  title: string;
+  /** Badges next to the title. */
+  children?: ReactNode;
 };

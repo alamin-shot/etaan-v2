@@ -1,6 +1,8 @@
 // Icons only the admin uses (D-273): the same style as ICON_SHAPES (24×24, 1.5 stroke, D-196), kept
 // apart so the shop's pages do not download them.
 export const ADMIN_ICON_SHAPES = {
+  edit: { paths: ["M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5l-4.5 1Z"] },
+  more: { paths: ["M5 12h.01M12 12h.01M19 12h.01"] },
   dashboard: { paths: ["M4 4h7v9H4ZM13 4h7v5h-7ZM13 11h7v9h-7ZM4 15h7v5H4Z"] },
   box: {
     paths: [

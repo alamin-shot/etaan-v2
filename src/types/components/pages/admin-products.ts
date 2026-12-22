@@ -8,7 +8,10 @@ import type { AdminMessages } from "@/types/forms/admin";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
 import type { FilterOption } from "@/types/components/shared/admin-filters";
 import type { AdminListText } from "@/types/components/shared/admin-list";
-import type { ProductBulkState } from "@/types/hooks/admin-products";
+import type {
+  ProductBulkState,
+  ProductRowActionsState,
+} from "@/types/hooks/admin-products";
 
 export type AdminProductsText = AdminMessages["products"];
 
@@ -43,6 +46,19 @@ export type ProductsTableProps = {
 export type ProductCellText = {
   products: AdminProductsText;
   status: AdminMessages["productStatus"];
+  /** Left out for roles that may only view: no actions column. */
+  actions?: ProductRowActionsState;
+};
+
+export type RowActionsProps = {
+  row: ProductTableRow;
+  actions: ProductRowActionsState;
+  t: AdminProductsText["rowActions"];
+};
+
+export type RowActionsMenuProps = {
+  actions: ProductRowActionsState;
+  t: AdminMessages;
 };
 
 export type ProductNameCellProps = {

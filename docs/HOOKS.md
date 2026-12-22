@@ -154,13 +154,13 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `common/useMoneyInput(value, onChange)` → `{ text, onChange, onBlur }`. MoneyInput. `form/useFormMoneyField(name)`. MoneyField.
 
 ## A2 batch 3 — products list (D-260)
-- `admin/products/useProductsTable(t)` (super hook) → `{ list (useListParams), bulk (useProductBulk), density (useTableDensity), can (usePermission), exportHref }`. Used by ProductsTable.
+- `admin/products/useProductsTable(t)` (super hook) → `{ list (useListParams), bulk (useProductBulk), density (useTableDensity), actions (useProductRowActions), bulkButtons }`; takes all admin texts. Used by ProductsTable.
 - `admin/products/useProductBulk(resetKey, t)` → `{ selection, dialog, open(action), close, categoryId, setCategoryId, pending, notice, confirm }`; calls `services/admin/products.bulkProducts`, then `router.refresh()`.
 - `admin/products/useTableDensity()` → `{ density, setDensity }` (admin ui store). DensityToggle, useProductsTable.
 
 ## A2 batch 4 — product editor (D-262)
 - `useProductEditor(input)` (super hook, `ProductEditor` leaf) → `{ form, onInvalid, tab, save, actions, guard, choices, dirty, saving }`. Composes:
-  - `useEditorTab` → `{ tab, setTab }` (`?tab=`, replaceState).
+  - `useEditorTab` → `{ tab, setTab, first }` (`first` = the tab the page opened on) (`?tab=`, replaceState).
   - `useProductSave` → `{ onSubmit, notice, stale, reload }`: create → editor URL; update → new version, "Changes saved."; VERSION_CONFLICT → stale + Reload; SLUG_TAKEN → slug error on Basics.
   - `useProductActions` → `{ duplicate, duplicating, askDelete, deleteOpen, confirmDelete, cancelDelete, deleting, error }`.
   - `useEditorChoices` → sizes/colours for the chosen category, SEO title counter; resets sizes when the size set changes.
@@ -180,4 +180,9 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 
 ## L3 categories (D-268)
 - `admin/categories/useCategoryEditor({ path, version, initial, t })` → `{ form, onSubmit, notice, stale, reload, saving }`: create or save with the version check; follows a new path. CategoryForm.
-- `admin/categories/useCategoryRow(id, t)` → `{ move(direction), moving, askDelete, deleteOpen, confirmDelete, cancelDelete, deleting, error }`. CategoryRowActions.
+- `admin/categories/useCategoryRow(id, t)` → `{ move(direction), moving, askDelete, deleteAsked, deleteOpen, confirmDelete, cancelDelete, deleting, error }`. CategoryRowActions.
+
+## Plan 20 batch D (D-277)
+- `common/useMenuKeys` — arrow, Home, End, Enter and Escape handling for a menu. useMenu, useRowMenu.
+- `common/useRowMenu` → `RowMenuState<T>`: one shared menu for all rows of a table, opened at the pressed button; focus returns to it. useProductRowActions.
+- `admin/products/useProductRowActions` — the ⋯ menu of a product row: edit, duplicate, archive and delete with their confirm dialogs and notices. useProductsTable.

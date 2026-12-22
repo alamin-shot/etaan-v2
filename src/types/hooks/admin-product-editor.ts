@@ -15,7 +15,12 @@ import type {
 
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
-export type EditorTabState = { tab: EditorTab; setTab: (id: string) => void };
+export type EditorTabState = {
+  tab: EditorTab;
+  /** The tab the page opened on. */
+  first: EditorTab;
+  setTab: (id: string) => void;
+};
 
 export type UnsavedGuardState = {
   open: boolean;

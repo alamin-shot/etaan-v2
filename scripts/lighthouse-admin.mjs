@@ -15,12 +15,24 @@ const port = Number(process.env.LH_ADMIN_PORT ?? 3105);
 const base = `http://localhost:${port}`;
 const store = ".mock-store/lighthouse-admin";
 const out = ".lighthouseci/admin";
-const pages = [
-  "/admin",
-  "/admin/products",
-  "/admin/products/prd_008",
-  "/admin/products/new",
-];
+// Optional: which form factors and pages, e.g. `npm run lighthouse:admin -- mobile products`.
+const only = process.argv.slice(2);
+const pick = (list, name) => {
+  const wanted = list.filter((item) => only.includes(name(item)));
+  return wanted.length ? wanted : list;
+};
+const presets = pick(["mobile", "desktop"], (preset) => preset);
+const pages = pick(
+  [
+    "",
+    "products",
+    "products/prd_008",
+    "products/new",
+    "categories",
+    "categories/men/shirts",
+  ],
+  (page) => page,
+).map((page) => (page ? `/admin/${page}` : "/admin"));
 const say = (text) => process.stdout.write(`${text}\n`);
 const median = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
 
@@ -47,7 +59,7 @@ try {
   await waitForHttp(`${base}/admin/login`, 60_000, isAlive);
   const cookie = await staffCookie(chromium, base);
   const chrome = chromium.executablePath();
-  for (const preset of ["mobile", "desktop"]) {
+  for (const preset of presets) {
     for (const path of pages) {
       const runs = [];
       for (let run = 1; run <= 3; run += 1) {

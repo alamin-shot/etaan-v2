@@ -1,70 +1,38 @@
-import Link from "next/link";
-
-import { CategoryRowActions } from "./CategoryRowActions";
-import { cn } from "@/lib/cn";
+import { CategoryTableRow } from "./CategoryTableRow";
+import { TableFrame } from "@/components/shared/admin/data-table/TableFrame";
+import { VisuallyHidden } from "@/components/ui/visually-hidden";
 import type { CategoriesTableProps } from "@/types/components/pages/admin-categories";
 
-const cell = "border-b border-border p-2 text-start";
-const INDENT = ["ps-2", "ps-6", "ps-10", "ps-14"] as const;
+const head = "font-medium tracking-wide uppercase";
 
-// Every category in tree order; the name is indented by depth and opens the editor.
+// Every category in tree order, in the look of the other admin tables.
 export function CategoriesTable({ items, can, t }: CategoriesTableProps) {
-  const c = t.categories;
+  const { columns, heading } = t.categories;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr>
-            {[
-              c.columns.name,
-              c.columns.kind,
-              c.columns.products,
-              c.columns.menu,
-            ].map((label) => (
-              <th key={label} scope="col" className={cn(cell, "font-medium")}>
-                {label}
-              </th>
-            ))}
-            <th scope="col" className={cn(cell, "font-medium")}>
-              <span className="sr-only">{c.columns.actions}</span>
+    <TableFrame caption={heading}>
+      <thead className="bg-bg-subtle text-xs text-fg-muted">
+        <tr>
+          {[columns.name, columns.kind].map((label) => (
+            <th key={label} scope="col" className={head}>
+              {label}
             </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((row) => (
-            <tr key={row.id}>
-              <th
-                scope="row"
-                className={cn(
-                  cell,
-                  "font-normal",
-                  INDENT[row.depth] ?? "ps-14",
-                )}
-              >
-                <Link
-                  href={`/admin/categories/${row.id}`}
-                  className={cn(
-                    "underline-offset-4 hover:underline",
-                    row.depth < 2 && "font-semibold",
-                  )}
-                >
-                  {row.name}
-                </Link>
-              </th>
-              <td className={cell}>{c.kinds[row.kind]}</td>
-              <td className={cell}>{row.productCount}</td>
-              <td className={cell}>
-                {row.scope === "full" ? (row.hidden ? c.hidden : c.shown) : "—"}
-              </td>
-              <td className={cell}>
-                {row.scope === "full" ? (
-                  <CategoryRowActions row={row} can={can} t={t} />
-                ) : null}
-              </td>
-            </tr>
           ))}
-        </tbody>
-      </table>
-    </div>
+          <th scope="col" className={`${head} text-right`}>
+            {columns.products}
+          </th>
+          <th scope="col" className={head}>
+            {columns.menu}
+          </th>
+          <th scope="col">
+            <VisuallyHidden>{columns.actions}</VisuallyHidden>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((row) => (
+          <CategoryTableRow key={row.id} row={row} can={can} t={t} />
+        ))}
+      </tbody>
+    </TableFrame>
   );
 }

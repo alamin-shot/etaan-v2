@@ -15,6 +15,7 @@ export function useCategoryRow(
 ): CategoryRowState {
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteAsked, setDeleteAsked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [moving, startMove] = useTransition();
   const [deleting, startDelete] = useTransition();
@@ -23,7 +24,11 @@ export function useCategoryRow(
     moving,
     deleting,
     deleteOpen,
-    askDelete: () => setDeleteOpen(true),
+    deleteAsked,
+    askDelete: () => {
+      setDeleteAsked(true);
+      setDeleteOpen(true);
+    },
     cancelDelete: () => setDeleteOpen(false),
     move: (direction) =>
       startMove(async () => {

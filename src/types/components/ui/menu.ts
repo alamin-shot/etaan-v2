@@ -1,4 +1,8 @@
 import type { Route } from "next";
+import type { RefObject } from "react";
+
+import type { PopoverProps } from "@/types/components/ui/overlay";
+import type { KeyPress } from "@/types/hooks/menu";
 import type { IconName } from "@/types/components/ui/icon";
 import type { PopoverPlacement } from "@/types/hooks/overlay";
 
@@ -7,6 +11,18 @@ export type DropdownItem = {
   label: string;
   href?: Route;
   icon?: IconName;
+  danger?: boolean;
+};
+
+export type MenuPopoverProps = Pick<
+  PopoverProps,
+  "open" | "onClose" | "anchorRef" | "placement" | "id"
+> & {
+  label: string;
+  items: readonly DropdownItem[];
+  menuRef: RefObject<HTMLDivElement | null>;
+  onKeyDown: (event: KeyPress) => void;
+  onChoose: (id: string) => void;
 };
 
 export type DropdownProps = {

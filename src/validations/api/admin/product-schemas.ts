@@ -45,6 +45,7 @@ export const adminProductRowSchema = z.object({
   stock: z.enum(PRODUCT_STOCK_FILTERS),
   skuCount: z.int().nonnegative(),
   updatedAt: isoDateTimeSchema,
+  deletable: z.boolean(), // a draft that was never published (D-257)
 });
 
 export const adminProductListSchema = z.object({

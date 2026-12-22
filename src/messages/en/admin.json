@@ -204,7 +204,8 @@
       "category": "Category",
       "price": "Price",
       "stock": "Stock",
-      "updated": "Updated"
+      "updated": "Updated",
+      "actions": "Actions"
     },
     "filters": {
       "q": "Search name or slug",
@@ -244,7 +245,19 @@
     "done": "{count} products updated.",
     "unchanged": "Nothing changed: these products were already like that.",
     "failed": "Could not save the change. Please try again.",
-    "new": "New product"
+    "new": "New product",
+    "rowActions": {
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "more": "More actions for {name}",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "delete": "Delete",
+      "archiveTitle": "Archive this product?",
+      "archiveMessage": "“{name}” will be hidden from the shop. You can publish it again later.",
+      "archived": "“{name}” archived.",
+      "deleted": "“{name}” deleted."
+    }
   },
   "productEditor": {
     "newHeading": "New product",

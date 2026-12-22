@@ -4,7 +4,7 @@ import type { PageHeaderProps } from "@/types/components/shared/admin-panel";
 export function PageHeader({ title, description, children }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0">
+      <div className="min-w-0 sm:max-w-2/3">
         <h1 className="text-xl font-bold">{title}</h1>
         {description ? (
           <p className="text-sm text-fg-muted">{description}</p>

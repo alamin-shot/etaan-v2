@@ -40,6 +40,12 @@ export type DataTableProps<T extends RowData> = {
   density?: TableDensity;
 };
 
+export type TableFrameProps = {
+  caption: string;
+  density?: TableDensity;
+  children: ReactNode;
+};
+
 // A button, or with `href` a file download link (e.g. export the ticked rows).
 export type BulkAction = {
   id: string;
@@ -61,6 +67,11 @@ export type ListSummaryProps = {
   pageSize: number;
   total: number;
   t: AdminListText;
+};
+
+export type MenuBadgeProps = {
+  hidden: boolean;
+  t: Pick<AdminMessages["categories"], "hidden" | "shown">;
 };
 
 export type StatusBadgeProps = { status: ProductStatus; label: string };

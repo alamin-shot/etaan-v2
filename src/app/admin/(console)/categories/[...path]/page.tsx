@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
-import { CategoryEditorView } from "@/components/pages/admin-category-editor";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  CategoryEditorSkeleton,
+  CategoryEditorView,
+} from "@/components/pages/admin-category-editor";
 import { adminPageTitle } from "@/lib/admin/admin-page-title";
 
 export const generateMetadata = () => adminPageTitle("categoryEditTitle");
@@ -11,7 +13,7 @@ export default function AdminCategoryPage({
   params,
 }: PageProps<"/admin/categories/[...path]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+    <Suspense fallback={<CategoryEditorSkeleton />}>
       <CategoryEditorView params={params} />
     </Suspense>
   );

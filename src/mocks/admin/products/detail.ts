@@ -1,3 +1,4 @@
+import { isDeletable } from "@/mocks/admin/products/facts";
 import { isAgeGroup } from "@/mocks/admin/products/size-set";
 import { SAMPLE_DESCRIPTION } from "@/mocks/data/catalog/product-copy";
 import { updatedAtOf } from "@/mocks/admin/products/rows";
@@ -12,7 +13,7 @@ export function toAdminDetail(product: MockProduct): AdminProductDetail {
   return {
     id: product.id,
     version: product.version,
-    deletable: product.status === "draft" && product.neverPublished === true,
+    deletable: isDeletable(product),
     formerSlugs: product.formerSlugs ?? [],
     updatedAt: updatedAtOf(product),
     name: product.name,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/cn";
 import type { DropdownItemViewProps } from "@/types/components/ui/menu";
 
 const itemClasses =
@@ -14,6 +15,8 @@ export function DropdownItemView({ item, onChoose }: DropdownItemViewProps) {
     </>
   );
 
+  const className = cn(itemClasses, item.danger && "text-danger");
+
   if (item.href) {
     return (
       <Link
@@ -21,7 +24,7 @@ export function DropdownItemView({ item, onChoose }: DropdownItemViewProps) {
         tabIndex={-1}
         href={item.href}
         onClick={onChoose}
-        className={itemClasses}
+        className={className}
       >
         {content}
       </Link>
@@ -34,7 +37,7 @@ export function DropdownItemView({ item, onChoose }: DropdownItemViewProps) {
       tabIndex={-1}
       type="button"
       onClick={onChoose}
-      className={itemClasses}
+      className={className}
     >
       {content}
     </button>

@@ -1,3 +1,4 @@
+import { StickyActions } from "@/components/shared/admin/StickyActions";
 import { Button } from "@/components/ui/button";
 import type { EditorActionsProps } from "@/types/components/pages/admin-product-editor";
 
@@ -14,7 +15,7 @@ export function EditorActions({
 }: EditorActionsProps) {
   const a = t.actions;
   return (
-    <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-card border border-border-strong bg-bg p-3 shadow-lg">
+    <StickyActions>
       {can.edit || (isNew ? can.create : can.stock) ? (
         <Button type="submit" loading={saving} loadingLabel={a.saving}>
           {isNew ? a.create : a.save}
@@ -44,6 +45,6 @@ export function EditorActions({
       {dirty && !isNew ? (
         <p className="text-sm text-fg-muted">{a.saveFirst}</p>
       ) : null}
-    </div>
+    </StickyActions>
   );
 }

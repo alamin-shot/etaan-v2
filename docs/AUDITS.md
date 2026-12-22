@@ -188,3 +188,16 @@ Perf / A11y / Best Practices (SEO exempt: noindex)
 | `/admin/products/new` | 91 then 92/100/100 | 100/100/100 | |
 | `/admin` | 93 then 94/100/100 | 100/100/100 | Two `npm run lighthouse:admin` runs, median of 3 each |
 | Shop, 18 pages | all gates pass, Performance 93–99 | Performance 100 | `lighthouse:mobile` / `:desktop` |
+
+## 2026-12-21 — admin, signed in (plan 20 D, local production build)
+Perf / A11y / Best Practices (SEO exempt: noindex). Two runs, median of 3 each; no single mobile run below 90.
+
+| Page | Mobile, run 1 and 2 | Desktop |
+|---|---|---|
+| `/admin` | 95 and 95/100/100 | 100/100/100 |
+| `/admin/products` | 97 and 97/100/100 | 100/100/100 |
+| `/admin/products/prd_008` | 92 and 92/100/100 | 100/100/100 |
+| `/admin/products/new` | 91 and 92/100/100 | 100/100/100 |
+| `/admin/categories` | 93 and 93/100/100 | 100/100/100 |
+| `/admin/categories/men/shirts` | 93 and 94/100/100 | 100/100/100 |
+| Shop, 18 pages | all gates pass, Performance 94–99 | Performance 100 |

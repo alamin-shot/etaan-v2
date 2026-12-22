@@ -1,5 +1,6 @@
 import { ProductNameCell } from "./ProductNameCell";
 import { ProductThumb } from "./ProductThumb";
+import { RowActions } from "@/components/pages/admin-products/actions/RowActions";
 import { StatusBadge } from "@/components/shared/admin/list/StatusBadge";
 import { cn } from "@/lib/cn";
 import type { AdminColumn } from "@/types/components/shared/admin-list";
@@ -18,6 +19,7 @@ const STOCK_CLASS = {
 export function productColumns({
   products: t,
   status,
+  actions,
 }: ProductCellText): AdminColumn<ProductTableRow>[] {
   return [
     {
@@ -73,5 +75,17 @@ export function productColumns({
         </span>
       ),
     },
+    ...(actions
+      ? [
+          {
+            id: "actions",
+            header: t.columns.actions,
+            align: "end" as const,
+            cell: (row: ProductTableRow) => (
+              <RowActions row={row} actions={actions} t={t.rowActions} />
+            ),
+          },
+        ]
+      : []),
   ];
 }

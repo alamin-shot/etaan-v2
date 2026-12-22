@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { Form, FormAlert } from "@/components/shared/form";
@@ -69,7 +70,13 @@ export function ProductEditor(props: ProductEditorProps) {
         items={props.tabs.map((id) => ({
           id,
           label: e.tabs[id],
-          content: panels[id],
+          // The hidden tabs start up one by one after the shown one, so the page answers sooner.
+          content:
+            id === editor.tab.first ? (
+              panels[id]
+            ) : (
+              <Suspense>{panels[id]}</Suspense>
+            ),
         }))}
       />
       {readOnly && !stockEditable ? null : (

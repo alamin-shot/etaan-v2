@@ -4,6 +4,7 @@
 M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. L1 + D-265 committed; Appendix A approved. L2 committed; Appendix B approved. **L3 (categories minimum, D-268): waiting for review + approval of the new text (plan 18 Appendix C).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Plan 20 batch D** (2026-12-21, D-277): Edit button and ⋯ menu on product rows, low-stock rule like the overview, categories list and editor in the new design, menu and dialog sweep (both themes, desktop and phone), old/new image set in `.reference-shots/plan20-d/side-by-side/`. Fixed: the table rebuilt every cell on every render (focus lost, menu opened in the corner). tsc 0, lint clean, unit 633/633, e2e 222/222, build OK; Lighthouse admin mobile 91–97 in two runs, desktop 100, a11y 100; shop pages unchanged.
 - **Plan 20 batch C** (2026-12-21, D-275): products list (four count cards that open their list, filters, table, bulk bar, empty state), editor cards, photo drop zone, stock grid in the new design; return-rate colour; faster first paint; phone Variants tab no longer scrolls sideways. tsc 0, lint clean, unit 628/628, e2e 221/221, build OK; Lighthouse admin mobile borderline (two full runs: list 89 and 91, editor 88 and 92), desktop 100, a11y 100; shop gates pass. All runs now have time limits (D-276); shop pages unchanged (home differs only in the countdown).
 - **Plan 20 batch B** (2026-12-21, D-274): overview in the old dashboard's design: PageHeader, segmented date range, five glowing KPI cards, area chart with axes + hover/keyboard read-out, ranked top products and low stock with bars, activity with avatars and "2 hr. ago", skeleton in the final shape. Also: isolated e2e stores, toast + login prompt background. tsc 0, lint clean, unit 617/617, e2e 217/217, build OK; Lighthouse `/admin` mobile 92, desktop 100, a11y 100; shop pages unchanged.
 - **Plan 20 batch A** (2026-12-21, D-273): role tokens + admin light/dark tokens, new shell (sidebar, breadcrumb, search, theme switch, account menu, phone menu), sign-in/2FA/403/404 look, admin theme with its own key + System. Fixed: 403/404 "Go to the overview" led to the shop; dialogs opened in the top-left corner; shop and admin shared one theme. tsc 0, lint clean, unit 604/604, e2e 213/213 (clean mock store), build OK, shop screenshots 69/73 identical (home differs only in the countdown).
@@ -59,14 +60,13 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - Batch 2 answers logged D-012 (Node), D-017–D-025; CLAUDE.md §1, §10.2, §10.7, §12.8, §13.6, §16.1 edited.
 
 ## In progress
-- **Plan 20 (admin port, D-272, D-273)**: approved. Batch A approved and committed (D-274). Batch B approved and committed (D-275). Batch C built, waiting for visual review. L4 is paused until batch D is done.
+- **Plan 20 (admin port, D-272, D-273)**: approved. Batch A approved and committed (D-274). Batch B approved and committed (D-275). Batch C approved and committed (D-277). **Batch D built, waiting for visual review** and approval of its new texts (`products.rowActions`). L4 is paused until then.
 
 ## Next
-- Plan 20 batch D (categories + sweep), stopping for review; then L4 (SEO for home and content pages) → L13 (plan 18 §3).
+- After the batch D review: L4 (SEO for home and content pages) → L13 (plan 18 §3).
 
 ## Open questions
-- Admin mobile Performance sits at the 90 line (list, editor). Lighten the row and tab code in batch D?
-- Products "Low stock" counts products where every size is low; the overview lists single sizes. Keep or change?
+- Backend developer to add `summary` and `items[].deletable` to `GET /admin/products` (D-275, D-277).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).
 - English-only refactor plan: questions Q1–Q6 in `docs/plan/15-english-only.md` §11.

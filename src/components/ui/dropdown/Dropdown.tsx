@@ -2,10 +2,9 @@
 
 import { useId } from "react";
 
-import { DropdownItemView } from "./DropdownItemView";
+import { MenuPopover } from "./MenuPopover";
 import { buttonClasses } from "@/components/ui/button/button-classes";
 import { Icon } from "@/components/ui/icon";
-import { Popover } from "@/components/ui/popover";
 import { useMenu } from "@/hooks/common/use-menu";
 import type { DropdownProps } from "@/types/components/ui/menu";
 
@@ -49,31 +48,21 @@ export function Dropdown({
         {label}
         <Icon name="chevron-down" size={16} />
       </button>
-      <Popover
+      <MenuPopover
+        id={menuId}
         open={open}
         onClose={onClose}
         anchorRef={triggerRef}
         placement={placement}
-        id={menuId}
-        role="menu"
         label={label}
-        className="min-w-48 py-1"
-      >
-        {/* Arrow keys move between the menu items (handled on the menu container). */}
-        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-        <div ref={menuRef} onKeyDown={onMenuKeyDown}>
-          {items.map((item) => (
-            <DropdownItemView
-              key={item.id}
-              item={item}
-              onChoose={() => {
-                onSelect?.(item.id);
-                closeAndReturn();
-              }}
-            />
-          ))}
-        </div>
-      </Popover>
+        items={items}
+        menuRef={menuRef}
+        onKeyDown={onMenuKeyDown}
+        onChoose={(id) => {
+          onSelect?.(id);
+          closeAndReturn();
+        }}
+      />
     </>
   );
 }

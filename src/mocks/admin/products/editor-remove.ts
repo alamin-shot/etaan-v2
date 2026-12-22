@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { requireStaffPermission } from "@/mocks/admin/auth/bearer-staff";
 import { auditProduct } from "@/mocks/admin/products/audit-product";
+import { isDeletable } from "@/mocks/admin/products/facts";
 import { zeroNewSkus, zeroStock } from "@/mocks/admin/products/new-sku-stock";
 import { toAdminDetail } from "@/mocks/admin/products/detail";
 import { productNotFound } from "@/mocks/admin/products/editor-read";
@@ -22,7 +23,7 @@ export const deleteAdminProduct: MockHandler = async (
   await updateProducts(store, (all) =>
     all.filter((product) => {
       if (product.id !== params.id) return true;
-      if (product.status === "draft" && product.neverPublished) {
+      if (isDeletable(product)) {
         result.gone = product;
         return false;
       }

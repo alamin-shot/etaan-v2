@@ -1,5 +1,5 @@
+import { adminStock, isDeletable } from "@/mocks/admin/products/facts";
 import { coverImages } from "@/mocks/helpers/product-photos";
-import { productStock } from "@/mocks/helpers/stock";
 import { findCategory } from "@/mocks/helpers/find-category";
 import type {
   AdminProductQuery,
@@ -35,9 +35,10 @@ export function toAdminRow(
     price: money(product.price),
     image: coverImages(product).main ?? null,
     category: { id: primary, name: categoryLabel(catalog, primary) },
-    stock: productStock(product),
+    stock: adminStock(product),
     skuCount: product.colours.length * product.sizes.length,
     updatedAt: updatedAtOf(product),
+    deletable: isDeletable(product),
   };
 }
 
@@ -56,7 +57,7 @@ export function matchesQuery(
     (!query.type || product.productType === query.type) &&
     (!query.season || product.season === query.season) &&
     (!query.fit || product.fit === query.fit) &&
-    (!query.stock || productStock(product) === query.stock)
+    (!query.stock || adminStock(product) === query.stock)
   );
 }
 
