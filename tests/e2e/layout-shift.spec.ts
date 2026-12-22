@@ -10,6 +10,8 @@ const PAGES = [
   "/search?q=shirt",
   "/size-guide",
   "/faq",
+  "/cart",
+  "/track",
 ];
 
 for (const width of [360, 1280]) {

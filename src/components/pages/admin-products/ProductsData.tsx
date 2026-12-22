@@ -49,7 +49,7 @@ export async function ProductsData({ searchParams }: ProductsViewProps) {
       {items.length ? (
         <ProductsTable
           rows={displayRows(items)}
-          categories={options.data.categories}
+          categories={options.data.editorCategories}
           t={t}
         />
       ) : (

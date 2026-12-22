@@ -201,3 +201,14 @@ Perf / A11y / Best Practices (SEO exempt: noindex). Two runs, median of 3 each; 
 | `/admin/categories` | 93 and 93/100/100 | 100/100/100 |
 | `/admin/categories/men/shirts` | 93 and 94/100/100 | 100/100/100 |
 | Shop, 18 pages | all gates pass, Performance 94–99 | Performance 100 |
+
+## 2026-12-22 — L12, shop and admin (local production build)
+Performance, median of 3. Accessibility and Best Practices ≥ 90 everywhere; SEO 100 on every indexable page.
+
+| Page | Mobile | Desktop | Notes |
+|---|---|---|---|
+| Shop, 20 pages (new: `/cart`, `/track`) | gates pass on 19; `/cart` 88, then 93 after the fix | gates pass | `/cart` layout shift 0.22 (footer jumped when a short bag replaced the skeleton) → 0 |
+| `/admin/products/prd_008` | 88, then 91 and 92 (single runs 88–92) | 100 | **Borderline**; no code change between the runs |
+| Admin, the other 8 pages | 92–97 | 100 | |
+
+Not measured: a product page with analytics on (D-046). It needs the real GA4 ID and an accepted cookie banner; without consent nothing from Google loads.

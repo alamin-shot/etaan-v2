@@ -2,9 +2,9 @@ import { writeAudit } from "@/mocks/admin/audit/store";
 import { requireStaffPermission } from "@/mocks/admin/auth/bearer-staff";
 import { bulkChange } from "@/mocks/admin/products/bulk-change";
 import { categoryLabel } from "@/mocks/admin/products/rows";
+import { sizeSetFor } from "@/mocks/admin/products/size-set";
 import { loadCatalog } from "@/mocks/catalog/load-catalog";
 import { updateProducts } from "@/mocks/catalog/save-catalog";
-import { findCategory } from "@/mocks/helpers/find-category";
 import { fail, ok } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
 import { productBulkRequestSchema } from "@/validations/api/admin/product-bulk-schemas";
@@ -24,8 +24,8 @@ export const bulkAdminProducts: MockHandler = async (
   const body = input.value;
   const catalog = await loadCatalog(store);
   if (body.action === "setCategory") {
-    const target = findCategory(catalog.categories, body.categoryId);
-    if (target?.kind !== "category") {
+    // Age groups (Boys, Girls, Baby) have no size set: products cannot be filed under them.
+    if (!sizeSetFor(catalog.categories, body.categoryId, null)) {
       return fail(422, "VALIDATION_FAILED", "Unknown category.");
     }
   }

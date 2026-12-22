@@ -19,6 +19,9 @@ export function checkEnvRules(env: ServerEnvInput, ctx: z.RefinementCtx) {
   if (!mock && !env.BACKEND_API_URL) {
     issue("BACKEND_API_URL", "required when MOCK_BACKEND=false");
   }
+  if (production && !mock && !env.STOREFRONT_API_KEY) {
+    issue("STOREFRONT_API_KEY", "required in production (D-288)");
+  }
   if ((env.MOCK_LATENCY_MIN_MS ?? 0) > (env.MOCK_LATENCY_MAX_MS ?? 0)) {
     issue("MOCK_LATENCY_MIN_MS", "must not exceed MOCK_LATENCY_MAX_MS");
   }

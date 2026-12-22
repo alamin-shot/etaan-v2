@@ -3,6 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 
+import { BULK_BODY_BYTES } from "@/constants/admin/list";
 import { RATE_LIMITS } from "@/constants/security/rate-limits";
 import { staffHeaders } from "@/lib/admin/staff-headers";
 import { staffCatalogWrite } from "@/lib/api-handlers/admin/staff-catalog-write";
@@ -28,7 +29,9 @@ export async function staffOrderWrite<B extends z.ZodType, R extends z.ZodType>(
     RATE_LIMITS.adminOrderWrite,
   );
   if (!auth.ok) return auth.response;
-  const body = call.body.safeParse(await readJsonBody(request));
+  const body = call.body.safeParse(
+    await readJsonBody(request, BULK_BODY_BYTES),
+  );
   if (!body.success) return validationFailed(body.error, requestId);
   const result = await callDataSource(
     {

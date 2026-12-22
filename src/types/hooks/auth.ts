@@ -10,8 +10,12 @@ export type LoginPromptState = { visible: boolean; dismiss: () => void };
 export type OtpStep = {
   target: OtpTarget | null;
   seconds: number;
-  start: (target: OtpTarget, resendAfter: number) => void;
-  restart: (resendAfter: number) => void;
+  /** A code was sent (first or again): opens the step and starts the wait. */
+  sent: (target: OtpTarget, resendAfter: number) => void;
+  /** Opens the step without a new code when one was just sent there; false = send one. */
+  reopen: (target: OtpTarget) => boolean;
+  /** The code was accepted: the next one must be a new one. */
+  used: () => void;
   clear: () => void;
 };
 

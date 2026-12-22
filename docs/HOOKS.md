@@ -121,7 +121,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 |---|---|---|
 | `useOtpLogin(t)` (super) | `{ contactForm, codeForm, step, channel, setChannel, onSendCode, onVerify, resend, changeContact }` | login `OtpLoginForm` |
 | `useAccountLink()` | `/account`, `/login` or `/login?returnTo=…` | header `AccountLink` |
-| sub-hooks | `useContactForm` (channel + phone/email, 422 → field text), `useCodeForm` (focus on open), `useOtpStep` (target + resend seconds, memory only), `useAfterLogin` (store, broadcast "login", full load of safe `returnTo`), `useLazyZodResolver` | the above |
+| sub-hooks | `useContactForm` (channel + phone/email, 422 → field text), `useCodeForm` (focus on open), `useOtpStep(scope)` (target + resend seconds; `sent`, `reopen` = continue with a code sent under 60 s ago, `used`, `clear`; D-289), `useAfterLogin` (store, broadcast "login", full load of safe `returnTo`), `useLazyZodResolver` | the above |
 Removed (D-240): `usePhoneLogin`, `usePhoneForm`, `useRegister`, `useRegisterForm`, `useEmailLogin`, `useEmailActionForm`, `useForgotPassword`, `useResendVerification`, `useResetPassword`, `useVerifyEmail`, `usePasswordVisibility`.
 ## M5 batch 7 (D-243)
 No new hooks: the Google / Facebook buttons are plain links rendered on the server.

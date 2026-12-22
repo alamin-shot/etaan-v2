@@ -23,7 +23,9 @@ export const changeOrder = (
     }
     const result = await change(order);
     if (!result.ok) return result.response;
-    const saved = { ...result.order, version: order.version + 1 };
+    // No version asked (a note): the version stays, so open pages can still save.
+    const step = version === null ? 0 : 1;
+    const saved = { ...result.order, version: order.version + step };
     await putOrder(store, saved);
     return ok(toAdminOrder(saved));
   });

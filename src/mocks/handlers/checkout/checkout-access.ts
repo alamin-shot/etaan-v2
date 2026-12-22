@@ -6,7 +6,8 @@ import type { DataSourceRequest } from "@/types/data-source/request";
 import type { MockCheckoutAccess } from "@/types/mocks/checkout";
 import type { MockContext } from "@/types/mocks/handler";
 
-// Every /checkout/{id} call: the checkout must belong to this device's bag or this customer.
+// Every /checkout/{id} call: the checkout must belong to this device's bag or this customer, and
+// never to another customer who used the same device.
 // Someone else's looks exactly like one that does not exist.
 export async function checkoutAccess(
   request: DataSourceRequest,
@@ -16,8 +17,13 @@ export async function checkoutAccess(
   const owner = await cartOwner(store, request);
   if (!owner.ok) return owner;
   const record = await readCheckout(store, params.id ?? "");
+  const othersCustomer =
+    owner.user !== null &&
+    Boolean(record?.userId) &&
+    record?.userId !== owner.user.id;
   const mine =
     record !== null &&
+    !othersCustomer &&
     ((owner.session !== "" && record.session === owner.session) ||
       (owner.user !== null && record.userId === owner.user.id));
   if (!mine) {

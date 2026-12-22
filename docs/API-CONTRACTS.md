@@ -8,6 +8,10 @@ Browser path = `/api` + path below. Backend path = `BACKEND_API_URL` + path belo
 
 ## Conventions
 
+- **Headers on every backend call (D-288):** `x-storefront-key` (shared secret). Calls made for a browser request also carry `x-request-id` and `x-client-ip`; staff ones also `x-client-user-agent` (300 characters at most).
+- The backend may answer 503 `OTP_UNAVAILABLE`, and 429 when a code is asked for within 60 s or more than 5 times an hour. The mock does not copy these waits.
+- Photos (D-288): by default they go through our server (`PUT /admin/media/{id}/upload`, `GET /media/{id}`), so these two are part of the contract. Current contract for the backend developer: `BACKEND-HANDOFF.md`.
+
 - Success: `200/201` → `{ data, meta? }`. No-content actions → `204`.
 - Pagination (page-based): request `?page=1&pageSize=24` (max 48); `meta.pagination = { page, pageSize, total, totalPages }`.
 - Error: `{ error: { status, code, message, fieldErrors?: { [field]: code[] }, requestId } }`.
@@ -112,7 +116,7 @@ Every call carries `x-cart-session` and, when signed in, `Authorization: Bearer`
 
 | Method | Path | Auth | Request | Response `data` |
 |---|---|---|---|---|
-| GET | `/orders` **(L9, mock done)** | U | `page` | `{ items: OrderSummary[], page, pageSize, total }`; `OrderSummary = { id, number, placedAt, status{ delivery, money }, itemCount, total }`, newest first |
+| GET | `/orders` **(L9, mock done)** | U | `page` | `OrderSummary[]` + `meta.pagination` (10 a page; corrected 2026-12-22); `OrderSummary = { id, number, placedAt, status{ delivery, money }, itemCount, total }`, newest first |
 | GET | `/orders/{id}` **(L8, mock done)** | U (owner) / G (`x-cart-session` of the device that ordered) | — | `Order = { id, number "ET-" + 8 random digits, placedAt, status{ delivery, money }, paymentMethod, lines[], address, delivery, pricing{ subtotal, delivery, total } }`; `timeline[{ status, at }]` (every step so far, oldest first) and `courier { courier: pathao\|steadfast\|redx\|paperfly\|other, trackingNumber, url (https) \| null } \| null` (L9). Unknown or someone else's → 404 |
 | POST | `/orders/track` **RL (L9, mock done)** | P | `{ orderNumber, phone }` | `{ number, placedAt, status, timeline[], courier }`: no name, address, items or amounts. A wrong number and a wrong phone give the same 404 (D-032 guest tracking) |
 | GET | `/returns` | U | `page` | `ReturnRequest[]` |

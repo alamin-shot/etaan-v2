@@ -34,6 +34,7 @@ describe("empty env values are not set (D-255)", () => {
       VERCEL_ENV: "production",
       MOCK_BACKEND: "false",
       BACKEND_API_URL: "https://api.example.com",
+      STOREFRONT_API_KEY: "k".repeat(32),
       UPSTASH_REDIS_REST_URL: "https://example-1234.upstash.io",
       UPSTASH_REDIS_REST_TOKEN: "example-token",
       OTP_DAILY_BUDGET: "500",

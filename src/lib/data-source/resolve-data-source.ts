@@ -7,13 +7,18 @@ import type { MockStoreConfig } from "@/types/mocks/store";
 
 const MOCK_STORE_DIR = ".mock-store";
 
+// Proves to the backend that a call comes from our server (D-288).
+const keyHeader = env.STOREFRONT_API_KEY && {
+  "x-storefront-key": env.STOREFRONT_API_KEY,
+};
+
 const realBackend: DataSourceFetcher = async (request) => {
   const response = await serverPublicHttp.request({
     method: request.method,
     url: request.path,
     params: request.query,
     data: request.body,
-    headers: request.headers,
+    headers: { ...request.headers, ...keyHeader },
   });
   return { status: response.status, body: response.data };
 };

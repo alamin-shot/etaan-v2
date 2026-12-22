@@ -10,7 +10,11 @@
 - Customer and staff tokens are set by you and forwarded as httpOnly cookies; we never read them in the browser.
 - Full request/response details: `docs/API-CONTRACTS.md` (section named in each row). Anything we propose that you'd do differently: tell us before you build it.
 
-**Status:** **Proposed** = contract written + our mock works, waiting for your OK. **To write** = we write it in the launch batch shown, then send it to you. **Agreed** = you confirmed (none yet).
+**Status:** **Proposed** = contract written + our mock works, waiting for your OK. **To write** = we write it in the launch batch shown, then send it to you. **Agreed** = you confirmed.
+
+**2026-12-22, backend reply (D-288):** the developer built against the handoff and sent 12 points and a few differences. The differences are accepted and part of `BACKEND-HANDOFF.md`; its section 20 has the open questions. What we did about each point: D-288. The rows below stay "Proposed" until each one has passed against the test server (L12B).
+
+**Settings that must match on both sides, per environment:** `STOREFRONT_API_KEY` (sent as `x-storefront-key` on every call) and `REVALIDATE_SECRET`. Set the key on our side first, then on the backend.
 
 ## 1. Customer auth (passwordless)
 | Endpoint | Purpose | Status |
@@ -36,7 +40,7 @@
 | Endpoint | Purpose | Status |
 |---|---|---|
 | `POST /admin/media/upload-url` | returns a short-lived upload target (provider-neutral, D-168): `{ mediaId, upload {url, method PUT, headers}, expiresAt }` | Proposed |
-| `PUT <upload.url>` | the browser sends the shrunk WebP (≤3 MB, ≤2000 px) straight to your storage | Proposed |
+| `PUT <upload.url>` | the browser sends the shrunk WebP (≤3 MB, ≤2000 px) through our server to `PUT /admin/media/{id}/upload` by default, or straight to your storage when direct uploads are on (D-288) | Proposed |
 | `POST /admin/media/{id}/confirm` | checks the bytes match what was announced, returns `{ mediaId, url, width, height }` | Proposed |
 | Product `photos: [{ mediaId, colour, alt }]` on create/update | alt text lives on the product, not the media (no media PATCH needed); Active needs a photo per colour | Proposed |
 | Delete unused media | clean up photos no product uses (your schedule) | To decide |

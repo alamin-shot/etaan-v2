@@ -99,7 +99,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - `ui` store: `toasts[]` (`pushToast(message, action?)` — L5: optional button such as "View bag", `dismissToast`), `activePrompt: { id, open } | null` (`claimPrompt`, `dismissPrompt`, `releasePrompt`), `promptDismissals` persisted to localStorage key `etaan-prompts` (`persist`, `skipHydration`, version 1, `partialize`, Zod-checked `migrate`/`merge`); slice file `store/ui/ui-feedback-slice.ts`, outside fns `store/ui/ui-outside.ts`.
 - `auth` store: `status: unknown|anonymous|authenticated`, `user`; actions `setUser`, `setAnonymous`. Never tokens.
 ## M5 batch 5 + passwordless rework (D-239, D-240)
-- No new store. The sign-in code step (phone or email + resend seconds) lives in hook memory only: a phone number or email never goes into the URL or storage. The SMS/email choice is a form value. Form values stay in react-hook-form (§7.6); nothing persisted.
+- No new store. The sign-in code step (phone or email + resend seconds) lives in hook memory only: a phone number or email never goes into the URL or storage. **D-289:** `code-sent` store (module-level, sessionStorage `etaan-code-sent`, version 1, `skipHydration`): `waits` = marker (purpose + 16-bit hash) → when a new code may be asked for. The SMS/email choice is a form value. Form values stay in react-hook-form (§7.6); nothing persisted.
 - URL params: `/login?returnTo=<path+query>&reason=expired` (returnTo checked by `safeReturnTo` and read when used; `reason` read by a small server hole; other reasons ignored). `/register?…` → 308 `/login?…` (query kept).
 - Cookie `demo_mbx` (httpOnly, mocks outside production only): the demo mailbox id of this browser (D-229).
 ## M5 batch 7 — Google / Facebook (D-243)

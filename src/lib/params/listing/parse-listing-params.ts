@@ -29,7 +29,10 @@ export function parseListingParams(
   defaultSort: ProductSort,
 ): ListingParams {
   const facets = Object.fromEntries(
-    LISTING_FACET_KEYS.map((key) => [key, parseCodeList(readParam(raw, key))]),
+    LISTING_FACET_KEYS.map((key) => [
+      key,
+      parseCodeList(readParam(raw, key), key === "size"),
+    ]),
   );
   return {
     productType: [],

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { NextRequest } from "next/server";
 
+import { BULK_BODY_BYTES } from "@/constants/admin/list";
 import { staffHeaders } from "@/lib/admin/staff-headers";
 import { staffCatalogWrite } from "@/lib/api-handlers/admin/staff-catalog-write";
 import { productTags } from "@/lib/cache/catalog-tags";
@@ -23,7 +24,7 @@ export async function staffProductBulk(request: NextRequest) {
   const auth = await staffCatalogWrite(request, requestId, "products.edit");
   if (!auth.ok) return auth.response;
   const parsed = productBulkRequestSchema.safeParse(
-    await readJsonBody(request),
+    await readJsonBody(request, BULK_BODY_BYTES),
   );
   if (!parsed.success) return validationFailed(parsed.error, requestId);
   const result = await callDataSource(

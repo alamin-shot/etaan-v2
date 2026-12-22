@@ -30,20 +30,21 @@ export function usePaymentForm(props: PaymentFormProps): PaymentFormApi {
     resolver,
     defaultValues: { method: "cod" },
   });
-  const step = useOtpStep();
+  const step = useOtpStep(`cod:${checkoutId}`);
   const code = useCodeForm(tAuth, step.target !== null);
   const bag = useCartStore(selectCart);
   const [problem, setProblem] = useState<PaymentFormApi["problem"]>(null);
 
   const sendCode = async () => {
+    const target = { channel: "sms", phone } as const;
+    if (step.reopen(target)) return;
     const result = await (await service()).sendPhoneCode(checkoutId);
     if (!result.ok) {
       if (step.target) return code.showError(result.error);
       const text = authErrorText(result.error, tAuth);
       return setProblem({ text, toBag: false });
     }
-    if (step.target) step.restart(result.data.resendAfter);
-    else step.start({ channel: "sms", phone }, result.data.resendAfter);
+    step.sent(target, result.data.resendAfter);
   };
   const saveMethod = async ({ method }: PaymentFormValues) => {
     setProblem(null);
@@ -76,6 +77,7 @@ export function usePaymentForm(props: PaymentFormProps): PaymentFormApi {
       const { verifyPhoneCode } = await service();
       const result = await verifyPhoneCode(checkoutId, value);
       if (!result.ok) return code.showError(result.error);
+      step.used();
       await saveMethod(form.getValues());
     },
     resend: () => void sendCode(),

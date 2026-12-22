@@ -19,7 +19,7 @@ const services = () => import("@/services/auth/otp");
 // unknown phone/email becomes a new account on the server. Service code loads on first use.
 export function useOtpLogin(t: AuthMessages): OtpLoginState {
   const contact = useContactForm(t);
-  const step = useOtpStep();
+  const step = useOtpStep("login");
   const code = useCodeForm(t, step.target !== null);
   const afterLogin = useAfterLogin();
   // After "Change number/email" the code step is gone: focus goes back to that field.
@@ -33,10 +33,10 @@ export function useOtpLogin(t: AuthMessages): OtpLoginState {
   }, [step.target, setFocus, getValues]);
 
   const send = async (target: OtpTarget, onError: (e: AppError) => void) => {
+    if (step.reopen(target)) return;
     const result = await (await services()).sendOtp(target);
     if (!result.ok) return onError(result.error);
-    if (step.target) step.restart(result.data.resendAfter);
-    else step.start(target, result.data.resendAfter);
+    step.sent(target, result.data.resendAfter);
   };
 
   return {
@@ -56,8 +56,9 @@ export function useOtpLogin(t: AuthMessages): OtpLoginState {
       if (!step.target) return;
       const { verifyOtp } = await services();
       const result = await verifyOtp(step.target, value, remember);
-      if (result.ok) return afterLogin(result.data.user);
-      code.showError(result.error);
+      if (!result.ok) return code.showError(result.error);
+      step.used();
+      afterLogin(result.data.user);
     },
     resend: async () => {
       if (step.target) await send(step.target, code.showError);

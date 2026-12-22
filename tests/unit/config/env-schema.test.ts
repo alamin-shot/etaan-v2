@@ -46,6 +46,7 @@ describe("server env rules", () => {
       ...base,
       MOCK_BACKEND: "false",
       BACKEND_API_URL: "https://api.example.com",
+      STOREFRONT_API_KEY: "k".repeat(32),
       VERCEL_ENV: "production",
       OTP_DAILY_BUDGET: "500",
       OTP_GLOBAL_PER_HOUR: "60",
@@ -60,6 +61,9 @@ describe("server env rules", () => {
         UPSTASH_REDIS_REST_TOKEN: "t",
       }),
     ).not.toThrow();
+    expect(() => parseServerEnv({ ...prod, STOREFRONT_API_KEY: "" })).toThrow(
+      /STOREFRONT_API_KEY: required in production/,
+    );
   });
 
   it("still refuses mocks in production (§11.7)", () => {

@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 
+import { codeSentKey } from "@/lib/auth/code-sent-key";
+import {
+  codeSentWait,
+  forgetCodeSent,
+  rememberCodeSent,
+} from "@/store/auth/code-sent-outside";
 import type { OtpStep } from "@/types/hooks/auth";
 
 // The code step's own state: where the code went (phone or email, kept only in memory, never in
-// the URL or storage) and the seconds until "Resend code" opens again.
-export function useOtpStep(): OtpStep {
+// the URL or storage) and the seconds until "Resend code" opens again. `scope` = what the code is
+// for. After going back or reloading, `reopen` continues with the code just sent (D-289).
+export function useOtpStep(scope: string): OtpStep {
   const [target, setTarget] = useState<OtpStep["target"]>(null);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -17,11 +24,21 @@ export function useOtpStep(): OtpStep {
   return {
     target,
     seconds,
-    start: (next, resendAfter) => {
+    sent: (next, resendAfter) => {
+      rememberCodeSent(codeSentKey(scope, next), resendAfter);
       setTarget(next);
       setSeconds(resendAfter);
     },
-    restart: setSeconds,
+    reopen: (next) => {
+      const wait = target ? 0 : codeSentWait(codeSentKey(scope, next));
+      if (wait === 0) return false;
+      setTarget(next);
+      setSeconds(wait);
+      return true;
+    },
+    used: () => {
+      if (target) forgetCodeSent(codeSentKey(scope, target));
+    },
     clear: () => {
       setTarget(null);
       setSeconds(0);

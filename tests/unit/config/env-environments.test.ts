@@ -20,6 +20,7 @@ const otpBudget = { ...smsBudget, ...emailBudget };
 const real = {
   MOCK_BACKEND: "false",
   BACKEND_API_URL: "https://api.example.com",
+  STOREFRONT_API_KEY: "k".repeat(32),
 };
 
 describe("environments", () => {

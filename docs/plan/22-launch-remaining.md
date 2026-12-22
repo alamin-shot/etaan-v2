@@ -215,7 +215,7 @@ Online payment with refunds (SSLCommerz, bKash, Nagad) → 2FA code again for da
 **Admin, overview and menu:** Orders by status · Recent orders · View all orders · {count} to confirm
 
 ## Appendix C — New texts of L12 (for approval at checkpoint 3)
-**Status:** L12 built (D-287), waiting for review. The cookie texts also need the lawyer's look (P12), together with the privacy policy.
+**Status:** approved (D-288). The cookie texts also need the lawyer's look (P12), together with the privacy policy.
 
 **Cookie banner and settings:** Cookies · We'd like to use Google Analytics to count visits and see what to improve. No ads. If you choose Reject, the shop works just the same. · Privacy policy · Accept · Reject · Settings · Cookie settings · Necessary: always on · They keep your bag, your sign-in and the checkout working. · Statistics · Google Analytics counts visits and shows us which pages are slow or hard to use. · Save · Close
 

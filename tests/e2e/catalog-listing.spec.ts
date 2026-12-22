@@ -26,6 +26,16 @@ test("a shared filter link is correct on first paint", async ({ page }) => {
   expect(html).toContain("/p/");
 });
 
+test("a letter or age size filters the list (D-288)", async ({ page }) => {
+  // Wait for the products, not for a quiet network: repeated preloads of a second visit in the same
+  // tab are never reported as finished.
+  await page.goto("/c/juniors/topwear");
+  await expect(page.locator(cards)).toHaveCount(24);
+  await page.goto("/c/juniors/topwear?size=0-3M");
+  await expect(page.locator(cards)).toHaveCount(5);
+  await expect(page).toHaveURL(/size=0-3M/);
+});
+
 test("Load more appends, keeps ?page and survives refresh and back", async ({
   page,
 }) => {

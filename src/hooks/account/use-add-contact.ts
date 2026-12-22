@@ -24,15 +24,15 @@ export function useAddContact(
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState(false);
   const contact = useContactForm(t, channel);
-  const step = useOtpStep();
+  const step = useOtpStep("contact");
   const code = useCodeForm(t, step.target !== null);
   const afterChange = useAccountUser();
 
   const send = async (target: OtpTarget, onError: (e: AppError) => void) => {
+    if (step.reopen(target)) return;
     const result = await (await services()).sendContactCode(target);
     if (!result.ok) return onError(result.error);
-    if (step.target) step.restart(result.data.resendAfter);
-    else step.start(target, result.data.resendAfter);
+    step.sent(target, result.data.resendAfter);
   };
   const close = () => {
     setOpen(false);
@@ -64,6 +64,7 @@ export function useAddContact(
         step.clear();
         return contact.showError(result.error);
       }
+      step.used();
       close();
       setAdded(true);
       afterChange(result.data.user);

@@ -20,6 +20,7 @@ const host = z.string().min(1);
 export const serverEnvObject = z.object({
   MOCK_BACKEND: booleanFlag,
   BACKEND_API_URL: z.url().optional(),
+  STOREFRONT_API_KEY: z.string().min(32).optional(),
   SHOP_HOST: host,
   REVALIDATE_SECRET: z.string().min(32).optional(),
   MOCK_TOTP_CODE: z

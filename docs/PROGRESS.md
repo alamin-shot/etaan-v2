@@ -4,6 +4,9 @@
 M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers logged (D-232). Batches 1–3 committed; D-233–D-235 logged. Batch 4 committed; D-236 changes done (expiry without wait, BroadcastChannel jitter, 10 s refresh grace); D-237 logged. Batch 5 English copy approved (bn dropped). English-only refactor approved (D-238). Passwordless rework committed. Batch 7 committed; Google/Facebook postponed (D-245). Batch 8 committed (D-248). Batch 8 fixes + CSP committed. A1 + preview demo committed. D-255 (empty env) and D-256 (admin e2e) done. A2 plan approved (D-257). A2 batch 1 committed. A2 batch 2 committed; its text approved. A2 batch 3 + D-261 committed; Appendix B approved. **A2 batch 4 (product editor, D-262): waiting for review + approval of the new text (plan 17 Appendix C).** A2 batch 4 committed. Launch plan approved (D-263, D-264); backend checklist sent. L1 + D-265 committed; Appendix A approved. L2 committed; Appendix B approved. **L3 (categories minimum, D-268): waiting for review + approval of the new text (plan 18 Appendix C).** Batch 9 and M6 skipped for now.
 
 ## Done
+- **Backend's second list** (2026-12-22, D-289): going back from the code screen no longer asks for a second code. Their other points were already done in D-288 but not pushed yet, so they couldn't see them.
+- **Backend reply** (2026-12-22, D-288): size filter with capitals, bulk categories, shared key, visitor IP, staff user agent, bigger list-action body; the mock follows the backend on notes and shared devices; `BACKEND-HANDOFF.md` updated (its section 20 has the open questions). No visual change.
+- **L12 hardening** (2026-12-22, D-287): switches, analytics + consent, security, Firefox/Safari/phones, CI. Approved at checkpoint 3 (texts: plan 22 Appendix C). Last fix: the bag page no longer jumps. Unit 727/727, full e2e 262 passed + 3 skipped (newsletter off); after the bag fix the 25 bag and layout-shift tests; Lighthouse: every page ≥ 90, two of them after a second measurement (AUDITS.md).
 - **Backend handoff** (2026-12-22): `docs/BACKEND-HANDOFF.md`, one self-contained file for the backend developer. Open: their answers to its section 20 (among them a shared key and the customer's IP on our calls: we send neither today), and who fills the data without an admin screen (section 17).
 - **Plan 20 batch D** (2026-12-21, D-277): Edit button and ⋯ menu on product rows, low-stock rule like the overview, categories list and editor in the new design, menu and dialog sweep (both themes, desktop and phone), old/new image set in `.reference-shots/plan20-d/side-by-side/`. Fixed: the table rebuilt every cell on every render (focus lost, menu opened in the corner). tsc 0, lint clean, unit 633/633, e2e 222/222, build OK; Lighthouse admin mobile 91–97 in two runs, desktop 100, a11y 100; shop pages unchanged.
 - **Plan 20 batch C** (2026-12-21, D-275): products list (four count cards that open their list, filters, table, bulk bar, empty state), editor cards, photo drop zone, stock grid in the new design; return-rate colour; faster first paint; phone Variants tab no longer scrolls sideways. tsc 0, lint clean, unit 628/628, e2e 221/221, build OK; Lighthouse admin mobile borderline (two full runs: list 89 and 91, editor 88 and 92), desktop 100, a11y 100; shop gates pass. All runs now have time limits (D-276); shop pages unchanged (home differs only in the countdown).
@@ -64,15 +67,14 @@ M5 (auth) approved (D-227). Batch 1 + Prompt 12 committed. Prompt 12 answers log
 - **Plan 20 (admin port, D-272, D-273)**: batches A–D approved and committed; **plan 20 done** (D-278).
 
 ## Next
-- L4 page SEO (plan 18 Appendix D) and L5 cart A (`docs/plan/21-l5-cart-a.md`) built, waiting for review and approval of their texts.
 
-- **Plan 22 (D-282): L6–L8 (D-283), L9 (D-284), L10–L11 (D-285) built, waiting for review: checkpoint 2.** Unit 154 files, e2e 243/243, tsc and lint clean, axe clean in both themes, no Lighthouse (D-279). New texts: plan 22 Appendices A and B. Next: L12 hardening, with the one Lighthouse run (D-279). Inputs P1–P13 still open; P4 (shop phone) and P8 (legal details) now have a place on the pages.
+- **Plan 22 (D-282): L4–L11 approved (D-286). L12 approved (D-287, D-288): checkpoint 3 passed.** Next: L12B (connect the real backend, needs P1) and L13 (go live). Inputs P1–P13 are still open.
 
 ## Open questions
 - ~~L5 vs D-227 Q4: who creates `cart_sid`~~ settled (D-282 Q1: our server); the quick-add toast shows the photo now (L6).
 - ~~`/account` reads during a prefetch~~ fixed in L9 (`requireUser` waits for the request). The demo Google/Facebook page is still to check in L12.
 - Backend developer to confirm the bag, checkout, order and admin order contract (L6–L11, API-CONTRACTS).
-- CI: only the Lighthouse workflow exists; D-111's lint, type and test gate and Dependabot are missing (plan 22 L12).
+- ~~CI: lint, type and test gate and Dependabot~~ built in L12; the first run on GitHub is still to check.
 - Backend developer to add `summary` and `items[].deletable` to `GET /admin/products` (D-275, D-277).
 - OTP budget alerts (SMS and email, D-115, D-241) wait for the alert email transport.
 - Backend developer to confirm the passwordless contract (D-240) and `/account/contact/*` (batch 8).

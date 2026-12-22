@@ -52,12 +52,15 @@ describe("mock admin products bulk actions (A2 batch 3)", () => {
     const [row] = (
       await listProducts(tokens.accessToken, { category: "men/shirts" })
     ).items;
-    const unknown = await bulkProducts(tokens.accessToken, {
-      action: "setCategory",
-      ids: [row!.id],
-      categoryId: "men/nope",
-    });
-    expect(unknown.status).toBe(422);
+    // An unknown one, and an age group: nothing can be filed under Boys (D-288).
+    for (const categoryId of ["men/nope", "juniors/boys"]) {
+      const refused = await bulkProducts(tokens.accessToken, {
+        action: "setCategory",
+        ids: [row!.id],
+        categoryId,
+      });
+      expect(refused.status).toBe(422);
+    }
     await bulkProducts(tokens.accessToken, {
       action: "setCategory",
       ids: [row!.id],

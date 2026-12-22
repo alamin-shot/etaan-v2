@@ -19,6 +19,6 @@ export const SEARCH_DEFAULT_SORT = "relevance";
 // `?page=n` on load renders pages 1..n (exact view), never more than this (D-217).
 export const MAX_RESTORED_PAGE = 5;
 
-// A filter value in the URL: lowercase code, like the API's codes.
-export const CODE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+// A filter value in the URL, like the API's codes: lowercase, but sizes may have capitals.
+export const CODE_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/;
 export const MAX_CODES_PER_FACET = 20;

@@ -22,24 +22,24 @@ export function useOrderSignIn(
 ): OrderSignInApi {
   const page = `/order/${orderId}/success`;
   const prompt = useLoginPrompt("order-success");
-  const step = useOtpStep();
+  const step = useOtpStep("login");
   const code = useCodeForm(t, step.target !== null);
   const afterLogin = useAfterLogin();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
   const send = async () => {
+    const target = { channel: "sms", phone } as const;
+    if (step.reopen(target)) return;
     setSending(true);
     setError("");
-    const target = { channel: "sms", phone } as const;
     const result = await (await service()).sendOtp(target);
     setSending(false);
     if (!result.ok) {
       if (step.target) return code.showError(result.error);
       return setError(authErrorText(result.error, t));
     }
-    if (step.target) step.restart(result.data.resendAfter);
-    else step.start(target, result.data.resendAfter);
+    step.sent(target, result.data.resendAfter);
   };
   return {
     // The prompt hides while a text field has focus (D-230), except its own code field.
@@ -53,8 +53,9 @@ export function useOrderSignIn(
       if (!step.target) return;
       const { verifyOtp } = await service();
       const result = await verifyOtp(step.target, value, remember);
-      if (result.ok) return afterLogin(result.data.user, page);
-      code.showError(result.error);
+      if (!result.ok) return code.showError(result.error);
+      step.used();
+      afterLogin(result.data.user, page);
     },
     changeNumber: () => window.location.assign(loginUrl(page, "")),
     dismiss: () => {

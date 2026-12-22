@@ -2,9 +2,11 @@
 
 **For:** the backend developer. **From:** the Etaan frontend (Next.js). **Date:** 2026-12-22.
 
+**Updated 2026-12-22** after the backend's reply: your differences are now part of this file. Section 20 has the questions still open.
+
 This file is self-contained: you can build the whole backend from it without reading the frontend code. Where the code is the final word, the file is named.
 
-**Status.** The shop and the staff admin are built and tested against a mock backend that follows this contract. No part of the contract has been confirmed by you yet. If you want something different, tell us before you build it: changing a contract is cheap now and expensive later.
+**Status.** The shop and the staff admin are built and tested against a mock backend that follows this contract. You have built against it and told us where you differ; this version includes those differences. If you want to change something, tell us first.
 
 ## Contents
 
@@ -27,7 +29,7 @@ This file is self-contained: you can build the whole backend from it without rea
 17. Data that needs a source (no admin screen yet)
 18. Not needed at launch
 19. What we need from you
-20. Questions for you
+20. Open questions for you
 21. Suggested build order
 22. Acceptance checklist
 23. Appendix: districts, permissions, error codes
@@ -50,11 +52,11 @@ You own: the database, prices, stock, orders, accounts, tokens, SMS, email and p
 Browser ──> Etaan's Next.js server ("BFF") ──> your API (BACKEND_API_URL)
                      ^                                   │
                      └── POST /api/revalidate (signed) ──┘
-Browser ── PUT photo ──> your photo storage (admin only, short-lived URL)
+Staff browser ── PUT photo ──> our server ──> your API (or straight to your storage, section 11)
 ```
 
 - The browser never calls your API. Only our server does, so you need no CORS for the API.
-- The one exception is photo upload: the staff browser sends the file straight to your storage. **The storage host needs CORS** for `PUT` from our site's origin, with the headers you return.
+- The one possible exception is photo upload. By default photos go through our server too. Only if you turn on direct uploads does the staff browser send the file straight to your storage; **the storage host then needs CORS** for `PUT` from our site's origin, with the headers you return.
 - We join `BACKEND_API_URL` and the paths in this file. If you version the API, put the version in that URL (`https://api.example.com/v1`).
 - We wait **15 seconds** at most for an answer. Aim for well under 1 second.
 - Public pages are cached by us. We ask you again when you tell us something changed (section 14) or when the cache runs out.
@@ -69,10 +71,13 @@ Browser ── PUT photo ──> your photo storage (admin only, short-lived URL
 | `Authorization: Bearer <accessToken>` | signed-in customer or staff | the access token you issued |
 | `x-cart-session` | bag, checkout, orders | the device's bag id (a random UUID we create) |
 | `Idempotency-Key` | place order | see section 8 |
-| `x-client-ip` | staff calls only | the staff member's IP |
+| `x-storefront-key` | every call to you | the shared key that proves the call comes from us (`STOREFRONT_API_KEY`) |
+| `x-client-ip` | calls made for a browser request | the visitor's or staff member's IP; `local` on a developer's computer |
+| `x-client-user-agent` | staff calls made for a browser request | the browser's user agent, cut to 300 characters, for the audit log |
 
 - We don't send cookies, or `Accept-Language`.
-- **Customer calls don't carry the customer's IP today** (see question 3).
+- **Refuse calls without the right key** when `STOREFRONT_API_KEY` is set. We refuse to start in production without it. Turn it on in this order: our side first, then yours.
+- **Some calls carry no IP:** pages we render or cache on our server (the catalogue, content, an order page, the first load of an admin page) send only the key and, where needed, the token. All state-changing calls send it.
 - Ignore `x-mock-fault` and `x-demo-mailbox` if you ever see them. They are for our mock.
 - Lists in a query are repeated keys: `?size=M&size=L`.
 
@@ -130,7 +135,7 @@ Failure, with the matching HTTP status:
 
 ```ts
 Money      = { amount: int >= 0, currency: "BDT" }
-Image      = { src, alt, width, height }              // src: full https URL on your photo host
+Image      = { src, alt, width, height }              // src: "/api/media/<mediaId>", or a full https URL on your photo host
 Link       = { label, href }                          // href: a path on our site, "/c/men/shirts"
 Colour     = { code, name, swatch }                   // swatch: "#1F2A44"
 StockWord  = "in_stock" | "low" | "out"
@@ -192,7 +197,9 @@ Tokens = {
 ```
 
 **Codes**
-- 6 digits, valid 10 minutes, a new one after 60 seconds, dead after 5 wrong tries. Used once.
+- 6 digits, valid 10 minutes, dead after 5 wrong tries. Used once.
+- A new code after 60 seconds, counted for each purpose, and at most 5 codes an hour for one phone or email. Earlier or more: 429 `RATE_LIMITED`.
+- If a code can't be sent, or the day's limit is used up: 503 `OTP_UNAVAILABLE`. The same goes for the checkout and contact codes.
 - Keep codes apart by purpose: `login`, `cod` (checkout) and `verify` (adding a contact). A code for one purpose never works for another.
 - `OTP_INVALIDATED` covers too many tries, expired and no code at all.
 - `/auth/otp/send` answers the same whether or not the account exists.
@@ -243,6 +250,8 @@ The path keeps its slash: `/catalog/categories/men/shirts`. `content.sections` i
 | `GET /catalog/product-index` | `{ slug, updatedAt, formerSlugs?: string[] }[]`: **every** active product, no pages |
 
 List filters: `category` (path), `flashSale` (sale id), `sort`, `page`, `pageSize`, `size[]`, `colour[]`, `fit[]`, `productType[]`, `season[]`, `priceMin`, `priceMax` (poisha), `inStock` (`true` or `false`). `sort` is `relevance` (default), `newest`, `best_selling`, `price_asc`, `price_desc` or `name_asc`. Values inside one filter are "or"; different filters are "and".
+
+We send size codes back exactly as you write them (`XL`, `2-3Y`, `0-3M`). All other filter codes are sent in lower case.
 
 ```ts
 ProductDetail = {
@@ -357,7 +366,7 @@ Cart = {
 
 ## 8. Checkout
 
-Three screens: address → payment → review. Every call carries `x-cart-session` and, when signed in, the Bearer token. Someone else's checkout answers **the same 404** as an unknown one.
+Three screens: address → payment → review. Every call carries `x-cart-session` and, when signed in, the Bearer token. Someone else's checkout answers **the same 404** as an unknown one, also when both customers use the same device.
 
 | Call | Body | Answer | Errors (409 unless noted) |
 |---|---|---|---|
@@ -420,7 +429,7 @@ The customer can press twice, reload or lose the connection after step 9. All of
 
 | Call | Who | Answer |
 |---|---|---|
-| `GET /orders?page=1` | Bearer | `{ items: OrderSummary[], page, pageSize, total }`, newest first |
+| `GET /orders?page=1` | Bearer | `OrderSummary[]` with `meta.pagination`, newest first, 10 a page |
 | `GET /orders/{id}` | the signed-in owner, or the device that ordered (`x-cart-session`) | `Order`; anyone else 404 |
 | `POST /orders/track` | public, `{ orderNumber, phone }` | `{ number, placedAt, status, timeline, courier }` |
 | `POST /orders/claim` | Bearer + `x-cart-session`, `{ orderId? }` | `{ linked: orderId[] }` |
@@ -498,7 +507,7 @@ Staff = { id, name, email, role, permissions: string[], theme: "light" | "dark" 
 
 ## 11. Admin: products, stock, photos, categories, SEO
 
-**Version check.** Products, categories, page SEO and orders carry a `version`. We send back the one we loaded. If it is no longer current, answer 409 `VERSION_CONFLICT` and save nothing. Each save adds 1.
+**Version check.** Products, categories, page SEO and orders carry a `version`. We send back the one we loaded. If it is no longer current, answer 409 `VERSION_CONFLICT` and save nothing. Each save adds 1, except an order note.
 
 ### Products
 
@@ -550,7 +559,7 @@ ProductAdmin = ProductFields & {
   stock: { colour, size, qty }[]                      // every colour × size
 }
 
-BulkBody = { action: "publish" | "archive", ids } | { action: "setCategory", ids, categoryId }   // 1–100 ids
+BulkBody = { action: "publish" | "archive", ids } | { action: "setCategory", ids, categoryId }   // 1–100 ids; categoryId is one of editorCategories, never an age group (422)
 ExportRow = the list row without image, skuCount and deletable,
             plus { type, fit, season, compareAtPrice: Money | null, colours: string[], sizes: string[] }
 Options = {
@@ -573,11 +582,13 @@ Options = {
 ### Photos
 
 1. `POST /admin/media/upload-url` (`products.edit`), `{ contentType: "image/webp", bytes, width, height }`, at most 3 MB and 2,000 px a side → `{ mediaId, upload: { url, method: "PUT", headers }, expiresAt }`. Valid 15 minutes. `mediaId` matches `^med_[a-z0-9]{10,40}$`.
-2. The browser sends the bytes to `upload.url` with exactly `upload.headers`.
+2. The browser sends the bytes to `upload.url` with exactly `upload.headers`. There are two ways:
+   - **Through our server (default):** answer with `upload.url` = `/admin/api/media/{id}/upload` and `headers` = `{ "Content-Type": "image/webp" }`. We then call `PUT /admin/media/{id}/upload` on you with `{ contentType: "image/webp", data }` (`data` in base64); answer 204, or 422 when it isn't the announced photo.
+   - **Straight to storage** (`MEDIA_DIRECT_UPLOAD=true` on your side): a short-lived https address on your upload host. We must set that host in `MEDIA_UPLOAD_ORIGIN`.
 3. `POST /admin/media/{id}/confirm` → `{ mediaId, url, width, height }`. Check that the file really is the announced WebP. Unknown or expired: 404.
 4. The product is saved with `photos`: 8 per colour at most, in display order, the first one per colour is the main photo. `alt` is 1–200 characters. An unknown or unconfirmed `mediaId` is a 422.
 
-Photo URLs must be public, permanent, on one https host, and safe to cache for a long time: a new photo gets a new URL. Remove unused photos on your own schedule.
+**Showing photos.** Without a public photo host, use `/api/media/{id}` as the photo's URL. We fetch it from `GET /media/{id}` (public, no token) → `{ contentType: "image/webp", data }`, 404 for an unknown or unconfirmed one. With a public host, use full https URLs and tell us the host for `MEDIA_PUBLIC_ORIGIN`; both media settings accept only https. Either way a photo's URL is permanent and safe to cache for a long time: a new photo gets a new URL. Remove unused photos on your own schedule.
 
 ### Categories
 
@@ -600,7 +611,7 @@ Update = Text & { slug, hidden, version }
 ```
 
 - `scope: "full"`: normal categories, everything can change. `scope: "text"`: audiences, groups, age groups and collections, only their texts change.
-- A new slug moves the category **and its products** to the new path and keeps the old one in `formerPaths`. A path that was ever used can't be taken again.
+- A new slug moves the category **and its products** to the new path and keeps the old one in `formerPaths`. The path of a deleted category may be used again; a former path of a category that still exists may not.
 - The slug `admin` is not allowed.
 - Only an empty `full` category can be deleted. Count products of every status.
 
@@ -788,7 +799,7 @@ Also required:
 
 The launch admin has no screens for these. Please agree with the owner how each is filled (a seed file, a script or your own tool):
 
-- staff accounts, roles and authenticator setup
+- staff accounts, roles and authenticator setup (you make these with `npm run staff`)
 - the three audiences, groups, age groups and collections
 - colours, size sets, product types, fits and seasons
 - size guides
@@ -808,37 +819,38 @@ All products, orders, texts and measurements in our mock are samples. Don't impo
 
 ## 18. Not needed at launch
 
+The newsletter form is switched off: it needs confirm and unsubscribe pages first. You store addresses as `pending` and send nothing, which is fine.
+
 Don't build these now: online payment (SSLCommerz, bKash, Nagad) and its webhooks, coupons, wishlist, gift cards, loyalty points, online returns, reviews, newsletter, back-in-stock alerts, Google and Facebook sign-in, customer passwords, saved address books, admin screens for staff, customers and reports.
 
 Online payment comes later, so leave room for more payment methods and a payment record beside the order.
 
 Our internal documents still describe some of these. Where they differ from this file, this file is right.
 
-Never build these paths; they belong to our mock: `/demo/*`, `PUT /admin/media/{id}/upload`, `GET /media/{id}`.
+Never build these paths; they belong to our mock: `/demo/*`.
 
 ## 19. What we need from you
 
 | | What |
 |---|---|
-| 1 | Your answers to section 20 |
+| 1 | Your answers to the open points in section 20 |
 | 2 | A test API address with test data, then the live address |
 | 3 | The region your server is in (we place ours near it) |
-| 4 | The public photo host and the upload host |
+| 4 | The public photo host and the upload host, only if you use them |
 | 5 | A test staff account per role, with a way to get authenticator codes |
 | 6 | A way to read test SMS codes without a real phone |
 | 7 | Dates for each step in section 21 |
 
-`REVALIDATE_SECRET` is one long random value per environment, shared through a password manager. Never send it by email or chat, and never put it in the code.
+`REVALIDATE_SECRET` and `STOREFRONT_API_KEY` are two different long random values (32 characters or more) per environment, the same on both sides, shared through a password manager. Never send it by email or chat, and never put it in the code.
 
-## 20. Questions for you
+## 20. Open questions for you
 
-1. Do you accept the paths, shapes and codes in this file? What would you change?
-2. Do you accept the 10-second rule for refresh tokens (section 5)?
-3. How should your API know a call comes from us? **Today we send no shared key.** We suggest a secret header on every call. Our side needs a small change for it, and we could add the customer's IP to customer calls at the same time.
-4. Which photo storage and host will you use?
-5. Which SMS and email services, and what are the daily limits?
-6. How will the data in section 17 be filled?
-7. Where will the API run, and who watches it when something breaks?
+1. Do you follow the 10-second rule for refresh tokens (section 5)?
+2. Is an early or a 6th code answered with 429 `RATE_LIMITED`, as section 5 now says?
+3. Which SMS and email services do you use, and what are the daily limits?
+4. Who fills the data in section 17, and how?
+5. Where does the API run, and who watches it when something breaks? You suggest a private network; our site is planned on Vercel, which normally calls you over the public internet. So plan on https plus the shared key, unless we agree on a private connection.
+6. When can we have the address of a test server?
 
 ## 21. Suggested build order
 
@@ -863,6 +875,7 @@ Each step can be connected and tested on its own.
 - [ ] A price change during checkout gives `PRICE_CHANGED`, then the order can be placed
 - [ ] A 4th COD order for one phone in 24 hours gives `ORDER_LIMIT`
 - [ ] Total above ৳20,000 gives `COD_LIMIT`; items of ৳3,000 deliver free
+- [ ] A call without the right `x-storefront-key` is refused, on every path
 - [ ] Someone else's order or checkout gives the same 404 as an unknown one
 - [ ] Every step not in the order table is refused and logged
 - [ ] Cancel and return put stock back once
@@ -913,14 +926,14 @@ Return the codes written out: `["overview.view", "products.view", …]`. The ful
 | Area | Codes |
 |---|---|
 | Common | `VALIDATION_FAILED` 422, `UNAUTHENTICATED` 401, `TOKEN_EXPIRED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `RATE_LIMITED` 429, `INTERNAL` 500, `UNAVAILABLE` 503 |
-| Customer sign-in | `OTP_INCORRECT` 422, `OTP_INVALIDATED` 422, `CONTACT_IN_USE` 409 |
+| Customer sign-in | `OTP_INCORRECT` 422, `OTP_INVALIDATED` 422, `OTP_UNAVAILABLE` 503, `CONTACT_IN_USE` 409 |
 | Staff sign-in | `INVALID_CREDENTIALS`, `CODE_WRONG`, `CODE_TOO_MANY`, `CHALLENGE_EXPIRED`, all 401 |
 | Bag | `OUT_OF_STOCK`, `QTY_LIMIT`, `CART_FULL`, all 409 |
 | Checkout | `CART_EMPTY`, `OUT_OF_STOCK`, `RESERVATION_EXPIRED`, `ALREADY_PLACED`, `CHECKOUT_INCOMPLETE`, `COD_LIMIT`, `COD_OTP_REQUIRED`, `PRICE_CHANGED`, all 409; `ORDER_LIMIT` 429 |
 | Admin catalogue | `VERSION_CONFLICT`, `SLUG_TAKEN`, `NOT_DELETABLE`, `NOT_EMPTY`, `STOCK_CHANGED`, all 409 |
 | Admin orders | `VERSION_CONFLICT`, `INVALID_TRANSITION`, `ORDER_SHIPPED`, `FEE_WOULD_CHANGE`, all 409 |
 
-`ORDERS_PAUSED`, `OTP_UNAVAILABLE` and `NOT_REPLAYED` are made by our own server. Don't use them for anything else.
+`ORDERS_PAUSED` and `NOT_REPLAYED` are made by our own server. Don't use them for anything else.
 
 ### Where the exact rules live in our code
 
