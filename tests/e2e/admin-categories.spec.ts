@@ -59,6 +59,10 @@ test("create, show, re-address and delete a category", async ({
   ).toBe(200);
 
   await page.goto(adminUrl(baseURL, "/categories"));
+  const fold = page.getByRole("button", { name: "Categories in Topwear" });
+  await fold.click();
+  await expect(page.getByRole("link", { name: "E2E linen" })).toBeHidden();
+  await fold.click();
   await page.getByRole("button", { name: "Delete E2E linen" }).click();
   await page
     .getByRole("dialog")

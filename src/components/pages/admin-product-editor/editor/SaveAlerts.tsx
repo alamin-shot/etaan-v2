@@ -2,7 +2,7 @@ import { FormAlert } from "@/components/shared/form";
 import { Button } from "@/components/ui/button";
 import type { SaveAlertsProps } from "@/types/components/pages/admin-product-variants";
 
-// Save outcome: a stopped save with Reload, "saved", and any other error.
+// Why a save stopped: a newer copy (with Reload) or any other error. "Saved" shows in the save bar.
 export function SaveAlerts({ save, errors, reloadLabel }: SaveAlertsProps) {
   return (
     <>
@@ -19,7 +19,6 @@ export function SaveAlerts({ save, errors, reloadLabel }: SaveAlertsProps) {
           </Button>
         </div>
       ) : null}
-      {save.notice ? <FormAlert tone="info">{save.notice}</FormAlert> : null}
       {errors.map((message) =>
         message ? (
           <FormAlert key={message} tone="error">

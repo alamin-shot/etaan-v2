@@ -148,7 +148,8 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `ui/dropdown/MenuPopover` (C) — the open menu itself, used by Dropdown and by a table's shared row menu. Dropdown items gain `danger?` (red, for Delete).
 - `ui/button/Button` as a link gains `prefetch?: false` (long lists).
 - `shared/admin/data-table/TableFrame` — card, scroll area and caption around an admin table. DataTable, CategoriesTable.
-- `shared/admin/StickyActions` — save bar that stays at the bottom of an editor; `children`.
+- `shared/admin/SaveBar` — an editor's save bar: shows only while something changed (`always` for a new item), says "Unsaved changes" or the saved message; `always?, dirty, saving, saved, save, savingLabel, onDiscard, t`.
+- `shared/admin/ShortTime` — short date, full date on hover and for screen readers; `time` (from `staffTime`).
 - `shared/admin/EditorTitle` — back link, title and badges above an editor.
 - `shared/admin/list/MenuBadge` — "in the shop menu" or "hidden" for a category.
 

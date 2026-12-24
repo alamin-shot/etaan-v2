@@ -17,8 +17,6 @@ const FIELDS = [
   "sizes",
   "price",
   "compareAtPrice",
-  "seoTitle",
-  "seoDescription",
 ] as const;
 
 const text = (value: unknown) =>

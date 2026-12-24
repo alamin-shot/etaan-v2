@@ -52,11 +52,9 @@ export type MockProduct = Omit<
   status: ProductStatus;
   version: number; // +1 on every admin save (stale-edit check, D-257)
   updatedAt?: string; // last admin save; the seed uses publishedAt
-  // Admin edits (D-262): own copy and SEO text (else the sample copy / name), slugs it had while
+  // Admin edits (D-262): own copy (else the sample copy), slugs it had while
   // published (308 to the current one), and "created in the admin, never published".
   description?: string;
-  seoTitle?: string;
-  seoDescription?: string;
   formerSlugs?: string[];
   neverPublished?: boolean;
   // Photos in shop order (L1, D-264); none = the generated seed photos.

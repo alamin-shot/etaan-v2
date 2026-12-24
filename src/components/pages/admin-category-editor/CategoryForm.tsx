@@ -2,7 +2,7 @@
 
 import { CategoryFields } from "./CategoryFields";
 import { Form, FormAlert } from "@/components/shared/form";
-import { StickyActions } from "@/components/shared/admin/StickyActions";
+import { SaveBar } from "@/components/shared/admin/SaveBar";
 import { Button } from "@/components/ui/button";
 import { useCategoryEditor } from "@/hooks/admin/categories/use-category-editor";
 import type { CategoryFormProps } from "@/types/components/pages/admin-category-editor";
@@ -49,23 +49,21 @@ export function CategoryForm({
           </Button>
         </div>
       ) : null}
-      {editor.notice ? (
-        <FormAlert tone="info">{editor.notice}</FormAlert>
-      ) : null}
       {root ? <FormAlert tone="error">{root}</FormAlert> : null}
       <fieldset disabled={!canSave} className="min-w-0">
         <CategoryFields category={category} {...rest} />
       </fieldset>
       {canSave ? (
-        <StickyActions>
-          <Button
-            type="submit"
-            loading={editor.saving}
-            loadingLabel={e.actions.saving}
-          >
-            {category ? e.actions.save : e.actions.create}
-          </Button>
-        </StickyActions>
+        <SaveBar
+          always={!category}
+          dirty={editor.dirty}
+          saving={editor.saving}
+          saved={editor.notice}
+          save={category ? e.actions.save : e.actions.create}
+          savingLabel={e.actions.saving}
+          onDiscard={editor.discard}
+          t={rest.t.saveBar}
+        />
       ) : null}
     </Form>
   );

@@ -1,3 +1,4 @@
+import type { StaffTime } from "@/types/admin/staff-time";
 import type {
   AdminProductList,
   AdminProductRow,
@@ -30,7 +31,7 @@ export type ProductFiltersProps = {
 // A list row with its price and date already worded on the server (no hydration drift).
 export type ProductTableRow = AdminProductRow & {
   priceText: string;
-  updatedText: string;
+  updated: StaffTime;
   /** The thumbnail loads at once (first rows). */
   eager: boolean;
 };

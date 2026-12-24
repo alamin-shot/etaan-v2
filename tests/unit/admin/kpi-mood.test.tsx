@@ -26,6 +26,16 @@ describe("KPI change colour", () => {
     expect(kpiDelta(kpi(key, value), t)).toMatchObject({ direction, mood });
   });
 
+  it("a jump over 999% says New instead of a percentage (D-310)", () => {
+    expect(kpiDelta(kpi("codDue", 1099), t).percent).toBe("999%");
+    expect(kpiDelta(kpi("codDue", 7941), t)).toMatchObject({
+      direction: "up",
+      mood: "good",
+      percent: "New",
+      text: "Far above the previous period",
+    });
+  });
+
   it("the card shows a falling return rate in green with a down arrow", () => {
     render(
       <StatCard

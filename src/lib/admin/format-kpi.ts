@@ -18,6 +18,9 @@ export function formatKpiValue({ format, value }: OverviewKpi) {
 // For these KPIs a fall is good news (user, 2026-12-21).
 const LOWER_IS_BETTER: readonly OverviewKpi["key"][] = ["returnRate"];
 
+// Above this a percentage says nothing any more: the figure counts as new (D-310).
+const MAX_PERCENT = 999;
+
 // "Up 12% vs previous period" (D-250 Q5); no previous value counts as no change. `mood` is the
 // colour: good or bad news.
 export function kpiDelta(
@@ -35,12 +38,21 @@ export function kpiDelta(
       percent: label,
     };
   }
+  const good = change > 0 !== LOWER_IS_BETTER.includes(key);
+  const mood = good ? ("good" as const) : ("bad" as const);
+  if (change > MAX_PERCENT) {
+    return {
+      direction: "up" as const,
+      mood,
+      text: t.deltaNewLong,
+      percent: t.deltaNew,
+    };
+  }
   const text = fill(change > 0 ? t.deltaUp : t.deltaDown, {
     percent: label,
   });
-  const good = change > 0 !== LOWER_IS_BETTER.includes(key);
   return {
-    mood: good ? ("good" as const) : ("bad" as const),
+    mood,
     direction: change > 0 ? ("up" as const) : ("down" as const),
     text,
     percent: label,

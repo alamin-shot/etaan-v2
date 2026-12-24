@@ -370,7 +370,7 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 ## Plan 20 batch D — row menu, categories (2026-12-21, D-277)
 - Product rows: `src/components/pages/admin-products/actions/{RowActions,RowActionsMenu,LazyRowDialogs,RowDialogs}.tsx`; hook `src/hooks/admin/products/use-product-row-actions.ts`; lib `src/lib/admin/products/{row-menu-items,bulk-actions}.ts`; mock rules `src/mocks/admin/products/facts.ts` (stock word, deletable).
 - Menu: `src/components/ui/dropdown/MenuPopover.tsx`, hooks `src/hooks/common/use-{menu-keys,row-menu}.ts`, types `src/types/hooks/menu.ts`.
-- Shared: `src/components/shared/admin/{StickyActions,EditorTitle}.tsx`, `data-table/TableFrame.tsx`, `list/MenuBadge.tsx`.
+- Shared: `src/components/shared/admin/{SaveBar,EditorTitle}.tsx`, `data-table/TableFrame.tsx`, `list/MenuBadge.tsx`.
 - Categories list `src/components/pages/admin-categories/`: `CategoriesView` (heading), `CategoriesData` (streamed), `NewCategoryButton`, `CategoriesTable`, `CategoryTableRow`, `CategoryRowActions` (C), `LazyDeleteDialog` (C), `DeleteCategoryDialog`.
 - Category editor `src/components/pages/admin-category-editor/`: `CategoryEditorView`, `CategoryEditorSkeleton`, `CategoryForm` (C), `CategoryFields`.
 - Tests: `tests/unit/admin/row-menu-items.test.ts`, `tests/e2e/admin-products-row-actions.spec.ts`.
@@ -466,3 +466,14 @@ Milestone 0 (2026-12-03); M1 batches 0–4 (2026-12-05). Folders exist only once
 
 ## Staff sign-in without the code (2026-12-22, D-308)
 - `src/lib/admin/finish-staff-sign-in.ts` — the second sign-in call, used by `staff-login.ts` (no code needed) and `staff-verify.ts` (with the code). Test: `tests/unit/security/staff-login-handler.test.ts`.
+
+## Plan 24 batch A (2026-12-24, D-310)
+- Docs: `docs/plan/24-admin-complete.md`, `docs/BACKEND-ADMIN.md` (new admin calls, for the backend developer).
+- Menu: `src/lib/admin/nav-sections.ts` (items → groups), `src/components/layout/admin/AdminNavLink.tsx`.
+- Dates: `src/lib/date/{staff-time,format-full-time}.ts`, `src/types/admin/staff-time.ts`, `src/components/shared/admin/ShortTime.tsx`.
+- Save bar: `src/components/shared/admin/SaveBar.tsx`; product editor `editor/EditorFooter.tsx`. Gone: `StickyActions.tsx`, `tabs/SeoTab.tsx`.
+- Overview: `sections/attention/{NeedsAttention,AttentionCard}.tsx`, `src/services/admin/product-summary.ts`.
+- SEO list: `src/components/pages/admin-seo/SeoFilters.tsx`, `src/lib/admin/seo/seo-list-rows.ts`, `src/validations/admin/seo-list-query-schema.ts`, `src/types/admin/seo-list.ts`.
+- Categories: `src/components/pages/admin-categories/CategoryGroup.tsx` (C), `src/lib/admin/categories/category-tabs.ts`.
+- Style: `src/styles/admin-taka.css` (the ৳ sign as tall as the digits, admin only).
+- Tests: `tests/unit/date/staff-time.test.ts`, `tests/unit/admin/{seo-list-rows,nav-and-category-groups}.test.ts`, `tests/unit/admin/save-bar.test.tsx`.

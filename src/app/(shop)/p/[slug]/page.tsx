@@ -19,11 +19,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const result = await getProductCached(slug);
   if (!result.ok) return {};
-  const { name, description, seoTitle, seoDescription, colours } = result.data;
+  const { name, description, colours } = result.data;
   return buildMetadata({
     path: `/p/${slug}`,
-    title: seoTitle ?? name,
-    description: seoDescription ?? description,
+    title: name,
+    description,
     image: colours[0]?.images[0],
   });
 }

@@ -1,30 +1,24 @@
-import { StickyActions } from "@/components/shared/admin/StickyActions";
 import { Button } from "@/components/ui/button";
 import type { EditorActionsProps } from "@/types/components/pages/admin-product-editor";
 
-// Save (or create), duplicate and delete. Duplicate and delete work on the saved product, so
-// they wait until the changes are saved.
+// Duplicate and delete. They work on the saved product, so they wait until changes are saved.
 export function EditorActions({
-  isNew,
   can,
   deletable,
   dirty,
-  saving,
   actions,
   t,
 }: EditorActionsProps) {
   const a = t.actions;
+  const canDelete = can.delete && deletable;
+  if (!can.create && !canDelete) return null;
   return (
-    <StickyActions>
-      {can.edit || (isNew ? can.create : can.stock) ? (
-        <Button type="submit" loading={saving} loadingLabel={a.saving}>
-          {isNew ? a.create : a.save}
-        </Button>
-      ) : null}
-      {!isNew && can.create ? (
+    <div className="flex flex-wrap items-center gap-3">
+      {can.create ? (
         <Button
           type="button"
           variant="outline"
+          size="sm"
           disabled={dirty}
           loading={actions.duplicating}
           onClick={actions.duplicate}
@@ -32,19 +26,18 @@ export function EditorActions({
           {a.duplicate}
         </Button>
       ) : null}
-      {!isNew && can.delete && deletable ? (
+      {canDelete ? (
         <Button
           type="button"
           variant="danger"
+          size="sm"
           disabled={dirty}
           onClick={actions.askDelete}
         >
           {a.delete}
         </Button>
       ) : null}
-      {dirty && !isNew ? (
-        <p className="text-sm text-fg-muted">{a.saveFirst}</p>
-      ) : null}
-    </StickyActions>
+      {dirty ? <p className="text-sm text-fg-muted">{a.saveFirst}</p> : null}
+    </div>
   );
 }

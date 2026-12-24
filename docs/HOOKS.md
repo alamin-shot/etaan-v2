@@ -164,7 +164,7 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
   - `useEditorTab` → `{ tab, setTab, first }` (`first` = the tab the page opened on) (`?tab=`, replaceState).
   - `useProductSave` → `{ onSubmit, notice, stale, reload }`: create → editor URL; update → new version, "Changes saved."; VERSION_CONFLICT → stale + Reload; SLUG_TAKEN → slug error on Basics.
   - `useProductActions` → `{ duplicate, duplicating, askDelete, deleteOpen, confirmDelete, cancelDelete, deleting, error }`.
-  - `useEditorChoices` → sizes/colours for the chosen category, SEO title counter; resets sizes when the size set changes.
+  - `useEditorChoices` → sizes/colours for the chosen category; resets sizes when the size set changes (not after Discard).
   - `useUnsavedChangesGuard(dirty)` (common) → `{ open, leave, stay }`: link clicks + Back ask in our dialog, close/reload use the browser prompt.
 - `useColoursField(options)`, `useSizesField(sizes)`: called by `ColoursField` / `SizesField`.
 - `useFormSelectField`, `useFormTextareaField`: shared form fields.
@@ -190,7 +190,7 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 
 ## L4 page SEO (D-278)
 - `admin/seo/useSeoFields({ siteName, withBrand, defaults, fallbackFields })` → `{ titleCount, preview { title, description } }`: watches the form's seoTitle/seoDescription; empty falls back to `defaults` or to the form's own fields. SeoFields.
-- `admin/seo/usePageSeoEditor({ page, t })` → `{ form, onSubmit, notice, stale, reload, saving }`: PUT with the version check. PageSeoForm.
+- `admin/seo/usePageSeoEditor({ page, t })` → `{ form, onSubmit, notice, stale, reload, dirty, saving, discard }`: PUT with the version check. PageSeoForm.
 
 ## Cart (L5, D-280)
 | Hook | Returns | Used by |
@@ -243,3 +243,6 @@ No new hooks: the Google / Facebook buttons are plain links rendered on the serv
 - `use-consent-settings`: form + submit of the settings dialog. `use-page-views`: one page view per page. `use-track-once`: one event when a part of the page shows (TrackEvent). `use-track-view-cart`: `view_cart` once per visit, used by `use-cart-page`.
 - `hooks/store/use-consent-store`: selector access. Cart and checkout hooks send their own events through `services/analytics/track-event`.
 - Removed (unused): `hooks/i18n/use-search-query`.
+
+## Plan 24 batch A (D-310)
+- No new hook. `useProductEditor`, `useCategoryEditor` and `usePageSeoEditor` return `dirty` and `discard()` for the save bar. `CategoryGroup` uses `useDisclosure` to fold a group.

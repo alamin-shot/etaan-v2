@@ -1,6 +1,7 @@
 import { ProductNameCell } from "./ProductNameCell";
 import { ProductThumb } from "./ProductThumb";
 import { RowActions } from "@/components/pages/admin-products/actions/RowActions";
+import { ShortTime } from "@/components/shared/admin/ShortTime";
 import { StatusBadge } from "@/components/shared/admin/list/StatusBadge";
 import { cn } from "@/lib/cn";
 import type { AdminColumn } from "@/types/components/shared/admin-list";
@@ -70,8 +71,8 @@ export function productColumns({
       header: t.columns.updated,
       sortable: true,
       cell: (row) => (
-        <span className="whitespace-nowrap text-fg-muted">
-          {row.updatedText}
+        <span className="text-fg-muted">
+          <ShortTime time={row.updated} />
         </span>
       ),
     },

@@ -18,7 +18,11 @@ const row: ProductTableRow = {
   updatedAt: "2026-12-01T00:00:00Z",
   deletable: false,
   priceText: "৳990",
-  updatedText: "December 1",
+  updated: {
+    iso: "2026-12-01T00:00:00Z",
+    short: "Dec 1",
+    full: "Dec 1, 2026, 6:00 AM",
+  },
   eager: false,
 };
 

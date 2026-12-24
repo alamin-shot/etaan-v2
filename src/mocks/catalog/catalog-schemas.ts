@@ -35,8 +35,6 @@ export const mockProductSchema: z.ZodType<MockProduct> = z.object({
   version: z.number().int().positive(),
   updatedAt: z.string().optional(),
   description: z.string().optional(),
-  seoTitle: z.string().optional(),
-  seoDescription: z.string().optional(),
   formerSlugs: z.array(z.string()).optional(),
   neverPublished: z.boolean().optional(),
   photos: z

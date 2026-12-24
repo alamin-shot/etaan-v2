@@ -27,6 +27,11 @@ export type AdminNavListProps = AdminNavProps & {
   onNavigate?: () => void;
 };
 
+export type AdminNavLinkProps = Pick<
+  AdminNavListProps,
+  "pathname" | "collapsed" | "onNavigate"
+> & { item: AdminNavItem; label: string; badge?: ReactNode };
+
 export type AdminTopbarProps = AdminNavProps;
 
 export type AdminTextProps = { t: AdminMessages };

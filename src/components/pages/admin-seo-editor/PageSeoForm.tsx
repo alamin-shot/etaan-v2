@@ -1,7 +1,7 @@
 "use client";
 
 import { SeoFields } from "@/components/shared/admin/seo/SeoFields";
-import { StickyActions } from "@/components/shared/admin/StickyActions";
+import { SaveBar } from "@/components/shared/admin/SaveBar";
 import { Form, FormAlert } from "@/components/shared/form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,9 +40,6 @@ export function PageSeoForm({
           </Button>
         </div>
       ) : null}
-      {editor.notice ? (
-        <FormAlert tone="info">{editor.notice}</FormAlert>
-      ) : null}
       {root ? <FormAlert tone="error">{root}</FormAlert> : null}
       <fieldset disabled={!canSave} className="min-w-0">
         <Card variant="outlined" className="shadow-sm">
@@ -64,15 +61,15 @@ export function PageSeoForm({
         </Card>
       </fieldset>
       {canSave ? (
-        <StickyActions>
-          <Button
-            type="submit"
-            loading={editor.saving}
-            loadingLabel={e.actions.saving}
-          >
-            {e.actions.save}
-          </Button>
-        </StickyActions>
+        <SaveBar
+          dirty={editor.dirty}
+          saving={editor.saving}
+          saved={editor.notice}
+          save={e.actions.save}
+          savingLabel={e.actions.saving}
+          onDiscard={editor.discard}
+          t={t.saveBar}
+        />
       ) : null}
     </Form>
   );

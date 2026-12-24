@@ -22,6 +22,8 @@ export type PageSeoEditorState = {
   onSubmit: (values: PageSeoFormValues) => Promise<void>;
   notice: string | null;
   stale: boolean;
+  dirty: boolean;
   saving: boolean;
+  discard: () => void;
   reload: () => void;
 };

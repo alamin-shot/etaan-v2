@@ -5,10 +5,9 @@ import { adminCall, liveProduct } from "../../helpers/mock-admin-editor";
 import { testRouter } from "../../helpers/mock-router";
 
 describe("editor text on the shop (D-262)", () => {
-  it("SEO text and the description reach the shop product", async () => {
+  it("the description reaches the shop product; it has no SEO text (D-309)", async () => {
     const { tokens } = await staffSignIn("catalog@staff.test");
     const input = await liveProduct(tokens.accessToken, {
-      seoTitle: "Best shirt",
       description: "Own words.",
     });
     await adminCall("POST", "/admin/products", tokens.accessToken, input);
@@ -16,9 +15,8 @@ describe("editor text on the shop (D-262)", () => {
       method: "GET",
       path: `/catalog/products/${input.slug}`,
     });
-    expect(dataOf(res.body)).toMatchObject({
-      seoTitle: "Best shirt",
-      description: "Own words.",
-    });
+    const product = dataOf(res.body);
+    expect(product).toMatchObject({ description: "Own words." });
+    expect(product).not.toHaveProperty("seoTitle");
   });
 });

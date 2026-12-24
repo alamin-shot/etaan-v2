@@ -29,8 +29,6 @@ export function toAdminDetail(product: MockProduct): AdminProductDetail {
     sizes: [...product.sizes],
     price: product.price,
     compareAtPrice: product.compareAtPrice ?? null,
-    seoTitle: product.seoTitle ?? "",
-    seoDescription: product.seoDescription ?? "",
     lowStockThreshold: thresholdOf(product),
     stock: stockLines(product),
     photos: photosOf(product).map(({ src, ...photo }) => ({

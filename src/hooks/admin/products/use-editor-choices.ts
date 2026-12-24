@@ -14,19 +14,11 @@ export function useEditorChoices(
   form: UseFormReturn<ProductFormValues>,
   options: ProductOptions,
 ): EditorChoices {
-  const [categoryId, ageGroup, seoTitle, slug, colours, chosenSizes, stock] =
-    useWatch({
-      control: form.control,
-      name: [
-        "categoryId",
-        "ageGroup",
-        "seoTitle",
-        "slug",
-        "colours",
-        "sizes",
-        "stock",
-      ],
-    });
+  const [categoryId, ageGroup, slug, colours, chosenSizes, stock] = useWatch({
+    control: form.control,
+    name: ["categoryId", "ageGroup", "slug", "colours", "sizes", "stock"],
+  });
+  const { isDirty } = form.formState;
   const isJuniors = categoryId.startsWith("juniors/");
   const sizeSet =
     options.ageGroups.find((g) => g.value === ageGroup)?.sizeSet ??
@@ -38,15 +30,15 @@ export function useEditorChoices(
     if (!isJuniors && ageGroup !== null) form.setValue("ageGroup", null);
     if (shownSet.current === sizeSet) return;
     shownSet.current = sizeSet;
+    if (!isDirty) return; // "Discard" brought the saved sizes back
     form.setValue("sizes", sizeSet ? (options.sizeSets[sizeSet] ?? []) : [], {
       shouldDirty: true,
     });
-  }, [form, isJuniors, ageGroup, sizeSet, options.sizeSets]);
+  }, [form, isJuniors, ageGroup, sizeSet, isDirty, options.sizeSets]);
   return {
     sizes,
     slug,
     isJuniors,
-    seoTitleCount: seoTitle.length,
     colours: options.colours,
     chosenColours: colours.flatMap((code) =>
       options.colours.filter((colour) => colour.value === code),

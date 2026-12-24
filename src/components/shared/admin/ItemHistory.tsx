@@ -25,5 +25,5 @@ export async function ItemHistory({ entityId }: ItemHistoryProps) {
       </p>
     );
   }
-  return <AuditTimeline entries={audit.data.items} t={t} />;
+  return <AuditTimeline entries={audit.data.items} empty={t.noChanges} t={t} />;
 }

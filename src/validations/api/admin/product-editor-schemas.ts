@@ -18,7 +18,7 @@ const PHOTOS_MAX = PHOTO_LIMITS.perColour * MAX.colours;
 const unique = (list: string[]) => new Set(list).size === list.length;
 
 // What staff edit (POST /admin/products, PATCH /admin/products/{id}, D-262). Money in poisha,
-// whole Taka (D-202). Empty SEO text = use the name / description.
+// whole Taka (D-202).
 const productFieldsSchema = z.object({
   name: z.string().trim().min(2).max(MAX.name),
   slug: z.string().refine(isSlug),
@@ -33,14 +33,17 @@ const productFieldsSchema = z.object({
   sizes: z.array(z.string().min(1).max(20)).min(1).max(20).refine(unique),
   price: z.int().positive().multipleOf(100),
   compareAtPrice: z.int().positive().multipleOf(100).nullable(),
-  seoTitle: z.string().trim().max(MAX.seoTitle),
-  seoDescription: z.string().trim().max(MAX.seoDescription),
   lowStockThreshold: z.int().min(0).max(STOCK_LIMITS.thresholdMax),
 });
 
 // Photos are checked against the colours and the status (L1, D-264).
 export const productEditableSchema = productFieldsSchema
-  .extend({ photos: z.array(photoRefSchema).max(PHOTOS_MAX) })
+  .extend({
+    photos: z.array(photoRefSchema).max(PHOTOS_MAX),
+    // Always empty: a product's search text is its name and description (D-309).
+    seoTitle: z.literal(""),
+    seoDescription: z.literal(""),
+  })
   .refine((p) => p.compareAtPrice === null || p.compareAtPrice > p.price, {
     path: ["compareAtPrice"],
   })

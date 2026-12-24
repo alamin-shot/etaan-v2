@@ -9,5 +9,9 @@ export const SEO_PAGE_IDS = [
 
 export const SEO_PAGE_TYPES = ["home", "page"] as const;
 
-// The same limits as products and categories (D-262, D-268).
+// Filters of the SEO list (D-310): what kind of page, and whether it has its own search title.
+export const SEO_ROW_KINDS = ["page", "category"] as const;
+export const SEO_TEXT_FILTERS = ["own", "auto"] as const;
+
+// The same limits as categories (D-268).
 export const PAGE_SEO_LIMITS = { title: 60, description: 160 } as const;

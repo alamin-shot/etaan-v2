@@ -5,6 +5,7 @@ export { AuditTimeline } from "./AuditTimeline";
 export { MeterBar } from "./MeterBar";
 export { PageHeader } from "./PageHeader";
 export { Panel } from "./Panel";
+export { ShortTime } from "./ShortTime";
 export { StatCard } from "./StatCard";
 export { StatLinks } from "./StatLinks";
 export { StatTile } from "./StatTile";

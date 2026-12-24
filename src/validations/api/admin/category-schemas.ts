@@ -54,7 +54,15 @@ const shared = {
 
 // GET /admin/categories: every row in tree order, plus what "New category" offers.
 export const adminCategoryListSchema = z.object({
-  items: z.array(z.object({ ...shared, name: z.string(), depth: z.int() })),
+  items: z.array(
+    z.object({
+      ...shared,
+      name: z.string(),
+      depth: z.int(),
+      // For the SEO list (D-310); asked for in BACKEND-ADMIN.md, missing until then.
+      seoTitle: z.string().optional(),
+    }),
+  ),
   groups: z.array(option),
   sizeSets: z.array(z.string()),
 });

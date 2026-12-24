@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { DeliveryBadge } from "@/components/shared/admin/list/DeliveryBadge";
 import { MoneyBadge } from "@/components/shared/admin/list/MoneyBadge";
+import { ShortTime } from "@/components/shared/admin/ShortTime";
 import { orderHref } from "@/lib/admin/orders/orders-href";
 import type { AdminColumn } from "@/types/components/shared/admin-list";
 import type { OrderTableRow } from "@/types/components/pages/admin-orders";
@@ -28,8 +29,8 @@ export function orderColumns(t: AdminMessages): AdminColumn<OrderTableRow>[] {
       id: "placed",
       header: header.placed,
       cell: (row) => (
-        <span className="whitespace-nowrap text-fg-muted">
-          {row.placedText}
+        <span className="text-fg-muted">
+          <ShortTime time={row.placed} />
         </span>
       ),
     },

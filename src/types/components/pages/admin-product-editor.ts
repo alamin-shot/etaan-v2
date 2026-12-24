@@ -13,6 +13,7 @@ import type {
   EditorChoices,
   EditorTab,
   ProductActionsState,
+  ProductEditorState,
   UnsavedGuardState,
 } from "@/types/hooks/admin-product-editor";
 
@@ -54,8 +55,6 @@ export type VariantsTabProps = {
   t: ProductEditorText;
 };
 
-export type SeoTabProps = { choices: EditorChoices; t: ProductEditorText };
-
 export type ColoursFieldProps = {
   choices: EditorChoices;
   t: ProductEditorText;
@@ -72,13 +71,20 @@ export type SkuGridProps = {
 };
 
 export type EditorActionsProps = {
-  isNew: boolean;
   can: EditorPermissions;
   deletable: boolean;
   dirty: boolean;
-  saving: boolean;
   actions: ProductActionsState;
   t: ProductEditorText;
+};
+
+export type EditorFooterProps = {
+  isNew: boolean;
+  canSave: boolean;
+  can: EditorPermissions;
+  deletable: boolean;
+  editor: ProductEditorState;
+  t: AdminMessages;
 };
 
 export type EditorDialogsProps = {

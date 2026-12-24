@@ -4,11 +4,10 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 
 import { Form, FormAlert } from "@/components/shared/form";
-import { EditorActions } from "@/components/pages/admin-product-editor/editor/EditorActions";
 import { EditorDialogs } from "@/components/pages/admin-product-editor/editor/EditorDialogs";
+import { EditorFooter } from "@/components/pages/admin-product-editor/editor/EditorFooter";
 import { PhotosTab } from "@/components/pages/admin-product-editor/photos/PhotosTab";
 import { BasicsTab } from "@/components/pages/admin-product-editor/tabs/BasicsTab";
-import { SeoTab } from "@/components/pages/admin-product-editor/tabs/SeoTab";
 import { SaveAlerts } from "@/components/pages/admin-product-editor/editor/SaveAlerts";
 import { VariantsPanel } from "@/components/pages/admin-product-editor/editor/VariantsPanel";
 import { Tabs } from "@/components/ui/tabs";
@@ -41,7 +40,6 @@ export function ProductEditor(props: ProductEditorProps) {
       />
     ),
     photos: locked(<PhotosTab choices={choices} t={e} />),
-    seo: locked(<SeoTab choices={choices} t={e} />),
     history,
   };
 
@@ -79,17 +77,14 @@ export function ProductEditor(props: ProductEditorProps) {
             ),
         }))}
       />
-      {readOnly && !stockEditable ? null : (
-        <EditorActions
-          isNew={!productId}
-          can={can}
-          deletable={deletable}
-          dirty={editor.dirty}
-          saving={editor.saving}
-          actions={actions}
-          t={e}
-        />
-      )}
+      <EditorFooter
+        isNew={!productId}
+        canSave={!readOnly || stockEditable}
+        can={can}
+        deletable={deletable}
+        editor={editor}
+        t={t}
+      />
       <EditorDialogs name={name} guard={editor.guard} actions={actions} t={t} />
     </Form>
   );

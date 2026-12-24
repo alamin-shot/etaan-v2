@@ -16,6 +16,13 @@ test.describe("admin product editor", () => {
     editor = await createProduct(page, "E2E linen shirt", "e2e-linen-shirt");
     const name = page.getByRole("textbox", { name: "Name", exact: true });
     await expect(name).toHaveValue("E2E linen shirt");
+    const save = page.getByRole("button", { name: "Save changes" });
+    await expect(save).toHaveCount(0);
+    await name.fill("Never mind");
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await page.getByRole("button", { name: "Discard" }).click();
+    await expect(name).toHaveValue("E2E linen shirt");
+    await expect(save).toHaveCount(0);
     await name.fill("E2E linen shirt v2");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Changes saved.")).toBeVisible();

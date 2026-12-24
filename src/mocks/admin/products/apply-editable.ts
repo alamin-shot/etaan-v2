@@ -45,7 +45,7 @@ export const slugTaken = (all: MockProduct[], slug: string, selfId?: string) =>
       p.id !== selfId && (p.slug === slug || p.formerSlugs?.includes(slug)),
   );
 
-// The editor's fields (photos already resolved) onto a product. Sizes keep the size set's order; empty SEO text = none.
+// The editor's fields (photos already resolved) onto a product. Sizes keep the size set's order.
 export function applyEditable(
   base: MockProduct,
   input: ProductEditable,
@@ -71,8 +71,6 @@ export function applyEditable(
     sizes: sizesOf(sizeSet).filter((size) => input.sizes.includes(size)),
     price: input.price,
     compareAtPrice: input.compareAtPrice ?? undefined,
-    seoTitle: input.seoTitle || undefined,
-    seoDescription: input.seoDescription || undefined,
     photos,
     lowStockThreshold: input.lowStockThreshold,
   };

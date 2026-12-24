@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { AdminMessages } from "@/types/forms/admin";
 import type { AdminNavItem } from "@/types/admin/nav";
+import type { StaffTime } from "@/types/admin/staff-time";
 import type { AdminIconName } from "@/types/components/shared/admin-icon";
 import type {
   AuditEntry,
@@ -10,6 +11,8 @@ import type {
 } from "@/types/api/admin/overview";
 
 export type AdminOverviewText = AdminMessages["overview"];
+
+export type ShortTimeProps = { time: StaffTime };
 
 export type AdminErrorViewProps = { onRetry: () => void };
 
@@ -41,6 +44,8 @@ export type ItemHistoryProps = { entityId: string };
 
 export type AuditTimelineProps = {
   entries: AuditEntry[];
+  /** Shown when there are no entries. */
+  empty: string;
   t: AdminMessages;
 };
 

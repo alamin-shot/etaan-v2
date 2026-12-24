@@ -43,5 +43,6 @@ export function useProductEditor({
     choices: useEditorChoices(form, options),
     dirty: isDirty,
     saving: isSubmitting,
+    discard: () => form.reset(),
   };
 }

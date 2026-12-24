@@ -22,6 +22,25 @@ test.describe("admin overview", () => {
     );
   });
 
+  test("what needs attention and the status rows open their lists", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(adminUrl(baseURL, "/"));
+    await staffSignIn(page);
+    const attention = page.getByRole("region", { name: "Needs attention" });
+    await expect(attention.getByRole("link")).toHaveCount(3);
+    await attention.getByRole("link", { name: /Sold-out products/ }).click();
+    await expect(page).toHaveURL(/\/products\?stock=out$/);
+    await page.goBack();
+    await page
+      .getByRole("region", { name: "Orders by status" })
+      .getByRole("link")
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/orders\?status=\w+&from=[\d-]+&to=/);
+  });
+
   test("chart: arrow keys read one day at a time; Tab away hides it", async ({
     page,
     baseURL,

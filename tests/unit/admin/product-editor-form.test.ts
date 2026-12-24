@@ -19,8 +19,6 @@ const valid = {
   sizes: ["M"],
   price: 150000,
   compareAtPrice: null,
-  seoTitle: "",
-  seoDescription: "",
   photos: [],
   lowStockThreshold: "5",
   stock: [],
@@ -37,13 +35,9 @@ describe("product editor form (D-262)", () => {
     expect(errorsOf({})).toEqual([]);
   });
 
-  it("refuses part-taka prices, a compare-at not above the price, and long SEO text", () => {
+  it("refuses part-taka prices and a compare-at not above the price", () => {
     expect(errorsOf({ price: 150050 })).toEqual(["price"]);
     expect(errorsOf({ compareAtPrice: 150000 })).toEqual(["compareAtPrice"]);
-    expect(errorsOf({ seoTitle: "x".repeat(61) })).toEqual(["seoTitle"]);
-    expect(errorsOf({ seoDescription: "x".repeat(161) })).toEqual([
-      "seoDescription",
-    ]);
   });
 
   it("needs 1–6 colours and at least one size", () => {
@@ -53,9 +47,8 @@ describe("product editor form (D-262)", () => {
   });
 
   it("opens the first tab in tab order that holds an error", () => {
-    expect(firstErrorTab(["seoTitle", "price"])).toBe("variants");
-    expect(firstErrorTab(["seoTitle"])).toBe("seo");
-    expect(firstErrorTab(["seoTitle", "photos"])).toBe("photos");
+    expect(firstErrorTab(["photos", "price"])).toBe("variants");
+    expect(firstErrorTab(["photos"])).toBe("photos");
     expect(firstErrorTab(["price", "name"])).toBe("basics");
   });
 });

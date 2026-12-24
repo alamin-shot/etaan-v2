@@ -1,6 +1,6 @@
 import { NoteForm } from "./NoteForm";
 import { Panel } from "@/components/shared/admin";
-import { formatDateTime } from "@/lib/date/format-date-time";
+import { formatFullTime } from "@/lib/date/format-full-time";
 import { fill } from "@/lib/text/fill";
 import type { OrderNotesProps } from "@/types/components/pages/admin-order";
 
@@ -18,7 +18,7 @@ export function OrderNotes({ order, canAdd, t }: OrderNotesProps) {
                 <p className="text-xs text-fg-muted">
                   {fill(t.note.by, {
                     name: note.author,
-                    date: formatDateTime(note.at),
+                    date: formatFullTime(note.at),
                   })}
                 </p>
               </li>

@@ -79,7 +79,7 @@ for (const [theme, email] of [
     expect(await sideways(page)).toBeLessThanOrEqual(0);
     expect(await violations(page)).toEqual([]);
     await page.goto(adminUrl(baseURL, "/products/prd_008"));
-    for (const name of ["Variants", "Photos", "SEO"]) {
+    for (const name of ["Variants", "Photos"]) {
       await tab(page, name);
       await expect(page.getByRole("tab", { name })).toHaveAttribute(
         "aria-selected",

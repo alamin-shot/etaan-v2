@@ -18,7 +18,9 @@ export type CategoryEditorState = {
   notice: string | null;
   stale: boolean;
   reload: () => void;
+  dirty: boolean;
   saving: boolean;
+  discard: () => void;
 };
 
 export type CategoryRowState = {

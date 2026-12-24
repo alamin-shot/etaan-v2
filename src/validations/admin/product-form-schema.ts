@@ -38,8 +38,6 @@ export const createProductFormSchema = (t: ProductEditorErrors) =>
         .number()
         .nullable()
         .refine((v) => v === null || wholeTaka(v), t.price),
-      seoTitle: z.string().max(MAX.seoTitle, t.seoTitle),
-      seoDescription: z.string().max(MAX.seoDescription, t.seoDescription),
       // Typed as text; the editor sends numbers (L2, D-267).
       lowStockThreshold: z.string().regex(/^\d{1,2}$/, t.threshold),
       stock: z.array(

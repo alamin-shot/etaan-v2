@@ -3,7 +3,7 @@ import { DeliveryBadge, MoneyBadge } from "@/components/shared/admin/list";
 import { Button } from "@/components/ui/button";
 import { ORDER_PRINTS } from "@/constants/admin/orders";
 import { orderPrintHref, ordersHref } from "@/lib/admin/orders/orders-href";
-import { formatDateTime } from "@/lib/date/format-date-time";
+import { formatFullTime } from "@/lib/date/format-full-time";
 import type { OrderHeaderProps } from "@/types/components/pages/admin-order";
 
 // Back to the list, the order number with both statuses, when it was placed, and the print pages.
@@ -22,7 +22,7 @@ export function OrderHeader({ order, canPrint, t }: OrderHeaderProps) {
         <DeliveryBadge status={order.status.delivery} t={t} />
         <MoneyBadge status={order.status.money} t={t} />
         <time dateTime={order.placedAt} className="text-sm text-fg-muted">
-          {formatDateTime(order.placedAt)}
+          {formatFullTime(order.placedAt)}
         </time>
       </EditorTitle>
       {canPrint ? (

@@ -369,7 +369,7 @@ Sign-in and add-contact share the same buckets (same rule names), so adding a ph
 - `DELETE /admin/products/:id` (products.delete) → 204; 409 NOT_DELETABLE unless a never-published draft.
 - `POST /admin/products/:id/duplicate` (products.create) → 201 draft copy (`-copy`, `-copy-2`…).
 - `GET /admin/products/options` adds `editorCategories` (with sizeSet), `ageGroups`, `colours` (swatch), `sizeSets`. Audit list accepts `entityId`.
-- Shop: product index items may carry `formerSlugs`; product detail may carry `seoTitle`, `seoDescription`. `/p/<old-slug>` → proxy 308.
+- Shop: product index items may carry `formerSlugs`; product detail has no search texts (D-309). `/p/<old-slug>` → proxy 308.
 - Every write (create included, D-265): one audit entry; for public products the BFF expires price, stock and "does it exist" tags at once (incl. former slugs) and refreshes content tags in the background.
 
 ## Product photos (L1, D-266) — mock done; pending backend agreement
@@ -414,3 +414,6 @@ Types: `src/validations/api/admin/{order-schemas,order-change-schemas}.ts`. The 
 ## Switches of our own server (L12, D-287)
 - `ORDERS_OPEN=false`: `POST /checkout/sessions` and `POST /checkout/{id}/place-order` answer 409 `ORDERS_PAUSED`; the backend is not asked.
 - `features.newsletter=false`: `POST /newsletter/subscribe` answers 404.
+
+## New admin modules (plan 24, D-310) — pending: the backend builds them
+Every call, field, rule and error is in `docs/BACKEND-ADMIN.md` (one source; not copied here). Built on our side so far: `GET /admin/categories` rows may carry `seoTitle` (optional until the backend sends it). Products: `seoTitle` and `seoDescription` are always sent as `""`.

@@ -52,7 +52,6 @@ export type EditorChoices = {
   chosenColours: FilterOption[];
   chosenSizes: string[];
   isJuniors: boolean;
-  seoTitleCount: number;
   colours: ProductOptions["colours"];
   // Where a saved SKU's stock sits in the form (-1: new, not saved yet), L2.
   stockIndex: (colour: string, size: string) => number;
@@ -94,4 +93,6 @@ export type ProductEditorState = {
   choices: EditorChoices;
   dirty: boolean;
   saving: boolean;
+  /** Back to the last saved values. */
+  discard: () => void;
 };

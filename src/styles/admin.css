@@ -1,6 +1,7 @@
 /* Styles only the admin loads (D-272, D-273), after globals.css. */
 @import "./tokens-admin.css";
 @import "./tokens-admin-dark.css";
+@import "./admin-taka.css";
 @import "./admin-stat-card.css";
 @import "./admin-print.css";
 

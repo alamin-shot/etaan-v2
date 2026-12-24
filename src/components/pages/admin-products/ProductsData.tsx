@@ -51,7 +51,7 @@ export async function ProductsData({ searchParams }: ProductsViewProps) {
         <ProductsNotice />
         {items.length ? (
           <ProductsTable
-            rows={displayRows(items)}
+            rows={displayRows(items, t.today)}
             categories={options.data.editorCategories}
             t={t}
           />

@@ -1,4 +1,5 @@
 import { Panel } from "@/components/shared/admin";
+import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { sitemapStatus } from "@/lib/admin/seo/sitemap-status";
@@ -19,19 +20,32 @@ export async function SitemapStatus() {
     <Panel id="sitemap-status" title={s.heading} description={s.summary}>
       <div className="flex flex-col gap-4 p-5 text-sm">
         <p className="text-base font-semibold">{fill(s.urls, total)}</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-1 text-fg-muted">
-          {status.files.map((file) => (
-            <li key={file.id}>
-              {fill(s.file, { file: file.id, count: file.count })}
-            </li>
-          ))}
-        </ul>
         {status.newest ? (
           <p>{fill(s.newest, { date: formatLongDate(status.newest) })}</p>
         ) : null}
-        <p className="text-fg-muted">
-          {fill(s.blocked, { paths: status.blocked.join(", ") })}
-        </p>
+        <p className="text-fg-muted">{s.private}</p>
+        <Accordion
+          items={[
+            {
+              id: "sitemap-details",
+              title: s.details,
+              content: (
+                <>
+                  <ul className="flex flex-wrap gap-x-6 gap-y-1 pb-3">
+                    {status.files.map((file) => (
+                      <li key={file.id}>
+                        {fill(s.file, { file: file.id, count: file.count })}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="wrap-anywhere">
+                    {fill(s.blocked, { paths: status.blocked.join(", ") })}
+                  </p>
+                </>
+              ),
+            },
+          ]}
+        />
         <div className="flex flex-wrap gap-3">
           <Button
             href="/sitemap.xml"

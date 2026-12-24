@@ -34,8 +34,12 @@ test("status card, then the home page's search title reaches the shop", async ({
   await expect(
     card.getByRole("link", { name: "Open robots.txt" }),
   ).toHaveAttribute("href", "/robots.txt");
-  await expect(page.getByRole("row")).toHaveCount(10);
+  await expect(
+    page.getByRole("link", { name: "Edit search text for Shirts" }).first(),
+  ).toHaveAttribute("href", /\/categories\/men\/shirts$/);
   expect(await axe(page)).toEqual([]);
+  await page.goto(adminUrl(baseURL, "/seo?kind=page"));
+  await expect(page.getByRole("row")).toHaveCount(10);
 
   await page.getByRole("link", { name: "Edit search text for Home" }).click();
   const title = page.getByRole("textbox", { name: "Search title" });

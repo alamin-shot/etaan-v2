@@ -24,8 +24,6 @@ export function toProductDetail(
     slug: product.slug,
     name: product.name,
     description: product.description ?? SAMPLE_DESCRIPTION,
-    ...(product.seoTitle && { seoTitle: product.seoTitle }),
-    ...(product.seoDescription && { seoDescription: product.seoDescription }),
     details: SAMPLE_DETAILS.map((line) => line),
     care: SAMPLE_CARE.map((line) => line),
     productType: option("productType", product.productType),

@@ -258,7 +258,6 @@ We send size codes back exactly as you write them (`XL`, `2-3Y`, `0-3M`). All ot
 ```ts
 ProductDetail = {
   id, slug, name, description,
-  seoTitle?, seoDescription?,
   details: string[], care: string[],
   productType: { code, label }, fit?: { code, label }, season?: { code, label },
   modelInfo?: { sizeWorn, heightCm },
@@ -550,8 +549,7 @@ ProductFields = {
   colours: string[],          // 1–6 codes, no doubles
   sizes: string[],            // 1–20, from the category's size set
   price: int, compareAtPrice: int | null,             // poisha, multiple of 100; the old price is higher
-  seoTitle,                   // 0–60, "" = use the name
-  seoDescription,             // 0–160, "" = use the description
+  seoTitle, seoDescription,   // always "" from us since 2026-12-24; please make them optional (BACKEND-ADMIN.md)
   lowStockThreshold: int      // 0–99, default 5
 }
 ProductWrite = ProductFields & { photos: { mediaId, colour, alt }[] }      // PATCH adds { version }
@@ -791,7 +789,9 @@ All products, orders, texts and measurements in our mock are samples. Don't impo
 
 The newsletter form is switched off: it needs confirm and unsubscribe pages first. You store addresses as `pending` and send nothing, which is fine.
 
-Don't build these now: online payment (SSLCommerz, bKash, Nagad) and its webhooks, coupons, wishlist, gift cards, loyalty points, online returns, reviews, newsletter, back-in-stock alerts, Google and Facebook sign-in, customer passwords, saved address books, admin screens for staff, customers and reports.
+Don't build these now: online payment (SSLCommerz, bKash, Nagad) and its webhooks, wishlist, gift cards, loyalty points, returns opened by customers, reviews, newsletter, back-in-stock alerts, Google and Facebook sign-in, customer passwords, saved address books.
+
+**Wanted since 2026-12-24, after launch or beside it:** discount codes, flash sales, returns, customers, staff, settings, content and reports in the admin. All their calls are in `BACKEND-ADMIN.md`.
 
 Online payment comes later, so leave room for more payment methods and a payment record beside the order.
 

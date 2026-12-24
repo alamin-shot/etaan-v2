@@ -1,5 +1,6 @@
 import type { Overview, OverviewQuery } from "@/types/api/admin/overview";
 import type { MeterTone } from "@/types/components/shared/admin-panel";
+import type { AdminIconName } from "@/types/components/shared/admin-icon";
 import type { AdminOverviewText } from "@/types/components/shared/admin";
 import type { AdminMessages } from "@/types/forms/admin";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
@@ -17,9 +18,19 @@ export type CustomRangeFormProps = {
 
 export type OverviewSectionProps = { overview: Overview; t: AdminMessages };
 
+export type AttentionItem = {
+  label: string;
+  count: number;
+  href: `/admin/${string}`;
+  icon: AdminIconName;
+};
+
+export type AttentionCardProps = { item: AttentionItem };
+
 export type OverviewListItem = {
   id: string;
   name: string;
+  href: `/admin/${string}`;
   detail: string;
   percent: number;
   tone: MeterTone;

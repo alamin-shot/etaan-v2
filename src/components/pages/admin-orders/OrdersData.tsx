@@ -39,7 +39,7 @@ export async function OrdersData({ searchParams }: OrdersViewProps) {
       <OrderFilters t={t} />
       <ListSummary page={page} pageSize={pageSize} total={total} t={t.list} />
       {items.length ? (
-        <OrdersTable rows={displayOrderRows(items)} t={t} />
+        <OrdersTable rows={displayOrderRows(items, t.today)} t={t} />
       ) : (
         <ListEmpty text={t.list.noResults}>
           <Button href={ordersHref({})} variant="outline" size="sm">

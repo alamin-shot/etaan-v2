@@ -57,6 +57,8 @@ Plan (applies only to future NON-personal drafts; checkout drafts are server-sid
 | `/order/[orderId]/success` | `orderId` path, read on the server inside `<Suspense>` | `orderIdSchema` | — (not yours or unknown → "We can't show this order here") | — |
 | `/account/orders` (L9; `/account/returns` later) | `page`, read on the server inside `<Suspense>` | int ≥ 1 | 1 | push |
 | `/track` (L9) | none: the order number and phone never go in a URL | — | — | — |
+| `/admin/seo` (D-310) | `q`, `kind` (page, category), `text` (own, auto) | `seoListQuerySchema` | no filter | replace |
+| `/admin/categories` (D-310) | `tab` (path of the top row) | `currentCategoryTab` | first tab | push (link) |
 | `/admin/orders` (L10) | `q`, `status`, `payment`, `from`, `to`, `page` | `adminOrderQuerySchema` | no filter, page 1 | replace (filters), push (page) |
 | auth pages | `returnTo` | same-origin relative path only | `/` | — |
 
@@ -129,7 +131,7 @@ Planned only; see `docs/plan/07-admin-dashboard.md` §13–§16 (D-147–D-169).
 - Bulk dialog, chosen category and the result message: state inside `useProductBulk` (one leaf, not shared).
 
 ## A2 batch 4 (D-262)
-- Editor: no store. react-hook-form holds the product; the version and notices live in `useProductSave`. URL: `/products/new`, `/products/<id>?tab=basics|variants|seo|history` (replaceState). No drafts persisted (the leave dialog guards unsaved changes).
+- Editor: no store. react-hook-form holds the product; the version and notices live in `useProductSave`. URL: `/products/new`, `/products/<id>?tab=basics|variants|photos|history` (replaceState). No drafts persisted (the leave dialog guards unsaved changes).
 
 ## L1 photos (D-266)
 - Product editor form (react-hook-form) holds `photos: [{ mediaId, colour, alt, url, width, height }]`; saved as `{ mediaId, colour, alt }`. Upload progress is local hook state (not persisted, not in a store). No new store, no new URL params (`?tab=photos` uses the existing editor tab param).

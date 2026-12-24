@@ -41,7 +41,9 @@ export function useCategoryEditor({
     form,
     notice,
     stale,
+    dirty: form.formState.isDirty,
     saving: form.formState.isSubmitting,
+    discard: () => form.reset(),
     reload: () => window.location.reload(),
     onSubmit: async (values) => {
       setNotice(null);

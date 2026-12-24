@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { OverviewData } from "./OverviewData";
 import { OverviewSkeleton } from "./OverviewSkeleton";
 import { OverviewRange } from "./range/OverviewRange";
+import { NeedsAttention } from "./sections/attention/NeedsAttention";
 import { PageHeader } from "@/components/shared/admin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
@@ -26,6 +27,9 @@ export async function OverviewView({ searchParams }: OverviewViewProps) {
           <OverviewRange searchParams={searchParams} />
         </Suspense>
       </PageHeader>
+      <Suspense fallback={<Skeleton className="h-52 rounded-card sm:h-22" />}>
+        <NeedsAttention />
+      </Suspense>
       <Suspense fallback={<OverviewSkeleton />}>
         <OverviewData searchParams={searchParams} />
       </Suspense>

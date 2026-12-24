@@ -25,8 +25,6 @@ const valid = {
   sizes: ["M"],
   price: 150000,
   compareAtPrice: null,
-  seoTitle: "",
-  seoDescription: "",
   photos: [],
   lowStockThreshold: "5",
   stock: [],

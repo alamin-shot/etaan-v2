@@ -1,6 +1,8 @@
 import type { Route } from "next";
 import type { ReactNode } from "react";
 
+import type { AdminMessages } from "@/types/forms/admin";
+
 export type PageHeaderProps = {
   title: string;
   /** Grey line under the title. */
@@ -26,7 +28,18 @@ export type MeterBarProps = {
   tone?: MeterTone;
 };
 
-export type StickyActionsProps = { children: ReactNode };
+export type SaveBarProps = {
+  /** A new item: Save shows before anything is typed. */
+  always?: boolean;
+  dirty: boolean;
+  saving: boolean;
+  /** "Changes saved." after a save. */
+  saved: string | null;
+  save: string;
+  savingLabel: string;
+  onDiscard: () => void;
+  t: AdminMessages["saveBar"];
+};
 
 export type EditorTitleProps<T extends string = string> = {
   backHref: Route<T>;

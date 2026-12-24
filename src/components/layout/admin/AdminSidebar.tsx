@@ -38,11 +38,6 @@ export function AdminSidebar({ t, items, badges }: AdminNavProps) {
         aria-label={t.shell.mainNav}
         className="flex-1 overflow-y-auto px-3 py-4"
       >
-        {collapsed ? null : (
-          <p className="px-3 pb-2 text-2xs font-medium tracking-widest text-fg-muted uppercase">
-            {t.shell.mainMenu}
-          </p>
-        )}
         <AdminNavList
           t={t}
           items={items}
