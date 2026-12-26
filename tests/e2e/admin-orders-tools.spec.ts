@@ -4,6 +4,7 @@ import { adminUrl } from "../helpers/admin-e2e";
 import { firstOrderLink, openOrdersAs } from "../helpers/admin-orders-e2e";
 import { expectAccessible } from "../helpers/checkout-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
+import { listMatchesTab } from "../helpers/list-matches-tab";
 
 test.use({ baseURL: ADMIN_DATA_URL });
 
@@ -16,11 +17,10 @@ test("a tab opens the list it counted; ticked orders print one slip each", async
   await openOrdersAs(page, baseURL, "orders@staff.test");
   const tabs = page.getByRole("navigation", { name: "Order lists" });
   const onTheWay = tabs.getByRole("link", { name: /^On the way \(\d+\)$/ });
-  const count = /\((\d+)\)/.exec((await onTheWay.textContent()) ?? "")?.[1];
   await onTheWay.click();
   await page.waitForURL(/status=shipped/);
   await expect(onTheWay).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText(new RegExp(` of ${count}$`))).toBeVisible();
+  await listMatchesTab(page, onTheWay);
 
   await tabs.getByRole("link", { name: "All orders" }).click();
   await expect(page).toHaveURL(/\/orders$/);

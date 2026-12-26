@@ -20,6 +20,8 @@ export async function openPart(
 }
 
 export async function expectNoAxe(page: Page) {
+  // The title of the next page arrives a moment after its content.
+  await expect(page).toHaveTitle(/./);
   // Half-faded text has less contrast than it ends up with.
   await animationsSettled(page.locator("body"));
   const { violations } = await new AxeBuilder({ page })
