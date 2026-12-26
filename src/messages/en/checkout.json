@@ -53,5 +53,6 @@
   "ordersPaused": "We're not taking new orders right now. Your bag is saved, so please try again later.",
   "offline": "We couldn't reach the shop. Check your connection, then press the button again. You can't order twice by mistake.",
   "notPlaced": "The connection dropped and your order was not placed. Please try again.",
-  "failed": "Something went wrong. Please try again."
+  "failed": "Something went wrong. Please try again.",
+  "phoneBlocked": "We can't take this order online. Please call us and we'll help you."
 }

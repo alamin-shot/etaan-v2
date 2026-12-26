@@ -1,0 +1,30 @@
+{
+  "heading": "Stock",
+  "subtitle": "Sold-out and low products first. Set the numbers per colour and size.",
+  "tabs": {
+    "label": "Stock level",
+    "out": "Sold out",
+    "low": "Low stock",
+    "all": "All products"
+  },
+  "columns": {
+    "image": "Photo",
+    "name": "Product",
+    "category": "Category",
+    "stock": "Stock",
+    "updated": "Updated",
+    "edit": "Actions"
+  },
+  "edit": "Edit stock",
+  "editNamed": "Edit stock of {name}",
+  "title": "Stock of {name}",
+  "save": "Save stock",
+  "loading": "Loading stock…",
+  "loadFailed": "The stock didn't load.",
+  "retry": "Try again",
+  "empty": {
+    "out": "Nothing is sold out.",
+    "low": "No product is running low.",
+    "all": "Nothing matches these filters."
+  }
+}

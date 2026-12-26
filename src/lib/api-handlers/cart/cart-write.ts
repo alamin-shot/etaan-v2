@@ -20,6 +20,7 @@ import { callDataSource } from "@/lib/data-source/call-data-source";
 import { clientIp } from "@/lib/rate-limit/client-ip";
 import { rateLimit } from "@/lib/rate-limit/rate-limiter";
 import { cartSchema } from "@/validations/api/cart/cart-schemas";
+import type { RateLimitRule } from "@/types/security/rate-limit";
 import type {
   DataSourceRequest,
   HttpMethod,
@@ -32,6 +33,7 @@ export async function cartWrite(
   method: HttpMethod,
   path: DataSourceRequest["path"],
   body?: z.ZodType,
+  extraLimit?: RateLimitRule,
 ) {
   const requestId = requestIdOf(request.headers);
   const rejected = await guardStateChange(request, requestId);
@@ -45,10 +47,13 @@ export async function cartWrite(
   const session = readCartSession(request) ?? newCartSession();
   const access = cartHeaders(request, requestId, session);
   if (!access.ok) return access.response;
+  const ip = clientIp(request.headers);
   for (const [rule, key] of [
-    [RATE_LIMITS.cartWriteIp, clientIp(request.headers)],
+    [RATE_LIMITS.cartWriteIp, ip],
     [RATE_LIMITS.cartWriteCart, session],
+    [extraLimit, ip],
   ] as const) {
+    if (!rule) continue;
     const limit = await rateLimit(rule, key);
     if (!limit.allowed)
       return tooManyRequests(limit.retryAfterSeconds, requestId);

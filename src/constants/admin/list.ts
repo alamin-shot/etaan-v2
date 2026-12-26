@@ -3,7 +3,12 @@ export const ADMIN_PAGE_SIZE = 50;
 // Largest body of a list action: 100 ids of up to 120 characters, with room to spare (D-288).
 export const BULK_BODY_BYTES = 16_384;
 export const TABLE_DENSITIES = ["comfortable", "compact"] as const;
-export const LIST_PARAM = { page: "page", sort: "sort", query: "q" } as const;
+export const LIST_PARAM = {
+  page: "page",
+  sort: "sort",
+  panel: "panel",
+  query: "q",
+} as const;
 // "-name" = name descending, "name" = ascending (one param, readable in links).
 export const SORT_DESC_PREFIX = "-";
 

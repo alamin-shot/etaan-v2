@@ -1,15 +1,21 @@
 import { cn } from "@/lib/cn";
-import type { TableFrameProps } from "@/types/components/shared/admin-list";
+import type { TableFrameProps } from "@/types/components/shared/admin-data-table";
 
 // The look of every admin table: a rounded card that scrolls sideways when it must, cell padding
 // per row density, and a caption for screen readers.
 export function TableFrame({
   caption,
   density = "comfortable",
+  className,
   children,
 }: TableFrameProps) {
   return (
-    <div className="relative overflow-x-auto rounded-card border border-border bg-bg shadow-sm">
+    <div
+      className={cn(
+        "relative overflow-x-auto rounded-card border border-border bg-bg shadow-sm",
+        className,
+      )}
+    >
       <table
         className={cn(
           "w-full border-collapse text-left text-sm",

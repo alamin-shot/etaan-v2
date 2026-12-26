@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import type {
+  activityQuerySchema,
   auditEntrySchema,
   auditListSchema,
   auditQuerySchema,
@@ -12,6 +13,7 @@ import type {
 
 export type AuditEntry = z.infer<typeof auditEntrySchema>;
 export type AuditList = z.infer<typeof auditListSchema>;
+export type ActivityQuery = z.output<typeof activityQuerySchema>;
 export type AuditQuery = z.infer<typeof auditQuerySchema>;
 export type OverviewQuery = z.infer<typeof overviewQuerySchema>;
 export type Overview = z.infer<typeof overviewSchema>;

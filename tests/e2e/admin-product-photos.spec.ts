@@ -3,7 +3,6 @@ import sharp from "sharp";
 
 import { choose, openAs, tab } from "../helpers/admin-editor-e2e";
 import { ADMIN_DATA_URL } from "../helpers/e2e-servers";
-import { expectMoved } from "../helpers/moved-address-e2e";
 import { prerenderErrors } from "../helpers/server-log";
 
 // Product photos (L1, D-264) on the isolated admin-data server: a big PNG is shrunk in the
@@ -27,7 +26,6 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
   const text = (name: string) =>
     page.getByRole("textbox", { name, exact: true });
   await text("Name").fill("E2E photo shirt");
-  await text("Web address").fill("e2e-photo-shirt");
   await text("Description").fill("Made by the photo test.");
   await choose(page, "Category", "Men · Shirts");
   await choose(page, "Type", "Shirt");
@@ -84,15 +82,11 @@ test("upload a photo per colour, then publish; the shop shows it", async ({
   expect(await photo.getAttribute("src")).toContain("%2Fmedia%2Fmed_");
   expect(prerenderErrors()).toEqual([]);
 
+  // Another name keeps the address (D-328).
   await page.goto(editor);
-  const address = page.getByRole("textbox", { name: "Web address" });
-  await expect(address).toHaveValue("e2e-photo-shirt");
-  await address.fill("e2e-photo-shirt-2");
+  await text("Name").fill("E2E photo shirt, new name");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
-  await expectMoved(
-    page,
-    `${baseURL}/p/e2e-photo-shirt`,
-    "/p/e2e-photo-shirt-2",
-  );
+  const same = await page.request.get(`${baseURL}/p/e2e-photo-shirt`);
+  expect(same.status()).toBe(200);
 });

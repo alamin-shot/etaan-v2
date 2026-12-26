@@ -75,7 +75,9 @@ for (const [theme, email] of [
     await page.goto(adminUrl(baseURL, "/"));
     await staffSignIn(page, email);
     await page.goto(adminUrl(baseURL, "/products"));
-    await expect(page.getByRole("table", { name: "Products" })).toBeVisible();
+    const cards = page.getByRole("region", { name: "Products" });
+    await expect(cards.getByRole("listitem").first()).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
     expect(await sideways(page)).toBeLessThanOrEqual(0);
     expect(await violations(page)).toEqual([]);
     await page.goto(adminUrl(baseURL, "/products/prd_008"));

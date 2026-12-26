@@ -29,22 +29,46 @@ const tree = [
 ];
 
 describe("menu groups (D-310)", () => {
-  it("puts the pages under Sell, Catalogue and Shop", () => {
+  it("puts the pages under Sell, Catalogue, Shop and System", () => {
     expect(
       navSections(ADMIN_NAV).map(({ group, items }) => [
         group,
         items.map((item) => item.id),
       ]),
     ).toEqual([
-      [null, ["overview"]],
-      ["sell", ["orders"]],
-      ["catalogue", ["products", "categories"]],
-      ["shop", ["seo"]],
+      [null, ["overview", "tasks"]],
+      [
+        "sell",
+        [
+          "orders",
+          "returns",
+          "customers",
+          "billing",
+          "delivery",
+          "promotions",
+          "expenses",
+          "reports",
+        ],
+      ],
+      [
+        "catalogue",
+        [
+          "products",
+          "categories",
+          "collections",
+          "inventory",
+          "purchases",
+          "suppliers",
+        ],
+      ],
+      ["shop", ["content", "media", "seo"]],
+      ["team", ["staff", "roles"]],
+      ["system", ["audit", "bin", "settings"]],
     ]);
   });
 
   it("leaves out a group whose pages the role may not open", () => {
-    const items = ADMIN_NAV.filter((item) => item.id !== "seo");
+    const items = ADMIN_NAV.filter((item) => item.group !== "shop");
     expect(navSections(items).map(({ group }) => group)).not.toContain("shop");
   });
 });

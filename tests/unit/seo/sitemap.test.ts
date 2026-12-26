@@ -42,6 +42,7 @@ describe("sitemap, llms.txt and FAQ builders", () => {
     const source = {
       products: async () => [{ slug: "shirt", updatedAt: "2026-12-01" }],
       categories: async () => null,
+      collections: async () => null,
       pages: async () => null,
     };
     expect(sitemapIds(5001)).toEqual([

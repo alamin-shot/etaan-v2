@@ -22,9 +22,14 @@ export async function sitemapFile(
     ];
   }
   if (id === SITEMAP_IDS.categories) {
-    return categoryPaths((await source.categories()) ?? []).flatMap((path) =>
-      sitemapEntries(`/c/${path}`),
-    );
+    const [tree, collections] = await Promise.all([
+      source.categories(),
+      source.collections(),
+    ]);
+    return [
+      ...categoryPaths(tree ?? []).map((path) => `/c/${path}` as const),
+      ...(collections ?? []).map(({ id }) => `/collections/${id}` as const),
+    ].flatMap((path) => sitemapEntries(path));
   }
   const start =
     Number(id.replace(SITEMAP_IDS.products, "")) * PRODUCTS_PER_SITEMAP;

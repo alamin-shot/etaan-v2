@@ -1,4 +1,4 @@
-import type { RoleExtras, RoleMatrix } from "@/types/admin/staff";
+import type { RoleMatrix } from "@/types/admin/staff";
 
 // Part 7 §7 plus §18.3 (SEO, analytics): letters V C E D X A per module; a missing module = no
 // access. Owner gets every code (D-231). SEO is one module here (the union of the §18.3 rows); A5
@@ -8,21 +8,29 @@ export const ROLE_MATRIX: RoleMatrix = {
   owner: "all",
   admin: {
     overview: "V",
-    products: "VCEDX",
+    // A: change many products at once (D-322 Q4).
+    products: "VCEDXA",
     categories: "VCED",
     inventory: "VEX",
-    orders: "VEXA",
-    returns: "VEA",
-    customers: "VE",
-    promotions: "VCEDA",
+    orders: "VCEXA",
+    returns: "VEXA",
+    customers: "VCE",
+    promotions: "VCEDXA",
     content: "VCED",
     media: "VCED",
     newsletter: "V",
-    settings: "VE",
+    // C and D: message templates (plan 26 E).
+    settings: "VCED",
     audit: "V",
     reports: "VX",
     seo: "VCEDX",
     analytics: "VX",
+    billing: "VCX",
+    couriers: "VCED",
+    purchases: "VCEDX",
+    expenses: "VCEDX",
+    bin: "V",
+    tasks: "VCED",
   },
   catalogManager: {
     overview: "V",
@@ -36,24 +44,31 @@ export const ROLE_MATRIX: RoleMatrix = {
     reports: "V",
     seo: "VE",
     analytics: "V",
+    bin: "V",
+    tasks: "VCED",
   },
   orderManager: {
     overview: "V",
     products: "V",
     inventory: "VE",
-    orders: "VEA",
-    returns: "VEA",
+    orders: "VCEA",
+    // Refunds are approved by Owner or Admin only (D-310 Q6).
+    returns: "VE",
     customers: "V",
     reports: "VX",
     analytics: "V",
+    billing: "VC",
+    couriers: "V",
+    tasks: "VCED",
   },
   support: {
     overview: "V",
     products: "V",
     inventory: "V",
-    orders: "V",
+    orders: "VC",
     returns: "VE",
-    customers: "VE",
+    customers: "VCE",
+    tasks: "VCED",
   },
   contentEditor: {
     overview: "V",
@@ -64,6 +79,8 @@ export const ROLE_MATRIX: RoleMatrix = {
     newsletter: "V",
     seo: "VCED",
     analytics: "V",
+    bin: "V",
+    tasks: "VCED",
   },
   viewer: {
     overview: "V",
@@ -79,12 +96,4 @@ export const ROLE_MATRIX: RoleMatrix = {
     seo: "V",
     analytics: "V",
   },
-};
-
-// Single codes outside the letters: Support adds order notes without editing orders; settling, and
-// cancelling a confirmed order, are for Owner and Admin (plan 22 §4.8).
-export const ROLE_EXTRAS: RoleExtras = {
-  admin: ["orders.notes", "orders.settle", "orders.cancel"],
-  orderManager: ["orders.notes"],
-  support: ["orders.notes"],
 };

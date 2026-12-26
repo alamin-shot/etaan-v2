@@ -5,8 +5,10 @@ import {
   CATEGORY_MOVES,
   CATEGORY_SCOPES,
 } from "@/constants/admin/categories";
+import { PHOTO_LIMITS } from "@/constants/admin/media";
 import { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
 import { isCategoryPath, isSlug } from "@/lib/catalog/is-slug";
+import { mediaIdSchema } from "@/validations/api/admin/media-schemas";
 
 export const categoryPathSchema = z.string().refine(isCategoryPath);
 // "admin" is the staff console's address (D-269): never a category's web address.
@@ -21,6 +23,13 @@ const categoryTextSchema = z.object({
   description: z.string().trim().max(MAX.description),
   seoTitle: z.string().trim().max(MAX.seoTitle),
   seoDescription: z.string().trim().max(MAX.seoDescription),
+  // The picture for shared links (BACKEND-ADMIN §9); left out until the backend has it.
+  image: z
+    .object({
+      mediaId: mediaIdSchema,
+      alt: z.string().trim().min(1).max(PHOTO_LIMITS.alt),
+    })
+    .nullish(),
 });
 
 // POST /admin/categories: a shop category under a group; starts hidden from the menu.
@@ -69,6 +78,15 @@ export const adminCategoryListSchema = z.object({
 
 export const adminCategoryDetailSchema = categoryTextSchema.extend({
   ...shared,
+  image: z
+    .object({
+      mediaId: z.string(),
+      alt: z.string(),
+      url: z.string().min(1),
+      width: z.int().positive(),
+      height: z.int().positive(),
+    })
+    .nullish(),
   slug: z.string(),
   sizeSet: z.string().nullable(),
   version: z.int().positive(),

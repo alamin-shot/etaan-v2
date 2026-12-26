@@ -1,0 +1,139 @@
+{
+  "import": {
+    "heading": "Import products",
+    "subtitle": "Add many products from a spreadsheet. They start as drafts, so nothing shows in the shop yet.",
+    "open": "Import",
+    "back": "All products",
+    "pick": "Choose a CSV file",
+    "pickHint": "Click, or drag the file here. Up to {rows} products.",
+    "guide": {
+      "title": "The columns",
+      "intro": "The first line holds the column names. The file from \"Export CSV\" works too: add a description column.",
+      "needed": "needed",
+      "optional": "optional",
+      "columns": {
+        "name": "The product's name",
+        "category": "One of the shop's categories, for example men/shirts",
+        "type": "For example shirt",
+        "price_taka": "Whole Taka, for example 1500",
+        "colours": "One or more, with | between them: white|black",
+        "sizes": "One or more, with | between them: S|M|L",
+        "description": "What the shop says about it",
+        "compare_at_taka": "The old price, higher than the price",
+        "fit": "For example regular",
+        "season": "For example summer",
+        "age_group": "Only for Juniors"
+      }
+    },
+    "file": "{name}: {ready} ready, {broken} with a problem",
+    "reading": "Reading the file…",
+    "columns": {
+      "line": "Line"
+    },
+    "ready": "Ready",
+    "caption": "Products in the file",
+    "submit": "Import {count} as drafts",
+    "done": "{count} products added as drafts.",
+    "show": "Show the drafts",
+    "refused": "Not added:",
+    "refusedLine": "Line {line}: {problem}",
+    "errors": {
+      "empty": "This file has no products.",
+      "tooBig": "This file is over 1 MB.",
+      "tooMany": "Up to {rows} products in one file. Split it into parts.",
+      "columns": "These columns are missing: {columns}",
+      "unreadable": "This file couldn't be read. Save it as CSV and try again."
+    },
+    "problems": {
+      "name": "The name needs 2 to 120 characters.",
+      "description": "The description is missing or too long.",
+      "categoryId": "This category doesn't exist.",
+      "productType": "This type doesn't exist.",
+      "ageGroup": "This age group doesn't exist.",
+      "fit": "This fit doesn't exist.",
+      "season": "This season doesn't exist.",
+      "colours": "A colour is missing, unknown or there twice.",
+      "sizes": "A size is missing, there twice or not a size of this category.",
+      "price": "The price must be in whole Taka.",
+      "compareAtPrice": "The old price must be higher than the price.",
+      "other": "The shop refused this line."
+    }
+  },
+  "labels": {
+    "heading": "Barcode labels: {name}",
+    "open": "Barcode labels",
+    "back": "Back to the product",
+    "print": "Print",
+    "one": "One of each",
+    "stock": "As many as in stock",
+    "amount": "How many",
+    "none": "There is nothing to print. This product has no stock.",
+    "cut": "Only the first {max} labels are here. Print the rest in a second go.",
+    "count": "{count} labels, 50 × 30 mm each"
+  },
+  "collections": {
+    "heading": "Collections",
+    "subtitle": "Products you choose yourself, in your order, for a product row on the home page.",
+    "new": "New collection",
+    "back": "All collections",
+    "q": "Search name",
+    "name": "Name",
+    "count": "Products",
+    "used": "On the home page",
+    "usedYes": "Yes",
+    "usedNo": "No",
+    "status": "Status",
+    "active": "Active",
+    "hidden": "Hidden",
+    "updated": "Changed",
+    "empty": "No collections yet. Make one, such as \"Eid\", and show it on the home page.",
+    "form": {
+      "title": "Collection",
+      "name": "Name",
+      "nameHint": "Only staff see this name.",
+      "active": "Active",
+      "activeHint": "A hidden collection shows no products in the shop.",
+      "products": "Products",
+      "productsHint": "The shop shows them in this order. Drafts and sold-out products are left out by the shop.",
+      "none": "No products yet. Search for one above."
+    },
+    "delete": {
+      "label": "Delete",
+      "title": "Delete this collection?",
+      "message": "The products stay. This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "name": "Enter a name of up to 80 characters.",
+      "items": "Choose 1 to 100 products."
+    },
+    "problems": {
+      "NAME_TAKEN": "Another collection already has this name.",
+      "IN_USE": "The home page still shows this collection. Change that product row first."
+    },
+    "list": {
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "remove": "Remove {name}"
+    }
+  },
+  "arrange": {
+    "heading": "Order of products",
+    "subtitle": "These products come first in the category, in this order. The rest follows by itself.",
+    "back": "All categories",
+    "first": "Shown first",
+    "firstHint": "Search a product to put it in front.",
+    "none": "Nothing is put in front. Customers see the newest first.",
+    "list": {
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "remove": "Take {name} out"
+    },
+    "errors": {
+      "products": "At most 100 products."
+    },
+    "problems": {
+      "NOT_IN_CATEGORY": "One of the products isn't in this category."
+    }
+  }
+}

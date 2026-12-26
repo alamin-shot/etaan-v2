@@ -8,6 +8,53 @@
   color: var(--color-fg);
 }
 
+/* Several sheets in one print: each starts on its own page. */
+.print-sheet + .print-sheet {
+  break-before: page;
+}
+
+/* Parcel labels for a label printer: 10 × 15 cm, one per page. */
+@page parcel-label {
+  size: 100mm 150mm;
+  margin: 5mm;
+}
+
+.parcel-label {
+  page: parcel-label;
+  width: 100mm;
+  min-height: 150mm;
+}
+
+@media print {
+  .parcel-label {
+    width: 90mm;
+    min-height: 0;
+    height: 138mm;
+    overflow: hidden;
+  }
+}
+
+/* Labels for clothes tags: 50 × 30 mm, one per page. */
+@page product-label {
+  size: 50mm 30mm;
+  margin: 1.5mm;
+}
+
+.product-label {
+  page: product-label;
+  width: 50mm;
+  height: 30mm;
+  overflow: hidden;
+}
+
+@media print {
+  .product-label {
+    width: 47mm;
+    height: 26.5mm;
+    padding: 0;
+  }
+}
+
 @page {
   size: A4;
   margin: 15mm;

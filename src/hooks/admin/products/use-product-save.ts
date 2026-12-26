@@ -10,6 +10,9 @@ import {
   toEditable,
   toFormValues,
 } from "@/lib/admin/products/editor-values";
+import { emptyProductForm } from "@/lib/admin/products/empty-product-form";
+import { saveWithAddress } from "@/lib/admin/save-with-address";
+import { isSaveNext } from "@/lib/dom/is-save-next";
 import type { EditorPermissions } from "@/types/components/pages/admin-product-editor";
 import type {
   ProductEditorText,
@@ -43,7 +46,7 @@ export function useProductSave(
     notice,
     stale: stale ? t.errors.stale : stock.stale ? t.errors.stockChanged : null,
     reload: () => window.location.reload(),
-    onSubmit: async (values) => {
+    onSubmit: async (values, event) => {
       setNotice(null);
       const saved =
         productId && can.stock
@@ -56,20 +59,20 @@ export function useProductSave(
         return done();
       }
       const api = await service();
-      const body = toEditable(values);
+      const body = toEditable(values, can);
       const result = productId
         ? await api.updateProduct(productId, { ...body, version })
-        : await api.createProduct(body);
+        : await saveWithAddress(values.name, (slug) =>
+            api.createProduct({ ...body, slug }),
+          );
       if (!result.ok) {
         if (result.error.code === "VERSION_CONFLICT") return setStale(true);
-        if (result.error.code !== "SLUG_TAKEN")
-          return form.setError("root", { message: t.errors.failed });
-        showBasics();
-        return form.setError(
-          "slug",
-          { message: t.errors.slugTaken },
-          { shouldFocus: true },
-        );
+        return form.setError("root", { message: t.errors.failed });
+      }
+      if (isSaveNext(event)) {
+        form.reset(emptyProductForm());
+        setNotice(t.savedNext);
+        return showBasics();
       }
       form.reset(toFormValues(result.data));
       if (!productId) return router.replace(productEditorHref(result.data.id));

@@ -39,6 +39,41 @@ export const ADMIN_ICON_SHAPES = {
   receipt: {
     paths: ["M5.5 3.5h13v17l-3-2-3.5 2-3.5-2-3 2v-17ZM9 8.5h6M9 12.5h6"],
   },
+  phone: {
+    paths: [
+      "M5 4h4l1.5 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 1.5v4a1.5 1.5 0 0 1-1.5 1.5A16 16 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4Z",
+    ],
+  },
+  chat: { paths: ["M4 20l1.2-4A8.5 8.5 0 1 1 8.5 19L4 20ZM8.5 12h7M8.5 9h5"] },
+  copy: { paths: ["M9 9h11v11H9ZM15 9V4H4v11h5"] },
+  users: {
+    paths: ["M3 19.5c0-3 2.5-5 6-5s6 2 6 5M16 14.7c3 .2 5 2 5 4.8"],
+    circles: [
+      [9, 8, 3.5],
+      [16.5, 9, 2.5],
+    ],
+  },
+  tag: { paths: ["M4 4h8l8.5 8.5-8 8L4 12V4Z"], circles: [[8, 8, 1.2]] },
+  bars: { paths: ["M4 20h16M6.5 20v-6M12 20V5M17.5 20v-9"] },
+  layers: {
+    paths: ["M12 4l8.5 4.5L12 13 3.5 8.5 12 4ZM3.5 13l8.5 4.5 8.5-4.5"],
+  },
+  clock: { paths: ["M12 7v5l3.5 2"], circles: [[12, 12, 8.5]] },
+  // Plan 25.
+  wallet: { paths: ["M4 7V5.5h13V8M4 7v12h16V8H5a1 1 0 0 1-1-1ZM16 13.5h.01"] },
+  grid: { paths: ["M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z"] },
+  clipboard: { paths: ["M8 5H5v16h14V5h-3M8 3.5h8v4H8ZM8.5 12h7M8.5 16h7"] },
+  store: { paths: ["M4 10v10h16V10M3 10l2-6h14l2 6ZM9.5 20v-6h5v6"] },
+  bell: { paths: ["M6 16V10.5a6 6 0 0 1 12 0V16l1.5 2h-15L6 16ZM10 20.5h4"] },
+  key: { paths: ["M11 11l8-7M16 7l2.5 2.5"], circles: [[8, 15, 4.5]] },
+  sliders: {
+    paths: ["M4 8h8M17 8h3M4 16h3M12 16h8"],
+    circles: [
+      [14.5, 8, 2.5],
+      [9.5, 16, 2.5],
+    ],
+  },
+  external: { paths: ["M13.5 4H20v6.5M20 4l-9 9M18 14v6H4V6h6"] },
   undo: { paths: ["M8 4.5L4 8.5l4 4M4.5 8.5H14a5.5 5.5 0 0 1 0 11H8"] },
   truck: {
     paths: ["M5 17H2.5V5.5h12V17H9.5M14.5 9.5h4l3 3.5v4h-1.5M14.5 17h1"],

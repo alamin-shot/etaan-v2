@@ -1,6 +1,6 @@
-import { PhotoDropZone } from "@/components/pages/admin-product-editor/photos/PhotoDropZone";
+import { PhotoDropZone } from "@/components/shared/admin/media/PhotoDropZone";
 import { PhotoTile } from "@/components/pages/admin-product-editor/photos/PhotoTile";
-import { UploadTile } from "@/components/pages/admin-product-editor/photos/UploadTile";
+import { UploadTile } from "@/components/shared/admin/media/UploadTile";
 import { Panel } from "@/components/shared/admin/Panel";
 import { PHOTO_LIMITS } from "@/constants/admin/media";
 import { fill } from "@/lib/text/fill";

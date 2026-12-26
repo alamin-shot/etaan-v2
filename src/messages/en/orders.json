@@ -60,5 +60,7 @@
   "previous": "Previous",
   "next": "Next",
   "page": "Page {n}",
-  "pageStatus": "Page {n} of {total}"
+  "pageStatus": "Page {n} of {total}",
+  "discount": "Discount ({code})",
+  "prepaid": "Paid. Nothing to pay on delivery."
 }

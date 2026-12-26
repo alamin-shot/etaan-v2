@@ -23,10 +23,15 @@ export const DELIVERY_STATUS_BADGE = {
 
 export const MONEY_STATUS_BADGE = {
   due: "pill-neutral",
+  prepaid: "pill-success",
   collected: "pill-warning",
   settled: "pill-success",
   nothing_due: "pill-neutral",
 } as const;
+
+// Packing slips in one print: one page of the list. Read in small groups, not all at once.
+export const MAX_PRINT_IDS = 50;
+export const PRINT_READS_AT_ONCE = 10;
 
 // The A4 pages of an order.
 export const ORDER_PRINTS = ["invoice", "packing-slip"] as const;

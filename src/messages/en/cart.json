@@ -32,5 +32,14 @@
   "checkoutStarting": "Starting checkout…",
   "checkoutStock": "Someone else is buying some of these items right now. Check your bag, or try again in a few minutes.",
   "checkoutTooMany": "Too many tries. Please wait a few minutes and try again.",
-  "checkoutPaused": "We're not taking new orders right now. Your bag is saved, so please try again later."
+  "checkoutPaused": "We're not taking new orders right now. Your bag is saved, so please try again later.",
+  "discount": "Discount ({code})",
+  "total": "Total",
+  "codeLabel": "Discount code",
+  "codeApply": "Apply",
+  "codeRemove": "Remove code",
+  "codeInvalid": "This code doesn't work. Check the spelling and the dates.",
+  "codeMinSpend": "This code works from {amount}.",
+  "codeTooMany": "Too many tries. Please try again in an hour.",
+  "codeEmpty": "Enter a code."
 }

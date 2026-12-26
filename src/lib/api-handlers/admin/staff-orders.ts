@@ -2,7 +2,8 @@ import "server-only";
 
 import type { NextRequest } from "next/server";
 
-import { staffOrderWrite } from "@/lib/api-handlers/admin/staff-order-write";
+import { RATE_LIMITS } from "@/constants/security/rate-limits";
+import { staffWrite } from "@/lib/api-handlers/admin/staff-write";
 import { jsonErrorOf } from "@/lib/api-proxy/json-response";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { stockTags } from "@/lib/cache/catalog-tags";
@@ -16,6 +17,9 @@ import {
 import { adminOrderSchema } from "@/validations/api/admin/order-schemas";
 import { orderIdSchema } from "@/validations/api/orders/order-schemas";
 import type { AdminOrder } from "@/types/api/admin/orders";
+
+// 60 order changes a minute per staff member (plan 22 §4.8).
+const rule = RATE_LIMITS.adminOrderWrite;
 
 const known = (id: string) => orderIdSchema.safeParse(id).success;
 const notFound = (request: NextRequest) =>
@@ -36,7 +40,8 @@ const stockIsBack = ({ status, lines }: AdminOrder) =>
 // (confirm) or orders.cancel (cancel after confirmation), because it knows the current step.
 export const staffOrderMove = (request: NextRequest, id: string) =>
   known(id)
-    ? staffOrderWrite(request, {
+    ? staffWrite(request, {
+        rule,
         permission: "orders.edit",
         method: "POST",
         path: `/admin/orders/${id}/status`,
@@ -49,7 +54,8 @@ export const staffOrderMove = (request: NextRequest, id: string) =>
 // PATCH /orders/{id}/contact: orders.edit.
 export const staffOrderContact = (request: NextRequest, id: string) =>
   known(id)
-    ? staffOrderWrite(request, {
+    ? staffWrite(request, {
+        rule,
         permission: "orders.edit",
         method: "PATCH",
         path: `/admin/orders/${id}/contact`,
@@ -61,7 +67,8 @@ export const staffOrderContact = (request: NextRequest, id: string) =>
 // POST /orders/{id}/notes: orders.notes.
 export const staffOrderNote = (request: NextRequest, id: string) =>
   known(id)
-    ? staffOrderWrite(request, {
+    ? staffWrite(request, {
+        rule,
         permission: "orders.notes",
         method: "POST",
         path: `/admin/orders/${id}/notes`,
@@ -72,7 +79,8 @@ export const staffOrderNote = (request: NextRequest, id: string) =>
 
 // POST /orders/settle: orders.settle.
 export const staffOrdersSettle = (request: NextRequest) =>
-  staffOrderWrite(request, {
+  staffWrite(request, {
+    rule,
     permission: "orders.settle",
     method: "POST",
     path: "/admin/orders/settle",

@@ -21,8 +21,10 @@ export const COURIERS = [
 ] as const;
 
 // Where the cash-on-delivery money is.
+// prepaid: all of it is paid in advance, the parcel isn't delivered yet (D-319).
 export const MONEY_STATUSES = [
   "due",
+  "prepaid",
   "collected",
   "settled",
   "nothing_due",

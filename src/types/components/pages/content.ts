@@ -1,6 +1,8 @@
-import type { ContentBlock, ContentFaq } from "@/types/api/content";
+import type { ContentBlock, ContentFaq, RichText } from "@/types/api/content";
 
 export type ContentViewProps = { slug: string };
+
+export type RichTextPartsProps = { text: RichText };
 
 export type ContentBlocksProps = { blocks: readonly ContentBlock[] };
 

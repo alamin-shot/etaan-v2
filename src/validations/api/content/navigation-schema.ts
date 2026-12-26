@@ -35,4 +35,6 @@ export const navigationSchema = z.object({
     messages: z.array(z.string()),
     href: pathSchema.optional(),
   }),
+  /** The two link columns of the footer, once staff changed them (BACKEND-ADMIN §25). */
+  footer: z.array(navColumnSchema).max(2).optional(),
 });

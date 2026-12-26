@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { ORDER_TEXT_LIMITS } from "@/constants/admin/orders";
-import { COURIERS } from "@/constants/orders/order-status";
 import { orderCourierSchema } from "@/validations/api/orders/order-schemas";
 import type { AdminOrderText } from "@/types/components/pages/admin-order";
 
@@ -11,9 +10,7 @@ const line = (max: number, required: string, tooLong: string) =>
 // "Ship order" (plan 22 §4.8): who carries it and the tracking number; the link may stay empty.
 export const createShipFormSchema = (t: AdminOrderText["errors"]) =>
   z.object({
-    courier: z
-      .enum([...COURIERS, ""])
-      .refine((value): boolean => value !== "", t.courierRequired),
+    courier: z.string().min(1, t.courierRequired),
     trackingNumber: line(
       ORDER_TEXT_LIMITS.tracking,
       t.trackingRequired,

@@ -1,0 +1,50 @@
+{
+  "heading": "Shop menu",
+  "subtitle": "The links in the shop's menu and footer. The look stays as it is.",
+  "tabs": "Part of the menu",
+  "parts": {
+    "men": "Men",
+    "women": "Women",
+    "juniors": "Juniors",
+    "footer": "Footer"
+  },
+  "name": "Name in the shop",
+  "top": "First links",
+  "topHint": "In front of the columns, for example age groups.",
+  "columns": "Columns",
+  "columnsHint": "Each column has a title and its links.",
+  "footerHint": "The footer has two columns.",
+  "sale": "Sale links",
+  "saleHint": "Under the columns, in the sale colour.",
+  "column": "Column {n}",
+  "addColumn": "Add column",
+  "columnTitle": "Title",
+  "link": "Link {n}",
+  "addLink": "Add link",
+  "label": "Text",
+  "href": "Leads to",
+  "hrefHint": "An address in the shop, like /c/men/shirts",
+  "choose": "Choose a page",
+  "shown": "Shown",
+  "preview": "Preview",
+  "previewHint": "What customers will read, in this order.",
+  "list": {
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "remove": "Remove {name}"
+  },
+  "back": {
+    "label": "Back to the last version",
+    "title": "Go back to the last version?",
+    "message": "The shop shows the links from before the last save. What you typed here and didn't save is lost."
+  },
+  "errors": {
+    "label": "Write a text of 1 to 40 characters.",
+    "href": "Choose a page or write an address that starts with /.",
+    "links": "Add at least one link."
+  },
+  "problems": {
+    "UNKNOWN_LINK": "One of the links leads to a page that doesn't exist. Check the addresses.",
+    "NO_PREVIOUS": "There is no earlier version."
+  }
+}

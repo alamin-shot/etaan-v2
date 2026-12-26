@@ -5,7 +5,6 @@ import type {
   PhotoItem,
   PhotosFieldState,
 } from "@/types/hooks/admin-product-photos";
-import type { PhotoUpload } from "@/types/media/photo-upload";
 
 export type PhotosTabProps = { choices: EditorChoices; t: ProductEditorText };
 
@@ -19,17 +18,4 @@ export type PhotoTileProps = {
   photo: PhotoItem;
   field: PhotosFieldState;
   t: ProductEditorText;
-};
-
-export type UploadTileProps = {
-  upload: PhotoUpload;
-  onDismiss: (key: string) => void;
-  t: ProductEditorText;
-};
-
-export type PhotoDropZoneProps = {
-  label: string;
-  hint: string;
-  disabled: boolean;
-  onPick: (files: File[]) => void;
 };

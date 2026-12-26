@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { enrollSchema } from "@/validations/api/admin/enroll-schema";
 
 import type {
   backendStaffChallengeSchema,
@@ -26,3 +27,5 @@ export type StaffLogoutRequest = z.infer<typeof staffLogoutRequestSchema>;
 export type BackendStaffChallenge = z.infer<typeof backendStaffChallengeSchema>;
 export type BackendStaffSession = z.infer<typeof backendStaffSessionSchema>;
 export type DemoStaffAccounts = z.infer<typeof demoStaffAccountsSchema>;
+
+export type StaffEnroll = z.infer<typeof enrollSchema>;

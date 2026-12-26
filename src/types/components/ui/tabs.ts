@@ -5,7 +5,13 @@ import type { TABS_VARIANTS } from "@/constants/ui/variants";
 
 export type TabsVariant = (typeof TABS_VARIANTS)[number];
 
-export type TabItem = { id: string; label: string; content: ReactNode };
+export type TabItem = {
+  id: string;
+  label: string;
+  /** A short mark after the label ("2 left"). */
+  note?: string;
+  content: ReactNode;
+};
 
 export type TabsProps = {
   /** Name of the tab list for screen readers. */

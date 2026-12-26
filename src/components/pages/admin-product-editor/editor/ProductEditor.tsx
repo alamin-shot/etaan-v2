@@ -1,16 +1,16 @@
 "use client";
 
-import { Suspense } from "react";
 import type { ReactNode } from "react";
 
-import { Form, FormAlert } from "@/components/shared/form";
+import { Form } from "@/components/shared/form";
 import { EditorDialogs } from "@/components/pages/admin-product-editor/editor/EditorDialogs";
+import { EditorTabs } from "@/components/pages/admin-product-editor/editor/EditorTabs";
 import { EditorFooter } from "@/components/pages/admin-product-editor/editor/EditorFooter";
 import { PhotosTab } from "@/components/pages/admin-product-editor/photos/PhotosTab";
 import { BasicsTab } from "@/components/pages/admin-product-editor/tabs/BasicsTab";
 import { SaveAlerts } from "@/components/pages/admin-product-editor/editor/SaveAlerts";
 import { VariantsPanel } from "@/components/pages/admin-product-editor/editor/VariantsPanel";
-import { Tabs } from "@/components/ui/tabs";
+import { EditorNotices } from "@/components/pages/admin-product-editor/editor/EditorNotices";
 import { useProductEditor } from "@/hooks/admin/products/use-product-editor";
 import type { ProductEditorProps } from "@/types/components/pages/admin-product-editor";
 
@@ -29,11 +29,22 @@ export function ProductEditor(props: ProductEditorProps) {
     </fieldset>
   );
   const panels = {
-    basics: locked(<BasicsTab options={options} choices={choices} t={t} />),
+    basics: locked(
+      <BasicsTab
+        options={options}
+        addCategory={props.add.category}
+        choices={choices}
+        shopHref={props.shopHref}
+        withDetails={can.details}
+        planned={can.planned}
+        t={t}
+      />,
+    ),
     variants: (
       <VariantsPanel
         productId={productId}
         choices={choices}
+        addColour={props.add.colour}
         readOnly={readOnly}
         stockEditable={stockEditable}
         t={e}
@@ -51,31 +62,26 @@ export function ProductEditor(props: ProductEditorProps) {
       onInvalid={editor.onInvalid}
       className="flex flex-col gap-4"
     >
-      {readOnly ? (
-        <FormAlert tone="info">
-          {stockEditable ? e.stockOnly : e.readOnly}
-        </FormAlert>
-      ) : null}
+      <EditorNotices
+        productId={productId}
+        version={props.version}
+        readOnly={readOnly}
+        stockEditable={stockEditable}
+        t={t}
+      />
       <SaveAlerts
         save={save}
         errors={[rootError, actions.error]}
         reloadLabel={e.actions.reload}
       />
-      <Tabs
-        label={e.tabs.label}
-        value={editor.tab.tab}
-        onChange={editor.tab.setTab}
-        items={props.tabs.map((id) => ({
-          id,
-          label: e.tabs[id],
-          // The hidden tabs start up one by one after the shown one, so the page answers sooner.
-          content:
-            id === editor.tab.first ? (
-              panels[id]
-            ) : (
-              <Suspense>{panels[id]}</Suspense>
-            ),
-        }))}
+      <EditorTabs
+        tab={editor.tab}
+        tabs={props.tabs}
+        panels={panels}
+        readOnly={readOnly}
+        isNew={!productId}
+        stockEditable={stockEditable}
+        t={e}
       />
       <EditorFooter
         isNew={!productId}

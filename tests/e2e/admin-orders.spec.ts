@@ -36,7 +36,7 @@ test("list: rows in the server HTML, filters in the URL, search by number", asyn
   await expectAccessible(page);
 });
 
-test("Owner marks collected cash as settled; an order manager cannot tick orders", async ({
+test("Owner marks collected cash as settled; an order manager can only print", async ({
   page,
   browser,
   baseURL,
@@ -58,8 +58,12 @@ test("Owner marks collected cash as settled; an order manager cannot tick orders
 
   const other = await (await browser.newContext()).newPage();
   await openOrdersAs(other, baseURL, "orders@staff.test", path);
-  await expect(firstOrderLink(other)).toBeVisible();
-  await expect(other.getByRole("table").getByRole("checkbox")).toHaveCount(0);
+  const first = (await firstOrderLink(other).textContent()) ?? "";
+  await other.getByRole("checkbox", { name: new RegExp(first) }).focus();
+  await other.keyboard.press("Space");
+  const bar = other.getByRole("region", { name: "Bulk actions" });
+  await expect(bar.getByRole("link")).toHaveText("Print packing slips");
+  await expect(bar.getByRole("button")).toHaveText("Clear selection");
   await other.context().close();
 });
 
@@ -69,6 +73,12 @@ test("phone: no sideways scroll; an unknown order is not found", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openOrdersAs(page, baseURL, "support@staff.test");
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /^Call / }).first(),
+  ).toHaveAttribute("href", /^tel:\+8801\d{9}$/);
+  await expect(page.getByRole("main").getByRole("checkbox")).toHaveCount(0);
+  await expectAccessible(page);
   const extra = () =>
     page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

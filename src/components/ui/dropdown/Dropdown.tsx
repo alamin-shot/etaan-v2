@@ -14,6 +14,7 @@ export function Dropdown({
   items,
   onSelect,
   placement = "bottom-end",
+  shortcut,
   className,
 }: DropdownProps) {
   const menuId = useId();
@@ -36,6 +37,7 @@ export function Dropdown({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
+        aria-keyshortcuts={shortcut}
         onClick={onToggle}
         onKeyDown={onTriggerKeyDown}
         className={buttonClasses({

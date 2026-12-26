@@ -3,7 +3,8 @@ import {
   ADMIN_MODULES,
   EXTRA_PERMISSIONS,
 } from "@/constants/admin/permissions";
-import { ROLE_EXTRAS, ROLE_MATRIX } from "@/config/admin/role-matrix";
+import { ROLE_MATRIX } from "@/config/admin/role-matrix";
+import { ROLE_EXTRAS } from "@/config/admin/role-extras";
 import type { PermissionCode, StaffRole } from "@/types/admin/staff";
 
 const LETTERS = Object.entries(ADMIN_ACTIONS);

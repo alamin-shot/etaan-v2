@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { endStaffSession } from "@/lib/admin/session/end-staff-session";
+import { clearStaffDrafts } from "@/store/admin/clear-staff-drafts";
 import type { StaffLogoutRequest } from "@/types/api/admin/auth";
 
 const service = () => import("@/services/admin/staff-auth");
@@ -14,6 +15,7 @@ export function useStaffLogout() {
   const logOut = async (reason: StaffLogoutRequest["reason"] = "user") => {
     setPending(true);
     await (await service()).staffLogout({ reason });
+    if (reason === "user") clearStaffDrafts();
     endStaffSession(reason === "idle" ? "idle" : undefined);
   };
   return { pending, logOut };

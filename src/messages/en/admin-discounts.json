@@ -1,0 +1,150 @@
+{
+  "heading": "Discounts",
+  "subtitle": "Codes customers type in their bag, and flash sales.",
+  "tabs": {
+    "label": "Kinds of discount",
+    "codes": "Discount codes",
+    "sales": "Flash sales"
+  },
+  "back": "All discount codes",
+  "new": "New code",
+  "newHeading": "New discount code",
+  "filters": {
+    "q": "Code",
+    "status": "Status"
+  },
+  "status": {
+    "scheduled": "Not started",
+    "active": "Active",
+    "ended": "Ended",
+    "off": "Switched off"
+  },
+  "columns": {
+    "code": "Code",
+    "value": "Discount",
+    "status": "Status",
+    "used": "Used",
+    "given": "Given away",
+    "ends": "Ends"
+  },
+  "used": "{used} of {limit}",
+  "noEnd": "No end",
+  "percent": "{value}% off",
+  "percentMax": "{value}% off, at most {max}",
+  "amount": "{amount} off",
+  "freeDelivery": "Free delivery",
+  "sections": {
+    "discount": "What the customer gets",
+    "rules": "Rules",
+    "time": "When it works"
+  },
+  "fields": {
+    "code": "Code",
+    "codeHint": "3 to 20 letters and numbers, for example EID15.",
+    "kind": "Kind",
+    "kinds": {
+      "percent": "Percent",
+      "amount": "Fixed amount",
+      "free_delivery": "Free delivery"
+    },
+    "percent": "Percent off",
+    "percentHint": "1 to 90.",
+    "amount": "Amount off",
+    "maxDiscount": "At most",
+    "maxDiscountHint": "Leave empty for no limit.",
+    "minSpend": "Smallest order",
+    "minSpendHint": "The value of the items. Leave empty for no minimum.",
+    "usageLimit": "Uses in total",
+    "perPhoneLimit": "Uses per phone number",
+    "limitHint": "Leave empty for no limit.",
+    "excludeSaleItems": "Doesn't count for items on sale",
+    "active": "Switched on",
+    "starts": "Starts",
+    "ends": "Ends",
+    "endsHint": "Leave empty for no end.",
+    "date": "Choose a date",
+    "time": "Time",
+    "clear": "Remove the date"
+  },
+  "locked": "This code has been used, so the code, the kind and the value can't change any more.",
+  "usage": {
+    "heading": "So far",
+    "used": "Used",
+    "given": "Given away",
+    "status": "Status"
+  },
+  "delete": {
+    "label": "Delete code",
+    "title": "Delete the code {code}?",
+    "message": "Customers can't use it any more. This can't be undone."
+  },
+  "sales": {
+    "new": "New flash sale",
+    "newHeading": "New flash sale",
+    "back": "All flash sales",
+    "subtitle": "Lower prices for chosen products between two times.",
+    "empty": "No flash sales yet. Plan one: it starts and ends by itself.",
+    "columns": {
+      "title": "Name",
+      "status": "Status",
+      "starts": "Starts",
+      "ends": "Ends"
+    },
+    "status": {
+      "scheduled": "Planned",
+      "active": "Running",
+      "ended": "Ended"
+    },
+    "sections": {
+      "sale": "The sale",
+      "items": "Products"
+    },
+    "fields": {
+      "title": "Name",
+      "titleHint": "Customers see it above the countdown.",
+      "limit": "Pieces per customer",
+      "limitHint": "For each product.",
+      "salePrice": "Sale price"
+    },
+    "items": {
+      "hint": "Up to 200 products.",
+      "none": "No products yet. Search for one above.",
+      "normal": "Normally {price}",
+      "remove": "Remove {name}",
+      "taken": "Already in another sale at this time.",
+      "percent": "Percent off for all",
+      "apply": "Fill in the prices"
+    },
+    "ended": "This sale has ended and can't be changed.",
+    "end": {
+      "label": "End now",
+      "title": "End this sale now?",
+      "message": "The normal prices come back within about a minute."
+    },
+    "delete": {
+      "label": "Delete sale",
+      "title": "Delete this sale?",
+      "message": "It hasn't started yet. This can't be undone."
+    }
+  },
+  "errors": {
+    "code": "Use 3 to 20 letters and numbers.",
+    "percent": "Enter a number from 1 to 90.",
+    "amount": "Enter an amount in whole Taka.",
+    "limit": "Enter a whole number above 0, or leave it empty.",
+    "starts": "Choose the start.",
+    "ends": "The end must be after the start.",
+    "title": "Write a name of up to 80 characters.",
+    "perCustomer": "Enter a number from 1 to 20.",
+    "items": "Add 1 to 200 products.",
+    "salePrice": "Enter whole Taka, less than the normal price."
+  },
+  "problems": {
+    "CODE_TAKEN": "Another discount already uses this code.",
+    "CODE_LOCKED": "This code has been used. The code, the kind and the value can't change.",
+    "ALREADY_USED": "This code has been used, so it can't be deleted. Switch it off instead.",
+    "OVERLAP": "Some products are already in another sale at this time. They are marked below.",
+    "ENDED": "This sale has ended.",
+    "ALREADY_STARTED": "This sale has started, so it can't be deleted. End it instead."
+  }
+}

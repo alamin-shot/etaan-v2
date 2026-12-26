@@ -16,13 +16,14 @@ export async function ListingResults({
   facets,
   ...props
 }: ListingResultsProps) {
-  const { category, defaultSort } = props;
+  const { category, collection, defaultSort } = props;
   const params = parseListingParams(await searchParams, defaultSort);
   const queries = restoredPages(params.page).map((page) =>
     toProductQuery(params, {
       page,
       facets,
       ...(category ? { category } : {}),
+      ...(collection ? { collection } : {}),
     }),
   );
   const [t, common, ...results] = await Promise.all([

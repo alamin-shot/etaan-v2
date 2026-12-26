@@ -66,6 +66,12 @@ describe("staff sign-in with and without the 6-digit code (D-308)", () => {
     },
   );
 
+  it("a first sign-in passes on what the authenticator app needs (D-329)", async () => {
+    const enroll = { key: "ABC", uri: "otpauth://totp/Shop:me" };
+    answers({ ...challenge, enroll });
+    expect((await (await send()).json()).data.enroll).toEqual(enroll);
+  });
+
   it("no code needed: our server finishes the sign-in, tokens only in cookies", async () => {
     answers(
       { ...challenge, codeRequired: false },

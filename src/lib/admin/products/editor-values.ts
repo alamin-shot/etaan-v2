@@ -3,28 +3,9 @@ import type {
   ProductEditable,
   StockLine,
 } from "@/types/api/admin/products";
-import { STOCK_LIMITS } from "@/constants/admin/products";
+import { fromMoment, toMoment } from "@/lib/date/moment";
+import { textLines } from "@/lib/text/text-lines";
 import type { ProductFormValues } from "@/types/forms/admin-product";
-
-// A new product's empty form (a draft until staff choose otherwise).
-export const emptyProductForm = (): ProductFormValues => ({
-  name: "",
-  slug: "",
-  description: "",
-  categoryId: "",
-  ageGroup: null,
-  productType: "",
-  fit: null,
-  season: null,
-  status: "draft",
-  colours: [],
-  sizes: [],
-  price: null,
-  compareAtPrice: null,
-  photos: [],
-  lowStockThreshold: String(STOCK_LIMITS.thresholdDefault),
-  stock: [],
-});
 
 // Saved product → form values (the editable fields only).
 export const toFormValues = (p: AdminProductDetail): ProductFormValues => ({
@@ -44,6 +25,19 @@ export const toFormValues = (p: AdminProductDetail): ProductFormValues => ({
   photos: p.photos,
   lowStockThreshold: String(p.lowStockThreshold),
   stock: stockFormLines(p.stock),
+  details: (p.details ?? []).join("\n"),
+  care: (p.care ?? []).join("\n"),
+  modelSize: p.modelInfo?.sizeWorn ?? "",
+  modelHeight: String(p.modelInfo?.heightCm ?? ""),
+  publishAt: toMoment(p.publishAt ?? null),
+});
+
+const toDetails = (v: ProductFormValues) => ({
+  details: textLines(v.details),
+  care: textLines(v.care),
+  modelInfo: v.modelSize
+    ? { sizeWorn: v.modelSize, heightCm: Number(v.modelHeight) }
+    : null,
 });
 
 // Saved stock → the grid's text fields.
@@ -51,7 +45,15 @@ export const stockFormLines = (lines: StockLine[]) =>
   lines.map((line) => ({ ...line, qty: String(line.qty) }));
 
 // Checked form values → the API body (the price is set by then). Stock goes its own way (L2).
-export const toEditable = (values: ProductFormValues): ProductEditable => ({
+// `knows`: the backend knows details, care and model (BACKEND-ADMIN §9), and planned drafts (§19).
+export const toEditable = (
+  values: ProductFormValues,
+  knows: { details: boolean; planned: boolean },
+): ProductEditable => ({
+  ...(knows.details && toDetails(values)),
+  ...(knows.planned && {
+    publishAt: values.status === "draft" ? fromMoment(values.publishAt) : null,
+  }),
   name: values.name,
   slug: values.slug,
   description: values.description,

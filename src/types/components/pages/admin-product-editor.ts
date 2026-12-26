@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
+import type { QuickAddSetup } from "@/types/admin/quick-add";
 import type {
   AdminProductDetail,
   ProductOptions,
 } from "@/types/api/admin/products";
+import type { ShopHref } from "@/types/components/pages/admin-product-basics";
 import type { AdminMessages } from "@/types/forms/admin";
 import type {
   ProductEditorText,
@@ -17,10 +19,10 @@ import type {
   UnsavedGuardState,
 } from "@/types/hooks/admin-product-editor";
 
-export type ProductEditorViewProps = { params?: Promise<{ id: string }> };
-
 export type EditorHeaderProps = {
   product: AdminProductDetail | null;
+  /** Barcode labels are switched on. */
+  labels: boolean;
   t: AdminMessages;
 };
 
@@ -29,6 +31,16 @@ export type EditorPermissions = {
   create: boolean;
   delete: boolean;
   stock: boolean; // inventory.edit (L2, D-267)
+  /** Details, care and model are switched on (D-312). */
+  details: boolean;
+  /** Drafts can go live by themselves (plan 25 M). */
+  planned: boolean;
+};
+
+/** What can be added from inside the editor. */
+export type ProductAdds = {
+  category: QuickAddSetup | null;
+  colour: QuickAddSetup | null;
 };
 
 export type ProductEditorProps = {
@@ -37,38 +49,24 @@ export type ProductEditorProps = {
   name: string;
   initial: ProductFormValues;
   options: ProductOptions;
+  add: ProductAdds;
   tabs: readonly EditorTab[];
   can: EditorPermissions;
   deletable: boolean;
+  shopHref: ShopHref | null;
   history?: ReactNode;
-  t: AdminMessages;
-};
-
-export type BasicsTabProps = {
-  options: ProductOptions;
-  choices: EditorChoices;
   t: AdminMessages;
 };
 
 export type VariantsTabProps = {
   choices: EditorChoices;
+  addColour: QuickAddSetup | null;
   t: ProductEditorText;
 };
 
-export type ColoursFieldProps = {
-  choices: EditorChoices;
-  t: ProductEditorText;
-};
+export type ColoursFieldProps = VariantsTabProps;
 
 export type SizesFieldProps = { sizes: string[]; t: ProductEditorText };
-
-export type SkuGridProps = {
-  productId: string | null;
-  colours: EditorChoices["chosenColours"];
-  sizes: string[];
-  stockIndex: EditorChoices["stockIndex"];
-  t: ProductEditorText;
-};
 
 export type EditorActionsProps = {
   can: EditorPermissions;

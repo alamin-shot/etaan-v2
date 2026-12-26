@@ -19,6 +19,9 @@ export function checkoutProblem(
       return toBag(t.failed);
     case "ORDER_LIMIT":
       return stay(t.orderLimit);
+    // Refused parcels before (D-310 Q8): the text never says "blocked".
+    case "PHONE_BLOCKED":
+      return stay(t.phoneBlocked);
     case "COD_OTP_REQUIRED":
       return stay(t.confirmPhone);
     case "RATE_LIMITED":

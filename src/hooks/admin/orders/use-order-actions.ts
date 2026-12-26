@@ -17,7 +17,7 @@ const service = () => import("@/services/admin/orders");
 export function useOrderActions({
   order,
   t,
-}: OrderActionsProps): OrderActionsState {
+}: Pick<OrderActionsProps, "order" | "t">): OrderActionsState {
   const { pending, error, save } = useOrderSave(t.order);
   const can = usePermission();
   const [dialog, setDialog] = useState<DeliveryStep | null>(null);

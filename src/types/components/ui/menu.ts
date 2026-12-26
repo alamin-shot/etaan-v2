@@ -30,6 +30,8 @@ export type DropdownProps = {
   items: readonly DropdownItem[];
   onSelect?: (id: string) => void;
   placement?: PopoverPlacement;
+  /** The key that opens it, where the page listens for keys. */
+  shortcut?: string;
   className?: string;
 };
 

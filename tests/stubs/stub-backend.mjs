@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 
 import { shopGet } from "../helpers/server-call.ts";
+import { shopContent } from "./admin/shop-content.mjs";
+import { stubAdmin } from "./admin/stub-admin.mjs";
 
 // A tiny "real backend" for the e2e cache test (D-219): it starts without the new items, answers 404
 // for them, and creates one on POST /__create. Everything else is read from the mock-backed
@@ -10,7 +12,7 @@ const created = { products: new Set(), categories: new Set() };
 
 const send = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
-  res.end(JSON.stringify(body));
+  res.end(body && JSON.stringify(body));
 };
 const notFound = (res) =>
   send(res, 404, {
@@ -35,7 +37,14 @@ async function tree(res, search) {
 }
 
 createServer(async (req, res) => {
-  const { pathname, search, searchParams } = new URL(req.url, "http://stub");
+  const url = new URL(req.url, "http://stub");
+  const { pathname, search, searchParams } = url;
+  if (pathname.startsWith("/admin/")) {
+    const { status, body } = await stubAdmin(req, url);
+    return send(res, status, body);
+  }
+  const own = shopContent(pathname);
+  if (own) return send(res, own.status, own.body);
   if (pathname === "/__create") {
     created[searchParams.get("kind")].add(searchParams.get("path"));
     return send(res, 200, {});

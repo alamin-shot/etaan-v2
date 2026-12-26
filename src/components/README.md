@@ -31,7 +31,7 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 | Tooltip (C)                                                                                                          | hover/focus help, Esc hides                                                                                                   | `top`, `bottom`                                                                                                                                         | `content, side, children` (one focusable element)                                                |
 | Dropdown (C)                                                                                                         | menu button                                                                                                                   | —                                                                                                                                                       | `label, items[{ id, label, href?, icon? }], onSelect?, placement?`                               |
 | Select (C)                                                                                                           | custom listbox select                                                                                                         | `default`, `error`                                                                                                                                      | `label, options, value?, onChange, placeholder, name?, hint?, error?`                            |
-| Tabs (C) / TabLinks                                                                                                  | tabs in the page / links (§13); no visible scrollbar (D-205); sliding underline + panel, `TabLinksPanel` for URL tabs (D-206) | `underline`, `pills`                                                                                                                                    | `label, items[{ id, label, content \| href }], value, onChange` (Tabs)                           |
+| Tabs (C) / TabLinks                                                                                                  | tabs in the page / links (§13); no visible scrollbar (D-205); sliding underline + panel, `TabLinksPanel` for URL tabs (D-206) | `underline`, `pills`                                                                                                                                    | `label, items[{ id, label, note?, content \| href }], value, onChange` (Tabs)                    |
 | Accordion                                                                                                            | native `<details>`, 300 ms open/close where supported (D-205)                                                                 | `multiple`, `single` (needs `name`)                                                                                                                     | `items[{ id, title, content, defaultOpen? }], variant, name?`                                    |
 | Pagination                                                                                                           | crawlable page links; compact list on phones (D-207)                                                                          | `numbers`, `simple`                                                                                                                                     | `page, totalPages, hrefFor, labels`                                                              |
 | RatingDisplay / RatingInput (C)                                                                                      | stars (half steps) / star radio group                                                                                         | —                                                                                                                                                       | display: `value, label, max?, size?`; input: `name, legend, value?, onChange, starLabel`         |
@@ -55,13 +55,13 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 
 ## layout/ (M2, D-208)
 
-| Component                        | Purpose                                                                                                                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| skip-link/SkipLink               | "Skip to content" → `<main id="main">`                                                                                                                                                                                         |
-| announcement-bar/AnnouncementBar | offers marquee from `getNavigationCached` (G-05)                                                                                                                                                                               |
-| header/SiteHeader                | announcement bar + sticky header (HeaderScroll C, MenuButton C, Logo, AudienceNav, HeaderActions, SearchLink) + SiteMenu                                                                                                       |
-| menu/SiteMenu → MenuPanel (C)    | ☰ menu: audience tabs (MenuAudienceLinks), MenuExtras                                                                                                                                                                         |
-| footer/SiteFooter                | NewsletterForm (`newsletter/`: plain server HTML form, swapped for NewsletterFormLive (C) near the screen or on focus, D-222; loading button, `role="status"` outcome line with reserved height), FooterColumn ×2, FooterLegal |
+| Component                        | Purpose                                                                                                                                                                                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| skip-link/SkipLink               | "Skip to content" → `<main id="main">`                                                                                                                                                                                                                |
+| announcement-bar/AnnouncementBar | offers marquee from `getNavigationCached` (G-05)                                                                                                                                                                                                      |
+| header/SiteHeader                | announcement bar + sticky header (HeaderScroll C, MenuButton C, Logo, AudienceNav, HeaderActions, SearchLink) + SiteMenu                                                                                                                              |
+| menu/SiteMenu → MenuPanel (C)    | ☰ menu: audience tabs (MenuAudienceLinks), MenuExtras                                                                                                                                                                                                |
+| footer/SiteFooter                | NewsletterForm (`newsletter/`: plain server HTML form, swapped for NewsletterFormLive (C) near the screen or on focus, D-222; loading button, `role="status"` outcome line with reserved height), FooterColumn ×2, FooterContact (D-316), FooterLegal |
 
 ## shared/ catalog (M4, D-218)
 
@@ -125,8 +125,8 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `ui/money-input/MoneyInput` (C) — whole-Taka price box with ৳ prefix; `value`/`onChange` in poisha (null = empty); other Input props.
 - `shared/form/MoneyField` (C) — MoneyInput wired to the surrounding Form; `name, label, hint?, required?`.
 - `shared/confirm-dialog/ConfirmDialog` (C) — Modal with Cancel + danger confirm; `open, title, message, confirmLabel, closeLabel, onConfirm, onCancel, t, requireText?, pending?, pendingLabel?`.
-- `shared/admin/data-table/DataTable` (C) — server-sorted admin table, sticky header, sr caption, optional tick boxes; `caption, rows, columns, rowId, rowName, t, sort?, onSort?, selection?, density?`.
-- `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, t`. `BulkActionBar` — `count, actions, onClear, t` (an action is a button `onSelect`, or a download link `href`). `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`. `ListEmpty` — `text, children` (the way out, e.g. Clear filters).
+- `shared/admin/data-table/DataTable` (C) — server-sorted admin table, sticky header, sr caption, optional tick boxes; `caption, rows, columns, rowId, rowName, t, sort?, onSort?, selection?, density?, card?` (`card(row)`: phones show `CardList`, same ticks and sorting, instead of the table).
+- `shared/admin/list/FilterBar` (C) — search + select filters in the URL; `filters, more?, t` (`more` waits behind "More filters (n)"). `BulkActionBar` — `count, actions, onClear, t` (an action is a button `onSelect`, or a link `href`: a download, or a new tab with `newTab`). `ListSummary` — `page, pageSize, total, t`. `StatusBadge` — `status, label`. `ListEmpty` — `text, children` (the way out, e.g. Clear filters).
 
 ## Form fields (A2 batch 4, D-262)
 
@@ -173,18 +173,19 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 
 ## Bag page, checkout and orders (L6–L8, D-283)
 
-| Component                        | Purpose                                         | Props                             |
-| -------------------------------- | ----------------------------------------------- | --------------------------------- |
-| features/cart/CartLineList       | the bag's lines, for the drawer and `/cart`     | `cart, labels, onNavigate?`       |
-| features/cart/CartSummary        | subtotal, delivery note, CheckoutButton         | `cart, labels, children?`         |
-| features/cart/CartEmpty          | empty bag with "Continue shopping"              | `labels, onClose?`                |
-| features/cart/CheckoutButton (C) | starts the checkout; says why it can't          | `labels, blocked`                 |
-| features/orders/OrderLines       | items, read only (checkout summary, order page) | `lines, t`                        |
-| features/orders/OrderTotals      | subtotal, delivery, total                       | `pricing, t`                      |
-| features/orders/AddressBlock     | name, phone, address, note                      | `address`                         |
-| features/orders/DeliveryTime     | days and zone                                   | `delivery, t`                     |
-| shared/form/RadioGroupField (C)  | RadioGroup wired to `<Form>`                    | `name, legend, options, variant?` |
-| shared/terms-notice/TermsNotice  | one line with Terms and Privacy links           | `text, terms, privacy`            |
+| Component                           | Purpose                                                                      | Props                             |
+| ----------------------------------- | ---------------------------------------------------------------------------- | --------------------------------- |
+| features/cart/CartLineList          | the bag's lines, for the drawer and `/cart`                                  | `cart, labels, onNavigate?`       |
+| features/cart/CartSummary           | subtotal, delivery note, CheckoutButton                                      | `cart, labels, children?`         |
+| features/cart/CartEmpty             | empty bag with "Continue shopping"                                           | `labels, onClose?`                |
+| features/cart/CheckoutButton (C)    | starts the checkout; says why it can't                                       | `labels, blocked`                 |
+| features/store-contact/StoreContact | the shop's phone, email, address, hours, social links (footer, contact page) | `contact, names`                  |
+| features/orders/OrderLines          | items, read only (checkout summary, order page)                              | `lines, t`                        |
+| features/orders/OrderTotals         | subtotal, delivery, total                                                    | `pricing, t`                      |
+| features/orders/AddressBlock        | name, phone, address, note                                                   | `address`                         |
+| features/orders/DeliveryTime        | days and zone                                                                | `delivery, t`                     |
+| shared/form/RadioGroupField (C)     | RadioGroup wired to `<Form>`                                                 | `name, legend, options, variant?` |
+| shared/terms-notice/TermsNotice     | one line with Terms and Privacy links                                        | `text, terms, privacy`            |
 
 ## Order pages (L9–L11, D-284, D-285)
 
@@ -192,7 +193,7 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `features/address/AddressFields` (C) — name, phone, email, division → district, area, street, note, inside a Form; `t, districts, emailHint?` (customers only). Checkout and "Correct details" in the admin.
 - `shared/admin/StatLinks` — count cards that open their list; `cards, current`. Products and orders.
 - `shared/admin/ItemHistory` — audit entries of one product or order; `entityId`. Import it by its own path (it reads data).
-- `shared/admin/list/ListPager`, `ListSkeleton` — paging and first-load shape of an admin list. FilterBar gains `kind: "date"` (`name, label, placeholder, labels`).
+- `shared/admin/list/ListPager`, `ListSkeleton` — paging and first-load shape of an admin list (`top?`: cards or tabs). FilterBar gains `kind: "date"` (`name, label, placeholder, labels`).
 - `shared/admin/list/DeliveryBadge`, `MoneyBadge` — both order statuses for staff; `status, t`.
 
 ## Statistics and consent (L12, D-287)
@@ -206,3 +207,45 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 | features/analytics/TrackEvent              | sends one event when a server-rendered part shows                      | `event`, `onceKey?`                       |
 
 `shared/form/Form`: pressed before the scripts are ready, a form does nothing (`method="dialog"`); a form with its own `action` (search) works without scripts.
+
+- `shared/admin/contact/ContactButtons` (C) — call, WhatsApp and "Copy number"; `name, phone` (+8801…), `t`. `CallButton` — the call icon alone, for cards. Order page, orders cards.
+- `shared/admin/StepLine` — how far something is, in one row; `label, steps: { id, label, note?, state: done | current | todo | problem, now }[]`. Order page.
+
+## Plan 24 C–I (D-313)
+
+- `shared/admin/ModulePage` — frame of an admin page; `title, description?, actions?, back?, skeleton?, narrow?, children` (streams).
+- `shared/admin/Facts` — label and value pairs; `items, className?`. `EditorSkeleton` — an editor's first-load shape.
+- `shared/admin/DownloadLink` — a file from our own address (CSV); `href, children`. Products, reports.
+- `shared/admin/list/AdminList` — read-only list: table, cards on a phone, pages; `caption, rows, columns, card, rowId, rowName, pages?, empty?, t`. `ListEmpty` — its empty text.
+- `shared/admin/editor/EditorForm` (C) — messages, fields, save bar, locked for viewers; `editor, isNew?, canSave, info?, ui`. `FieldCard` — a titled group of fields.
+- `shared/admin/editor/FormDialog`, `ConfirmAction` (C) — a small form in a dialog (has its own form: never inside EditorForm); a button that asks first.
+- `shared/admin/editor/OrderedList`, `ListItemCard` (C) — rows to add, move and remove; `name, itemName, max, add, empty, t, children(path)`.
+- `shared/admin/media/ImageField` (C) — one picture with its description. `shared/admin/product/ProductPicker` (C) — search and add products.
+- `shared/admin/NotesPanel` (C) — staff notes: write one, read all. Orders, customers.
+- `shared/form/DateTimeField` (C) — day and time in Bangladesh time; `name, label, timeLabel, calendar, clear?`.
+- `shared/discount-row/DiscountRow` — the discount line of a price summary. Bag, checkout, orders.
+- `shared/admin/StaffAuthCard` — card of the staff sign-in and invitation pages.
+
+## Plan 25 (D-319)
+
+- `shared/admin/editor/DialogForm` (C) — a button that opens a small form in a dialog; `state` (from `useDialogForm`), `label, title, submit, variant?, labelNamed?, ui, children`. `TextDialog` (C) — the same with one text (a reason).
+- `shared/admin/NewButton`, `NewLink`, `RowLink`, `PrintLink` — "New …" button for roles that may; the same as a link; a link in a list row; a link that opens a print page.
+- `shared/admin/Amount` — money in a list, right-aligned digits; `money, minus?`. `StatTile` — one number with icon and colour; `label, value, icon, tone`.
+- `shared/admin/Barcode` — Code 128 as an SVG. `shared/admin/print/{PrintPage,PrintBar,PrintButton}` — frame of every print page.
+- `shared/admin/customers/CustomerMarks` — group, tags and "Blocked" of a customer.
+- `shared/admin/product/` — also a picker for one colour and size with its stock (new order, purchases, stock count).
+- `shared/admin/media/PhotoDropZone` — got `accept?` and `icon?` (the CSV import uses it).
+
+## Plan 26 (D-322)
+
+- `shared/admin/list/tools/` — `ItemMenu` (C) the ⋯ menu of a row; `kind, row, actions, t`. `ItemsBar` (C) for ticked rows. `RowTick`, `TickAll` (C). `SortLink` a heading that sorts. `ListSettings` (C) rows per page and columns. `ItemProblems` what was refused and where it is used.
+- `shared/admin/list/views/` — saved views of a list, with the account.
+- `shared/admin/side-panel/` (C) — quick view beside a list, on `ui/drawer`; ↑ ↓ go to the next row.
+- `shared/admin/quick-add/` (C) — `SelectWithAdd`: a select with "add new"; `QuickAdd`: its small dialog.
+- `shared/admin/editor/EditorDraft` (C) — offers unsaved fields after a reload. `SaveNextButton` (C) — "Save and add another"; on with `again` in `DialogForm`, `FormDialog`, `EditorForm`. `OutsideForm` (C) — a dialog's form inside another form.
+- `shared/admin/NoteActions` (C) — correct or delete one's own note. `HeaderLink` — a link in the page header.
+- `shared/admin/tasks/` — `TaskPanel` open tasks about one thing; `about, admin`. `TaskForm`, `TaskDone` (C). `TaskDue` the date, "Late" when past.
+- `shared/admin/contact/SendMessage` (C) — pick a ready text and open WhatsApp; `name, phone, messages, t, closeLabel`. `shared/admin/orders/OrderMessages` fills the templates for one order.
+- `shared/form/ColourField` (C) — a colour picker field.
+- `ui/qr-code/QrCode` — a QR code as SVG, always black on white (`text, label`).
+- `shared/admin/contact/OrderPerson` — address and contact buttons of an order, or that the data was removed (`address, t`).

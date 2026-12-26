@@ -1,4 +1,7 @@
 export { CheckboxField } from "./CheckboxField";
+export { ColourField } from "./ColourField";
+export { DateField } from "./DateField";
+export { DateTimeField } from "./DateTimeField";
 export { Form } from "./Form";
 export { FormAlert } from "./FormAlert";
 export { OtpField } from "./OtpField";

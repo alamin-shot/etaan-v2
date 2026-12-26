@@ -1,0 +1,1 @@
+export { StoreContact } from "./StoreContact";

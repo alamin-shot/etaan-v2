@@ -52,7 +52,7 @@ export const productExportQuerySchema = adminProductQuerySchema
   });
 
 export const productExportRowSchema = adminProductRowSchema
-  .omit({ image: true, skuCount: true, deletable: true })
+  .omit({ image: true, skuCount: true, deletable: true, version: true })
   .extend({
     type: z.string(),
     fit: z.string(),

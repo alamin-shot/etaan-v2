@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 
-import { csvSafe } from "@/lib/admin/products/csv-safe";
+import { csvSafe } from "@/lib/admin/csv-safe";
 import type { ProductExportRow } from "@/types/api/admin/products";
 
 const taka = (poisha: number) => String(poisha / 100);

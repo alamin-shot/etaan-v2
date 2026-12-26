@@ -1,46 +1,60 @@
 import { expect, test } from "@playwright/test";
 
-import { adminUrl, staffSignIn } from "../helpers/admin-e2e";
-import { staffCall } from "../helpers/server-calls-e2e";
+import {
+  expectNoAxe,
+  expectSaved,
+  openPart,
+  saveChanges,
+  shown,
+  tick,
+} from "../helpers/admin-parts-e2e";
 
-// Roles (D-149) and logout across tabs (plan 16 §1).
-test.describe("admin roles and logout", () => {
-  test("Viewer: the audit log is 403, and /403 names the role with status 403", async ({
-    page,
-    baseURL,
-  }) => {
-    await page.goto(adminUrl(baseURL, "/"));
-    await staffSignIn(page, "viewer@staff.test");
-    expect((await staffCall(page, "GET", "/audit")).status).toBe(403);
-    const forbidden = await page.goto(adminUrl(baseURL, "/403"));
-    expect(forbidden?.status()).toBe(403);
-    await expect(
-      page.getByText("Your role (Viewer) can't open this page.", {
-        exact: false,
-      }),
-    ).toBeVisible();
-  });
+// Own roles (plan 26 E).
+test("a new role starts as a copy and gets one more right", async ({
+  page,
+}) => {
+  await openPart(page, "/staff");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Roles and permissions" })
+    .click();
+  await page.getByRole("button", { name: "New role" }).click();
+  await expectNoAxe(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Weekend help");
+  await dialog.getByRole("button", { name: "Start from" }).click();
+  await page.getByRole("option", { name: "Viewer" }).click();
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await page.waitForURL(/staff\/roles\/role-/);
+  const returns = page.getByRole("group", { name: "Returns" });
+  await tick(returns.getByRole("checkbox", { name: "Change" }));
+  await expect(returns.getByRole("checkbox", { name: "See" })).toBeChecked();
+  await expectNoAxe(page);
+  await saveChanges(page);
+  await expectSaved(page);
+  await page.goto(page.url().replace(/staff\/.*/, "staff"));
+  await page.getByRole("button", { name: "Invite someone" }).click();
+  await dialog.getByRole("button", { name: /^Role/ }).click();
+  await expect(
+    page.getByRole("option", { name: "Weekend help" }),
+  ).toBeVisible();
+});
 
-  test("Log out in one tab signs out every tab", async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    await page.goto(adminUrl(baseURL, "/"));
-    await staffSignIn(page);
-    const other = await context.newPage();
-    await other.goto(adminUrl(baseURL, "/"));
-    await expect(
-      other.getByRole("heading", { level: 1, name: "Overview" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: /^Account menu for / }).click();
-    await page
-      .getByRole("dialog", { name: /^Account menu for / })
-      .getByRole("button", { name: "Log out" })
-      .click();
-    await page.waitForURL(/\/login/);
-    await other.waitForURL(/\/login/);
-    await other.goto(adminUrl(baseURL, "/"));
-    await expect(other).toHaveURL(/\/login$/);
-  });
+test("a built-in role is only read; one in use stays", async ({ page }) => {
+  await openPart(page, "/staff/roles/support");
+  await expect(page.getByText(/This role is built in/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(
+    0,
+  );
+  await page.goto(page.url().replace(/roles\/.*/, "roles"));
+  await page
+    .getByRole("button", { name: "More for Packing team" })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  const refusal = page.getByRole("alert").filter({ hasText: "Packing team" });
+  await expect(refusal).toContainText("in use");
+  await expect(
+    shown(page.getByRole("link", { name: "Packing team" })),
+  ).toBeVisible();
 });

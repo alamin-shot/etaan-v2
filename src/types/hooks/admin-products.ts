@@ -1,6 +1,13 @@
 import type { PRODUCT_BULK_ACTIONS } from "@/constants/admin/products";
-import type { ProductTableRow } from "@/types/components/pages/admin-products";
+import type {
+  ProductCellText,
+  ProductsTableProps,
+  ProductTableRow,
+} from "@/types/components/pages/admin-products";
+import type { QuickRowState } from "@/types/hooks/admin-product-changes";
+import type { Disclosure } from "@/types/hooks/overlay";
 import type { DropdownItem } from "@/types/components/ui/menu";
+import type { BinConfirmState } from "@/types/hooks/admin-items";
 import type { RowMenuState } from "@/types/hooks/menu";
 import type {
   BulkAction,
@@ -28,6 +35,14 @@ export type ProductBulkState = {
   confirm: () => void;
 };
 
+export type ProductsBinState = {
+  pending: boolean;
+  remove: (id: string) => void;
+  /** Several: asks first. */
+  ask: () => void;
+  confirm: BinConfirmState;
+};
+
 export type TableDensityState = {
   density: TableDensity;
   setDensity: (density: TableDensity) => void;
@@ -50,11 +65,21 @@ export type ProductRowActionsState = {
 };
 
 // useProductsTable: everything the products table leaf needs.
+export type ProductsTableInput = Pick<
+  ProductsTableProps,
+  "t" | "bin" | "tools" | "changes"
+>;
+
 export type ProductsTableState = {
+  /** Texts and quick edits for the cells. */
+  cells: Pick<ProductCellText, "products" | "status" | "quick">;
+  quick: QuickRowState;
+  many: Disclosure;
   list: ListParamsState;
   bulk: ProductBulkState;
   actions: ProductRowActionsState;
   density: TableDensityState;
   /** The bulk bar's buttons for this role. */
   bulkButtons: BulkAction[];
+  bin: ProductsBinState;
 };

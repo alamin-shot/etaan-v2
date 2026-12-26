@@ -1,33 +1,18 @@
 import { NoteForm } from "./NoteForm";
-import { Panel } from "@/components/shared/admin";
-import { formatFullTime } from "@/lib/date/format-full-time";
-import { fill } from "@/lib/text/fill";
+import { NotesPanel } from "@/components/shared/admin/NotesPanel";
 import type { OrderNotesProps } from "@/types/components/pages/admin-order";
 
 // Notes between staff ("called, no answer"), newest first. The customer never sees them.
 export function OrderNotes({ order, canAdd, t }: OrderNotesProps) {
   return (
-    <Panel id="order-notes" title={t.notes}>
-      <div className="flex flex-col gap-5 p-5">
-        {canAdd ? <NoteForm orderId={order.id} t={t} /> : null}
-        {order.notes.length ? (
-          <ul className="flex flex-col gap-4 text-sm">
-            {order.notes.map((note) => (
-              <li key={note.id}>
-                <p className="break-words whitespace-pre-line">{note.text}</p>
-                <p className="text-xs text-fg-muted">
-                  {fill(t.note.by, {
-                    name: note.author,
-                    date: formatFullTime(note.at),
-                  })}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-fg-muted">{t.note.empty}</p>
-        )}
-      </div>
-    </Panel>
+    <NotesPanel
+      owner={{ kind: "orders", id: order.id }}
+      id="order-notes"
+      title={t.notes}
+      notes={order.notes}
+      t={t.note}
+    >
+      {canAdd ? <NoteForm orderId={order.id} t={t} /> : null}
+    </NotesPanel>
   );
 }

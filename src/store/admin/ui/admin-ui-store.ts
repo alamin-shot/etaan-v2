@@ -19,8 +19,17 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         selection: [],
         density: "comfortable",
         themeChoice: DEFAULT_ADMIN_THEME,
+        shortcuts: true,
+        shortcutsOpen: false,
+        setShortcuts: (shortcuts) =>
+          set({ shortcuts }, false, "admin/setShortcuts"),
+        setShortcutsOpen: (shortcutsOpen) =>
+          set({ shortcutsOpen }, false, "admin/setShortcutsOpen"),
         notice: null,
         setNotice: (notice) => set({ notice }, false, "admin/setNotice"),
+        itemProblems: null,
+        setItemProblems: (itemProblems) =>
+          set({ itemProblems }, false, "admin/setItemProblems"),
         toggleNavCollapsed: () =>
           set(
             (state) => ({ navCollapsed: !state.navCollapsed }),
@@ -54,12 +63,13 @@ export const useAdminUiStoreBase = create<AdminUiStore>()(
         partialize: (state): PersistedAdminUi => ({
           navCollapsed: state.navCollapsed,
           density: state.density,
+          shortcuts: state.shortcuts,
         }),
         migrate: (stored): PersistedAdminUi => {
           const parsed = persistedAdminUiSchema.safeParse(stored);
           return parsed.success
             ? parsed.data
-            : { navCollapsed: false, density: "comfortable" };
+            : { navCollapsed: false, density: "comfortable", shortcuts: true };
         },
         merge: (stored, current) => {
           const parsed = persistedAdminUiSchema.safeParse(stored);

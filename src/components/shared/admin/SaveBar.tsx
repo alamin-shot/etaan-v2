@@ -1,3 +1,4 @@
+import { SaveNextButton } from "@/components/shared/admin/editor/SaveNextButton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import type { SaveBarProps } from "@/types/components/shared/admin-panel";
@@ -11,6 +12,7 @@ export function SaveBar({
   saved,
   save,
   savingLabel,
+  next,
   onDiscard,
   t,
 }: SaveBarProps) {
@@ -30,6 +32,13 @@ export function SaveBar({
         <Button type="button" variant="ghost" size="sm" onClick={onDiscard}>
           {t.discard}
         </Button>
+      ) : null}
+      {editing && next ? (
+        <span className="order-last">
+          <SaveNextButton size="sm" disabled={saving}>
+            {next}
+          </SaveNextButton>
+        </span>
       ) : null}
       {editing ? (
         <Button

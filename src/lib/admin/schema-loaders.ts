@@ -1,4 +1,5 @@
 import type { AdminOrderText } from "@/types/components/pages/admin-order";
+import type { StockEditText } from "@/types/components/pages/admin-stock";
 import type { AdminOverviewText } from "@/types/components/shared/admin";
 import type { StaffCodeText, StaffLoginText } from "@/types/forms/admin";
 import type { CategoryEditorErrors } from "@/types/forms/admin-category";
@@ -33,6 +34,11 @@ export const loadPageSeoFormSchema = async (t: PageSeoEditorErrors) =>
   (
     await import("@/validations/admin/page-seo-form-schema")
   ).createPageSeoFormSchema(t);
+
+export const loadStockFormSchema = async (t: StockEditText["errors"]) =>
+  (await import("@/validations/admin/stock-form-schema")).createStockFormSchema(
+    t,
+  );
 
 const orderForms = () => import("@/validations/admin/order-form-schemas");
 

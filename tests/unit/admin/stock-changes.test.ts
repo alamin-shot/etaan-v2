@@ -28,6 +28,11 @@ const valid = {
   photos: [],
   lowStockThreshold: "5",
   stock: [],
+  details: "",
+  care: "",
+  modelSize: "",
+  modelHeight: "",
+  publishAt: { day: "", time: "00:00" },
 };
 
 describe("stock cells → checked set (L2, D-267)", () => {

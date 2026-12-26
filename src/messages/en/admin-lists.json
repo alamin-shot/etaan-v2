@@ -1,0 +1,38 @@
+{
+  "hint": "What you choose from in the admin and what customers can filter by. What is in use can be renamed or hidden, not deleted.",
+  "choose": "List",
+  "kinds": {
+    "colours": "Colours",
+    "size-sets": "Size sets",
+    "product-types": "Product types",
+    "fits": "Fits",
+    "seasons": "Seasons",
+    "order-tags": "Order labels",
+    "expense-kinds": "Expense kinds",
+    "return-reasons": "Return reasons"
+  },
+  "name": "Name",
+  "swatch": "Colour",
+  "sizes": "Sizes, in order",
+  "sizesHint": "Separate them with commas: S, M, L",
+  "shown": "Can be chosen",
+  "uses": "In use: {count}",
+  "add": "Add",
+  "newItem": "New entry",
+  "list": {
+    "up": "Move {name} up",
+    "down": "Move {name} down",
+    "remove": "Remove {name}"
+  },
+  "errors": {
+    "name": "Write a name of 1 to 40 characters.",
+    "double": "This name is in the list already.",
+    "swatch": "Write a colour like #1f5f4a.",
+    "sizes": "Write 1 to 20 sizes of up to 10 characters each.",
+    "items": "Keep at least one entry."
+  },
+  "problems": {
+    "IN_USE": "Something you removed is in use. Reload the page and hide it instead.",
+    "NAME_TAKEN": "Two entries have the same name."
+  }
+}

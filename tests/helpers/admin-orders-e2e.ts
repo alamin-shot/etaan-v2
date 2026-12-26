@@ -37,8 +37,9 @@ export const expectStatus = (page: Page, status: string) =>
       .getByText(status, { exact: true }),
   ).toBeVisible();
 
+// In the table, or in the cards on a phone: hidden ones don't count.
 export const firstOrderLink = (page: Page) =>
   page
-    .getByRole("table")
+    .getByRole("main")
     .getByRole("link", { name: /^ET-\d{8}$/ })
     .first();

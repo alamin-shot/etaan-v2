@@ -3,8 +3,10 @@ import "server-only";
 import { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
 import { sitemapFile } from "@/lib/seo/sitemap/sitemap-file";
 import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
+import { getCollectionsCached } from "@/services/catalog/get-collections-cached";
 import { getProductIndexCached } from "@/services/catalog/get-product-index-cached";
 import { getContentPageCached } from "@/services/content/get-content-page-cached";
+import { getOwnPagesCached } from "@/services/content/get-own-pages-cached";
 import type { SitemapSource } from "@/types/seo/sitemap";
 
 const CACHED: SitemapSource = {
@@ -16,9 +18,17 @@ const CACHED: SitemapSource = {
     const tree = await getCategoryTreeCached();
     return tree.ok ? tree.data : null;
   },
+  collections: async () => {
+    const all = await getCollectionsCached();
+    return all.ok ? all.data : null;
+  },
   pages: async () => {
+    const own = await getOwnPagesCached();
     const pages = await Promise.all(
-      CONTENT_PAGE_SLUGS.map((slug) => getContentPageCached(slug)),
+      [
+        ...CONTENT_PAGE_SLUGS,
+        ...(own.ok ? own.data : []).map(({ slug }) => slug),
+      ].map((slug) => getContentPageCached(slug)),
     );
     return pages.flatMap((page) => (page.ok ? [page.data] : []));
   },

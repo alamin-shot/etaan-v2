@@ -1,5 +1,4 @@
 import type { SubmitHandler, UseFormReturn } from "react-hook-form";
-
 import type { OrderMove } from "@/types/api/admin/orders";
 import type { AppError } from "@/types/api/result";
 import type { AddressFormValues } from "@/types/forms/checkout";
@@ -9,22 +8,7 @@ import type {
   ShipFormValues,
 } from "@/types/forms/admin-order";
 import type { AddressFormApi } from "@/types/hooks/checkout";
-import type { BulkSelectionState } from "@/types/hooks/admin-list";
-import type { BulkNotice } from "@/types/hooks/admin-products";
 import type { DeliveryStep } from "@/types/orders/status";
-
-export type OrdersTableState = {
-  selection: BulkSelectionState;
-  notice: BulkNotice | null;
-  settle: {
-    allowed: boolean;
-    open: boolean;
-    pending: boolean;
-    ask: () => void;
-    cancel: () => void;
-    confirm: () => void;
-  };
-};
 
 type SaveResult = { ok: true } | { ok: false; error: AppError };
 

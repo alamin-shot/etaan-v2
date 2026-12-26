@@ -1,33 +1,44 @@
 "use client";
 
 import { productColumns } from "./product-columns";
+import { ProductRowCard } from "./ProductRowCard";
 import { RowActionsMenu } from "@/components/pages/admin-products/actions/RowActionsMenu";
-import { LazyBulkDialogs } from "@/components/pages/admin-products/dialogs/LazyBulkDialogs";
+import { TableDialogs } from "@/components/pages/admin-products/dialogs/TableDialogs";
 import { BulkActionBar } from "@/components/shared/admin/list/BulkActionBar";
 import { DataTable } from "@/components/shared/admin/data-table";
+import { peekColumn } from "@/components/shared/admin/side-panel/peek-column";
 import { useProductsTable } from "@/hooks/admin/products/use-products-table";
 import { cn } from "@/lib/cn";
-import type { ProductsTableProps } from "@/types/components/pages/admin-products";
+import type {
+  ProductsTableProps,
+  ProductTableRow,
+} from "@/types/components/pages/admin-products";
 
 // The products table leaf (plan 17 §1): rows come from the server; sorting and filters change
 // the URL, bulk actions save and refresh the server list.
-export function ProductsTable({ rows, categories, t }: ProductsTableProps) {
-  const { list, bulk, bulkButtons, actions, density } = useProductsTable(t);
+export function ProductsTable(props: ProductsTableProps) {
+  const { rows, peek, t } = props;
+  const table = useProductsTable(props);
+  const { list, bulk, bulkButtons, actions, density, bin } = table;
+  const cells = {
+    ...table.cells,
+    actions: actions.canEdit ? actions : undefined,
+  };
   return (
     <div
       className={cn(
         "flex flex-col gap-3",
-        (list.pending || actions.pending) && "opacity-60",
+        (list.pending || actions.pending || bin.pending) && "opacity-60",
       )}
     >
       <DataTable
         caption={t.products.heading}
         rows={rows}
-        columns={productColumns({
-          products: t.products,
-          status: t.productStatus,
-          actions: actions.canEdit ? actions : undefined,
-        })}
+        columns={[
+          ...productColumns(cells),
+          peekColumn<ProductTableRow>(peek, (row) => row),
+        ]}
+        card={(row) => <ProductRowCard row={row} {...cells} />}
         rowId={(row) => row.id}
         rowName={(row) => row.name}
         t={t.list}
@@ -51,9 +62,7 @@ export function ProductsTable({ rows, categories, t }: ProductsTableProps) {
         onClear={bulk.selection.clear}
         t={t.list}
       />
-      {bulk.selection.count ? (
-        <LazyBulkDialogs bulk={bulk} categories={categories} t={t} />
-      ) : null}
+      <TableDialogs {...props} table={table} />
     </div>
   );
 }

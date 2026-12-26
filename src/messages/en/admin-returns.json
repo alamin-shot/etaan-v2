@@ -1,0 +1,142 @@
+{
+  "heading": "Returns",
+  "subtitle": "Returned and exchanged items. Open a new case from its order.",
+  "back": "All returns",
+  "filters": { "q": "Order number or phone", "status": "Status" },
+  "columns": {
+    "number": "Return",
+    "order": "Order",
+    "customer": "Customer",
+    "kind": "Kind",
+    "items": "Items",
+    "status": "Status",
+    "created": "Opened"
+  },
+  "status": {
+    "open": "Waiting for the parcel",
+    "received": "Parcel received",
+    "refunding": "Refund in progress",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "kind": { "return": "Return", "exchange": "Exchange" },
+  "reason": {
+    "size": "Wrong size",
+    "damaged": "Damaged",
+    "wrong_item": "Wrong item sent",
+    "changed_mind": "Changed their mind"
+  },
+  "order": {
+    "heading": "Returns",
+    "until": "Items can come back until {date}.",
+    "late": "The return period is over.",
+    "open": "Open a return",
+    "none": "No returns for this order.",
+    "notYet": "Items can come back once the order is delivered.",
+    "failed": "The returns didn't load. Reload the page."
+  },
+  "create": {
+    "title": "Return for {number}",
+    "kind": "What does the customer want?",
+    "items": "Which items?",
+    "pick": "{name}, {colour}, {size}",
+    "qty": "Quantity",
+    "reason": "Reason",
+    "reasonPlaceholder": "Choose a reason",
+    "saleItem": "Bought at a sale price: exchange only.",
+    "nothing": "Every item of this order has been returned already.",
+    "newItem": "Exchange for",
+    "newItemPlaceholder": "Choose colour and size",
+    "loadingItems": "Loading colours and sizes…",
+    "noItems": "No other colour or size is in stock.",
+    "note": "Note for colleagues",
+    "noteHint": "Not shown to the customer.",
+    "fee": "The customer pays the return delivery, unless the item was damaged or wrong.",
+    "submit": "Open the return"
+  },
+  "detail": {
+    "items": "Items",
+    "restocked": "Back in stock",
+    "notRestocked": "Not back in stock",
+    "note": "Note",
+    "customer": "Customer",
+    "openOrder": "Open order {number}",
+    "next": "Next step",
+    "none": "This case is closed.",
+    "notAllowed": "Your role can't do the next step.",
+    "exchangeOrder": "Open the exchange order",
+    "waiting": "Waiting for the owner or an admin to decide about the refund."
+  },
+  "receive": {
+    "label": "Parcel received",
+    "title": "What goes back into stock?",
+    "hint": "Tick only pieces that can be sold as new.",
+    "line": "{name}, {colour}, {size}: {qty}"
+  },
+  "cancel": {
+    "label": "Cancel this case",
+    "title": "Cancel {number}?",
+    "reason": "Reason"
+  },
+  "refund": {
+    "heading": "Refund",
+    "label": "Ask for a refund",
+    "title": "Refund for {number}",
+    "max": "At most {amount}.",
+    "amount": "Amount",
+    "method": "Sent with",
+    "methodPlaceholder": "Choose a way",
+    "number": "bKash or Nagad number",
+    "methods": { "bkash": "bKash", "nagad": "Nagad", "cash": "Cash" },
+    "note": "This only records the refund. Nobody is paid automatically.",
+    "submit": "Ask for approval",
+    "status": {
+      "requested": "Waiting for approval",
+      "approved": "Approved, not sent yet",
+      "rejected": "Rejected",
+      "paid": "Sent"
+    },
+    "facts": {
+      "amount": "Amount",
+      "method": "Way",
+      "number": "Number",
+      "status": "Status",
+      "requestedBy": "Asked by",
+      "decidedBy": "Decided by",
+      "reference": "Reference",
+      "paidAt": "Sent on"
+    },
+    "approve": "Approve",
+    "approveTitle": "Approve the refund of {amount}?",
+    "approveMessage": "Staff then send the money by hand and record it here.",
+    "reject": "Reject",
+    "rejectTitle": "Reject the refund of {amount}?",
+    "rejectReason": "Reason",
+    "paid": "Money sent",
+    "paidTitle": "Record the {amount} you sent",
+    "reference": "Transaction number or receipt"
+  },
+  "exchange": {
+    "label": "Create the exchange order",
+    "title": "Create an exchange order for {number}?",
+    "message": "A new order for ৳0 with the new items is made and goes through the normal steps."
+  },
+  "errors": {
+    "pick": "Choose at least one item.",
+    "reason": "Choose a reason.",
+    "newItem": "Choose the new colour and size.",
+    "amount": "Enter an amount in whole Taka, not more than the most allowed.",
+    "method": "Choose a way.",
+    "number": "Enter a mobile number like 01712345678.",
+    "text": "Write up to 200 characters.",
+    "note": "Up to 500 characters."
+  },
+  "problems": {
+    "NOT_RETURNABLE": "These items can't be returned any more. Reload the page.",
+    "INVALID_TRANSITION": "This step is no longer possible. The page now shows the latest.",
+    "REFUND_TOO_HIGH": "This is more than may still be paid back.",
+    "OUT_OF_STOCK": "The new item is no longer in stock.",
+    "PRICE_DIFFERS": "The new item has another price. Refund this one and make a new order.",
+    "FORBIDDEN": "Your role can't do this."
+  }
+}

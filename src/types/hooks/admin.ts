@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
+import type { StaffEnroll } from "@/types/api/admin/auth";
 
 import type { OverviewRange } from "@/types/admin/overview";
 import type {
@@ -8,6 +9,10 @@ import type {
 } from "@/types/forms/admin";
 
 export type StaffLoginState = {
+  /** A first sign-in: what to add to the authenticator app. */
+  enroll: StaffEnroll | null;
+  /** On to the code page. */
+  goOn: () => void;
   form: UseFormReturn<StaffLoginValues>;
   onSubmit: (values: StaffLoginValues) => Promise<void>;
   /** Demo panel (mocks only): fills the form with a demo account. */

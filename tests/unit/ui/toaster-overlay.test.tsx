@@ -21,7 +21,8 @@ describe("Toaster and refresh overlay (§12.5, §12.7)", () => {
     act(() => useUiStoreBase.getState().pushToast("Signed out"));
     expect(screen.getByRole("status")).toHaveTextContent("Signed out");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(screen.queryByRole("listitem")).toBeNull();
   });
 
   it("useDelayedFlag turns true only after the delay, and resets", () => {

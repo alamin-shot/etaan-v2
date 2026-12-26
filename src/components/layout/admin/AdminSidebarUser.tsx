@@ -6,6 +6,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useStaffLogout } from "@/hooks/admin/session/use-staff-logout";
 import { useAdminSessionStore } from "@/hooks/store/use-admin-session-store";
 import { selectStaff } from "@/store/admin/session/admin-session-selectors";
+import { roleName } from "@/lib/admin/roles/role-name";
 import type { AdminSidebarUserProps } from "@/types/components/layout/admin";
 
 // The foot of the sidebar: who is signed in, and "Log out" (every tab).
@@ -25,7 +26,7 @@ export function AdminSidebarUser({ t, collapsed }: AdminSidebarUserProps) {
         <p className="min-w-0 flex-1 text-sm font-medium">
           <span className="block truncate">{staff.name}</span>
           <span className="block truncate text-xs font-normal text-fg-muted">
-            {t.roles[staff.role]}
+            {roleName(staff, t.roles)}
           </span>
         </p>
       )}

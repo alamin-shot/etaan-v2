@@ -24,6 +24,8 @@ export function useProductRowActions(
   can: HasPermission,
   setNotice: (notice: BulkNotice | null) => void,
   t: AdminMessages,
+  /** With the bin (plan 26): deletes at once, with "Undo". */
+  toBin?: (id: string) => void,
 ): ProductRowActionsState {
   const text = t.products.rowActions;
   const router = useRouter();
@@ -64,7 +66,7 @@ export function useProductRowActions(
 
   return {
     menu,
-    items: row ? rowMenuItems(row, can, text) : [],
+    items: row ? rowMenuItems(row, can, text, Boolean(toBin)) : [],
     canEdit: can("products.edit") || can("inventory.edit"),
     canOpenMenu: can("products.edit") || can("products.create"),
     choose: (id) => {
@@ -72,6 +74,7 @@ export function useProductRowActions(
       setNotice(null);
       if (id === "edit" && row) router.push(productEditorHref(row.id));
       if (id === "duplicate" && row) duplicate(row.id);
+      if (id === "delete" && toBin && row) return toBin(row.id);
       if (id === "archive" || id === "delete") setDialog(id);
     },
     dialog,

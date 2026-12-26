@@ -1,5 +1,8 @@
 // Admin products list (A2 batch 3, plan 17 §1).
 export const PRODUCT_STOCK_FILTERS = ["in_stock", "low", "out"] as const;
+// The stock page (plan 24 C): what needs work first.
+export const STOCK_TABS = ["out", "low", "all"] as const;
+export const DEFAULT_STOCK_TAB = "out";
 export const PRODUCT_SORTS = [
   "name",
   "-name",
@@ -23,6 +26,11 @@ export const PRODUCT_LIMITS = {
   name: 120,
   description: 2000,
   colours: 6,
+  // Details and care: lines of text (plan 24 G).
+  details: 10,
+  detail: 120,
+  heightMin: 80,
+  heightMax: 220,
 } as const;
 
 // Stock per SKU (L2, D-267): whole numbers; the shop shows "Only {n} left" at or below the
@@ -39,6 +47,7 @@ export const PRODUCT_BODY_BYTES = 32_768;
 
 export const EDITOR_TABS = ["basics", "variants", "photos", "history"] as const;
 export const DEFAULT_EDITOR_TAB = "basics";
+export const EDITOR_SECTIONS_ID = "editor-sections";
 
 // Which tab holds each editor field: a failed check opens the first tab with an error.
 export const EDITOR_FIELD_TABS = {

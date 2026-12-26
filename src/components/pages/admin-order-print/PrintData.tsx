@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { PrintButton } from "./PrintButton";
 import { PrintSheet } from "./sections/PrintSheet";
-import { Button } from "@/components/ui/button";
+import { PrintBar } from "@/components/shared/admin/print";
 import { orderHref, orderPrintHref } from "@/lib/admin/orders/orders-href";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -22,12 +21,7 @@ export async function PrintData({ params, kind }: OrderPrintViewProps) {
   if (!result.ok) throw new Error(`Order failed: ${result.error.code}`);
   return (
     <>
-      <div className="flex justify-between gap-3 print:hidden">
-        <Button href={orderHref(id)} prefetch={false} variant="ghost" size="sm">
-          {t.back}
-        </Button>
-        <PrintButton label={t.print} />
-      </div>
+      <PrintBar backHref={orderHref(id)} backLabel={t.back} print={t.print} />
       <PrintSheet order={result.data} kind={kind} t={t} />
     </>
   );

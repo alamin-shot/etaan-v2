@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import type { OrderHelpProps } from "@/types/components/features/orders";
+import type { OrderNotHereProps } from "@/types/components/features/orders";
 
 // Unknown order, or someone else's: the same words for both.
-export function OrderNotHere({ t }: OrderHelpProps) {
+export function OrderNotHere({ t }: OrderNotHereProps) {
   return (
     <>
       <p>{t.notHereText}</p>

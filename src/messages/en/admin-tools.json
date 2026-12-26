@@ -1,0 +1,230 @@
+{
+  "items": {
+    "more": "More for {name}",
+    "menu": "More",
+    "open": "Open",
+    "undo": "Undo",
+    "openCopy": "Open the copy",
+    "actions": {
+      "on": "Switch on",
+      "off": "Switch off",
+      "copy": "Make a copy",
+      "delete": "Delete",
+      "restore": "Restore"
+    },
+    "done": {
+      "on": "{name} is switched on.",
+      "off": "{name} is switched off.",
+      "copy": "{name} is copied.",
+      "delete": "{name} is in the bin.",
+      "restore": "{name} is back."
+    },
+    "doneMany": {
+      "on": "{count} are switched on.",
+      "off": "{count} are switched off.",
+      "copy": "{count} are copied.",
+      "delete": "{count} are in the bin.",
+      "restore": "{count} are back."
+    },
+    "confirmTitle": "Delete {count} entries?",
+    "confirmMessage": "They go into the bin. You can restore them there for 30 days.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "working": "Working…",
+    "failed": "That didn't work. Please try again.",
+    "failedTitle": "This was not possible:",
+    "reasons": {
+      "IN_USE": "it is still in use.",
+      "OPEN_ORDERS": "open orders contain it. Finish them first.",
+      "ALREADY_USED": "customers have used it. Switch it off instead.",
+      "ALREADY_STARTED": "it has already started. End it instead.",
+      "PURCHASE_CLOSED": "only a purchase that isn't received can be deleted.",
+      "FIXED": "the shop needs it. It can't be deleted.",
+      "NAME_TAKEN": "something else has this name now.",
+      "NOT_FOUND": "it no longer exists.",
+      "FORBIDDEN": "your role can't do this."
+    }
+  },
+  "list": {
+    "settings": "Columns",
+    "title": "Columns and rows",
+    "columns": "Show these columns",
+    "size": "Rows per page",
+    "save": "Save",
+    "export": "Export CSV"
+  },
+  "views": {
+    "heading": "Saved views",
+    "save": "Save this view",
+    "title": "Save this view",
+    "name": "Name",
+    "hint": "The filters and the sorting you see now. They are saved with your account.",
+    "submit": "Save",
+    "remove": "Remove {name}",
+    "errors": {
+      "name": "Enter a name.",
+      "tooLong": "This is too long."
+    },
+    "problems": {
+      "WORKSPACE_FULL": "You can't save more. Remove one first."
+    }
+  },
+  "favourites": {
+    "heading": "Favourites",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "title": "Add to favourites",
+    "name": "Name in the menu",
+    "hint": "The page stands at the top of your menu, with its filters.",
+    "submit": "Add"
+  },
+  "menu": {
+    "edit": "Arrange menu",
+    "title": "Arrange menu",
+    "hint": "What you untick leaves your menu. The search (Ctrl K) still finds it.",
+    "save": "Save"
+  },
+  "create": {
+    "label": "New",
+    "items": {
+      "order": "Order",
+      "product": "Product",
+      "customer": "Customer",
+      "expense": "Expense",
+      "purchase": "Purchase",
+      "discount": "Discount code",
+      "task": "Task"
+    }
+  },
+  "shortcuts": {
+    "open": "Keyboard shortcuts",
+    "title": "Keyboard shortcuts",
+    "use": "Use shortcuts",
+    "hint": "They work while you are not typing. Ctrl K always works.",
+    "keys": {
+      "search": "Search in the list",
+      "new": "New …",
+      "next": "Next row or entry",
+      "previous": "Previous row or entry",
+      "help": "Show this list"
+    }
+  },
+  "panel": {
+    "open": "Quick view of {name}",
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "full": "Open",
+    "failed": "This could not be loaded. Please try again.",
+    "items": "Items",
+    "total": "Total",
+    "contact": "Contact",
+    "stock": "Stock",
+    "price": "Price",
+    "lastOrders": "Last orders",
+    "notes": "Notes",
+    "none": "None",
+    "column": "Quick view",
+    "product": "Product"
+  },
+  "start": {
+    "heading": "First steps",
+    "hint": "Do these before the first customers come.",
+    "hide": "Hide",
+    "done": "Done",
+    "open": "To do",
+    "steps": {
+      "contact": "Enter the shop's phone, email and address",
+      "delivery": "Check the delivery fees",
+      "product": "Put the first product live",
+      "staff": "Invite the first staff member"
+    }
+  },
+  "bin": {
+    "heading": "Bin",
+    "subtitle": "What was deleted stays here for 30 days. Restore it, or it goes for good.",
+    "q": "Name",
+    "kind": "Kind",
+    "name": "Name",
+    "deleted": "Deleted",
+    "by": "By",
+    "goes": "Goes for good",
+    "days": "in {days} days",
+    "empty": "The bin is empty.",
+    "restore": "Restore",
+    "restoreNamed": "Restore {name}",
+    "kinds": {
+      "products": "Products",
+      "collections": "Collections",
+      "discounts": "Discount codes",
+      "flash-sales": "Flash sales",
+      "suppliers": "Suppliers",
+      "purchases": "Purchases",
+      "couriers": "Couriers",
+      "expenses": "Expenses",
+      "pages": "Pages",
+      "size-guides": "Size guides",
+      "messages": "Message templates",
+      "tasks": "Tasks",
+      "roles": "Roles"
+    }
+  },
+  "notes": {
+    "edit": "Edit",
+    "editNamed": "Edit note: {text}",
+    "title": "Edit note",
+    "text": "Note",
+    "save": "Save",
+    "remove": "Delete",
+    "removeTitle": "Delete this note?",
+    "removeMessage": "It is gone for good.",
+    "error": "Write a note of 1 to 500 characters."
+  },
+  "add": {
+    "name": "Name",
+    "phone": "Phone",
+    "group": "Group",
+    "sizeSet": "Sizes",
+    "swatch": "Colour code",
+    "choose": "Choose one",
+    "save": "Add",
+    "kinds": {
+      "supplier": {
+        "open": "New supplier",
+        "title": "New supplier",
+        "hint": "You can add the address and more later under Suppliers."
+      },
+      "courier": {
+        "open": "New courier",
+        "title": "New courier",
+        "hint": "Add its tracking link and fees later under Delivery."
+      },
+      "category": {
+        "open": "New category",
+        "title": "New category",
+        "hint": "It starts hidden from the shop's menu."
+      },
+      "colour": {
+        "open": "New colour",
+        "title": "New colour",
+        "hint": "It joins the shop's list of colours."
+      },
+      "collection": {
+        "open": "New collection",
+        "title": "New collection",
+        "hint": "It starts with the products you ticked."
+      }
+    },
+    "errors": {
+      "name": "Enter a name, up to 40 characters.",
+      "phone": "Up to 20 characters.",
+      "swatch": "For example #1f5f4a.",
+      "group": "Choose a group.",
+      "sizeSet": "Choose the sizes."
+    },
+    "problems": {
+      "NAME_TAKEN": "There is already one with this name.",
+      "SLUG_TAKEN": "There is already one with this name."
+    }
+  }
+}

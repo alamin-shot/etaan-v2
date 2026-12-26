@@ -48,7 +48,6 @@ export type ProductActionsState = {
 
 export type EditorChoices = {
   sizes: string[];
-  slug: string;
   chosenColours: FilterOption[];
   chosenSizes: string[];
   isJuniors: boolean;

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { AdminMessages } from "@/types/forms/admin";
 import type { AdminNavItem } from "@/types/admin/nav";
+import type { PaletteItem, PaletteSearchState } from "@/types/admin/palette";
 import type { StaffTime } from "@/types/admin/staff-time";
 import type { AdminIconName } from "@/types/components/shared/admin-icon";
 import type {
@@ -60,11 +61,19 @@ export type CommandPaletteProps = {
 export type PaletteResultsProps = {
   t: AdminMessages;
   listId: string;
-  items: readonly AdminNavItem[];
+  items: readonly PaletteItem[];
+  status: PaletteSearchState["status"];
   activeIndex: number;
   optionId: (index: number) => string;
-  onPick: (item: AdminNavItem) => void;
+  onPick: (item: PaletteItem) => void;
   query: string;
+};
+
+export type PaletteRowProps = {
+  item: PaletteItem;
+  id: string;
+  active: boolean;
+  onPick: (item: PaletteItem) => void;
 };
 
 export type ChartTableProps = {

@@ -11,6 +11,7 @@ import {
   toCategoryForm,
   toCategoryUpdate,
 } from "@/lib/admin/categories/category-form-values";
+import { saveWithAddress } from "@/lib/admin/save-with-address";
 import { loadCategoryFormSchema } from "@/lib/admin/schema-loaders";
 import type { CategoryFormValues } from "@/types/forms/admin-category";
 import type {
@@ -20,12 +21,13 @@ import type {
 
 const service = () => import("@/services/admin/categories");
 
-// Create or save a category (L3, D-268) with the version check (D-257 Q7). A new address moves
-// the page, so the editor follows it; a taken one becomes the slug field's error.
+// Create or save a category (L3, D-268) with the version check (D-257 Q7). A new one gets its
+// address from its name, and the editor opens there.
 export function useCategoryEditor({
   path,
   version: startVersion,
   initial,
+  withImage,
   t,
 }: CategoryEditorInput): CategoryEditorState {
   const router = useRouter();
@@ -49,13 +51,18 @@ export function useCategoryEditor({
       setNotice(null);
       const api = await service();
       const result = path
-        ? await api.updateCategory(path, toCategoryUpdate(values, version))
-        : await api.createCategory(toCategoryCreate(values));
+        ? await api.updateCategory(
+            path,
+            toCategoryUpdate(values, version, withImage),
+          )
+        : await saveWithAddress(values.name, (slug) =>
+            api.createCategory(
+              toCategoryCreate({ ...values, slug }, withImage),
+            ),
+          );
       if (!result.ok) {
         if (result.error.code === "VERSION_CONFLICT") return setStale(true);
-        const field = result.error.code === "SLUG_TAKEN" ? "slug" : "root";
-        const message = field === "slug" ? t.errors.slugTaken : t.errors.failed;
-        return form.setError(field, { message }, { shouldFocus: true });
+        return form.setError("root", { message: t.errors.failed });
       }
       form.reset(toCategoryForm(result.data));
       if (result.data.id !== path) {

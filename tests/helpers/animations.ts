@@ -4,7 +4,7 @@ import type { Locator } from "@playwright/test";
 // instead of sleeping a guessed number of milliseconds. Endless ones (marquee, loader) are skipped.
 export async function animationsSettled(locator: Locator) {
   await locator.evaluate((element) =>
-    Promise.all(
+    Promise.allSettled(
       element
         .getAnimations({ subtree: true })
         .filter(

@@ -3,7 +3,9 @@
 @import "./tokens-admin-dark.css";
 @import "./admin-taka.css";
 @import "./admin-stat-card.css";
+@import "./admin-text.css";
 @import "./admin-print.css";
+@import "./admin-highlight.css";
 
 /* Sign-in pages: a still dark background with a soft amber glow. */
 .admin-backdrop {

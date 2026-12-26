@@ -19,7 +19,9 @@ const DELIVERY_MOVES: Record<DeliveryStatus, readonly DeliveryStep[]> = {
 };
 
 const MONEY_MOVES: Record<MoneyStatus, readonly MoneyStatus[]> = {
-  due: ["collected", "nothing_due"],
+  due: ["collected", "nothing_due", "prepaid"],
+  // A payment that is reversed makes it due again.
+  prepaid: ["settled", "nothing_due", "due"],
   collected: ["settled"],
   settled: [],
   nothing_due: [],
@@ -32,13 +34,17 @@ export const nextDelivery = (from: DeliveryStatus) => DELIVERY_MOVES[from];
 export const contactIsOpen = (from: DeliveryStatus) =>
   DELIVERY_MOVES[from].includes("cancelled");
 
+// Items can change until the order is packed (D-319).
+export const itemsAreOpen = (from: DeliveryStatus) =>
+  from === "placed" || from === "confirmed";
+
 const refused = { ok: false, code: "INVALID_TRANSITION" } as const;
 
 const moneyMayMove = (from: MoneyStatus, to: MoneyStatus) =>
   MONEY_MOVES[from].includes(to);
 
-// Moves the parcel. The money follows on its own where it must: delivered → collected; cancelled
-// or returned → nothing due.
+// Moves the parcel. The money follows on its own where it must: delivered → collected, or settled when
+// all of it was paid in advance; cancelled or returned → nothing due.
 export function moveDelivery(
   status: OrderStatus,
   to: DeliveryStatus,
@@ -48,7 +54,9 @@ export function moveDelivery(
   }
   const money: MoneyStatus =
     to === "delivered"
-      ? "collected"
+      ? status.money === "prepaid"
+        ? "settled"
+        : "collected"
       : to === "cancelled" || to === "returned"
         ? "nothing_due"
         : status.money;

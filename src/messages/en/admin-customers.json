@@ -1,0 +1,102 @@
+{
+  "heading": "Customers",
+  "subtitle": "One line per phone number, made from the orders.",
+  "filters": {
+    "q": "Name or phone",
+    "status": "Show",
+    "sort": "Sort by",
+    "group": "Group",
+    "tag": "Tag"
+  },
+  "status": {
+    "blocked": "Blocked numbers",
+    "refused": "Refused a parcel"
+  },
+  "sort": {
+    "-lastOrder": "Newest order",
+    "-orders": "Most orders",
+    "-spent": "Most spent"
+  },
+  "columns": {
+    "name": "Customer",
+    "orders": "Orders",
+    "spent": "Spent",
+    "refused": "Refused parcels",
+    "last": "Last order"
+  },
+  "blocked": "Blocked",
+  "back": "All customers",
+  "facts": {
+    "heading": "At a glance",
+    "orders": "Orders",
+    "spent": "Spent",
+    "refused": "Refused parcels",
+    "first": "First order",
+    "last": "Last order",
+    "email": "Email"
+  },
+  "contact": "Contact",
+  "addresses": "Addresses",
+  "orders": "Last orders",
+  "allOrders": "All orders of this number",
+  "notes": {
+    "heading": "Notes",
+    "label": "Add a note",
+    "hint": "Only staff see this.",
+    "save": "Add note",
+    "empty": "No notes yet.",
+    "by": "{name}, {date}"
+  },
+  "block": {
+    "heading": "Orders from this number",
+    "open": "This number can order.",
+    "closed": "This number can't order. Reason: {reason}",
+    "block": "Block this number",
+    "unblock": "Allow orders again",
+    "title": "Block {phone}?",
+    "message": "New orders from this number are refused and the customer is asked to call. Open orders and tracking keep working.",
+    "reason": "Reason",
+    "reasonHint": "Only staff see this.",
+    "unblockTitle": "Allow orders from {phone} again?",
+    "unblockMessage": "The number can order straight away."
+  },
+  "warning": {
+    "refused": "This number refused {count} parcels before. Call the customer before you ship.",
+    "blocked": "This number is blocked: new orders from it are refused.",
+    "open": "Open the customer"
+  },
+  "errors": {
+    "text": "Write 1 to 500 characters.",
+    "reason": "Write a reason of up to 200 characters.",
+    "name": "Enter a name of up to 50 letters.",
+    "phone": "Enter an 11-digit mobile number that starts with 01.",
+    "email": "Enter a full email address.",
+    "tags": "Up to 10 tags of 20 characters each."
+  },
+  "new": "Add customer",
+  "export": "Export CSV",
+  "newOrder": "New order",
+  "noOrders": "No orders yet",
+  "group": {
+    "new": "New",
+    "regular": "Regular",
+    "best": "Best",
+    "risky": "Risky"
+  },
+  "form": {
+    "add": "Add customer",
+    "heading": "Customer",
+    "edit": "Change",
+    "editTitle": "Change customer",
+    "save": "Save",
+    "name": "Full name",
+    "phone": "Phone number",
+    "phoneHint": "The number can't be changed later: every order of it belongs to this customer.",
+    "email": "Email",
+    "tags": "Tags",
+    "tagsHint": "Up to 10, with a comma between them: wholesale, friend"
+  },
+  "problems": {
+    "PHONE_TAKEN": "This number already has a customer. Search for it in the list."
+  }
+}

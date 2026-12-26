@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { matchPath } from "@/lib/routing/match-api-path";
+import { CSV_ADDRESSES } from "@/lib/proxy/csv-addresses";
 import { SEO_ADDRESSES } from "@/lib/proxy/seo-addresses";
 import type { ProxyAddress } from "@/types/proxy/address";
 
@@ -39,14 +40,7 @@ const ADDRESSES: readonly ProxyAddress[] = [
         provider,
       ),
   },
-  // The CSV file of the products list (plan 17): a real address, so the browser saves it.
-  {
-    pattern: "/admin/products/export",
-    answer: async (request) =>
-      (
-        await import("@/lib/api-handlers/admin/staff-products")
-      ).staffProductExport(request),
-  },
+  ...CSV_ADDRESSES,
   // Photos uploaded by staff, unless the backend has a public photo host (L1).
   {
     pattern: "/media/:id",

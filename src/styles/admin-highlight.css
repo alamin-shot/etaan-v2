@@ -1,0 +1,8 @@
+/* A ticked or highlighted row: grey text turns into normal text, which is readable (4.5:1) on the
+   soft accent colour in both themes. */
+.admin-highlight,
+tr:has(> td [data-row-tick]:checked),
+li:has(> div [data-row-tick]:checked) {
+  --color-fg-muted: var(--color-fg);
+  background-color: var(--color-accent-soft);
+}

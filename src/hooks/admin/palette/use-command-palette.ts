@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { usePaletteSearch } from "@/hooks/admin/palette/use-palette-search";
 import { usePaletteShortcut } from "@/hooks/admin/palette/use-palette-shortcut";
 import { useAdminUiStore } from "@/hooks/store/use-admin-ui-store";
 import {
   selectPaletteOpen,
   selectSetPaletteOpen,
 } from "@/store/admin/ui/admin-ui-selectors";
+import { pageItems } from "@/lib/admin/palette-items";
 import type { AdminNavItem } from "@/types/admin/nav";
+import type { PaletteItem } from "@/types/admin/palette";
 import type { AdminMessages } from "@/types/forms/admin";
 
-// The ⌘K palette (plan 16 §7, D-250 Q4: admin pages only): open state in the admin ui store,
+// The ⌘K palette (plan 16 §7; orders and products since D-310): open state in the admin ui store,
 // the query and the highlighted row, arrow keys / Enter / Esc (WAI-ARIA combobox pattern).
 export function useCommandPalette(
   items: readonly AdminNavItem[],
@@ -31,16 +34,18 @@ export function useCommandPalette(
   }, [open]);
   const show = useCallback(() => setPaletteOpen(true), [setPaletteOpen]);
   usePaletteShortcut(show);
-  const needle = query.trim().toLowerCase();
-  const results = items.filter((item) =>
-    t.nav[item.id].toLowerCase().includes(needle),
-  );
+  const found = usePaletteSearch(t);
+  const results = [...pageItems(items, query, t), ...found.items];
+  const onQuery = (value: string) => {
+    setQuery(value);
+    setActive(0);
+    found.search(value);
+  };
   const close = () => {
     setPaletteOpen(false);
-    setQuery("");
-    setActive(0);
+    onQuery("");
   };
-  const pick = (item: AdminNavItem) => {
+  const pick = (item: PaletteItem) => {
     close();
     router.push(item.href);
   };
@@ -51,14 +56,12 @@ export function useCommandPalette(
     close,
     query,
     results,
+    status: found.status,
     activeIndex: Math.min(active, Math.max(results.length - 1, 0)),
     listId,
     optionId: (index: number) => `${listId}-${index}`,
     pick,
-    onQuery: (value: string) => {
-      setQuery(value);
-      setActive(0);
-    },
+    onQuery,
     onKeyDown: (event: { key: string; preventDefault: () => void }) => {
       const last = results.length - 1;
       if (event.key === "ArrowDown")

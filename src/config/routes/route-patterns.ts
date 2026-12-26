@@ -5,6 +5,7 @@ export const STOREFRONT_ROUTE_PATTERNS = [
   "",
   "c/*",
   "p/:slug",
+  "collections/:id",
   "search",
   "cart",
   "checkout/(address|payment|review)",

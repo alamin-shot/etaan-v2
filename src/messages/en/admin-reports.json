@@ -1,0 +1,58 @@
+{
+  "heading": "Reports",
+  "subtitle": "Sales without cancelled and returned orders, counted as on the dashboard.",
+  "kinds": {
+    "label": "Kind of report",
+    "sales-by-day": "By day",
+    "sales-by-category": "By category",
+    "sales-by-product": "By product",
+    "sales-by-variant": "By size and colour",
+    "sales-by-district": "By district",
+    "couriers": "Couriers",
+    "profit-by-day": "Profit by day",
+    "profit-by-product": "Profit by product"
+  },
+  "first": {
+    "sales-by-day": "Day",
+    "sales-by-category": "Category",
+    "sales-by-product": "Product",
+    "sales-by-variant": "Product",
+    "sales-by-district": "District",
+    "couriers": "Courier",
+    "profit-by-day": "Day",
+    "profit-by-product": "Product"
+  },
+  "columns": {
+    "colour": "Colour",
+    "size": "Size",
+    "orders": "Orders",
+    "items": "Items",
+    "sales": "Sales",
+    "discount": "Discounts",
+    "refunds": "Refunds",
+    "failed": "Not delivered",
+    "returned": "Returned",
+    "parcels": "Parcels",
+    "delivered": "Delivered",
+    "due": "Cash to collect",
+    "collected": "Cash collected",
+    "settled": "Paid out to us",
+    "cost": "Cost of goods",
+    "fees": "Courier fees",
+    "expenses": "Expenses",
+    "profit": "Profit"
+  },
+  "filters": {
+    "from": "From",
+    "to": "To",
+    "date": "Choose a date"
+  },
+  "period": "{from} to {to}",
+  "total": "Total",
+  "empty": "Nothing in these days. Choose a longer period.",
+  "truncated": "Only the best 1,000 rows are shown.",
+  "download": "Download CSV",
+  "rate": "{count} ({percent}%)",
+  "other": "Other courier",
+  "noCost": "Products without a known cost count as cost 0, so their profit is too high. Set the cost in the product."
+}

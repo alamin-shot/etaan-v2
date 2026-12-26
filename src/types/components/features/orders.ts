@@ -21,7 +21,12 @@ export type DeliveryTimeProps = {
   t: OrderMessages;
 };
 
-export type OrderDetailsProps = { order: Order; t: OrderMessages };
+export type OrderDetailsProps = {
+  order: Order;
+  /** The shop's number, "" until it has one. */
+  phone: string;
+  t: OrderMessages;
+};
 
 export type OrderTimelineProps = {
   timeline: Order["timeline"];
@@ -34,10 +39,15 @@ export type CourierInfoProps = { courier: OrderCourier; t: OrderMessages };
 export type PaymentLineProps = {
   money: Order["status"]["money"];
   total: Money;
+  /** What the courier still takes, when part of it is paid in advance. */
+  toCollect?: Money;
   t: OrderMessages;
 };
 
-export type OrderHelpProps = { t: OrderMessages };
+export type OrderNotHereProps = { t: OrderMessages };
+
+/** `phone`: the shop's number, "" until it has one. */
+export type OrderHelpProps = { phone: string; t: OrderMessages };
 
 export type OrderStatusBadgeProps = {
   status: DeliveryStatus;

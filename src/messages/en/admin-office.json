@@ -1,0 +1,186 @@
+{
+  "expenses": {
+    "heading": "Expenses",
+    "subtitle": "What the shop pays besides goods: ads, packing, rent. Reports take it off the profit.",
+    "add": "Add expense",
+    "edit": "Change",
+    "editNamed": "Change {name}",
+    "save": "Save",
+    "category": "Kind",
+    "categoryPlaceholder": "Choose one",
+    "date": "Day",
+    "anyDate": "Any day",
+    "from": "From",
+    "to": "To",
+    "amount": "Amount",
+    "note": "Note",
+    "noteHint": "For example the supplier or the bill number.",
+    "by": "Added by",
+    "actions": "Actions",
+    "sum": "Total of these expenses",
+    "empty": "No expenses here. Add rent, ads or packaging, and the profit report counts them.",
+    "categories": {
+      "ads": "Ads",
+      "packing": "Packing",
+      "photos": "Photos and models",
+      "rent": "Rent and bills",
+      "salaries": "Salaries",
+      "software": "Software",
+      "travel": "Travel",
+      "other": "Other"
+    },
+    "delete": {
+      "label": "Delete",
+      "title": "Delete this expense?",
+      "message": "The profit in Reports goes up by this amount. This cannot be undone.",
+      "confirmLabel": "Delete expense"
+    },
+    "errors": {
+      "category": "Choose a kind.",
+      "date": "Choose a day that is not in the future.",
+      "amount": "Enter an amount above 0.",
+      "note": "Up to 200 characters."
+    }
+  },
+  "media": {
+    "heading": "Photo library",
+    "subtitle": "Every photo staff uploaded, and where it shows.",
+    "q": "Search alt text or file",
+    "used": "Show",
+    "filters": {
+      "yes": "In use",
+      "no": "Not used"
+    },
+    "size": "{width} × {height}",
+    "uploaded": "Added {date}",
+    "usedAt": "Used in",
+    "notUsed": "Not used anywhere",
+    "empty": "No photos match. Clear the search, or add a photo to a product.",
+    "list": "Photos",
+    "delete": {
+      "label": "Delete",
+      "title": "Delete this photo?",
+      "message": "It is removed for good. This cannot be undone.",
+      "confirmLabel": "Delete photo"
+    },
+    "problems": {
+      "IN_USE": "This photo is in use now. Reload to see where."
+    }
+  },
+  "account": {
+    "heading": "My account",
+    "subtitle": "Your name, your password and the devices you are signed in on.",
+    "profile": {
+      "title": "You",
+      "name": "Name",
+      "nameHint": "Other staff see it next to what you change.",
+      "email": "Email",
+      "role": "Role",
+      "fixed": "The owner can change your email and role."
+    },
+    "password": {
+      "title": "Password",
+      "intro": "At least 12 characters. Your other devices are signed out.",
+      "current": "Current password",
+      "next": "New password",
+      "show": "Show password",
+      "hide": "Hide password",
+      "save": "Change password",
+      "done": "Your password is changed. Your other devices are signed out."
+    },
+    "devices": {
+      "title": "Devices",
+      "intro": "Where you are signed in.",
+      "this": "This device",
+      "out": {
+        "label": "Sign out the others",
+        "title": "Sign out your other devices?",
+        "message": "This device stays signed in.",
+        "confirmLabel": "Sign them out"
+      },
+      "only": "You are signed in on this device only."
+    },
+    "errors": {
+      "name": "Enter your name.",
+      "current": "Enter your current password.",
+      "next": "Use 12 to 128 characters."
+    },
+    "problems": {
+      "PASSWORD_WRONG": "This is not your current password.",
+      "PASSWORD_COMMON": "This password is on the list of the most used ones. Choose another.",
+      "PASSWORD_SAME": "This is your current password. Choose a new one.",
+      "RATE_LIMITED": "Too many tries. Wait a little and try again."
+    }
+  },
+  "notifications": {
+    "label": "Notifications",
+    "unread": "Notifications, {count} new",
+    "heading": "Notifications",
+    "none": "Nothing new.",
+    "failed": "The notifications didn't load. They are tried again in a minute.",
+    "readAll": "Mark all as read",
+    "isNew": "New",
+    "kind": {
+      "order": "New order {label}",
+      "lowStock": "Low stock: {label}",
+      "refund": "Refund to approve: {label}",
+      "payout": "Courier paid a different amount: {label}",
+      "unfinished": "Unfinished checkout: {label}",
+      "task": "Task: {label}"
+    }
+  },
+  "cards": {
+    "edit": "Choose cards",
+    "title": "Cards on the overview",
+    "hint": "Tick what you want to see and put it in your order. With nothing ticked you see everything. This browser remembers it.",
+    "save": "Save",
+    "names": {
+      "kpis": "Main numbers",
+      "revenue": "Revenue",
+      "orders": "Orders by status",
+      "recent": "Recent orders",
+      "sources": "Orders by source",
+      "sizes": "Best sizes",
+      "products": "Top products",
+      "stock": "Low stock",
+      "activity": "Recent activity"
+    },
+    "list": {
+      "up": "Move {name} up",
+      "down": "Move {name} down"
+    }
+  },
+  "repeating": {
+    "heading": "Repeating expenses",
+    "subtitle": "Rent, salaries, software: added to the expenses by itself every month.",
+    "link": "Repeating",
+    "back": "Expenses",
+    "add": "Add repeating expense",
+    "edit": "Change",
+    "editNamed": "Change {name}",
+    "save": "Save",
+    "day": "Day of the month",
+    "dayHint": "1 to 28, so that every month has it.",
+    "choose": "Choose one",
+    "active": "Add it every month",
+    "on": "Active",
+    "off": "Paused",
+    "status": "Status",
+    "next": "Next",
+    "none": "–",
+    "actions": "Actions",
+    "empty": "No repeating expenses yet. Add your rent or salaries once, and they come back every month.",
+    "delete": {
+      "label": "Delete",
+      "title": "Stop and delete this repeating expense?",
+      "message": "Expenses that were already added stay.",
+      "confirmLabel": "Delete"
+    },
+    "errors": {
+      "category": "Choose a kind.",
+      "amount": "Enter an amount above 0.",
+      "note": "Up to 200 characters.",
+      "day": "Choose a day."
+    }
+  }
+}

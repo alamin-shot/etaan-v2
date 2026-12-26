@@ -9,7 +9,7 @@ import {
 import { listOrders, readOrder } from "@/mocks/handlers/orders/order-store";
 import { fail, ok } from "@/mocks/helpers/respond";
 import { validateInput } from "@/mocks/helpers/validate-input";
-import { adminOrderQuerySchema } from "@/validations/api/admin/order-schemas";
+import { adminOrderQuerySchema } from "@/validations/api/admin/order-query-schemas";
 import type { MockHandler } from "@/types/mocks/handler";
 
 // GET /admin/orders (plan 22 §4.7): filtered, newest first, 50 per page. orders.view.

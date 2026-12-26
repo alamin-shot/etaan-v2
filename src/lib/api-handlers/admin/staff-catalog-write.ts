@@ -15,7 +15,7 @@ import type { RateLimitRule } from "@/types/security/rate-limit";
 export async function staffCatalogWrite(
   request: NextRequest,
   requestId: string,
-  code: PermissionCode,
+  code: PermissionCode | readonly PermissionCode[],
   rule: RateLimitRule = RATE_LIMITS.adminCatalogWrite,
 ) {
   const rejected = await guardStateChange(request, requestId);

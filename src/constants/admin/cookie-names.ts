@@ -10,3 +10,9 @@ export const ADMIN_COOKIE = {
 } as const;
 
 export const ADMIN_COOKIE_PATH = "/admin";
+
+// Which overview cards this browser shows, in order; no personal data, the page's script writes it.
+export const OVERVIEW_CARDS_COOKIE = "adm_cards";
+// Rows per page and hidden columns of each list in this browser (plan 26); no personal data.
+export const ADMIN_START_COOKIE = "adm_start"; // "off": the first steps are hidden
+export const ADMIN_LISTS_COOKIE = "adm_lists";

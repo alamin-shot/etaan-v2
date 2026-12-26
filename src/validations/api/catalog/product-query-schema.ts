@@ -38,4 +38,9 @@ export const productFiltersSchema = z.object({
 export const productListQuerySchema = productFiltersSchema.extend({
   category: z.string().refine(isCategoryPath).optional(),
   flashSale: z.string().refine(isSlug).optional(),
+  // Only this collection's products, in the order staff gave them (BACKEND-ADMIN §17).
+  collection: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{1,120}$/)
+    .optional(),
 });

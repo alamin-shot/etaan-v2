@@ -5,6 +5,7 @@ import {
   CART_LINE_STATUSES,
   STOCK_STATUSES,
 } from "@/constants/cart/cart";
+import { appliedDiscountSchema } from "@/validations/api/cart/discount-schemas";
 import { imageSchema, moneySchema } from "@/validations/api/common-schemas";
 
 // Cart contract (API-CONTRACTS "Cart", L5). Prices always come from the server (§18.2).
@@ -58,7 +59,11 @@ export const cartWarningSchema = z.object({
 export const cartSchema = z.object({
   id: z.string(),
   lines: z.array(cartLineSchema),
-  pricing: z.object({ subtotal: moneySchema, total: moneySchema }),
+  pricing: z.object({
+    subtotal: moneySchema,
+    discount: appliedDiscountSchema,
+    total: moneySchema,
+  }),
   warnings: z.array(cartWarningSchema),
 });
 

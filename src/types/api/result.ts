@@ -5,6 +5,8 @@ export type AppError = {
   message: string;
   fieldErrors?: Record<string, string[]>;
   requestId?: string;
+  /** Facts for the text ("spend at least …"); check the shape before use. */
+  meta?: Record<string, unknown>;
   isNetwork: boolean;
   isCancelled: boolean;
 };

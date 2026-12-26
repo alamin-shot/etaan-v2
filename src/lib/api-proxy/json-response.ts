@@ -23,7 +23,7 @@ export function jsonNoContent(requestId: string) {
 // The error envelope (API-CONTRACTS). Network failures to the backend become 503 UNAVAILABLE.
 export function jsonError(error: AppError, requestId: string) {
   const status = error.status >= 400 ? error.status : 503;
-  const { code, message, fieldErrors } = error;
+  const { code, message, fieldErrors, meta } = error;
   return NextResponse.json(
     {
       error: {
@@ -31,6 +31,7 @@ export function jsonError(error: AppError, requestId: string) {
         code,
         message,
         ...(fieldErrors && { fieldErrors }),
+        ...(meta && { meta }),
         requestId,
       },
     },

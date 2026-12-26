@@ -7,7 +7,12 @@ export type LoginPromptId = (typeof LOGIN_PROMPT_IDS)[number];
 export type ToastAction = { label: string; onClick: () => void };
 
 /** `image` = a small photo of what the message is about (quick add, D-138). */
-export type ToastExtras = { action?: ToastAction; image?: ApiImage };
+export type ToastExtras = {
+  action?: ToastAction;
+  image?: ApiImage;
+  /** Closes by itself after this time; otherwise it stays until closed. */
+  seconds?: number;
+};
 
 export type Toast = ToastExtras & { id: string; message: string };
 

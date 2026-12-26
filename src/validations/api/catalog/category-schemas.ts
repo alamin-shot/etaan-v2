@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { CATEGORY_KINDS } from "@/constants/catalog/product-flags";
-import { linkSchema, pathSchema } from "@/validations/api/common-schemas";
+import {
+  imageSchema,
+  linkSchema,
+  pathSchema,
+} from "@/validations/api/common-schemas";
 import { facetsSchema } from "@/validations/api/catalog/facets-schema";
 import { homeSectionSchema } from "@/validations/api/content/home-schema";
 
@@ -32,6 +36,8 @@ export const categoryPageSchema = z.object({
     description: z.string(),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
+    // For shared links (BACKEND-ADMIN §9); missing until the backend sends it.
+    image: imageSchema.nullish(),
   }),
   breadcrumbs: z.array(linkSchema),
   children: z.array(categorySummarySchema),

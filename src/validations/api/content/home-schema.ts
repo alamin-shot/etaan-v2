@@ -6,6 +6,8 @@ import { imageSchema, pathSchema } from "@/validations/api/common-schemas";
 // Which products a rail shows; the page loads them with the listing service.
 const railQuerySchema = z.object({
   category: z.string().optional(),
+  // Products staff chose, in their order (BACKEND-ADMIN §17); category and sort don't count then.
+  collection: z.string().optional(),
   sort: z.enum(PRODUCT_SORTS),
   pageSize: z.int().min(1).max(24),
 });

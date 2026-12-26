@@ -2,14 +2,13 @@ import { z } from "zod";
 
 // Relative on purpose: next.config.ts loads this file without the @/ alias.
 import {
-  mediaEnvFields,
   mockEnvFields,
   oauthEnvFields,
   otpBudgetEnvFields,
   rateLimitEnvFields,
-  shopSwitchEnvFields,
 } from "./env-fields";
 import { checkEnvRules } from "./env-rules";
+import { mediaEnvFields, shopSwitchEnvFields } from "./env-switch-fields";
 
 const booleanFlag = z.enum(["true", "false"]);
 

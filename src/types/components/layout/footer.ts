@@ -1,11 +1,11 @@
-import type { Route } from "next";
+import type { NavPath } from "@/types/api/content";
+import type { StoreContactProps } from "@/types/components/features/store-contact";
 
-export type FooterLink<T extends string = string> = {
-  href: Route<T>;
-  label: string;
-};
+export type FooterContactProps = StoreContactProps & { title: string };
 
-export type FooterColumnProps<T extends string = string> = {
+export type FooterLink = { href: NavPath; label: string };
+
+export type FooterColumnProps = {
   title: string;
-  links: readonly FooterLink<T>[];
+  links: readonly FooterLink[];
 };

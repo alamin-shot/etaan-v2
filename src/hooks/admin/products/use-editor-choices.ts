@@ -14,9 +14,9 @@ export function useEditorChoices(
   form: UseFormReturn<ProductFormValues>,
   options: ProductOptions,
 ): EditorChoices {
-  const [categoryId, ageGroup, slug, colours, chosenSizes, stock] = useWatch({
+  const [categoryId, ageGroup, colours, chosenSizes, stock] = useWatch({
     control: form.control,
-    name: ["categoryId", "ageGroup", "slug", "colours", "sizes", "stock"],
+    name: ["categoryId", "ageGroup", "colours", "sizes", "stock"],
   });
   const { isDirty } = form.formState;
   const isJuniors = categoryId.startsWith("juniors/");
@@ -37,7 +37,6 @@ export function useEditorChoices(
   }, [form, isJuniors, ageGroup, sizeSet, isDirty, options.sizeSets]);
   return {
     sizes,
-    slug,
     isJuniors,
     colours: options.colours,
     chosenColours: colours.flatMap((code) =>

@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 // Empty values from .env files count as "not set".
-const blankToUndefined = (value: unknown) => (value === "" ? undefined : value);
+export const blankToUndefined = (value: unknown) =>
+  value === "" ? undefined : value;
 
 export const optionalInt = (min: number, max: number) =>
   z.preprocess(
@@ -75,26 +76,4 @@ export const oauthEnvFields = {
   OAUTH_FACEBOOK_ENABLED: z.enum(["true", "false"]).optional(),
   VERCEL_URL: z.preprocess(blankToUndefined, z.string().optional()),
   VERCEL_BRANCH_URL: z.preprocess(blankToUndefined, z.string().optional()),
-};
-
-// Switches for opening and closing the shop without a code change (plan 22 §4.11). Empty = true.
-export const shopSwitchEnvFields = {
-  ORDERS_OPEN: z.enum(["true", "false"]).optional(),
-  SEARCH_INDEXING: z.enum(["true", "false"]).optional(),
-  CUSTOMER_SIGN_IN: z.enum(["true", "false"]).optional(), // Empty = false (D-293).
-};
-
-// Product photo hosts of the real backend (L1, D-264): where photos are shown from (next/image)
-// and where the admin sends them (admin CSP). Empty with the mock (photos stay on our origin).
-const httpsOrigin = z.preprocess(
-  blankToUndefined,
-  z
-    .string()
-    .regex(/^https:\/\/[a-z0-9.-]+(:\d+)?$/)
-    .optional(),
-);
-
-export const mediaEnvFields = {
-  MEDIA_PUBLIC_ORIGIN: httpsOrigin,
-  MEDIA_UPLOAD_ORIGIN: httpsOrigin,
 };

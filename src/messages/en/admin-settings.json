@@ -1,0 +1,54 @@
+{
+  "heading": "Settings",
+  "subtitle": "Your shop's details and delivery.",
+  "tabs": {
+    "label": "Settings",
+    "store": "Shop details",
+    "delivery": "Delivery",
+    "lists": "Lists"
+  },
+  "store": {
+    "title": "Shop",
+    "description": "The name, phone and address stand on invoices and packing slips; customers see the phone number on their order.",
+    "name": "Shop name",
+    "phone": "Phone",
+    "phoneHint": "Customers call this number about an order.",
+    "address": "Address",
+    "more": "More contact details",
+    "moreDescription": "Saved for the footer and the contact page. The shop doesn't show them yet.",
+    "email": "Email",
+    "openingHours": "Opening hours",
+    "openingHoursHint": "For example: Every day, 10 AM to 8 PM",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "linkHint": "The full address, starting with https://"
+  },
+  "delivery": {
+    "zones": {
+      "inside_dhaka": "Inside Dhaka",
+      "outside_dhaka": "Outside Dhaka"
+    },
+    "zoneDescription": "Fee and days shown at checkout.",
+    "name": "Name shown to customers",
+    "fee": "Delivery fee",
+    "min": "Days, at least",
+    "max": "Days, at most",
+    "limits": "Limits",
+    "freeShippingThreshold": "Free delivery from",
+    "freeHint": "The order's items cost this much or more.",
+    "codMaxAmount": "Highest cash on delivery amount",
+    "codHint": "Larger orders can't be paid in cash."
+  },
+  "errors": {
+    "name": "Enter a name of up to 60 characters.",
+    "phone": "Enter a phone number, or leave it empty.",
+    "email": "Enter a valid email address, or leave it empty.",
+    "tooLong": "This is too long.",
+    "link": "Enter an address that starts with https://, or leave it empty.",
+    "amount": "Enter an amount in whole Taka.",
+    "days": "Enter whole days from 1 to 30.",
+    "order": "This must be the same as or more than the least days."
+  }
+}

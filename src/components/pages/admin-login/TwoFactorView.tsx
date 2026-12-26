@@ -1,5 +1,5 @@
-import { StaffAuthCard } from "./cards/StaffAuthCard";
 import { TwoFactorForm } from "./forms/TwoFactorForm";
+import { StaffAuthCard } from "@/components/shared/admin/StaffAuthCard";
 import { siteConfig } from "@/config/site/site";
 import { safeAdminReturnTo } from "@/lib/admin/safe-admin-return-to";
 import { getDictionary } from "@/lib/i18n/get-dictionary";

@@ -80,32 +80,46 @@
     "searchButton": "Search…",
     "searchShortcutMac": "⌘K",
     "searchShortcutOther": "Ctrl K",
-    "ordersToConfirm": "{count} to confirm"
+    "ordersToConfirm": "{count} to confirm",
+    "account": "My account"
   },
   "nav": {
     "overview": "Overview",
     "products": "Products",
     "categories": "Categories",
-    "inventory": "Inventory",
+    "inventory": "Stock",
     "orders": "Orders",
     "returns": "Returns",
     "customers": "Customers",
-    "promotions": "Promotions",
+    "promotions": "Discounts",
     "content": "Content",
-    "media": "Media",
+    "media": "Photo library",
     "newsletter": "Newsletter",
     "reports": "Reports",
     "settings": "Settings",
-    "staff": "Staff",
-    "audit": "Audit log",
-    "seo": "SEO"
+    "staff": "Users",
+    "audit": "Activity",
+    "seo": "SEO",
+    "billing": "Billing",
+    "delivery": "Delivery",
+    "expenses": "Expenses",
+    "collections": "Collections",
+    "purchases": "Purchases",
+    "suppliers": "Suppliers",
+    "bin": "Bin",
+    "tasks": "Tasks",
+    "roles": "Roles and permissions"
   },
   "palette": {
-    "label": "Search admin pages",
-    "placeholder": "Search pages…",
-    "empty": "No pages match \"{query}\".",
+    "label": "Search the admin",
+    "placeholder": "Page, order number, phone or product…",
+    "empty": "Nothing matches \"{query}\".",
     "hint": "↑↓ to move · Enter to open · Esc to close",
-    "groupPages": "Pages"
+    "groupPages": "Pages",
+    "groupOrders": "Orders",
+    "groupProducts": "Products",
+    "searching": "Searching…",
+    "failed": "Orders and products could not be searched. Please try again."
   },
   "overview": {
     "heading": "Overview",
@@ -152,7 +166,21 @@
       "addedNote": "added a note to",
       "refusedStatus": "tried a step that is not possible on",
       "signedIn": "signed in",
-      "signedOut": "signed out"
+      "signedOut": "signed out",
+      "approved": "approved",
+      "rejected": "rejected",
+      "blocked": "blocked",
+      "unblocked": "unblocked",
+      "invited": "invited",
+      "settled": "settled",
+      "received": "received",
+      "imported": "imported",
+      "exported": "downloaded a list of",
+      "changedPassword": "changed the password of",
+      "copied": "copied",
+      "restored": "restored",
+      "erased": "removed the personal data of",
+      "joined": "joined another record with"
     },
     "emptyData": "Nothing to show for this period.",
     "loadFailed": "This part didn't load. Try again.",
@@ -166,7 +194,11 @@
     "attentionHeading": "Needs attention",
     "attentionToConfirm": "Orders to confirm",
     "attentionFailed": "Failed deliveries",
-    "attentionSoldOut": "Sold-out products"
+    "attentionSoldOut": "Sold-out products",
+    "kpiProfit": "Gross profit",
+    "kpiReturning": "Returning customers",
+    "sourcesHeading": "Orders by source",
+    "sizesHeading": "Best-selling sizes"
   },
   "idle": {
     "title": "Are you still there?",
@@ -184,7 +216,7 @@
   },
   "list": {
     "showing": "Showing {from}–{to} of {total}",
-    "noResults": "Nothing matches these filters.",
+    "noResults": "Nothing matches these filters. Clear them to see everything.",
     "clearFilters": "Clear filters",
     "search": "Search",
     "all": "All",
@@ -198,7 +230,9 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {n}",
-    "pageStatus": "Page {n} of {total}"
+    "pageStatus": "Page {n} of {total}",
+    "moreFilters": "More filters",
+    "moreFiltersCount": "More filters ({count})"
   },
   "confirm": {
     "cancel": "Cancel",
@@ -289,8 +323,6 @@
     },
     "fields": {
       "name": "Name",
-      "slug": "Web address",
-      "slugHint": "Shop address: /p/{slug}. Lowercase letters, numbers and dashes.",
       "description": "Description",
       "category": "Category",
       "ageGroup": "Age group",
@@ -318,7 +350,14 @@
       "stockNew": "New colours and sizes start at 0. Save first, then set their stock.",
       "stockAfterCreate": "Set stock after you create the product.",
       "threshold": "Low-stock alert",
-      "thresholdHint": "At or below this number, the shop shows how many are left and the products list says Low stock."
+      "thresholdHint": "At or below this number, the shop shows how many are left and the products list says Low stock.",
+      "details": "Details",
+      "detailsHint": "One line for each fact, for example \"100% cotton\". Up to 10 lines.",
+      "care": "Care",
+      "careHint": "One line for each tip, for example \"Wash at 30°C\". Up to 10 lines.",
+      "modelSize": "Size the model wears",
+      "modelHeight": "Height of the model (cm)",
+      "modelHint": "Fill in both, or leave both empty."
     },
     "photos": {
       "hint": "JPEG, PNG or WebP, up to 20 MB each and 8 per colour. Photos are resized before upload. The first photo is the main one.",
@@ -348,7 +387,6 @@
     },
     "errors": {
       "name": "Enter a name of 2 to 120 characters.",
-      "slug": "Use lowercase letters, numbers and single dashes.",
       "description": "Enter a description of up to 2,000 characters.",
       "category": "Choose a category.",
       "type": "Choose a type.",
@@ -356,7 +394,6 @@
       "sizes": "Choose at least one size.",
       "price": "Enter a price in whole Taka.",
       "compareAt": "The compare-at price must be higher than the price.",
-      "slugTaken": "Another product already uses this web address.",
       "stale": "This product was changed by someone else. Reload to see the latest.",
       "notDeletable": "Only drafts that were never published can be deleted. Archive this product instead.",
       "failed": "Could not save. Please try again.",
@@ -364,7 +401,10 @@
       "stock": "Enter a whole number from 0 to 9,999.",
       "threshold": "Enter a whole number from 0 to 99.",
       "stockChanged": "Stock changed while you were editing, probably because of an order. Reload to see the latest numbers, then try again.",
-      "photos": "Add at least one photo for every colour before publishing."
+      "photos": "Add at least one photo for every colour before publishing.",
+      "lines": "Up to 10 lines of 120 characters each.",
+      "modelSize": "Choose one of the product's sizes.",
+      "modelHeight": "Enter a height from 80 to 220 cm."
     },
     "actions": {
       "create": "Create product",
@@ -388,7 +428,41 @@
       "stay": "Stay"
     },
     "readOnly": "You can view this product but not change it.",
-    "stockOnly": "You can change this product's stock on the Variants tab. Other fields are view-only."
+    "stockOnly": "You can change this product's stock on the Variants tab. Other fields are view-only.",
+    "viewInShop": "View in the shop",
+    "details": "Details, care and model",
+    "publishAt": {
+      "label": "Goes live on",
+      "hint": "The shop shows this draft by itself at that time (Bangladesh time). It needs a photo for every colour.",
+      "date": "No date",
+      "time": "Time",
+      "clear": "Remove the date"
+    },
+    "savedNext": "Saved as a draft. You can add the next one.",
+    "guide": {
+      "title": "What still needs filling in",
+      "text": "Click a name to go to its field.",
+      "save": "To save",
+      "shop": "Before customers can buy it",
+      "ready": "Everything needed is filled in. You can save.",
+      "photos": "A photo for every colour",
+      "left": "{count} left",
+      "next": "Next: {tab}",
+      "back": "Back: {tab}",
+      "goTo": "Go to {field}",
+      "noSizes": "Choose a category on the Basics tab first. Its sizes show here.",
+      "noStock": "Choose colours and sizes first. Then each size gets its own stock box here.",
+      "hints": {
+        "basics": "What the product is, its category, and whether customers see it.",
+        "variants": "Colours, sizes, price and stock.",
+        "photos": "Customers can only see the product once every colour has a photo."
+      },
+      "cards": {
+        "about": "About the product",
+        "place": "In the shop",
+        "price": "Price and low-stock alert"
+      }
+    }
   },
   "categories": {
     "heading": "Categories",
@@ -424,7 +498,9 @@
     },
     "tabs": "Audiences and collections",
     "fold": "Categories in {name}",
-    "empty": "No categories yet."
+    "empty": "No categories yet. Add the first one: products need a category.",
+    "arrange": "Order",
+    "arrangeNamed": "Order of products in {name}"
   },
   "categoryEditor": {
     "newHeading": "New category",
@@ -436,15 +512,14 @@
       "sizeSetHint": "Products in this category use these sizes. It can't change later.",
       "sizeSetLocked": "Size set: {sizeSet}",
       "name": "Name",
-      "slug": "Web address",
-      "slugHint": "The last part of /c/{audience}/… Changing it moves the page; the old address redirects.",
       "description": "Description",
       "descriptionHint": "Shown at the top of the category page.",
       "seoTitle": "Search title",
       "seoTitleHint": "Leave empty to use the name.",
       "seoDescription": "Search description",
       "seoDescriptionHint": "Leave empty to use the description.",
-      "shown": "Show in the shop menu"
+      "shown": "Show in the shop menu",
+      "image": "Picture for shared links (Facebook, WhatsApp)"
     },
     "textOnly": "This is an audience, group, age group or collection: only its name, description and search text can change.",
     "readOnly": "You can view this category but not change it.",
@@ -458,15 +533,14 @@
     "saved": "Changes saved.",
     "errors": {
       "name": "Enter a name of up to 60 characters.",
-      "slug": "Use lowercase letters, numbers and dashes.",
-      "slugTaken": "Another category already uses this web address.",
       "group": "Choose a group.",
       "sizeSet": "Choose a size set.",
       "description": "Up to 1,000 characters.",
       "seoTitle": "Up to 60 characters.",
       "seoDescription": "Up to 160 characters.",
       "stale": "This category was changed by someone else. Reload to see the latest.",
-      "failed": "That didn't save. Try again."
+      "failed": "That didn't save. Try again.",
+      "imageAlt": "Describe the picture in up to 200 characters."
     }
   },
   "seoFields": {
@@ -562,12 +636,14 @@
     },
     "money": {
       "due": "To collect",
+      "prepaid": "Paid in advance",
       "collected": "Collected",
       "settled": "Settled",
       "nothing_due": "Nothing due"
     },
     "counts": {
       "toConfirm": "To confirm",
+      "toPack": "To pack",
       "toShip": "Ready to ship",
       "onTheWay": "On the way",
       "failed": "Delivery failed"
@@ -596,7 +672,14 @@
       "done": "Orders marked as settled: {count}.",
       "unchanged": "None of these orders had collected cash, so nothing changed.",
       "failed": "That didn't work. Please try again."
-    }
+    },
+    "tabs": {
+      "label": "Order lists",
+      "all": "All orders",
+      "count": "{label} ({count})"
+    },
+    "printSlips": "Print packing slips",
+    "printInvoices": "Print invoices"
   },
   "order": {
     "back": "Orders",
@@ -670,7 +753,9 @@
       "reasonRequired": "Enter a reason.",
       "noteRequired": "Write a note first.",
       "tooLong": "This text is too long."
-    }
+    },
+    "steps": "Order steps",
+    "nextToConfirm": "Next to confirm ({count})"
   },
   "print": {
     "print": "Print",
@@ -685,18 +770,139 @@
     "price": "Price",
     "lineTotal": "Total",
     "collect": "Cash to collect: {total}",
-    "paid": "Paid in cash."
+    "paid": "Paid in cash.",
+    "backToList": "Back to the orders",
+    "missing": "Orders that could not be found: {count}.",
+    "none": "No orders to print. Tick orders in the list first.",
+    "slips": "Packing slips ({count})",
+    "invoices": "Invoices ({count})",
+    "invoiceNo": "Invoice number",
+    "bin": "BIN",
+    "vat": "VAT included ({percent}%): {amount}",
+    "advance": "Paid in advance: {amount}"
   },
   "navGroups": {
     "sell": "Sell",
     "catalogue": "Catalogue",
     "shop": "Shop",
-    "system": "System"
+    "system": "System",
+    "team": "Users and permissions"
   },
   "saveBar": {
     "unsaved": "Unsaved changes",
     "discard": "Discard"
   },
   "today": "Today",
-  "noChanges": "No changes yet."
+  "noChanges": "No changes yet.",
+  "packingSlipsTitle": "Packing slips",
+  "contactButtons": {
+    "removed": "This customer's personal data was removed.",
+    "call": "Call",
+    "callNamed": "Call {name}",
+    "whatsapp": "WhatsApp",
+    "whatsappNamed": "WhatsApp {name}",
+    "copy": "Copy number",
+    "copied": "Copied",
+    "failed": "Could not copy"
+  },
+  "editor": {
+    "save": "Save changes",
+    "create": "Create",
+    "saving": "Saving…",
+    "reload": "Reload",
+    "saved": "Changes saved.",
+    "stale": "Someone else changed this in the meantime. Reload to see the latest.",
+    "readOnly": "You can view this but not change it.",
+    "failed": "That didn't save. Try again.",
+    "draft": {
+      "text": "You have unsaved changes from before.",
+      "restore": "Bring them back",
+      "discard": "Discard"
+    },
+    "saveNext": "Save and add another",
+    "savedNext": "Saved. You can add the next one."
+  },
+  "activityTitle": "Activity",
+  "stockTitle": "Stock",
+  "settingsTitle": "Settings",
+  "deliveryTitle": "Delivery",
+  "staffTitle": "Users",
+  "inviteTitle": "Set your password",
+  "customersTitle": "Customers",
+  "customerTitle": "Customer",
+  "returnsTitle": "Returns",
+  "returnTitle": "Return",
+  "discountsTitle": "Discounts",
+  "discountNewTitle": "New discount code",
+  "discountTitle": "Discount code",
+  "flashSalesTitle": "Flash sales",
+  "flashSaleNewTitle": "New flash sale",
+  "flashSaleTitle": "Flash sale",
+  "contentTitle": "Content",
+  "homePageTitle": "Home page",
+  "announcementTitle": "Announcement bar",
+  "contentPageTitle": "Page text",
+  "sizeGuideTitle": "Size guide",
+  "reportsTitle": "Reports",
+  "orderNewTitle": "New order",
+  "invoicesTitle": "Invoices",
+  "orderLabelsTitle": "Parcel labels",
+  "unfinishedTitle": "Unfinished checkouts",
+  "billingTitle": "Billing",
+  "paymentsTitle": "Payments",
+  "payoutsTitle": "Courier payouts",
+  "payoutTitle": "Courier payout",
+  "payoutNewTitle": "New payout",
+  "invoiceListTitle": "Invoices",
+  "couriersTitle": "Delivery",
+  "parcelsTitle": "Parcels",
+  "stockHistoryTitle": "Stock history",
+  "stockCountTitle": "Stock count",
+  "purchasesTitle": "Purchases",
+  "purchaseNewTitle": "New purchase",
+  "purchaseTitle": "Purchase",
+  "suppliersTitle": "Suppliers",
+  "supplierNewTitle": "New supplier",
+  "supplierTitle": "Supplier",
+  "productImportTitle": "Import products",
+  "productLabelsTitle": "Barcode labels",
+  "collectionsTitle": "Collections",
+  "collectionNewTitle": "New collection",
+  "collectionTitle": "Collection",
+  "customerNewTitle": "New customer",
+  "mediaTitle": "Photo library",
+  "expensesTitle": "Expenses",
+  "accountTitle": "My account",
+  "picker": {
+    "label": "Add a product",
+    "hint": "Type at least 2 letters of the name.",
+    "searching": "Searching…",
+    "none": "No product found.",
+    "failed": "The search didn't work. Try again.",
+    "add": "Add {name}",
+    "sizes": "Colour and size of {name}",
+    "left": "{option}, {count} in stock",
+    "loading": "Loading colours and sizes…",
+    "noSizes": "This product has no colour and size in stock.",
+    "addOption": "Add {name}, {option}",
+    "addAll": "Add all sizes"
+  },
+  "binTitle": "Bin",
+  "tasksTitle": "Tasks",
+  "listsTitle": "Lists",
+  "menuTitle": "Shop menu",
+  "arrangeTitle": "Order of products",
+  "productChangesTitle": "Changes to many products",
+  "repeatingTitle": "Repeating expenses",
+  "rolesTitle": "Roles and permissions",
+  "roleTitle": "Role",
+  "messagesTitle": "Message templates",
+  "enroll": {
+    "title": "Set up your 6-digit code",
+    "intro": "You do this once. Open an authenticator app on your phone, such as Google Authenticator, and scan this picture.",
+    "alt": "QR code for your authenticator app",
+    "manual": "Can't scan it? Type this key into the app:",
+    "keep": "Don't share the picture or the key. Anyone who has it can make your codes.",
+    "next": "I've added it"
+  }
 }

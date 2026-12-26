@@ -5,7 +5,8 @@ import { Modal } from "@/components/ui/modal";
 import { useCommandPalette } from "@/hooks/admin/palette/use-command-palette";
 import type { CommandPaletteProps } from "@/types/components/shared/admin";
 
-// ⌘K / Ctrl+K (plan 16 §7): a dialog with a combobox over the pages this role may open.
+// ⌘K / Ctrl+K (plan 16 §7): a dialog with a combobox over the pages this role may open,
+// and the orders and products it may see.
 export function CommandPalette({ t, items, closeLabel }: CommandPaletteProps) {
   // Destructured: the result holds the input ref, which must not be read as a value in render.
   const { open, close, inputRef, query, results, activeIndex, listId, ...on } =
@@ -39,6 +40,7 @@ export function CommandPalette({ t, items, closeLabel }: CommandPaletteProps) {
           t={t}
           listId={listId}
           items={results}
+          status={on.status}
           activeIndex={activeIndex}
           optionId={on.optionId}
           onPick={on.pick}

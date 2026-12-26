@@ -1,4 +1,5 @@
 import { CheckoutButton } from "./CheckoutButton";
+import { DiscountRow } from "@/components/shared/discount-row";
 import { PriceTag } from "@/components/ui/price-tag";
 import { isCheckoutBlocked } from "@/lib/cart/is-checkout-blocked";
 import type { CartSummaryProps } from "@/types/components/features/cart";
@@ -12,6 +13,20 @@ export function CartSummary({ cart, labels, children }: CartSummaryProps) {
         <span>{labels.subtotal}</span>
         <PriceTag amount={cart.pricing.subtotal.amount} />
       </div>
+      {cart.pricing.discount ? (
+        <dl className="flex flex-col gap-3 text-base">
+          <DiscountRow
+            discount={cart.pricing.discount}
+            label={labels.discount}
+          />
+          <div className="flex items-center justify-between font-bold">
+            <dt>{labels.total}</dt>
+            <dd>
+              <PriceTag amount={cart.pricing.total.amount} />
+            </dd>
+          </div>
+        </dl>
+      ) : null}
       <p className="text-sm text-fg-muted">{labels.deliveryNote}</p>
       {children}
       <CheckoutButton labels={labels} blocked={isCheckoutBlocked(cart)} />

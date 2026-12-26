@@ -1,5 +1,6 @@
 import { ErrorView } from "@/components/shared/error-view";
 import { Button } from "@/components/ui/button";
+import { roleName } from "@/lib/admin/roles/role-name";
 import { requireStaff } from "@/lib/admin/require-staff";
 import { ADMIN_HOME } from "@/constants/admin/routes";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -14,7 +15,9 @@ export async function AdminForbiddenView() {
   return (
     <ErrorView
       title={t.errors.forbiddenHeading}
-      description={fill(t.errors.forbiddenText, { role: t.roles[staff.role] })}
+      description={fill(t.errors.forbiddenText, {
+        role: roleName(staff, t.roles),
+      })}
       action={<Button href={ADMIN_HOME}>{t.errors.goToOverview}</Button>}
     />
   );

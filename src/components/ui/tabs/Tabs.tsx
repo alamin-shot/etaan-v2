@@ -6,6 +6,7 @@ import { TabIndicator } from "./TabIndicator";
 import { tabClasses, tabListClasses } from "./tab-classes";
 import { TabsPanels } from "./TabsPanels";
 import { useTabsKeyboard } from "@/hooks/common/use-tabs-keyboard";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import type { TabsProps } from "@/types/components/ui/tabs";
 
@@ -49,6 +50,11 @@ export function Tabs({
             )}
           >
             {item.label}
+            {item.note ? (
+              <Badge size="sm" variant="warning" className="ms-2">
+                {item.note}
+              </Badge>
+            ) : null}
           </button>
         ))}
         {variant === "underline" ? <TabIndicator value={value} /> : null}

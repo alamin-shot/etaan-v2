@@ -4,12 +4,20 @@ import type {
   AdminProductRow,
   ProductOptions,
 } from "@/types/api/admin/products";
+import type { ItemsText } from "@/types/admin/items";
+import type { ListSummaryProps } from "@/types/components/shared/admin-list";
+import type { PanelText } from "@/types/components/shared/admin-side-panel";
 import type { AdminMessages } from "@/types/forms/admin";
+import type {
+  ProductChangeSetup,
+  ProductQuick,
+} from "@/types/components/pages/admin-product-change-parts";
 import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
 import type { FilterOption } from "@/types/components/shared/admin-filters";
 import type {
   ProductBulkState,
   ProductRowActionsState,
+  ProductsTableState,
 } from "@/types/hooks/admin-products";
 
 export type AdminProductsText = AdminMessages["products"];
@@ -36,10 +44,24 @@ export type ProductTableRow = AdminProductRow & {
   eager: boolean;
 };
 
+export type ProductsBarProps = Omit<ListSummaryProps, "t"> & {
+  t: AdminMessages;
+};
+
 export type ProductsTableProps = {
   rows: ProductTableRow[];
+  peek: PanelText;
+  /** The bin is on: any product can be deleted, and restored for 30 days. */
+  bin: boolean;
+  tools: ItemsText;
   categories: FilterOption[];
+  /** Quick edits and changes to many (plan 26 D); null while they are off. */
+  changes: ProductChangeSetup | null;
   t: AdminMessages;
+};
+
+export type TableDialogsProps = ProductsTableProps & {
+  table: ProductsTableState;
 };
 
 export type ProductCellText = {
@@ -47,7 +69,11 @@ export type ProductCellText = {
   status: AdminMessages["productStatus"];
   /** Left out for roles that may only view: no actions column. */
   actions?: ProductRowActionsState;
+  /** Price and stock open their editor. */
+  quick?: ProductQuick;
 };
+
+export type ProductRowCardProps = ProductCellText & { row: ProductTableRow };
 
 export type RowActionsProps = {
   row: ProductTableRow;
@@ -59,13 +85,6 @@ export type RowActionsMenuProps = {
   actions: ProductRowActionsState;
   t: AdminMessages;
 };
-
-export type ProductNameCellProps = {
-  row: ProductTableRow;
-  t: AdminProductsText;
-};
-
-export type ProductThumbProps = { row: ProductTableRow };
 
 export type ProductBulkDialogsProps = {
   bulk: ProductBulkState;

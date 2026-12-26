@@ -7,4 +7,5 @@ import { TABLE_DENSITIES } from "@/constants/admin/list";
 export const persistedAdminUiSchema = z.object({
   navCollapsed: z.boolean(),
   density: z.enum(TABLE_DENSITIES).catch("comfortable"),
+  shortcuts: z.boolean().catch(true),
 });

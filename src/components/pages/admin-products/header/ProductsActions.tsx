@@ -1,5 +1,7 @@
-import { Button, buttonClasses } from "@/components/ui/button";
+import { DownloadLink, HeaderLink } from "@/components/shared/admin";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { parseProductParams } from "@/lib/admin/products/parse-product-params";
 import {
   productsHref,
@@ -13,26 +15,32 @@ import type { ProductsViewProps } from "@/types/components/pages/admin-products"
 // for the roles that may use it.
 export async function ProductsActions({ searchParams }: ProductsViewProps) {
   const query = parseProductParams(await searchParams);
-  const [staff, { products: t }] = await Promise.all([
+  const [staff, { products: t }, tools, changes] = await Promise.all([
     requirePermission("products.view", productsHref(query, query.page)),
     getDictionary("admin"),
+    getDictionary("adminProductTools"),
+    getDictionary("adminProductChanges"),
   ]);
+  const canCreate = staff.permissions.includes("products.create");
   return (
     <div className="flex flex-wrap items-center gap-3">
       {staff.permissions.includes("products.export") ? (
-        <a
-          href={`/admin/products/export${productsSearch(query)}`}
-          download
-          className={buttonClasses({
-            variant: "outline",
-            size: "sm",
-            fullWidth: false,
-          })}
-        >
+        <DownloadLink href={`/admin/products/export${productsSearch(query)}`}>
           {t.export}
-        </a>
+        </DownloadLink>
       ) : null}
-      {staff.permissions.includes("products.create") ? (
+      {staff.permissions.includes("products.approve") &&
+      isModuleOn("productChanges") ? (
+        <HeaderLink href="/admin/products/changes">
+          {changes.list.open}
+        </HeaderLink>
+      ) : null}
+      {canCreate && isModuleOn("productTools") ? (
+        <HeaderLink href="/admin/products/import">
+          {tools.import.open}
+        </HeaderLink>
+      ) : null}
+      {canCreate ? (
         <Button
           href="/admin/products/new"
           size="sm"

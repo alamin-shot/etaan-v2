@@ -8,7 +8,7 @@ import { isoDateTimeSchema } from "@/validations/api/common-schemas";
 export const auditEntrySchema = z.object({
   id: z.string().min(1),
   at: isoDateTimeSchema,
-  actor: staffSchema.pick({ id: true, name: true, role: true }),
+  actor: staffSchema.pick({ id: true, name: true, role: true, roleName: true }),
   action: z.enum(AUDIT_ACTIONS),
   entity: z.object({
     type: z.string().min(1).max(40),
@@ -35,6 +35,13 @@ export const auditQuerySchema = z.object({
   entity: z.string().max(40).optional(),
   entityId: z.string().max(80).optional(),
   actor: z.string().max(80).optional(),
+});
+
+// The Activity page's URL (plan 24 C).
+export const activityQuerySchema = auditQuerySchema.pick({
+  page: true,
+  entity: true,
+  actor: true,
 });
 
 export const auditListSchema = z.object({

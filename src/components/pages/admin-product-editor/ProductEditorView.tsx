@@ -3,21 +3,23 @@ import { Suspense } from "react";
 
 import { EditorHeader } from "@/components/pages/admin-product-editor/EditorHeader";
 import { ProductEditor } from "@/components/pages/admin-product-editor/editor/ProductEditor";
+import { SavedPanels } from "@/components/pages/admin-product-editor/SavedPanels";
 import { Panel } from "@/components/shared/admin";
 import { ItemHistory } from "@/components/shared/admin/ItemHistory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDITOR_TABS } from "@/constants/admin/products";
+import { editorAccess, editorAdds } from "@/lib/admin/products/editor-access";
 import {
-  emptyProductForm,
   productEditorHref,
   toFormValues,
 } from "@/lib/admin/products/editor-values";
+import { emptyProductForm } from "@/lib/admin/products/empty-product-form";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { productOptionsSchema } from "@/validations/api/admin/product-bulk-schemas";
 import { adminProductDetailSchema } from "@/validations/api/admin/product-editor-schemas";
-import type { ProductEditorViewProps } from "@/types/components/pages/admin-product-editor";
+import type { ProductEditorViewProps } from "@/types/components/pages/admin-product-page";
 
 // New (`/admin/products/new`) or edit (`/admin/products/{id}`) a product (plan 17 §1, D-262). The
 // permission check and the data load side by side (the backend checks the token itself); a refusal
@@ -47,15 +49,10 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
     throw new Error(`Product failed: ${product.error.code}`);
   if (!options.ok) throw new Error(`Options failed: ${options.error.code}`);
   const saved = product?.data ?? null;
-  const can = {
-    edit: staff.permissions.includes("products.edit"),
-    create: staff.permissions.includes("products.create"),
-    delete: staff.permissions.includes("products.delete"),
-    stock: staff.permissions.includes("inventory.edit"),
-  };
+  const can = editorAccess(staff.permissions);
   return (
     <div className="flex flex-col gap-5">
-      <EditorHeader product={saved} t={t} />
+      <EditorHeader product={saved} labels={can.planned} t={t} />
       <ProductEditor
         key={saved?.id ?? "new"}
         productId={saved?.id ?? null}
@@ -63,6 +60,7 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
         name={saved?.name ?? ""}
         initial={saved ? toFormValues(saved) : emptyProductForm()}
         options={options.data}
+        add={await editorAdds()}
         tabs={
           showHistory
             ? EDITOR_TABS
@@ -70,6 +68,7 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
         }
         can={can}
         deletable={saved?.deletable ?? false}
+        shopHref={saved?.status === "active" ? `/p/${saved.slug}` : null}
         history={
           showHistory ? (
             <Panel id="editor-history" title={t.productEditor.tabs.history}>
@@ -81,6 +80,13 @@ export async function ProductEditorView({ params }: ProductEditorViewProps) {
         }
         t={t}
       />
+      {saved ? (
+        <SavedPanels
+          product={saved}
+          permissions={staff.permissions}
+          admin={t}
+        />
+      ) : null}
     </div>
   );
 }

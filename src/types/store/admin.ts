@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { BulkNotice } from "@/types/hooks/admin-products";
 import type { TableDensity } from "@/types/components/shared/admin-list";
 
+import type { ItemProblems } from "@/types/admin/items";
 import type { Staff } from "@/types/api/admin/auth";
 import type { ThemeChoice } from "@/types/theme/theme";
 
@@ -31,6 +32,10 @@ export type AdminUiState = {
   density: TableDensity;
   // Row ids ticked in the current admin list (never persisted; cleared when the list changes).
   selection: string[];
+  /** Single keys such as N and /; staff can switch them off (persists). */
+  shortcuts: boolean;
+  /** The list of shortcuts is open. */
+  shortcutsOpen: boolean;
   /** Light / Dark / System; saved under its own key, which the theme script reads (D-273). */
   themeChoice: ThemeChoice;
 };
@@ -43,11 +48,19 @@ export type AdminUiActions = {
   setSelection: (ids: string[]) => void;
   setDensity: (density: TableDensity) => void;
   setThemeChoice: (choice: ThemeChoice) => void;
+  setShortcuts: (on: boolean) => void;
+  setShortcutsOpen: (open: boolean) => void;
   /** Result of the last change to the products list. */
   notice: BulkNotice | null;
   setNotice: (notice: BulkNotice | null) => void;
+  /** What the last action on list rows could not do (plan 26). */
+  itemProblems: ItemProblems | null;
+  setItemProblems: (problems: ItemProblems | null) => void;
 };
 
 export type AdminUiStore = AdminUiState & AdminUiActions;
 
-export type PersistedAdminUi = Pick<AdminUiState, "navCollapsed" | "density">;
+export type PersistedAdminUi = Pick<
+  AdminUiState,
+  "navCollapsed" | "density" | "shortcuts"
+>;

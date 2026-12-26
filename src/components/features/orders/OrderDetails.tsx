@@ -12,7 +12,7 @@ const HEADING = "text-lg font-bold";
 
 // One whole order for its owner: progress, courier, address, items and totals. Used by the success
 // page and by "My orders".
-export function OrderDetails({ order, t }: OrderDetailsProps) {
+export function OrderDetails({ order, phone, t }: OrderDetailsProps) {
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="order-progress" className={SECTION}>
@@ -36,7 +36,7 @@ export function OrderDetails({ order, t }: OrderDetailsProps) {
         <OrderLines lines={order.lines} t={t} />
         <OrderTotals pricing={order.pricing} t={t} />
       </section>
-      <OrderHelp t={t} />
+      <OrderHelp phone={phone} t={t} />
     </div>
   );
 }

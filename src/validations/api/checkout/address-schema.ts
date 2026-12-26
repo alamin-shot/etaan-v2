@@ -16,6 +16,19 @@ export const lineSchema = (max: number, message?: string) =>
 const text = (min: number, max: number) =>
   lineSchema(max).refine((value) => value.length >= min);
 
+// The address on a saved order as staff read it: all of it can be empty once the customer's data is
+// removed (D-332).
+export const storedAddressSchema = z.object({
+  name: z.string(),
+  phone: z.string(),
+  email: z.string().nullable(),
+  divisionCode: z.string(),
+  districtCode: z.string(),
+  area: z.string(),
+  street: z.string(),
+  note: z.string(),
+});
+
 // PUT /checkout/{id}/address (D-081): the district must belong to the division. Email is optional
 // (plan 22 §5). Stored on the server only (D-075).
 export const addressSchema = z

@@ -4,6 +4,7 @@ import { OverviewData } from "./OverviewData";
 import { OverviewSkeleton } from "./OverviewSkeleton";
 import { OverviewRange } from "./range/OverviewRange";
 import { NeedsAttention } from "./sections/attention/NeedsAttention";
+import { FirstSteps } from "./start/FirstSteps";
 import { PageHeader } from "@/components/shared/admin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isDemoEnabled } from "@/lib/demo/is-demo-enabled";
@@ -32,6 +33,9 @@ export async function OverviewView({ searchParams }: OverviewViewProps) {
       </Suspense>
       <Suspense fallback={<OverviewSkeleton />}>
         <OverviewData searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <FirstSteps />
       </Suspense>
     </div>
   );

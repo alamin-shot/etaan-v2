@@ -1,6 +1,10 @@
 import type { ChangeEvent } from "react";
 
 import type { TextareaProps } from "@/types/components/ui/field";
+import type {
+  CalendarLabels,
+  DatePickerProps,
+} from "@/types/components/ui/calendar";
 import type { RadioGroupProps } from "@/types/components/ui/choice";
 import type { SelectProps } from "@/types/components/ui/menu";
 
@@ -9,6 +13,23 @@ export type SelectFieldProps = Omit<
   SelectProps,
   "value" | "onChange" | "error" | "name"
 > & { name: string; nullable?: boolean };
+
+// Day + time; the form value is { day, time } (types/forms/moment).
+export type DateTimeFieldProps = {
+  name: string;
+  label: string;
+  hint?: string;
+  placeholder: string;
+  timeLabel: string;
+  /** Text of the "remove" button; left out: the day is required. */
+  clear?: string;
+  calendar: CalendarLabels;
+};
+
+export type DateFieldProps = Omit<
+  DatePickerProps,
+  "value" | "onChange" | "error" | "name"
+> & { name: string };
 
 export type RadioGroupFieldProps = Omit<
   RadioGroupProps,
@@ -34,3 +55,5 @@ export type FormTextareaField = {
   onBlur: () => void;
   error?: string;
 };
+
+export type ColourFieldProps = { name: string; label: string };

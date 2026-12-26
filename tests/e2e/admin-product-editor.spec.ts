@@ -13,7 +13,7 @@ let editor = "";
 test.describe("admin product editor", () => {
   test("create a product, then edit and save it", async ({ page, baseURL }) => {
     await openAs(page, baseURL, "/products/new");
-    editor = await createProduct(page, "E2E linen shirt", "e2e-linen-shirt");
+    editor = await createProduct(page, "E2E linen shirt");
     const name = page.getByRole("textbox", { name: "Name", exact: true });
     await expect(name).toHaveValue("E2E linen shirt");
     const save = page.getByRole("button", { name: "Save changes" });
@@ -73,9 +73,6 @@ test.describe("admin product editor", () => {
     await openAs(page, baseURL, editor);
     await page.getByRole("button", { name: "Duplicate" }).click();
     await expect(page).not.toHaveURL(adminUrl(baseURL, editor));
-    await expect(
-      page.getByRole("textbox", { name: "Web address", exact: true }),
-    ).toHaveValue("e2e-linen-shirt-copy");
     await page.getByRole("button", { name: "Delete" }).click();
     const dialog = page.getByRole("dialog", { name: "Delete this draft?" });
     await dialog.getByRole("button", { name: "Delete" }).click();

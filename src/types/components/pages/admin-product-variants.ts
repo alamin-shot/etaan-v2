@@ -1,3 +1,4 @@
+import type { QuickAddSetup } from "@/types/admin/quick-add";
 import type {
   ProductSaveState,
   EditorChoices,
@@ -7,16 +8,9 @@ import type { ProductEditorText } from "@/types/forms/admin-product";
 export type VariantsPanelProps = {
   productId: string | null;
   choices: EditorChoices;
+  addColour: QuickAddSetup | null;
   readOnly: boolean;
   stockEditable: boolean;
-  t: ProductEditorText;
-};
-
-export type StockCellProps = {
-  productId: string | null;
-  colour: EditorChoices["chosenColours"][number];
-  size: string;
-  index: number;
   t: ProductEditorText;
 };
 

@@ -13,6 +13,8 @@ export type CategoryFieldsProps = {
   sizeSets: string[];
   /** Google preview: the brand and the shop address as Google shows it (L4). */
   seo: { siteName: string; url: string };
+  /** Category pictures are switched on (D-312). */
+  withImage: boolean;
   t: AdminMessages;
 };
 

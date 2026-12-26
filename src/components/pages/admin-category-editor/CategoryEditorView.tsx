@@ -10,6 +10,7 @@ import {
   emptyCategoryForm,
   toCategoryForm,
 } from "@/lib/admin/categories/category-form-values";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -71,6 +72,7 @@ export async function CategoryEditorView({ params }: CategoryEditorViewProps) {
           siteName: siteConfig.name,
           url: displayUrl(publicEnv.NEXT_PUBLIC_SITE_URL, `/c/${path ?? "…"}`),
         }}
+        withImage={isModuleOn("productDetails")}
         canSave={staff.permissions.some(
           (p) => p === (saved ? "categories.edit" : "categories.create"),
         )}

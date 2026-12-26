@@ -1,26 +1,22 @@
-import { ProductNameCell } from "./ProductNameCell";
-import { ProductThumb } from "./ProductThumb";
+import { ProductPrice } from "./ProductPrice";
+import { ProductStock } from "./ProductStock";
+import { ProductNameCell } from "@/components/shared/admin/product/ProductNameCell";
+import { ProductThumb } from "@/components/shared/admin/product/ProductThumb";
 import { RowActions } from "@/components/pages/admin-products/actions/RowActions";
 import { ShortTime } from "@/components/shared/admin/ShortTime";
 import { StatusBadge } from "@/components/shared/admin/list/StatusBadge";
-import { cn } from "@/lib/cn";
 import type { AdminColumn } from "@/types/components/shared/admin-list";
 import type {
   ProductCellText,
   ProductTableRow,
 } from "@/types/components/pages/admin-products";
 
-const STOCK_CLASS = {
-  in_stock: undefined,
-  low: "font-medium text-warning",
-  out: "font-medium text-danger",
-};
-
 // Columns of the products table (plan 17 §1). Sortable ids match PRODUCT_SORTS.
 export function productColumns({
   products: t,
   status,
   actions,
+  quick,
 }: ProductCellText): AdminColumn<ProductTableRow>[] {
   return [
     {
@@ -51,20 +47,12 @@ export function productColumns({
       header: t.columns.price,
       sortable: true,
       align: "end",
-      cell: (row) => (
-        <span className="font-semibold text-accent tabular-nums">
-          {row.priceText}
-        </span>
-      ),
+      cell: (row) => <ProductPrice row={row} quick={quick} />,
     },
     {
       id: "stock",
       header: t.columns.stock,
-      cell: (row) => (
-        <span className={cn("whitespace-nowrap", STOCK_CLASS[row.stock])}>
-          {t.stock[row.stock]}
-        </span>
-      ),
+      cell: (row) => <ProductStock row={row} quick={quick} t={t} />,
     },
     {
       id: "updated",

@@ -26,6 +26,14 @@ describe("adminBreadcrumb (plan 20)", () => {
         { label: "Edit category" },
       ],
     ],
+    ["/admin/staff/roles", [{ label: "Roles and permissions" }]],
+    [
+      "/admin/staff/roles/support",
+      [
+        { label: "Roles and permissions", href: "/admin/staff/roles" },
+        { label: "Role" },
+      ],
+    ],
     ["/admin/403", []],
   ])("%s", (path, trail) => {
     expect(adminBreadcrumb(path, ADMIN_NAV, t)).toEqual(trail);

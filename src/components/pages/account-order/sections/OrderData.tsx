@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/require-user";
 import { formatLongDate } from "@/lib/date/format-long-date";
 import { fill } from "@/lib/text/fill";
+import { getStoreDetails } from "@/services/content/get-store-details";
 import { getOrder } from "@/services/orders/get-order";
 import type { OrderDataProps } from "@/types/components/pages/account-orders";
 
@@ -14,9 +15,10 @@ import type { OrderDataProps } from "@/types/components/pages/account-orders";
 export async function OrderData({ params, t }: OrderDataProps) {
   const { orderId } = await params;
   const page = `/account/orders/${orderId}`;
-  const [order] = await Promise.all([
+  const [order, , { phone }] = await Promise.all([
     getOrder(orderId, page),
     requireUser(page),
+    getStoreDetails(),
   ]);
   if (!order) return <OrderNotHere t={t} />;
   return (
@@ -31,10 +33,11 @@ export async function OrderData({ params, t }: OrderDataProps) {
         <PaymentLine
           money={order.status.money}
           total={order.pricing.total}
+          toCollect={order.toCollect}
           t={t}
         />
       </div>
-      <OrderDetails order={order} t={t} />
+      <OrderDetails order={order} phone={phone} t={t} />
       <Button
         href="/account/orders"
         prefetch={false}

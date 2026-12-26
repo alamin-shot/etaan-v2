@@ -24,6 +24,12 @@ export const createProduct = (body: ProductEditable) =>
     adminProductDetailSchema,
   );
 
+export const getProduct = (id: string) =>
+  adminRequest(
+    { method: "GET", url: `/products/${id}` },
+    adminProductDetailSchema,
+  );
+
 export const updateProduct = (id: string, body: ProductUpdate) =>
   adminRequest(
     { method: "PATCH", url: `/products/${id}`, data: body },

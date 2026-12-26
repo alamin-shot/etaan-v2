@@ -3,8 +3,12 @@ import { z } from "zod";
 import { PRODUCT_LIMITS as MAX } from "@/constants/admin/products";
 import { PRODUCT_STATUSES } from "@/constants/catalog/product-status";
 import { PHOTO_LIMITS } from "@/constants/admin/media";
-import { isSlug } from "@/lib/catalog/is-slug";
-import { photoRuleBroken } from "@/validations/api/admin/product-photo-schemas";
+import { momentSchema } from "@/validations/admin/moment-schema";
+import {
+  detailLines,
+  isModelHeight,
+  photosFit,
+} from "@/validations/admin/product-detail-rules";
 import type { ProductEditorErrors } from "@/types/forms/admin-product";
 
 const wholeTaka = (value: number | null) =>
@@ -16,7 +20,8 @@ export const createProductFormSchema = (t: ProductEditorErrors) =>
   z
     .object({
       name: z.string().trim().min(2, t.name).max(MAX.name, t.name),
-      slug: z.string().refine(isSlug, t.slug),
+      /** Kept from the saved one; a new one gets it from its name (D-328). */
+      slug: z.string(),
       description: z
         .string()
         .trim()
@@ -40,6 +45,11 @@ export const createProductFormSchema = (t: ProductEditorErrors) =>
         .refine((v) => v === null || wholeTaka(v), t.price),
       // Typed as text; the editor sends numbers (L2, D-267).
       lowStockThreshold: z.string().regex(/^\d{1,2}$/, t.threshold),
+      details: detailLines(t),
+      care: detailLines(t),
+      modelSize: z.string(),
+      modelHeight: z.string().trim(),
+      publishAt: momentSchema,
       stock: z.array(
         z.object({
           colour: z.string(),
@@ -70,7 +80,19 @@ export const createProductFormSchema = (t: ProductEditorErrors) =>
         v.compareAtPrice > v.price,
       { path: ["compareAtPrice"], message: t.compareAt },
     )
-    .refine((v) => photoRuleBroken(v) === null, {
+    .refine((v) => v.modelSize === "" || v.sizes.includes(v.modelSize), {
+      path: ["modelSize"],
+      message: t.modelSize,
+    })
+    .refine((v) => v.modelSize !== "" || v.modelHeight === "", {
+      path: ["modelSize"],
+      message: t.modelSize,
+    })
+    .refine((v) => v.modelSize === "" || isModelHeight(v.modelHeight), {
+      path: ["modelHeight"],
+      message: t.modelHeight,
+    })
+    .refine((v) => photosFit(v), {
       path: ["photos"],
       message: t.photos,
     });

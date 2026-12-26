@@ -1,6 +1,7 @@
 "use client";
 
 import { Panel } from "@/components/shared/admin/Panel";
+import { QuickAdd } from "@/components/shared/admin/quick-add";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icon";
 import { Select } from "@/components/ui/select";
@@ -10,7 +11,7 @@ import type { ColoursFieldProps } from "@/types/components/pages/admin-product-e
 
 // The product's colours in shop order (D-262): the first is the main photo. Swatches are SVG
 // fills (no inline style, §9.3).
-export function ColoursField({ choices, t }: ColoursFieldProps) {
+export function ColoursField({ choices, addColour, t }: ColoursFieldProps) {
   const field = useColoursField(choices.colours);
   const f = t.fields;
   return (
@@ -64,6 +65,14 @@ export function ColoursField({ choices, t }: ColoursFieldProps) {
         error={field.error}
         className="w-full border-t border-border p-5"
       />
+      {addColour && !field.full ? (
+        <div className="px-5 pb-5">
+          <QuickAdd
+            setup={addColour}
+            onAdded={({ value }) => field.add(value)}
+          />
+        </div>
+      ) : null}
     </Panel>
   );
 }

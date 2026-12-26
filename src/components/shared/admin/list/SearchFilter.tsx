@@ -22,6 +22,7 @@ export function SearchFilter({
       onChange={search.onChange}
       prefix={<Icon name="search" size={20} />}
       autoComplete="off"
+      aria-keyshortcuts="/"
       className="col-span-2 w-full sm:w-64"
     />
   );

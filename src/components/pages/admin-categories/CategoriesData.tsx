@@ -5,6 +5,7 @@ import {
   categoryGroups,
   currentCategoryTab,
 } from "@/lib/admin/categories/category-tabs";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -44,6 +45,9 @@ export async function CategoriesData({ searchParams }: CategoriesViewProps) {
         can={{
           edit: staff.permissions.includes("categories.edit"),
           delete: staff.permissions.includes("categories.delete"),
+          arrange:
+            isModuleOn("arrange") &&
+            staff.permissions.includes("categories.edit"),
         }}
         t={t}
       />

@@ -57,7 +57,7 @@ test.describe("admin products bulk actions", () => {
     await expect(page.getByText("2 products updated.")).toBeVisible();
     await page.goto(adminUrl(baseURL, "/products?status=archived&sort=name"));
     for (const name of names)
-      await expect(page.getByText(name, { exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     await tick(page, "Select all on this page");
     await bar(page).getByRole("button", { name: "Publish" }).click();
     const publish = page.getByRole("dialog", { name: "Publish 2 products?" });
@@ -85,6 +85,8 @@ test.describe("admin products bulk actions", () => {
     await page.goto(
       adminUrl(baseURL, "/products?category=women%2Ftops&sort=-name"),
     );
-    await expect(page.getByText(name!, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: name!, exact: true }),
+    ).toBeVisible();
   });
 });

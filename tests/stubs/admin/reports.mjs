@@ -1,0 +1,66 @@
+import { ok, refuse } from "./answer.mjs";
+
+const REPORTS = {
+  "sales-by-day": [
+    ["2026-12-22", "2026-12-22", { orders: 4, items: 6, sales: 540000 }],
+    ["2026-12-21", "2026-12-21", { orders: 2, items: 2, sales: 270000 }],
+  ].map(([key, label, n]) => [key, label, { ...n, discount: 0, refunds: 0 }]),
+  "sales-by-product": [
+    ["linen-shirt", "=Linen shirt", { items: 5, sales: 750000 }],
+  ],
+  "profit-by-product": [
+    [
+      "linen-shirt",
+      "Linen shirt",
+      { items: 5, sales: 750000, cost: 450000, profit: 300000 },
+    ],
+  ],
+  "profit-by-day": [
+    [
+      "2026-12-22",
+      "2026-12-22",
+      {
+        orders: 4,
+        sales: 540000,
+        cost: 360000,
+        fees: 24000,
+        expenses: 200000,
+        profit: -44000,
+      },
+    ],
+  ],
+  couriers: [
+    [
+      "pathao",
+      "pathao",
+      {
+        parcels: 10,
+        delivered: 9,
+        failed: 1,
+        due: 1200000,
+        collected: 1100000,
+        settled: 900000,
+      },
+    ],
+  ],
+};
+
+const sum = (rows) =>
+  rows.reduce((totals, row) => {
+    for (const [name, value] of Object.entries(row))
+      if (typeof value === "number") totals[name] = (totals[name] ?? 0) + value;
+    return totals;
+  }, {});
+
+// Reports (BACKEND-ADMIN §12). Kinds without rows here are empty.
+export const REPORT_CALLS = {
+  "GET /reports/:kind": ({ params, query: { from, to } }) => {
+    if (!from || !to) return refuse(422, "VALIDATION_FAILED");
+    const rows = (REPORTS[params.kind] ?? []).map(([key, label, numbers]) => ({
+      key,
+      label,
+      ...numbers,
+    }));
+    return ok({ from, to, rows, totals: sum(rows) });
+  },
+};

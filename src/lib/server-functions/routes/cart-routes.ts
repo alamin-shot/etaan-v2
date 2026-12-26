@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cartDiscount } from "@/lib/api-handlers/cart/cart-discount";
 import { cartLineWrite } from "@/lib/api-handlers/cart/cart-line-write";
 import { cartCountRead, cartRead } from "@/lib/api-handlers/cart/cart-reads";
 import { cartWrite } from "@/lib/api-handlers/cart/cart-write";
@@ -25,6 +26,16 @@ export const CART_ROUTES: readonly ServerRoute[] = [
     method: "DELETE",
     pattern: "/cart/items/:lineId",
     handler: (request, { lineId }) => cartLineWrite(request, "DELETE", lineId),
+  },
+  {
+    method: "PUT",
+    pattern: "/cart/discount",
+    handler: (request) => cartDiscount(request, "PUT"),
+  },
+  {
+    method: "DELETE",
+    pattern: "/cart/discount",
+    handler: (request) => cartDiscount(request, "DELETE"),
   },
   {
     method: "POST",

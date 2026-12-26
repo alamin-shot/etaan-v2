@@ -18,6 +18,10 @@ export const RATE_LIMITS = {
   staffLoginAccount: { name: "staff-login-account", tokens: 5, window: "15 m" },
   staffLoginIp: { name: "staff-login-ip", tokens: 20, window: "1 h" },
   staffLoginGlobal: { name: "staff-login-global", tokens: 200, window: "1 h" },
+  // Setting the first staff password from an invitation link, per IP (plan 24 E).
+  staffInviteIp: { name: "staff-invite-ip", tokens: 10, window: "1 h" },
+  // Changing the own staff password: guessing the current one stays slow (plan 25 N).
+  staffPassword: { name: "staff-password", tokens: 5, window: "15 m" },
   // Admin catalogue writes (bulk actions, later saves), per staff member (D-260).
   adminCatalogWrite: { name: "admin-catalog-write", tokens: 60, window: "1 m" },
   // Photo uploads: 3 calls a photo, up to 48 photos on one product (L1, D-264).
@@ -25,6 +29,8 @@ export const RATE_LIMITS = {
   // Cart changes (L5, D-280): per IP and per cart (§14.6).
   cartWriteIp: { name: "cart-write-ip", tokens: 60, window: "1 m" },
   cartWriteCart: { name: "cart-write-cart", tokens: 30, window: "1 m" },
+  // Discount codes tried in the bag, per IP (plan 24 G): nobody may guess codes.
+  discountCodeIp: { name: "discount-code-ip", tokens: 20, window: "1 h" },
   // Checkout (D-282 Q4): phones share IPs, so the IP limits are wide and the ones per bag strict.
   // Per phone (3 cash-on-delivery orders a day) and per account: the backend counts.
   checkoutStartIp: { name: "checkout-start-ip", tokens: 30, window: "1 h" },
@@ -42,5 +48,7 @@ export const RATE_LIMITS = {
   orderClaimIp: { name: "order-claim-ip", tokens: 20, window: "10 m" },
   // Order changes per staff member (plan 22 §4.8).
   adminOrderWrite: { name: "admin-order-write", tokens: 60, window: "1 m" },
+  // Working out a total while staff type (plan 25 J).
+  adminOrderQuote: { name: "admin-order-quote", tokens: 120, window: "1 m" },
   placeOrderCart: { name: "place-order-cart", tokens: 5, window: "1 m" },
 } as const;

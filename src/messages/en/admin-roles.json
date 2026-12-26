@@ -1,0 +1,77 @@
+{
+  "heading": "Roles and permissions",
+  "subtitle": "What each group of colleagues may see and do. Copy a role to make your own.",
+  "link": "Roles and permissions",
+  "back": "Users",
+  "backToRoles": "All roles",
+  "new": "New role",
+  "newTitle": "New role",
+  "name": "Name",
+  "from": "Start from",
+  "fromPlaceholder": "Choose a role",
+  "create": "Create",
+  "columns": {
+    "name": "Role",
+    "kind": "Kind",
+    "staff": "People",
+    "rights": "Rights"
+  },
+  "builtIn": "Built in",
+  "own": "Own",
+  "builtInHint": "This role is built in and stays as it is. Copy it to make your own version.",
+  "hint": "Everything but \"See\" switches \"See\" on too. People with this role get the change with their next click.",
+  "rights": "What it may do",
+  "empty": "No roles yet.",
+  "actions": {
+    "view": "See",
+    "create": "Add",
+    "edit": "Change",
+    "delete": "Delete",
+    "export": "Download",
+    "approve": "Approve"
+  },
+  "areas": {
+    "overview": "Overview",
+    "products": "Products",
+    "categories": "Categories and collections",
+    "inventory": "Stock",
+    "orders": "Orders",
+    "returns": "Returns",
+    "customers": "Customers",
+    "promotions": "Discounts and flash sales",
+    "content": "Pages and menu",
+    "media": "Photo library",
+    "newsletter": "Newsletter",
+    "settings": "Settings and lists",
+    "audit": "Activity",
+    "reports": "Reports",
+    "seo": "Search engines",
+    "analytics": "Visitor numbers",
+    "billing": "Billing",
+    "couriers": "Delivery",
+    "purchases": "Purchases and suppliers",
+    "expenses": "Expenses",
+    "bin": "Bin",
+    "tasks": "Tasks"
+  },
+  "special": {
+    "products.approve": "Change many at once",
+    "orders.approve": "Confirm orders",
+    "orders.notes": "Write notes and calls",
+    "orders.settle": "Mark as settled",
+    "orders.cancel": "Cancel after confirming",
+    "orders.discount": "Discount above 10%",
+    "customers.block": "Block a number",
+    "billing.settle": "Book payouts and correct payments",
+    "products.cost": "See what products cost",
+    "returns.approve": "Approve refunds"
+  },
+  "errors": {
+    "name": "Enter a name of up to 40 characters.",
+    "from": "Choose a role to start from.",
+    "permissions": "Tick at least one thing."
+  },
+  "problems": {
+    "NAME_TAKEN": "There is already a role with this name."
+  }
+}

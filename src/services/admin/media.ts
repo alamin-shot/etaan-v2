@@ -58,3 +58,6 @@ export async function sendPhoto(
     return false;
   }
 }
+
+export const deleteMedia = (mediaId: string) =>
+  adminRequest({ method: "DELETE", url: `/media/${mediaId}` }, z.undefined());

@@ -24,7 +24,7 @@ test.describe("admin products list", () => {
     const search = page.getByRole("searchbox", { name: "Search name or slug" });
     await search.fill("oxford");
     await expect(page).toHaveURL(/\?q=oxford/);
-    await expect(page.getByText(/^Oxford/).first()).toBeVisible();
+    await expect(page.getByRole("table")).toContainText("Oxford shirt");
     await page.getByRole("button", { name: "Sort by Price" }).click();
     await expect(page).toHaveURL(/sort=price/);
     await page.reload();

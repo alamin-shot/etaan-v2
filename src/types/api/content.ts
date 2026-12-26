@@ -8,6 +8,8 @@ import type {
   homeContentSchema,
   homeSectionSchema,
 } from "@/validations/api/content/home-schema";
+import type { ownPagesSchema } from "@/validations/api/content/own-pages-schema";
+import type { richTextSchema } from "@/validations/api/content/rich-text-schema";
 import type { navigationSchema } from "@/validations/api/content/navigation-schema";
 
 export type AudienceId = (typeof AUDIENCES)[number];
@@ -29,6 +31,8 @@ export type HomeSection = z.infer<typeof homeSectionSchema>;
 export type HomeContent = z.infer<typeof homeContentSchema>;
 
 // GET /content/pages/{slug}
+export type OwnPage = z.infer<typeof ownPagesSchema>["items"][number];
 export type ContentPage = z.infer<typeof contentPageSchema>;
 export type ContentBlock = ContentPage["blocks"][number];
+export type RichText = z.infer<typeof richTextSchema>;
 export type ContentFaq = NonNullable<ContentPage["faq"]>[number];

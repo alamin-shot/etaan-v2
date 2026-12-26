@@ -17,6 +17,7 @@ export const emptyCategoryForm = (): CategoryFormValues => ({
   description: "",
   seoTitle: "",
   seoDescription: "",
+  image: null,
   shown: false,
 });
 
@@ -28,18 +29,26 @@ export const toCategoryForm = (c: AdminCategoryDetail): CategoryFormValues => ({
   description: c.description,
   seoTitle: c.seoTitle,
   seoDescription: c.seoDescription,
+  image: c.image ?? null,
   shown: !c.hidden,
 });
 
-const text = (v: CategoryFormValues) => ({
+// `withImage`: the backend knows category pictures (BACKEND-ADMIN §9).
+const text = (v: CategoryFormValues, withImage: boolean) => ({
+  ...(withImage && {
+    image: v.image && { mediaId: v.image.mediaId, alt: v.image.alt },
+  }),
   name: v.name,
   description: v.description,
   seoTitle: v.seoTitle,
   seoDescription: v.seoDescription,
 });
 
-export const toCategoryCreate = (v: CategoryFormValues): CategoryCreate => ({
-  ...text(v),
+export const toCategoryCreate = (
+  v: CategoryFormValues,
+  withImage: boolean,
+): CategoryCreate => ({
+  ...text(v, withImage),
   parentId: v.parentId,
   slug: v.slug,
   sizeSet: v.sizeSet,
@@ -48,4 +57,10 @@ export const toCategoryCreate = (v: CategoryFormValues): CategoryCreate => ({
 export const toCategoryUpdate = (
   v: CategoryFormValues,
   version: number,
-): CategoryUpdate => ({ ...text(v), slug: v.slug, hidden: !v.shown, version });
+  withImage: boolean,
+): CategoryUpdate => ({
+  ...text(v, withImage),
+  slug: v.slug,
+  hidden: !v.shown,
+  version,
+});

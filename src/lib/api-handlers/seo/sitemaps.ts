@@ -9,12 +9,14 @@ import {
   categoryTreeMemory,
   productIndexMemory,
 } from "@/services/catalog/catalog-memory";
+import { collectionsMemory } from "@/services/catalog/collections-memory";
 import { contentPagesMemory } from "@/services/content/content-pages-memory";
 import type { SitemapSource } from "@/types/seo/sitemap";
 
 const MEMORY: SitemapSource = {
   products: productIndexMemory.current,
   categories: categoryTreeMemory.current,
+  collections: collectionsMemory.current,
   pages: contentPagesMemory.current,
 };
 

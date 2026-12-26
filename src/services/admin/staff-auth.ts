@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { adminRequest } from "@/lib/admin/http/admin-request";
+import { staffLoginNextSchema } from "@/validations/api/admin/enroll-schema";
 import { staffResponseSchema } from "@/validations/api/admin/staff-schemas";
 import type {
   StaffLoginRequest,
@@ -12,7 +13,7 @@ import type {
 export const staffLogin = (body: StaffLoginRequest) =>
   adminRequest(
     { method: "POST", url: "/auth/login", data: body },
-    z.object({ next: z.literal("2fa") }),
+    staffLoginNextSchema,
   );
 
 export const staffVerify = (body: StaffVerifyRequest) =>

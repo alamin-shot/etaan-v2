@@ -19,6 +19,7 @@ export function CategoryForm({
     path: category?.id ?? null,
     version: category?.version ?? 1,
     initial,
+    withImage: rest.withImage,
     t: e,
   });
   const root = editor.form.formState.errors.root?.message;

@@ -11,11 +11,12 @@ import type { PermissionCode } from "@/types/admin/staff";
 
 // The signed-in staff member of an /admin/api call, or the error to send: no `adm_at` but a
 // refresh token → 401 TOKEN_EXPIRED (the client refreshes); none → 401 UNAUTHENTICATED.
-// With `code`, a missing permission → 403 before any backend data call (D-149 layer 4).
+// With `code`, a missing permission → 403 before any backend data call (D-149 layer 4). A list means
+// "any of these".
 export async function assertStaff(
   request: NextRequest,
   requestId: string,
-  code?: PermissionCode,
+  code?: PermissionCode | readonly PermissionCode[],
 ) {
   const { accessToken, refreshToken } = readAdminCookies(request);
   const fail = (status: number, errorCode: string, message: string) => ({
@@ -38,7 +39,8 @@ export async function assertStaff(
   if (!result.ok) {
     return { ok: false as const, response: jsonError(result.error, requestId) };
   }
-  if (code && !result.data.staff.permissions.includes(code)) {
+  const { permissions } = result.data.staff;
+  if (code && ![code].flat().some((one) => permissions.includes(one))) {
     return fail(403, "FORBIDDEN", "Forbidden.");
   }
   return { ok: true as const, me: result.data, accessToken };

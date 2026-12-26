@@ -10,7 +10,8 @@ import { cn } from "@/lib/cn";
 import type { AdminNavProps } from "@/types/components/layout/admin";
 
 // Desktop sidebar (plan 20): 256 px, or a 64 px icon rail when collapsed (remembered).
-export function AdminSidebar({ t, items, badges }: AdminNavProps) {
+export function AdminSidebar(props: AdminNavProps) {
+  const { t } = props;
   const { collapsed, pathname, toggleCollapsed } = useAdminNav();
   return (
     <aside
@@ -38,13 +39,7 @@ export function AdminSidebar({ t, items, badges }: AdminNavProps) {
         aria-label={t.shell.mainNav}
         className="flex-1 overflow-y-auto px-3 py-4"
       >
-        <AdminNavList
-          t={t}
-          items={items}
-          badges={badges}
-          pathname={pathname}
-          collapsed={collapsed}
-        />
+        <AdminNavList {...props} pathname={pathname} collapsed={collapsed} />
       </nav>
       <AdminSidebarUser t={t} collapsed={collapsed} />
     </aside>

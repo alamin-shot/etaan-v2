@@ -1,6 +1,6 @@
-import { StaffAuthCard } from "./cards/StaffAuthCard";
 import { DemoNotice } from "./sections/DemoNotice";
 import { StaffLoginForm } from "./forms/StaffLoginForm";
+import { StaffAuthCard } from "@/components/shared/admin/StaffAuthCard";
 import { FormAlert } from "@/components/shared/form";
 import { siteConfig } from "@/config/site/site";
 import { ADMIN_IDLE_MINUTES } from "@/constants/admin/session";

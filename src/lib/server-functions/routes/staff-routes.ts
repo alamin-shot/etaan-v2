@@ -16,11 +16,13 @@ import { staffPreferences } from "@/lib/api-handlers/admin/staff-preferences";
 import {
   staffAudit,
   staffMe,
+  staffOrders,
   staffOverview,
 } from "@/lib/api-handlers/admin/staff-reads";
 import { staffRefresh } from "@/lib/api-handlers/admin/staff-refresh";
 import { staffVerify } from "@/lib/api-handlers/admin/staff-verify";
 import { STAFF_CATALOG_ROUTES } from "@/lib/server-functions/routes/staff-catalog-routes";
+import { STAFF_MODULE_ROUTES } from "@/lib/server-functions/routes/staff-module-routes";
 import { STAFF_PRODUCT_ROUTES } from "@/lib/server-functions/routes/staff-product-routes";
 import type { ServerRoute } from "@/types/server-functions/server-call";
 
@@ -35,6 +37,7 @@ export const STAFF_ROUTES: readonly ServerRoute[] = [
   { method: "PATCH", pattern: "/me/preferences", handler: staffPreferences },
   { method: "GET", pattern: "/overview", handler: staffOverview },
   { method: "GET", pattern: "/audit", handler: staffAudit },
+  { method: "GET", pattern: "/orders", handler: staffOrders },
   { method: "POST", pattern: "/orders/settle", handler: staffOrdersSettle },
   {
     method: "PATCH",
@@ -66,4 +69,5 @@ export const STAFF_ROUTES: readonly ServerRoute[] = [
   },
   ...STAFF_CATALOG_ROUTES,
   ...STAFF_PRODUCT_ROUTES,
+  ...STAFF_MODULE_ROUTES,
 ];

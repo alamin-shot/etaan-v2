@@ -11,6 +11,8 @@ import { legacyLocaleRedirect } from "@/lib/proxy/legacy-locale-redirect";
 import { adminProxy } from "@/lib/proxy/admin-proxy";
 import { answerAddress } from "@/lib/proxy/answer-address";
 import { authGate } from "@/lib/proxy/auth-gate";
+import { isMissingCollection } from "@/lib/proxy/is-missing-collection";
+import { isOwnPage } from "@/lib/proxy/is-own-page";
 import { isInternalAdminStatusPage } from "@/lib/proxy/is-internal-admin-status-page";
 import {
   isInternalStatusPage,
@@ -66,7 +68,8 @@ export async function proxy(request: NextRequest) {
   if (
     devInProduction ||
     isClosedDemoPath(pathname) ||
-    classifyPath(pathname) === "unknown"
+    (classifyPath(pathname) === "unknown" && !(await isOwnPage(pathname))) ||
+    (await isMissingCollection(pathname))
   ) {
     return notFoundResponse(request);
   }

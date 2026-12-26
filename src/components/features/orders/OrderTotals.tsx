@@ -1,3 +1,4 @@
+import { DiscountRow } from "@/components/shared/discount-row";
 import { PriceTag } from "@/components/ui/price-tag";
 import type { OrderTotalsProps } from "@/types/components/features/orders";
 
@@ -14,6 +15,7 @@ export function OrderTotals({ pricing, t }: OrderTotalsProps) {
           <PriceTag amount={pricing.subtotal.amount} />
         </dd>
       </div>
+      <DiscountRow discount={pricing.discount} label={t.discount} />
       <div className={ROW}>
         <dt>{t.delivery}</dt>
         <dd>

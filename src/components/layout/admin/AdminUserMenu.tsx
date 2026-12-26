@@ -5,14 +5,17 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import { useAdminUserMenu } from "@/hooks/admin/shell/use-admin-user-menu";
+import { roleName } from "@/lib/admin/roles/role-name";
 import { fill } from "@/lib/text/fill";
-import type { AdminTextProps } from "@/types/components/layout/admin";
+import type { AdminUserMenuProps } from "@/types/components/layout/admin";
 
 // Account menu: name, role and email, the theme (phones; larger screens have it in the top bar)
 // and "Log out".
-export function AdminUserMenu({ t }: AdminTextProps) {
-  const { staff, menu, anchorRef, loggingOut, logOut } = useAdminUserMenu();
-  const role = t.roles[staff.role];
+export function AdminUserMenu(props: AdminUserMenuProps) {
+  const { t, account, shortcutsLabel } = props;
+  const { staff, menu, anchorRef, loggingOut, logOut, showShortcuts } =
+    useAdminUserMenu();
+  const role = roleName(staff, t.roles);
   const label = fill(t.shell.userMenu, { name: staff.name });
   return (
     <>
@@ -44,6 +47,20 @@ export function AdminUserMenu({ t }: AdminTextProps) {
             <p className="truncate text-xs text-fg-muted">{staff.email}</p>
           </div>
           <AdminThemeSwitch t={t} className="md:hidden" />
+          {account ? (
+            <Button
+              href="/admin/account"
+              prefetch={false}
+              variant="outline"
+              fullWidth
+              onClick={menu.onClose}
+            >
+              {t.shell.account}
+            </Button>
+          ) : null}
+          <Button variant="ghost" fullWidth onClick={showShortcuts}>
+            {shortcutsLabel}
+          </Button>
           <Button
             variant="outline"
             fullWidth

@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import {
+  ADMIN_INVITE_PAGE,
   ADMIN_PATH_HEADER,
   ADMIN_PAGE_PATTERNS,
   ADMIN_PRIVATE_PAGES,
   ADMIN_PUBLIC_PAGES,
   ADMIN_RENEW_PATH,
 } from "@/constants/admin/routes";
+import { isSwitchedPage } from "@/lib/admin/modules/is-switched-page";
 import { adminGate } from "@/lib/proxy/admin-gate";
 import { answerAddress } from "@/lib/proxy/answer-address";
 import { isAdminIpAllowed } from "@/lib/proxy/admin-ip-allowed";
@@ -44,12 +46,15 @@ export async function adminProxy(request: NextRequest) {
   }
   if (
     !KNOWN_PAGES.includes(pathname) &&
-    !ADMIN_PAGE_PATTERNS.some((pattern) => pattern.test(pathname))
+    !ADMIN_PAGE_PATTERNS.some((pattern) => pattern.test(pathname)) &&
+    !isSwitchedPage(pathname)
   ) {
     return statusPageResponse(request, "/admin/page-not-found", 404, {
       admin: true,
     });
   }
+  // An invited colleague has no account yet: no sign-in gate (part "staff").
+  if (pathname === ADMIN_INVITE_PAGE) return withPath(request);
   const gate = adminGate(request);
   if (gate) return gate;
   const answer = await answerAddress(request);

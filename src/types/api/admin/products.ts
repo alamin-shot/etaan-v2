@@ -21,9 +21,11 @@ import type {
   adminProductListSchema,
   adminProductQuerySchema,
   adminProductRowSchema,
+  stockQuerySchema,
 } from "@/validations/api/admin/product-schemas";
 
 export type AdminProductQuery = z.output<typeof adminProductQuerySchema>;
+export type StockQuery = z.output<typeof stockQuerySchema>;
 export type AdminProductRow = z.infer<typeof adminProductRowSchema>;
 export type AdminProductList = z.infer<typeof adminProductListSchema>;
 export type ProductBulkRequest = z.infer<typeof productBulkRequestSchema>;

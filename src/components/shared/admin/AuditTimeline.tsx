@@ -1,5 +1,6 @@
 import { ShortTime } from "./ShortTime";
 import { Avatar } from "@/components/ui/avatar";
+import { roleName } from "@/lib/admin/roles/role-name";
 import { auditLine } from "@/lib/admin/audit-line";
 import { formatTimeAgo } from "@/lib/date/format-time-ago";
 import { staffTime } from "@/lib/date/staff-time";
@@ -19,7 +20,7 @@ export function AuditTimeline({ entries, empty, t }: AuditTimelineProps) {
           <div className="min-w-0 flex-1">
             <p className="text-sm">{auditLine(entry, t)}</p>
             <p className="text-xs text-fg-muted">
-              {t.roles[entry.actor.role]} ·{" "}
+              {roleName(entry.actor, t.roles)} ·{" "}
               <ShortTime
                 time={{
                   ...staffTime(entry.at, t.today),

@@ -1,0 +1,108 @@
+{
+  "heading": "Delivery",
+  "subtitle": "Your couriers and the parcels on their way",
+  "tabs": {
+    "label": "Delivery",
+    "couriers": "Couriers",
+    "parcels": "Parcels"
+  },
+  "couriers": {
+    "name": "Courier",
+    "phone": "Phone",
+    "inside": "Fee inside Dhaka",
+    "outside": "Fee outside Dhaka",
+    "tracking": "Tracking link",
+    "status": "Status",
+    "active": "In use",
+    "inactive": "Not in use",
+    "yes": "Yes",
+    "no": "No",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "new": "Add courier",
+    "none": "No couriers yet. Add the first one.",
+    "actions": "Actions"
+  },
+  "form": {
+    "name": "Name",
+    "phone": "Phone (optional)",
+    "link": "Tracking link (optional)",
+    "linkHint": "Put {number} where the tracking number goes, for example https://courier.example/track/{number}",
+    "inside": "Fee inside Dhaka",
+    "outside": "Fee outside Dhaka",
+    "feesHint": "What the courier charges you per parcel. Customers don't see it.",
+    "active": "In use",
+    "activeHint": "Only couriers in use can be chosen for a parcel.",
+    "save": "Save courier"
+  },
+  "parcels": {
+    "q": "Order, phone or tracking number",
+    "courier": "Courier",
+    "state": "State",
+    "order": "Order",
+    "customer": "Customer",
+    "tracking": "Tracking number",
+    "days": "On the way",
+    "daysText": "{count} days",
+    "dayText": "1 day",
+    "today": "Since today",
+    "collect": "To collect",
+    "follow": "Follow",
+    "followNamed": "Follow the parcel of order {number}"
+  },
+  "state": {
+    "late": "Late",
+    "on_the_way": "On the way",
+    "failed": "Not delivered"
+  },
+  "unfinished": {
+    "heading": "Unfinished checkouts",
+    "subtitle": "People who filled in their address but didn't order. Deleted after 7 days.",
+    "back": "Orders",
+    "open": "Unfinished checkouts",
+    "q": "Name or phone",
+    "result": "Result",
+    "at": "Time",
+    "customer": "Customer",
+    "items": "Items",
+    "total": "Value",
+    "order": "Make an order",
+    "orderNamed": "Make an order for {name}",
+    "save": "Save result",
+    "saveNamed": "Save the result for {name}",
+    "title": "What came of it?",
+    "choose": "Choose one",
+    "by": "by {name}",
+    "none": "No unfinished checkouts.",
+    "actions": "Actions",
+    "results": {
+      "open": "Not called yet",
+      "no_answer": "No answer",
+      "not_interested": "Not interested",
+      "ordered": "Ordered"
+    }
+  },
+  "label": {
+    "print": "Print labels",
+    "one": "Label",
+    "heading": "Parcel labels ({count})",
+    "from": "From",
+    "to": "To",
+    "collect": "Collect",
+    "paid": "Paid. Collect nothing.",
+    "order": "Order",
+    "items": "Items: {count}"
+  },
+  "errors": {
+    "name": "Enter a name.",
+    "link": "Enter a link that starts with https:// and has {number} in it.",
+    "fee": "Enter an amount in whole Taka.",
+    "tooLong": "This text is too long.",
+    "result": "Choose what came of it."
+  },
+  "problems": {
+    "NAME_TAKEN": "There is a courier with this name already.",
+    "VERSION_CONFLICT": "Someone else changed it in the meantime.",
+    "FORBIDDEN": "Your role can't do this."
+  }
+}

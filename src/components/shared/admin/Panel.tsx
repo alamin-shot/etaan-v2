@@ -7,6 +7,7 @@ export function Panel({
   id,
   title,
   description,
+  action,
   children,
   className,
 }: PanelProps) {
@@ -17,13 +18,16 @@ export function Panel({
         padding="none"
         className="flex h-full flex-col shadow-sm"
       >
-        <div className="border-b border-border px-5 py-4">
-          <h2 id={id} className="text-sm font-semibold">
-            {title}
-          </h2>
-          {description ? (
-            <p className="text-xs text-fg-muted">{description}</p>
-          ) : null}
+        <div className="flex items-start gap-3 border-b border-border px-5 py-4">
+          <div className="me-auto min-w-0">
+            <h2 id={id} className="text-sm font-semibold">
+              {title}
+            </h2>
+            {description ? (
+              <p className="text-xs text-fg-muted">{description}</p>
+            ) : null}
+          </div>
+          {action}
         </div>
         {children}
       </Card>

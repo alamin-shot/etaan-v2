@@ -1,5 +1,6 @@
 import { BagContent } from "./sections/BagContent";
 import { SimplePage } from "@/components/shared/simple-page";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 // /cart (L6): a static frame with the h1; the bag itself loads in the browser (noindex, §3.7).
@@ -9,7 +10,7 @@ export async function CartView() {
   return (
     <SimplePage title={labels.yourBag}>
       <div className="min-h-svh">
-        <BagContent labels={labels} />
+        <BagContent labels={labels} codes={isModuleOn("discounts")} />
       </div>
     </SimplePage>
   );

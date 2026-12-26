@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { backendTokensSchema } from "@/validations/api/auth/token-schemas";
 import { emailSchema, otpCodeSchema } from "@/validations/api/auth/fields";
+import { enrollSchema } from "@/validations/api/admin/enroll-schema";
 import { staffSchema } from "@/validations/api/admin/staff-schemas";
 
 // Staff sign-in (plan 16 §3, API-CONTRACTS "Admin → Auth", pending backend agreement).
@@ -16,6 +17,8 @@ export const backendStaffChallengeSchema = z.object({
   expiresAt: z.number().int().positive(),
   // false: the backend has two-step sign-in off (STAFF_TWO_STEP=false, D-308).
   codeRequired: z.boolean().default(true),
+  // Only until this person has set up their authenticator app.
+  enroll: enrollSchema.nullish(),
 });
 
 // Browser → BFF: only the code; the challenge comes from the cookie.

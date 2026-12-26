@@ -31,6 +31,7 @@ export function EditorFooter({
           saved={editor.save.notice}
           save={isNew ? label.create : label.save}
           savingLabel={label.saving}
+          next={isNew ? t.editor.saveNext : undefined}
           onDiscard={editor.discard}
           t={t.saveBar}
         />

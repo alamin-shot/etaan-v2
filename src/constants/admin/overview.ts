@@ -9,7 +9,24 @@ export const OVERVIEW_KPIS = [
   "aov",
   "returnRate",
   "codDue",
+  // Plan 25 N: sent only to roles that may see them, once the backend has them.
+  "profit",
+  "returning",
 ] as const;
+
+// The cards of the overview in their first order; staff choose and order them (plan 25 N).
+export const OVERVIEW_CARDS = [
+  "kpis",
+  "revenue",
+  "orders",
+  "recent",
+  "sources",
+  "sizes",
+  "products",
+  "stock",
+  "activity",
+] as const;
+export const WIDE_CARDS = ["kpis", "revenue"] as const;
 
 export const KPI_FORMATS = ["money", "count", "percent"] as const;
 
@@ -25,4 +42,21 @@ export const AUDIT_ACTIONS = [
   "refusedStatus",
   "signedIn",
   "signedOut",
+  // Plan 24 part 2.
+  "approved",
+  "rejected",
+  "blocked",
+  "unblocked",
+  "invited",
+  // Plan 25.
+  "settled",
+  "received",
+  "imported",
+  "exported",
+  "changedPassword",
+  // Plan 26.
+  "copied",
+  "restored",
+  "erased",
+  "joined",
 ] as const;

@@ -1,50 +1,68 @@
-import { AdminIcon } from "./AdminIcon";
-import { cn } from "@/lib/cn";
+import { PaletteRow } from "./PaletteRow";
 import { fill } from "@/lib/text/fill";
 import type { PaletteResultsProps } from "@/types/components/shared/admin";
 
-// The palette's listbox; the highlighted row follows the arrow keys (aria-activedescendant).
+const GROUPS = ["pages", "orders", "products"] as const;
+
+// The palette's listbox, one group per kind; the highlighted row follows the arrow keys
+// (aria-activedescendant). Below it: searching, nothing found, or a failed search.
 export function PaletteResults({
-  t,
+  t: { palette: t },
   listId,
   items,
+  status,
   activeIndex,
   optionId,
   onPick,
   query,
 }: PaletteResultsProps) {
-  if (items.length === 0) {
-    return (
-      <p className="px-2 py-6 text-center text-sm text-fg-muted">
-        {fill(t.palette.empty, { query })}
-      </p>
-    );
-  }
+  const heading = {
+    pages: t.groupPages,
+    orders: t.groupOrders,
+    products: t.groupProducts,
+  };
+  const rows = items.map((item, index) => ({ item, index }));
+  const message = {
+    idle: items.length ? "" : fill(t.empty, { query }),
+    done: items.length ? "" : fill(t.empty, { query }),
+    searching: t.searching,
+    failed: t.failed,
+  }[status];
   return (
-    <ul
-      id={listId}
-      role="listbox"
-      aria-label={t.palette.groupPages}
-      className="flex flex-col"
-    >
-      {items.map((item, index) => (
-        // Pointer users click a row; keyboard users move with the arrows on the input (combobox).
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <li
-          key={item.id}
-          id={optionId(index)}
-          role="option"
-          aria-selected={index === activeIndex}
-          onClick={() => onPick(item)}
-          className={cn(
-            "flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-sm",
-            index === activeIndex && "bg-accent-soft text-accent",
+    <div className="flex max-h-[50dvh] flex-col gap-3 overflow-y-auto">
+      {items.length ? (
+        <div id={listId} role="listbox" aria-label={t.label}>
+          {GROUPS.filter((group) => items.some((i) => i.group === group)).map(
+            (group) => (
+              <div key={group} role="group" aria-label={heading[group]}>
+                <p
+                  aria-hidden="true"
+                  className="px-3 pt-2 pb-1 text-xs font-medium text-fg-muted"
+                >
+                  {heading[group]}
+                </p>
+                {rows
+                  .filter(({ item }) => item.group === group)
+                  .map(({ item, index }) => (
+                    <PaletteRow
+                      key={item.id}
+                      item={item}
+                      id={optionId(index)}
+                      active={index === activeIndex}
+                      onPick={onPick}
+                    />
+                  ))}
+              </div>
+            ),
           )}
-        >
-          <AdminIcon name={item.icon} size={16} />
-          {t.nav[item.id]}
-        </li>
-      ))}
-    </ul>
+        </div>
+      ) : null}
+      <p
+        role="status"
+        className="px-3 text-center text-sm text-fg-muted empty:hidden"
+      >
+        {message}
+      </p>
+    </div>
   );
 }

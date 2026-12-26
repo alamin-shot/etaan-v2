@@ -52,8 +52,9 @@ export async function staffLogin(request: NextRequest) {
     backendStaffChallengeSchema,
   );
   if (!result.ok) return jsonError(result.error, requestId);
-  const { challengeId, codeRequired } = result.data;
-  const answer = jsonData({ next: "2fa" }, undefined, requestId);
+  const { challengeId, codeRequired, enroll } = result.data;
+  const setup = codeRequired && enroll ? { enroll } : {};
+  const answer = jsonData({ next: "2fa", ...setup }, undefined, requestId);
   if (codeRequired) return setChallengeCookie(answer, challengeId);
   const session = await finishStaffSignIn(request, requestId, challengeId);
   if (!session.ok) return jsonError(session.error, requestId);

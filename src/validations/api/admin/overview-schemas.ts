@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ORDER_SOURCES } from "@/constants/admin/order-desk";
 import {
   KPI_FORMATS,
   OVERVIEW_KPIS,
@@ -27,8 +28,9 @@ export const overviewQuerySchema = z
 const kpiSchema = z.object({
   key: z.enum(OVERVIEW_KPIS),
   format: z.enum(KPI_FORMATS),
-  value: z.number().nonnegative(),
-  previous: z.number().nonnegative(),
+  // Only the profit can be below 0.
+  value: z.number(),
+  previous: z.number(),
   count: z.int().nonnegative().optional(),
 });
 
@@ -52,6 +54,18 @@ export const overviewSchema = z.object({
       count: z.int().nonnegative(),
     }),
   ),
+  // BACKEND-ADMIN §18: where the orders came from, and which sizes sell. Missing until it has them.
+  ordersBySource: z
+    .array(
+      z.object({
+        source: z.enum(ORDER_SOURCES),
+        count: z.int().nonnegative(),
+      }),
+    )
+    .optional(),
+  bestSizes: z
+    .array(z.object({ size: z.string(), sold: z.int().nonnegative() }))
+    .optional(),
   // The newest orders of all; null for a role that may not see orders.
   recentOrders: z.array(adminOrderRowSchema).nullable(),
   lowStock: z.array(

@@ -39,8 +39,8 @@ export function FilterControl({
     <Select
       name={name}
       label={label}
-      placeholder={all}
-      options={[{ value: "", label: all }, ...filter.options]}
+      placeholder={filter.none ?? all}
+      options={[{ value: "", label: filter.none ?? all }, ...filter.options]}
       value={value}
       onChange={onChange}
       className={SIZE}

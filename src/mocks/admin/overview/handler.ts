@@ -40,7 +40,7 @@ export const getOverview: MockHandler = async (request, { store, now }) => {
   const earlier = ordersIn(all, previous);
   const [value, before] = [orderTotals(orders), orderTotals(earlier)];
   const kpi = (
-    key: OverviewKpi["key"],
+    key: Exclude<OverviewKpi["key"], "profit" | "returning">,
     format: OverviewKpi["format"],
   ): OverviewKpi => ({
     key,

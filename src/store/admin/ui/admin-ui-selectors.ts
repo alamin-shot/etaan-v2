@@ -13,6 +13,13 @@ export const selectAdminUiActions = (state: AdminUiStore) => ({
 export const selectSetPaletteOpen = (state: AdminUiStore) =>
   state.setPaletteOpen;
 
+export const selectShortcuts = (state: AdminUiStore) => ({
+  on: state.shortcuts,
+  open: state.shortcutsOpen,
+  setOn: state.setShortcuts,
+  setOpen: state.setShortcutsOpen,
+});
+
 export const selectSelection = (state: AdminUiStore) => state.selection;
 
 export const selectToggleSelected = (state: AdminUiStore) =>
@@ -32,3 +39,8 @@ export const selectSetThemeChoice = (state: AdminUiStore) =>
 export const selectNotice = (state: AdminUiStore) => state.notice;
 
 export const selectSetNotice = (state: AdminUiStore) => state.setNotice;
+
+export const selectItemProblems = (state: AdminUiStore) => state.itemProblems;
+
+export const selectSetItemProblems = (state: AdminUiStore) =>
+  state.setItemProblems;

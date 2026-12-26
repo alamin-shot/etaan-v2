@@ -2,7 +2,7 @@ import type { RowData } from "@tanstack/react-table";
 import { SelectBox } from "./SelectBox";
 import { cn } from "@/lib/cn";
 import { fill } from "@/lib/text/fill";
-import type { DataTableBodyProps } from "@/types/components/shared/admin-list";
+import type { DataTableBodyProps } from "@/types/components/shared/admin-data-table";
 
 // Rows from the core table model; an empty list says so in one full-width cell.
 export function DataTableBody<T extends RowData>({
@@ -32,7 +32,7 @@ export function DataTableBody<T extends RowData>({
           className={cn(
             "border-t border-border transition-colors duration-(--duration-fast)",
             selection?.selected.has(row.id)
-              ? "bg-accent-soft"
+              ? "admin-highlight"
               : "hover:bg-bg-subtle",
           )}
         >

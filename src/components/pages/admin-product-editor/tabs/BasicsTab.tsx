@@ -1,88 +1,30 @@
-import {
-  SelectField,
-  TextareaField,
-  TextField,
-} from "@/components/shared/form";
-import { Card } from "@/components/ui/card";
-import { PRODUCT_LIMITS } from "@/constants/admin/products";
-import { PRODUCT_STATUSES } from "@/constants/catalog/product-status";
-import { fill } from "@/lib/text/fill";
-import type { BasicsTabProps } from "@/types/components/pages/admin-product-editor";
+import { BasicsDetails } from "./basics/BasicsDetails";
+import { BasicsPlace } from "./basics/BasicsPlace";
+import { BasicsText } from "./basics/BasicsText";
+import type { BasicsTabProps } from "@/types/components/pages/admin-product-basics";
 
-// Name, address, text, where it lives and its status (plan 17 §1).
-export function BasicsTab({ options, choices, t }: BasicsTabProps) {
-  const f = t.productEditor.fields;
-  const none = { value: "", label: f.none };
+// Two columns on a desktop (D-310): what the product is, and whether and where the shop shows it.
+export function BasicsTab(all: BasicsTabProps) {
+  const { shopHref, withDetails, planned, ...props } = all;
+  const none = { value: "", label: props.t.productEditor.fields.none };
   return (
-    <Card variant="outlined" className="grid gap-5 md:grid-cols-2">
-      <TextField
-        name="name"
-        label={f.name}
-        maxLength={PRODUCT_LIMITS.name}
-        required
+    <div className="grid items-start gap-5 lg:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+        <BasicsText {...props} none={none} />
+        {withDetails ? (
+          <BasicsDetails
+            choices={props.choices}
+            none={none}
+            t={props.t.productEditor}
+          />
+        ) : null}
+      </div>
+      <BasicsPlace
+        {...props}
+        none={none}
+        shopHref={shopHref}
+        planned={planned}
       />
-      <TextField
-        name="slug"
-        label={f.slug}
-        hint={fill(f.slugHint, { slug: choices.slug || "…" })}
-        autoComplete="off"
-        required
-      />
-      <TextareaField
-        name="description"
-        label={f.description}
-        rows={6}
-        maxLength={PRODUCT_LIMITS.description}
-        showCounter
-        required
-        className="md:col-span-2"
-      />
-      <SelectField
-        name="categoryId"
-        label={f.category}
-        placeholder={f.category}
-        options={options.editorCategories}
-        required
-      />
-      {choices.isJuniors ? (
-        <SelectField
-          name="ageGroup"
-          label={f.ageGroup}
-          placeholder={f.none}
-          options={[none, ...options.ageGroups]}
-          nullable
-        />
-      ) : null}
-      <SelectField
-        name="productType"
-        label={f.type}
-        placeholder={f.type}
-        options={options.types}
-        required
-      />
-      <SelectField
-        name="fit"
-        label={f.fit}
-        placeholder={f.none}
-        options={[none, ...options.fits]}
-        nullable
-      />
-      <SelectField
-        name="season"
-        label={f.season}
-        placeholder={f.none}
-        options={[none, ...options.seasons]}
-        nullable
-      />
-      <SelectField
-        name="status"
-        label={f.status}
-        placeholder={f.status}
-        options={PRODUCT_STATUSES.map((value) => ({
-          value,
-          label: t.productStatus[value],
-        }))}
-      />
-    </Card>
+    </div>
   );
 }

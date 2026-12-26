@@ -3,7 +3,12 @@ import type { StaffAuthViewProps } from "@/types/components/pages/admin-login";
 import type { AdminMessages } from "@/types/forms/admin";
 import type { CategoryRowState } from "@/types/hooks/admin-categories";
 
-export type CategoryPermissions = { edit: boolean; delete: boolean };
+export type CategoryPermissions = {
+  edit: boolean;
+  delete: boolean;
+  /** Put the category's products in order (plan 26 C). */
+  arrange: boolean;
+};
 
 export type CategoriesViewProps = StaffAuthViewProps;
 

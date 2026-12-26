@@ -21,6 +21,7 @@ export function useListParams(): ListParamsState {
       if (value) next.set(name, value);
       else next.delete(name);
     }
+    next.delete(LIST_PARAM.panel);
     if (!(LIST_PARAM.page in changes)) next.delete(LIST_PARAM.page);
     const query = next.toString();
     const url = `/${pathname.slice(1)}${query ? `?${query}` : ""}` as const;

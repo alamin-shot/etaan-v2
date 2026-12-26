@@ -1,0 +1,47 @@
+/* The page text editor (plan 24 H). Tiptap's own style tag is off (CSP), so its few rules are here. */
+.admin-text {
+  min-height: 20rem;
+  padding: 1rem;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-variant-ligatures: none;
+}
+
+.admin-text > * + * {
+  margin-top: 0.75rem;
+}
+
+.admin-text h2 {
+  padding-top: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.admin-text h3 {
+  padding-top: 0.25rem;
+  font-weight: 700;
+}
+
+.admin-text ul,
+.admin-text ol {
+  padding-inline-start: 1.5rem;
+}
+
+.admin-text ul {
+  list-style: disc;
+}
+
+.admin-text ol {
+  list-style: decimal;
+}
+
+.admin-text strong {
+  font-weight: 700;
+}
+
+.admin-text a {
+  padding-block: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

@@ -74,7 +74,7 @@ test.describe("admin frame", () => {
     await staffSignIn(page);
     await page.keyboard.press("Control+K");
     const box = await page
-      .getByRole("dialog", { name: "Search admin pages" })
+      .getByRole("dialog", { name: "Search the admin" })
       .boundingBox();
     const width = page.viewportSize()?.width ?? 0;
     expect(

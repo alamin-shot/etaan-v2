@@ -21,14 +21,11 @@ export async function choose(page: Page, label: string, option: string) {
 }
 
 export const tab = (page: Page, name: string) =>
-  page.getByRole("tab", { name, exact: true }).click();
+  page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
 
 // Creates a draft shirt and waits for its editor; returns the editor path.
-export async function createProduct(page: Page, name: string, slug: string) {
+export async function createProduct(page: Page, name: string) {
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
-  await page
-    .getByRole("textbox", { name: "Web address", exact: true })
-    .fill(slug);
   await page
     .getByRole("textbox", { name: "Description", exact: true })
     .fill("Made by the e2e test.");

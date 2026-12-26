@@ -1,0 +1,88 @@
+{
+  "heading": "Users",
+  "subtitle": "Who may sign in to this admin, and what they may do.",
+  "invite": "Invite someone",
+  "inviteTitle": "Invite a colleague",
+  "inviteHint": "They get an email with a link to set their password. The link works once, for 24 hours.",
+  "send": "Send invitation",
+  "columns": {
+    "name": "Name",
+    "role": "Role",
+    "status": "Status",
+    "twoStep": "Two-step sign-in",
+    "last": "Last sign-in",
+    "actions": "Actions"
+  },
+  "status": {
+    "invited": "Invited",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "on": "On",
+  "off": "Off",
+  "never": "Never",
+  "fields": {
+    "name": "Name",
+    "email": "Work email",
+    "role": "Role",
+    "rolePlaceholder": "Choose a role",
+    "active": "May sign in"
+  },
+  "roleHints": {
+    "owner": "Everything, staff accounts included.",
+    "admin": "Everything except staff accounts.",
+    "catalogManager": "Products, categories, photos and stock.",
+    "orderManager": "Orders, returns and stock.",
+    "support": "Answers customers: notes, returns, customer details.",
+    "contentEditor": "Pages, banners and search text.",
+    "viewer": "Sees most pages, changes nothing."
+  },
+  "edit": "Edit",
+  "editNamed": "Edit {name}",
+  "editTitle": "Edit {name}",
+  "editHint": "A new role or switching off signs this person out everywhere.",
+  "again": {
+    "label": "Send again",
+    "title": "Send a new invitation to {name}?",
+    "message": "The old link stops working."
+  },
+  "reset": {
+    "label": "Reset two-step sign-in",
+    "title": "Reset two-step sign-in for {name}?",
+    "message": "Their authenticator stops working and they are signed out everywhere. They set up a new one at the next sign-in."
+  },
+  "empty": "No staff accounts yet. Invite the first colleague.",
+  "accept": {
+    "heading": "Set your password",
+    "intro": "Welcome! Choose a password for the staff area.",
+    "password": "New password",
+    "hint": "At least 12 characters. A few random words work well.",
+    "show": "Show password",
+    "hide": "Hide password",
+    "submit": "Save password",
+    "done": "Your password is saved. You can sign in now.",
+    "signIn": "Go to sign-in",
+    "noToken": "This link is not complete. Open the link from your email again."
+  },
+  "errors": {
+    "name": "Enter a name of up to 120 characters.",
+    "email": "Enter a valid email address.",
+    "role": "Choose a role.",
+    "password": "Use 12 to 128 characters.",
+    "tooMany": "Too many tries. Please wait a while."
+  },
+  "problems": {
+    "EMAIL_TAKEN": "This email address already has a staff account.",
+    "LAST_OWNER": "The shop needs at least one active owner.",
+    "OWN_ACCOUNT": "You can't change your own role or switch yourself off.",
+    "ALREADY_ACTIVE": "This person has already set a password.",
+    "INVITE_INVALID": "This link no longer works. Ask the owner for a new invitation.",
+    "PASSWORD_COMMON": "This password is too common. Choose another one.",
+    "ACCOUNT_USED": "This person has signed in before. Switch the account off instead."
+  },
+  "remove": {
+    "label": "Delete",
+    "title": "Delete the invitation for {name}?",
+    "message": "The link in the email stops working."
+  }
+}

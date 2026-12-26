@@ -67,6 +67,8 @@ export const E2E_SERVERS = [
       ...envFor(REAL_PORT),
       MOCK_BACKEND: "false",
       BACKEND_API_URL: STUB_URL,
+      // The admin's new parts are on only here, with the stub's answers (D-312).
+      ADMIN_MODULES: "all",
     },
     timeout: START_LIMIT,
   },

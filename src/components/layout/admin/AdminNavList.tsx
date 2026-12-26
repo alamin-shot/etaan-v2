@@ -1,4 +1,5 @@
 import { AdminNavLink } from "./AdminNavLink";
+import { FavouriteLinks } from "./workspace/FavouriteLinks";
 import { navSections } from "@/lib/admin/nav-sections";
 import { cn } from "@/lib/cn";
 import type { AdminNavListProps } from "@/types/components/layout/admin";
@@ -11,9 +12,11 @@ export function AdminNavList({
   badges,
   pathname,
   collapsed,
+  favourites,
+  foot,
   onNavigate,
 }: AdminNavListProps) {
-  return navSections(items).map(({ group, items: links }) => (
+  const sections = navSections(items).map(({ group, items: links }) => (
     <div
       key={group ?? "top"}
       className={cn(
@@ -50,4 +53,17 @@ export function AdminNavList({
       </ul>
     </div>
   ));
+  return (
+    <>
+      {favourites ? (
+        <FavouriteLinks
+          {...favourites}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+        />
+      ) : null}
+      {sections}
+      {collapsed ? null : foot}
+    </>
+  );
 }

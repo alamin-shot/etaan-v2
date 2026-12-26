@@ -4,7 +4,8 @@ import { PRODUCT_STOCK_FILTERS } from "@/constants/admin/products";
 import type { ProductFiltersProps } from "@/types/components/pages/admin-products";
 import type { ListFilter } from "@/types/components/shared/admin-filters";
 
-// The products filters (plan 17 §1), built on the server; FilterBar keeps them in the URL.
+// The products filters (plan 17 §1), built on the server; FilterBar keeps them in the URL and the
+// rarely used ones behind "More filters" (D-310).
 export function ProductFilters({ options, t }: ProductFiltersProps) {
   const label = t.products.filters;
   const filters: ListFilter[] = [
@@ -24,14 +25,6 @@ export function ProductFilters({ options, t }: ProductFiltersProps) {
       label: label.category,
       options: options.categories,
     },
-    { kind: "select", name: "type", label: label.type, options: options.types },
-    {
-      kind: "select",
-      name: "season",
-      label: label.season,
-      options: options.seasons,
-    },
-    { kind: "select", name: "fit", label: label.fit, options: options.fits },
     {
       kind: "select",
       name: "stock",
@@ -42,5 +35,15 @@ export function ProductFilters({ options, t }: ProductFiltersProps) {
       })),
     },
   ];
-  return <FilterBar filters={filters} t={t.list} />;
+  const more: ListFilter[] = [
+    { kind: "select", name: "type", label: label.type, options: options.types },
+    {
+      kind: "select",
+      name: "season",
+      label: label.season,
+      options: options.seasons,
+    },
+    { kind: "select", name: "fit", label: label.fit, options: options.fits },
+  ];
+  return <FilterBar filters={filters} more={more} t={t.list} />;
 }

@@ -21,12 +21,13 @@ import {
   uploadTargetSchema,
 } from "@/validations/api/admin/media-schemas";
 
-// Same origin + products.edit + the upload rate limit (shared by the three upload steps).
+// Same origin + a role that edits products, categories or content + the upload rate limit (shared by
+// the three upload steps).
 export const staffMediaWrite = (request: NextRequest, requestId: string) =>
   staffCatalogWrite(
     request,
     requestId,
-    "products.edit",
+    ["products.edit", "categories.edit", "media.create"],
     RATE_LIMITS.adminMediaUpload,
   );
 

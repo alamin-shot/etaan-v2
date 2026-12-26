@@ -2,11 +2,11 @@ import { z } from "zod";
 
 import { PAYMENT_METHODS } from "@/constants/checkout/checkout";
 import {
-  COURIERS,
   DELIVERY_STATUSES,
   MONEY_STATUSES,
 } from "@/constants/orders/order-status";
 import { cartLineSchema } from "@/validations/api/cart/cart-schemas";
+import { appliedDiscountSchema } from "@/validations/api/cart/discount-schemas";
 import { addressSchema } from "@/validations/api/checkout/address-schema";
 import {
   isoDateTimeSchema,
@@ -43,8 +43,10 @@ const timelineSchema = z
   .min(1);
 
 // Set when the parcel is handed over; the link is the courier's own tracking page.
+// `courier` is the courier's id; `name` comes with the couriers list (BACKEND-ADMIN §15).
 export const orderCourierSchema = z.object({
-  courier: z.enum(COURIERS),
+  courier: z.string().regex(/^[a-zA-Z0-9_-]{1,60}$/),
+  name: z.string().min(1).max(60).optional(),
   trackingNumber: z.string().min(1).max(60),
   url: z
     .url({ protocol: /^https$/ })
@@ -70,9 +72,12 @@ export const orderSchema = z.object({
   delivery: orderDeliverySchema,
   pricing: z.object({
     subtotal: moneySchema,
+    discount: appliedDiscountSchema,
     delivery: moneySchema,
     total: moneySchema,
   }),
+  /** The cash the courier still has to take; missing: the whole total (BACKEND-ADMIN §14). */
+  toCollect: moneySchema.optional(),
 });
 
 // GET /orders: one row of "My orders", newest first.

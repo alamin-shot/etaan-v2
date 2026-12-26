@@ -1,3 +1,4 @@
+import { RichTextParts } from "./RichTextParts";
 import { cn } from "@/lib/cn";
 import type { ContentBlocksProps } from "@/types/components/pages/content";
 
@@ -7,7 +8,7 @@ export function ContentBlocks({ blocks }: ContentBlocksProps) {
     if (block.type === "paragraph") {
       return (
         <p key={block.anchorId} id={block.anchorId} className="scroll-mt-24">
-          {block.text}
+          <RichTextParts text={block.text} />
         </p>
       );
     }
@@ -34,7 +35,9 @@ export function ContentBlocks({ blocks }: ContentBlocksProps) {
         )}
       >
         {block.items.map((item, index) => (
-          <li key={index}>{item}</li>
+          <li key={index}>
+            <RichTextParts text={item} />
+          </li>
         ))}
       </List>
     );

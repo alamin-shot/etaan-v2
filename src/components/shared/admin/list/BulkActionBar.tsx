@@ -24,7 +24,9 @@ export function BulkActionBar({
           <a
             key={action.id}
             href={action.href}
-            download
+            {...(action.newTab
+              ? { target: "_blank", rel: "noopener" }
+              : { download: true })}
             className={buttonClasses({
               variant: "secondary",
               size: "sm",

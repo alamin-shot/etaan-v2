@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 
+import { OrdersActions } from "./OrdersActions";
 import { OrdersData } from "./OrdersData";
-import { PageHeader } from "@/components/shared/admin";
-import { ListSkeleton } from "@/components/shared/admin/list";
+import { ModulePage } from "@/components/shared/admin";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { OrdersViewProps } from "@/types/components/pages/admin-orders";
 
@@ -10,11 +11,18 @@ import type { OrdersViewProps } from "@/types/components/pages/admin-orders";
 export async function OrdersView({ searchParams }: OrdersViewProps) {
   const t = await getDictionary("admin");
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={t.orders.heading} description={t.orders.subtitle} />
-      <Suspense fallback={<ListSkeleton />}>
-        <OrdersData searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <ModulePage
+      title={t.orders.heading}
+      description={t.orders.subtitle}
+      actions={
+        isModuleOn("orderDesk") ? (
+          <Suspense>
+            <OrdersActions searchParams={searchParams} />
+          </Suspense>
+        ) : null
+      }
+    >
+      <OrdersData searchParams={searchParams} />
+    </ModulePage>
   );
 }

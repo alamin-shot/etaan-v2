@@ -1,0 +1,1 @@
+export { ProductLabelsView } from "./ProductLabelsView";

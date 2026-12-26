@@ -1,6 +1,7 @@
 "use client";
 
 import { BagLoadFailed } from "./BagLoadFailed";
+import { DiscountCode } from "./DiscountCode";
 import {
   CartEmpty,
   CartLineList,
@@ -11,7 +12,7 @@ import { useCartPage } from "@/hooks/cart/use-cart-page";
 import type { BagContentProps } from "@/types/components/pages/cart";
 
 // The bag: lines on the left, summary beside them from lg. Skeleton of the same shape while loading.
-export function BagContent({ labels }: BagContentProps) {
+export function BagContent({ labels, codes }: BagContentProps) {
   const { cart, failed, retry } = useCartPage();
   if (!cart && failed) return <BagLoadFailed labels={labels} onRetry={retry} />;
   if (!cart) return <CartSkeleton />;
@@ -26,7 +27,14 @@ export function BagContent({ labels }: BagContentProps) {
         <h2 id="bag-summary" className="text-lg font-bold">
           {labels.summary}
         </h2>
-        <CartSummary cart={cart} labels={labels} />
+        <CartSummary cart={cart} labels={labels}>
+          {codes ? (
+            <DiscountCode
+              applied={Boolean(cart.pricing.discount)}
+              labels={labels}
+            />
+          ) : null}
+        </CartSummary>
       </section>
     </div>
   );

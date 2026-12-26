@@ -6,6 +6,7 @@ import {
   PAYMENT_METHODS,
 } from "@/constants/checkout/checkout";
 import { otpCodeSchema } from "@/validations/api/auth/fields";
+import { appliedDiscountSchema } from "@/validations/api/cart/discount-schemas";
 import { addressSchema } from "@/validations/api/checkout/address-schema";
 import {
   isoDateTimeSchema,
@@ -42,6 +43,7 @@ export const checkoutSessionSchema = z.object({
   delivery: orderDeliverySchema.nullable(),
   pricing: z.object({
     subtotal: moneySchema,
+    discount: appliedDiscountSchema,
     delivery: moneySchema.nullable(),
     total: moneySchema,
   }),

@@ -37,9 +37,12 @@ export type ListingScope = {
 
 export type ListingHoleProps = ListingScope & {
   searchParams: Promise<RawSearchParams>;
-  facets: Facets;
+  /** The filters offered here; none on a collection. */
+  facets?: Facets;
   /** Category path for the API ("men/shirts"); undefined on search. */
   category?: string;
+  /** Collection id: only its products. */
+  collection?: string;
 };
 
 export type ListingToolbarViewProps = ListingScope & {

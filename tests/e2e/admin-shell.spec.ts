@@ -14,7 +14,7 @@ test.describe("admin shell", () => {
     await page.goto(adminUrl(baseURL, "/?range=today"));
     await staffSignIn(page);
     await page.keyboard.press("Control+K");
-    const input = page.getByRole("combobox", { name: "Search admin pages" });
+    const input = page.getByRole("combobox", { name: "Search the admin" });
     await expect(input).toBeFocused();
     await input.fill("over");
     await expect(
@@ -26,7 +26,7 @@ test.describe("admin shell", () => {
     await expect(input).toBeHidden();
     await page.keyboard.press("Control+K");
     await input.fill("zzz");
-    await expect(page.getByText('No pages match "zzz".')).toBeVisible();
+    await expect(page.getByText('Nothing matches "zzz".')).toBeVisible();
     await input.press("Escape");
     await expect(input).toBeHidden();
   });

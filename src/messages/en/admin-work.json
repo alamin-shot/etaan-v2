@@ -1,0 +1,104 @@
+{
+  "tasks": {
+    "heading": "Tasks",
+    "subtitle": "What still has to be done, by whom and until when.",
+    "tabs": {
+      "label": "Tasks",
+      "mine": "Mine",
+      "team": "Everyone",
+      "done": "Done"
+    },
+    "add": "Add task",
+    "addTitle": "Add task",
+    "edit": "Change",
+    "editNamed": "Change task: {name}",
+    "save": "Save",
+    "text": "What",
+    "textHint": "For example: Call back about the size. Don't write phone numbers here.",
+    "person": "Who",
+    "personPlaceholder": "Choose a person",
+    "due": "Until",
+    "dueDay": "Choose a day",
+    "dueTime": "Time",
+    "noDue": "No date",
+    "about": "About",
+    "by": "Added by",
+    "actions": "Actions",
+    "late": "Late",
+    "done": "Done",
+    "doneNamed": "Done: {name}",
+    "open": "Open again",
+    "openNamed": "Open again: {name}",
+    "empty": {
+      "mine": "Nothing to do. Tasks for you show here and in the bell.",
+      "team": "No open tasks. Add one and give it to a person.",
+      "done": "Nothing done yet."
+    },
+    "panel": "Tasks",
+    "panelEmpty": "No open tasks here.",
+    "errors": {
+      "text": "Write 1 to 200 characters.",
+      "person": "Choose a person."
+    }
+  },
+  "messages": {
+    "heading": "Message templates",
+    "hint": "Texts for WhatsApp. Staff pick one on an order; name and number are filled in, and they press send in WhatsApp themselves.",
+    "tab": "Messages",
+    "add": "Add template",
+    "addTitle": "Add template",
+    "edit": "Change",
+    "editNamed": "Change {name}",
+    "editTitle": "Change template",
+    "save": "Save",
+    "name": "Name",
+    "nameHint": "Only staff see it.",
+    "text": "Message",
+    "textHint": "These are filled in: {fields}",
+    "empty": "No templates yet. Add one, such as \"On the way\", and it shows on every order.",
+    "actions": "Actions",
+    "send": "WhatsApp message",
+    "sendTitle": "Send a message to {name}",
+    "sendHint": "WhatsApp opens with the text. You send it there.",
+    "open": "Open in WhatsApp",
+    "openNamed": "Open in WhatsApp: {name}",
+    "errors": {
+      "name": "Enter a name of up to 40 characters.",
+      "text": "Write 1 to 600 characters.",
+      "field": "Only these can be filled in: {fields}"
+    },
+    "problems": {
+      "NAME_TAKEN": "There is already a template with this name."
+    }
+  },
+  "privacy": {
+    "heading": "Personal data",
+    "hint": "Only the Owner can do this.",
+    "erase": {
+      "label": "Remove personal data",
+      "title": "Remove the data of {name}?",
+      "message": "Name, phone, email, addresses and notes are blanked for good, also in old orders. The orders and their amounts stay for your books. This can't be undone.",
+      "confirmLabel": "Remove for good"
+    },
+    "join": {
+      "label": "Join two records",
+      "title": "Join another record",
+      "phone": "Phone number of the other record",
+      "phoneHint": "The same person with a second number.",
+      "show": "Show the record",
+      "back": "Back",
+      "found": "{name}, {phone}, {orders} orders",
+      "message": "Its orders, addresses and notes move to {name}, and the other record is gone. Both numbers then belong to {name}. This can't be undone.",
+      "save": "Join them"
+    },
+    "errors": {
+      "phone": "Enter an 11-digit mobile number that starts with 01."
+    },
+    "problems": {
+      "OPEN_ORDERS": "There are open orders or returns. Finish or cancel them first.",
+      "NOT_FOUND": "There is no customer with this number.",
+      "SAME": "This is the record you are on.",
+      "VERSION_CONFLICT": "One of the two records changed in the meantime. Show the record again."
+    }
+  }
+}

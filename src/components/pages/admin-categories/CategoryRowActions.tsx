@@ -1,6 +1,7 @@
 "use client";
 
 import { LazyDeleteDialog } from "./LazyDeleteDialog";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { useCategoryRow } from "@/hooks/admin/categories/use-category-row";
@@ -33,6 +34,17 @@ export function CategoryRowActions({ row, can, t }: CategoryRowProps) {
             onClick={() => actions.move("down")}
           />
         </>
+      ) : null}
+      {can.arrange && row.productCount ? (
+        <Button
+          href={`/admin/products/arrange?category=${encodeURIComponent(row.id)}`}
+          prefetch={false}
+          variant="ghost"
+          size="sm"
+          aria-label={fill(c.arrangeNamed, name)}
+        >
+          {c.arrange}
+        </Button>
       ) : null}
       {can.delete && row.deletable ? (
         <IconButton

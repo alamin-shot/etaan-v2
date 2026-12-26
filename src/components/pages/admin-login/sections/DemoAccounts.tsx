@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { roleName } from "@/lib/admin/roles/role-name";
 import { fill } from "@/lib/text/fill";
 import type { DemoAccountsProps } from "@/types/components/pages/admin-login";
 
@@ -20,7 +21,7 @@ export function DemoAccounts({ t, demo, onUse }: DemoAccountsProps) {
               variant="outline"
               onClick={() => onUse(account.email)}
             >
-              {fill(t.demo.use, { role: t.roles[account.role] })}
+              {fill(t.demo.use, { role: roleName(account, t.roles) })}
             </Button>
           </li>
         ))}

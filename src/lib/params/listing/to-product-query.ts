@@ -8,7 +8,12 @@ const POISHA_PER_TAKA = 100;
 // shared link still shows products); taka become poisha (D-029).
 export function toProductQuery(
   params: ListingParams,
-  options: { page: number; category?: string; facets?: Facets },
+  options: {
+    page: number;
+    category?: string;
+    collection?: string;
+    facets?: Facets;
+  },
 ): ProductListQuery {
   const known = (key: ListingFacetKey) => {
     const offered = options.facets?.[key].map((value) => value.code);
@@ -18,6 +23,7 @@ export function toProductQuery(
   };
   return {
     ...(options.category ? { category: options.category } : {}),
+    ...(options.collection ? { collection: options.collection } : {}),
     sort: params.sort,
     page: options.page,
     pageSize: PAGE_SIZE_DEFAULT,

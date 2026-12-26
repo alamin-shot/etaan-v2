@@ -1,37 +1,22 @@
 import { z } from "zod";
-
 import { ORDER_TEXT_LIMITS } from "@/constants/admin/orders";
+import { orderBillingSchema } from "@/validations/api/admin/billing-schemas";
+
 import {
-  DELIVERY_STATUSES,
-  MONEY_STATUSES,
-} from "@/constants/orders/order-status";
+  orderCallSchema,
+  orderRowExtras,
+} from "@/validations/api/admin/order-extra-schemas";
+import { storedAddressSchema } from "@/validations/api/checkout/address-schema";
 import {
   isoDateTimeSchema,
   moneySchema,
 } from "@/validations/api/common-schemas";
 import {
   orderIdSchema,
+  orderLineSchema,
   orderSchema,
   orderStatusSchema,
 } from "@/validations/api/orders/order-schemas";
-
-// An empty URL param means "no filter".
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (value) => (value === "" ? undefined : value),
-    schema.optional(),
-  );
-
-// GET /admin/orders?q&status&payment&from&to&page (plan 22 §4.7): `q` = order number or phone;
-// days are Bangladesh days, both included.
-export const adminOrderQuerySchema = z.object({
-  q: optional(z.string().trim().max(ORDER_TEXT_LIMITS.search)),
-  status: optional(z.enum(DELIVERY_STATUSES)),
-  payment: optional(z.enum(MONEY_STATUSES)),
-  from: optional(z.iso.date()),
-  to: optional(z.iso.date()),
-  page: optional(z.coerce.number().int().min(1).max(10_000)).default(1),
-});
 
 export const adminOrderRowSchema = z.object({
   id: orderIdSchema,
@@ -41,14 +26,18 @@ export const adminOrderRowSchema = z.object({
   customer: z.object({ name: z.string(), phone: z.string() }),
   itemCount: z.int().positive(),
   total: moneySchema,
+  ...orderRowExtras,
 });
 
 // GET /admin/orders/counts: all orders, whatever the filters. toConfirm shows in the sidebar.
 export const orderCountsSchema = z.object({
   toConfirm: z.int().nonnegative(),
+  // Asked for in BACKEND-ADMIN.md; until the backend sends it the tab shows no number.
+  toPack: z.int().nonnegative().optional(),
   toShip: z.int().nonnegative(),
   onTheWay: z.int().nonnegative(),
   failed: z.int().nonnegative(),
+  toCall: z.int().nonnegative().optional(),
 });
 
 export const adminOrderListSchema = z.object({
@@ -64,13 +53,35 @@ export const orderNoteSchema = z.object({
   at: isoDateTimeSchema,
   author: z.string().min(1),
   text: z.string().min(1).max(ORDER_TEXT_LIMITS.note),
+  /** Written by the person asking: may be changed and deleted (BACKEND-ADMIN §22). */
+  mine: z.boolean().optional(),
 });
 
 // GET /admin/orders/{id}: the customer's order plus what only staff see.
 export const adminOrderSchema = orderSchema.extend({
+  address: storedAddressSchema,
+  /** `id`: needed for returns (BACKEND-ADMIN §6); missing until the backend sends it. */
+  lines: z
+    .array(orderLineSchema.extend({ id: z.string().min(1).optional() }))
+    .min(1),
   version: z.int().positive(),
   /** Ordered without an account. */
   guest: z.boolean(),
   cancelReason: z.string().nullable(),
   notes: z.array(orderNoteSchema),
+  source: orderRowExtras.source,
+  tags: orderRowExtras.tags,
+  assignee: orderRowExtras.assignee,
+  calls: z.array(orderCallSchema).optional(),
+  /** Why staff gave a discount; only staff see it. */
+  discountReason: z.string().nullish(),
+  billing: orderBillingSchema.optional(),
+  /** The customer behind the phone number (BACKEND-ADMIN §5); missing until that part exists. */
+  customer: z
+    .object({
+      id: z.string().min(1).max(120),
+      refused: z.int().nonnegative(),
+      blocked: z.boolean(),
+    })
+    .optional(),
 });

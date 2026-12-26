@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { useLazyZodResolver } from "@/hooks/form/use-lazy-zod-resolver";
 import { loadStaffLoginSchema } from "@/lib/admin/schema-loaders";
 import { staffLoginErrorText } from "@/lib/admin/staff-error-text";
+import type { StaffEnroll } from "@/types/api/admin/auth";
 import type { StaffLoginText, StaffLoginValues } from "@/types/forms/admin";
 import type { StaffLoginState } from "@/types/hooks/admin";
 
@@ -17,6 +19,9 @@ export function useStaffLogin(
   twoFactorUrl: string,
   demoPassword: string | null,
 ): StaffLoginState {
+  // The secret of a first sign-in lives here only, until this page is left (D-329).
+  const [enroll, setEnroll] = useState<StaffEnroll | null>(null);
+  const goOn = () => window.location.replace(twoFactorUrl);
   const resolver = useLazyZodResolver(loadStaffLoginSchema, t);
   const form = useForm<StaffLoginValues>({
     resolver,
@@ -31,8 +36,11 @@ export function useStaffLogin(
           message: staffLoginErrorText(result.error, t),
         });
       }
-      window.location.replace(twoFactorUrl);
+      if (result.data.enroll) return setEnroll(result.data.enroll);
+      goOn();
     },
+    enroll,
+    goOn,
     fillDemo: (email) => {
       form.setValue("email", email);
       if (demoPassword) form.setValue("password", demoPassword);

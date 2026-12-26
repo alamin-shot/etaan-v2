@@ -22,6 +22,11 @@ const valid = {
   photos: [],
   lowStockThreshold: "5",
   stock: [],
+  details: "",
+  care: "",
+  modelSize: "",
+  modelHeight: "",
+  publishAt: { day: "", time: "00:00" },
 };
 const errorsOf = (overrides: Record<string, unknown>) => {
   const result = schema.safeParse({ ...valid, ...overrides });
@@ -33,6 +38,11 @@ const errorsOf = (overrides: Record<string, unknown>) => {
 describe("product editor form (D-262)", () => {
   it("accepts a valid product", () => {
     expect(errorsOf({})).toEqual([]);
+  });
+
+  it("a draft with a date needs its photos already", () => {
+    const publishAt = { day: "2027-01-15", time: "10:00" };
+    expect(errorsOf({ publishAt })).toEqual(["photos"]);
   });
 
   it("refuses part-taka prices and a compare-at not above the price", () => {

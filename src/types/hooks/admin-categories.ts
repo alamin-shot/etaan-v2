@@ -9,6 +9,7 @@ export type CategoryEditorInput = {
   path: string | null; // null: a new category
   version: number;
   initial: CategoryFormValues;
+  withImage: boolean;
   t: CategoryEditorText;
 };
 

@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { isoDateTimeSchema } from "@/validations/api/common-schemas";
+import { richTextSchema } from "@/validations/api/content/rich-text-schema";
 
 // Structured blocks only, never raw HTML (§14.4). Every block has a stable anchorId (D-142).
-const blockSchema = z.discriminatedUnion("type", [
+export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("heading"),
     anchorId: z.string(),
@@ -13,13 +14,13 @@ const blockSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("paragraph"),
     anchorId: z.string(),
-    text: z.string(),
+    text: richTextSchema,
   }),
   z.object({
     type: z.literal("list"),
     anchorId: z.string(),
     ordered: z.boolean(),
-    items: z.array(z.string()).min(1),
+    items: z.array(richTextSchema).min(1),
   }),
 ]);
 

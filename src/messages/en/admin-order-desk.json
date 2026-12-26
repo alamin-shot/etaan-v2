@@ -1,0 +1,166 @@
+{
+  "new": "New order",
+  "newDescription": "An order you take by phone, message or in the shop",
+  "back": "Orders",
+  "export": "Export CSV",
+  "copy": "Order again",
+  "source": {
+    "label": "Where it came from",
+    "placeholder": "Choose one",
+    "web": "Website",
+    "phone": "Phone",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "walk_in": "Shop visit"
+  },
+  "tag": {
+    "label": "Labels",
+    "gift": "Gift",
+    "urgent": "Urgent",
+    "vip": "VIP",
+    "exchange": "Exchange"
+  },
+  "items": {
+    "heading": "Items",
+    "description": "Prices, discount and delivery fee come from the shop",
+    "empty": "No items yet. Search for a product above.",
+    "each": "{price} each",
+    "left": "Only {count} in stock",
+    "gone": "Sold out",
+    "remove": "Remove {name}",
+    "qty": "Quantity",
+    "less": "One less {name}",
+    "more": "One more {name}",
+    "edit": "Change items",
+    "editTitle": "Change items of order {number}",
+    "editHint": "You can change items until the order is packed. Tell the customer the new total.",
+    "save": "Save items"
+  },
+  "discount": {
+    "legend": "Discount",
+    "none": "No discount",
+    "percent": "Percent",
+    "amount": "Amount",
+    "percentLabel": "Percent off",
+    "amountLabel": "Amount off",
+    "reason": "Reason",
+    "reasonHint": "Only staff see this.",
+    "shown": "Discount reason: {reason}"
+  },
+  "quote": {
+    "heading": "Total",
+    "waiting": "Add an item to see the total.",
+    "busy": "Working out the total…",
+    "failed": "The total could not be worked out. Try again.",
+    "retry": "Try again"
+  },
+  "customer": {
+    "heading": "Customer",
+    "description": "Type the phone number first: a known customer is found",
+    "known": "{name} has {count} orders here.",
+    "refused": "Refused parcels: {count}. Call before you send.",
+    "blocked": "This number is blocked. The order can't be placed.",
+    "useAddress": "Use the last address"
+  },
+  "form": {
+    "details": "Order details",
+    "note": "Note for staff",
+    "noteHint": "Only staff see notes.",
+    "confirmed": "The customer has confirmed this order",
+    "create": "Create order"
+  },
+  "draft": {
+    "text": "You have a new order you didn't finish.",
+    "restore": "Continue it",
+    "discard": "Start again"
+  },
+  "calls": {
+    "heading": "Calls",
+    "none": "No calls yet.",
+    "result": "What happened",
+    "placeholder": "Choose one",
+    "confirmed": "Confirmed the order",
+    "no_answer": "No answer",
+    "later": "Call again later",
+    "wrong_number": "Wrong number",
+    "again": "Call again on",
+    "time": "Time",
+    "date": "Choose a date",
+    "note": "Note (optional)",
+    "save": "Save call",
+    "line": "{name}, {date}",
+    "due": "Call again: {date}"
+  },
+  "labels": {
+    "heading": "Order details",
+    "assignee": "Handled by",
+    "nobody": "Nobody",
+    "none": "None",
+    "edit": "Change",
+    "title": "Labels and who handles it",
+    "save": "Save"
+  },
+  "filters": {
+    "source": "Source",
+    "tag": "Label",
+    "amount": "Total",
+    "courier": "Courier",
+    "district": "District"
+  },
+  "amounts": {
+    "under-1000": "Under ৳1,000",
+    "1000-3000": "৳1,000 to ৳3,000",
+    "3000-5000": "৳3,000 to ৳5,000",
+    "over-5000": "Over ৳5,000"
+  },
+  "toCall": "Call again",
+  "bulk": {
+    "confirmed": "Confirm orders",
+    "packed": "Mark as packed",
+    "shipped": "Ship orders",
+    "done": "Orders changed: {count}.",
+    "failed": "Not changed: {list}.",
+    "reason": "{number} ({text})",
+    "shipTitle": "Ship {count} orders",
+    "tracking": "Tracking number of {number}",
+    "problem": "That didn't work. Please try again."
+  },
+  "views": {
+    "heading": "Saved views",
+    "save": "Save this view",
+    "title": "Save this view",
+    "name": "Name",
+    "hint": "Saved in this browser only.",
+    "submit": "Save view",
+    "remove": "Remove the view {name}"
+  },
+  "errors": {
+    "lines": "Add at least one item.",
+    "tooMany": "That's too many different items for one order.",
+    "percent": "Enter a whole number from 1 to 100.",
+    "amount": "Enter an amount.",
+    "reason": "Write why you give a discount.",
+    "tooLong": "This text is too long.",
+    "total": "Wait for the total, then try again.",
+    "source": "Choose where the order came from.",
+    "result": "Choose what happened.",
+    "callAt": "Choose when to call again.",
+    "past": "Choose a time that is still to come.",
+    "name": "Give the view a name.",
+    "courier": "Choose a courier.",
+    "tracking": "Enter the tracking number."
+  },
+  "problems": {
+    "TOTAL_CHANGED": "The total has changed. Check the new total, tell the customer, then save again.",
+    "OUT_OF_STOCK": "There isn't enough stock for these items.",
+    "DISCOUNT_TOO_HIGH": "You can give at most 10 percent. Ask the Owner or an Admin for more.",
+    "COD_LIMIT": "This order is too large for cash on delivery.",
+    "PHONE_BLOCKED": "This phone number is blocked, so the order can't be placed.",
+    "ORDER_PACKED": "The order is packed already, so its items can't change.",
+    "INVALID_TRANSITION": "This step is not possible now.",
+    "VERSION_CONFLICT": "Someone else changed it in the meantime.",
+    "FORBIDDEN": "Your role can't do this.",
+    "NOT_FOUND": "This order does not exist."
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "open": "Change many",
+  "title": "Change {count} products",
+  "kind": "What changes",
+  "kindPlaceholder": "Choose one",
+  "kinds": {
+    "price": "Prices up or down",
+    "sale": "Start a sale price",
+    "endSale": "End the sale price",
+    "season": "Season",
+    "lowStock": "Low-stock limit",
+    "collection": "Add to a collection"
+  },
+  "direction": "Direction",
+  "directions": {
+    "up": "Up",
+    "down": "Down"
+  },
+  "unit": "By",
+  "units": {
+    "percent": "Percent",
+    "amount": "Taka"
+  },
+  "percent": "Percent",
+  "amount": "Amount",
+  "rounding": "Prices are rounded down to whole Taka. The old price of a product on sale changes too.",
+  "salePercent": "Discount in percent",
+  "saleHint": "Today's price becomes the old price and the shop shows both.",
+  "endSaleHint": "The old price becomes the price again.",
+  "season": "Season",
+  "seasonPlaceholder": "Choose a season",
+  "limit": "Show as low stock from",
+  "limitHint": "The shop then says \"Only {n} left\".",
+  "collection": "Collection",
+  "collectionPlaceholder": "Choose a collection",
+  "reason": "Reason",
+  "reasonHint": "Only staff see it, in Activity and in the list of changes.",
+  "show": "Show the changes",
+  "back": "Back",
+  "save": "Change {count} products",
+  "preview": {
+    "caption": "What changes",
+    "product": "Product",
+    "was": "Now",
+    "now": "New",
+    "none": "None of these products would change."
+  },
+  "skippedTitle": "Not changed:",
+  "codes": {
+    "TOO_LOW": "the price would be below ৳1",
+    "TOO_HIGH": "the price would be too high",
+    "COLLECTION_FULL": "the collection is full",
+    "NOT_FOUND": "it no longer exists",
+    "NO_SALE": "it has no sale price",
+    "ALREADY": "it is already like that",
+    "CHANGED_SINCE": "it was changed again since",
+    "other": "it can't be changed now"
+  },
+  "done": "{count} products changed.",
+  "wentBack": "{count} products are as they were before.",
+  "stayed": "{count} products were changed again since and stay as they are.",
+  "goBack": "Change back",
+  "goBackNamed": "Change back: {name}",
+  "problems": {
+    "CHANGED": "A product was changed in the meantime. Here are the new numbers.",
+    "TOO_LATE": "This can't be changed back any more."
+  },
+  "errors": {
+    "kind": "Choose what changes.",
+    "percentUp": "A whole number from 1 to 300.",
+    "percentDown": "A whole number from 1 to 90.",
+    "amount": "Enter an amount above 0.",
+    "season": "Choose a season.",
+    "limit": "A whole number from 0 to 99.",
+    "collection": "Choose a collection.",
+    "reason": "Say in a few words why, up to 200 characters."
+  },
+  "list": {
+    "open": "Last changes",
+    "heading": "Changes to many products",
+    "subtitle": "Each one can be changed back for 24 hours.",
+    "back": "All products",
+    "at": "When",
+    "what": "What",
+    "products": "Products",
+    "by": "By",
+    "reason": "Reason",
+    "action": "Change back",
+    "empty": "No changes to many products yet. Tick products in the list and choose \"Change many\"."
+  },
+  "words": {
+    "up": "Prices up {value}",
+    "down": "Prices down {value}",
+    "sale": "Sale price: {value} off",
+    "endSale": "Sale price ended",
+    "season": "Season: {value}",
+    "lowStock": "Low-stock limit: {value}",
+    "collection": "Added to {value}"
+  },
+  "quick": {
+    "title": "Quick edit: {name}",
+    "price": "Change price of {name}",
+    "stock": "Change stock of {name}",
+    "priceField": "Price",
+    "oldPrice": "Old price",
+    "oldPriceHint": "Higher than the price. Leave empty for no sale.",
+    "status": "Status",
+    "category": "Category",
+    "save": "Save",
+    "errors": {
+      "price": "Enter a price above 0.",
+      "oldPrice": "The old price must be higher than the price."
+    },
+    "problems": {
+      "INCOMPLETE": "This product can't be active yet: it needs a photo of every colour. Open it to add them.",
+      "CATEGORY_SIZES": "That category uses other sizes. Open the product to change it."
+    }
+  },
+  "collectionMade": "“{name}” is saved with the ticked products."
+}

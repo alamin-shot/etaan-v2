@@ -19,5 +19,12 @@
   "invalidEmail": "Enter a valid email address.",
   "newsletterSuccess": "Thanks! You're on the list.",
   "newsletterRateLimited": "Too many tries. Please try again later.",
-  "newsletterFailed": "Something went wrong. Please try again."
+  "newsletterFailed": "Something went wrong. Please try again.",
+  "getInTouch": "Get in touch",
+  "social": {
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "tiktok": "TikTok"
+  }
 }

@@ -14,6 +14,9 @@ export function SizesField({ sizes, t }: SizesFieldProps) {
       title={t.fields.sizes}
       description={t.fields.sizesHint}
     >
+      {sizes.length === 0 ? (
+        <p className="px-5 pt-4 text-sm text-fg-muted">{t.guide.noSizes}</p>
+      ) : null}
       <div
         role="group"
         aria-labelledby="editor-sizes"

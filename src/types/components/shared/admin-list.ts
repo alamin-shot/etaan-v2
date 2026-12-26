@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import type { AdminMessages } from "@/types/forms/admin";
 import type { TABLE_DENSITIES } from "@/constants/admin/list";
-import type { TableRowView } from "@/types/hooks/admin-list";
 
 export type AdminListText = AdminMessages["list"];
 
@@ -15,6 +14,8 @@ export type TableDensity = (typeof TABLE_DENSITIES)[number];
 export type AdminColumn<T extends RowData> = {
   id: string;
   header: string;
+  /** Instead of the plain heading: a sort link or a tick box. */
+  head?: ReactNode;
   cell: (row: T) => ReactNode;
   sortable?: boolean;
   align?: "start" | "end";
@@ -37,21 +38,18 @@ export type DataTableProps<T extends RowData> = {
   onSort?: (id: string) => void;
   selection?: DataTableSelection;
   density?: TableDensity;
+  /** One row as a card: phones show these instead of the table. */
+  card?: (row: T) => ReactNode;
 };
 
-export type TableFrameProps = {
-  caption: string;
-  density?: TableDensity;
-  children: ReactNode;
-};
-
-// A button, or with `href` a file download link (e.g. export the ticked rows).
+// A button, or with `href` a link: a file download, or a page in a new tab.
 export type BulkAction = {
   id: string;
   label: string;
   danger?: boolean;
 } & (
-  { onSelect: () => void; href?: never } | { href: string; onSelect?: never }
+  | { onSelect: () => void; href?: never }
+  | { href: string; newTab?: boolean; onSelect?: never }
 );
 
 export type BulkActionBarProps = {
@@ -73,16 +71,9 @@ export type ListPagerProps = Omit<ListSummaryProps, "t"> & {
   t: AdminListText;
 };
 
-export type DataTableBodyProps<T extends RowData> = Omit<
-  DataTableProps<T>,
-  "rows"
-> & { rows: TableRowView<T>[] };
-
-export type SelectBoxProps = {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: () => void;
+export type ListSkeletonProps = {
+  /** What stands above the filters: four counts or a row of tabs. */
+  top?: "cards" | "tabs";
 };
 
 export type ListEmptyProps = {

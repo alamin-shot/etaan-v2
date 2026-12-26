@@ -8,12 +8,12 @@ import type {
 } from "@/validations/api/admin/order-change-schemas";
 import type {
   adminOrderListSchema,
-  adminOrderQuerySchema,
   adminOrderRowSchema,
   adminOrderSchema,
   orderCountsSchema,
   orderNoteSchema,
 } from "@/validations/api/admin/order-schemas";
+import type { adminOrderQuerySchema } from "@/validations/api/admin/order-query-schemas";
 
 export type AdminOrderQuery = z.infer<typeof adminOrderQuerySchema>;
 export type AdminOrderRow = z.infer<typeof adminOrderRowSchema>;

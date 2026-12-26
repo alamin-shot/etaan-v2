@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { csvSafe } from "@/lib/admin/products/csv-safe";
+import { csvSafe } from "@/lib/admin/csv-safe";
 import { parseProductParams } from "@/lib/admin/products/parse-product-params";
 import { productsCsv } from "@/lib/admin/products/products-csv";
 import { productsHref } from "@/lib/admin/products/products-href";
@@ -66,6 +66,7 @@ describe("products list helpers (A2 batch 3)", () => {
     expect(persistedAdminUiSchema.parse({ navCollapsed: true })).toEqual({
       navCollapsed: true,
       density: "comfortable",
+      shortcuts: true,
     });
     expect(
       persistedAdminUiSchema.parse({ navCollapsed: false, density: "compact" })

@@ -28,3 +28,6 @@ export const PHOTO_ERRORS = [
   "noWebp",
   "uploadFailed",
 ] as const;
+
+// What a photo of the library can belong to (plan 25 N).
+export const MEDIA_USES = ["product", "category", "content"] as const;

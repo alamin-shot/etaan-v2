@@ -9,19 +9,21 @@ import type { ToasterProps } from "@/types/components/shared/toast";
 export function Toaster({ closeLabel }: ToasterProps) {
   const { toasts, dismiss } = useToasts();
   return (
-    <ol
+    <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-toast) mx-auto flex max-w-md flex-col gap-2 p-4"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-toast) mx-auto max-w-md p-4"
     >
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          toast={toast}
-          closeLabel={closeLabel}
-          onClose={dismiss}
-        />
-      ))}
-    </ol>
+      <ol className="flex flex-col gap-2">
+        {toasts.map((toast) => (
+          <Toast
+            key={toast.id}
+            toast={toast}
+            closeLabel={closeLabel}
+            onClose={dismiss}
+          />
+        ))}
+      </ol>
+    </div>
   );
 }
