@@ -21,18 +21,25 @@ import {
   uploadTargetSchema,
 } from "@/validations/api/admin/media-schemas";
 
-// Same origin + a role that edits products, categories, content or settings + the upload rate limit (shared by
-// the three upload steps).
+// Same origin + a role that edits products, categories, content, settings or promotions + the upload
+// rate limit (shared by the three upload steps).
 export const staffMediaWrite = (request: NextRequest, requestId: string) =>
   staffCatalogWrite(
     request,
     requestId,
-    ["products.edit", "categories.edit", "media.create", "settings.edit"],
+    [
+      "products.edit",
+      "categories.edit",
+      "media.create",
+      "settings.edit",
+      "promotions.create",
+      "promotions.edit",
+    ],
     RATE_LIMITS.adminMediaUpload,
   );
 
 // POST /media/upload-url { contentType, bytes, width, height }: where to send one
-// shrunk photo (D-168, D-264). products.edit.
+// shrunk photo (D-168, D-264).
 export async function staffUploadTarget(request: NextRequest) {
   const requestId = requestIdOf(request.headers);
   const auth = await staffMediaWrite(request, requestId);

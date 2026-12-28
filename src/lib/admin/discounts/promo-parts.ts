@@ -1,6 +1,6 @@
 import "server-only";
 
-import { categoryNames } from "@/lib/admin/content/category-names";
+import { productCategoryNames } from "@/lib/admin/content/product-category-names";
 import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
@@ -17,7 +17,7 @@ export async function promoParts(): Promise<PromoParts | null> {
   const { desktop, desktopHint, mobile, mobileHint, href, hrefHint } =
     content.home.fields;
   return {
-    categories: tree.ok ? categoryNames(tree.data) : [],
+    categories: tree.ok ? productCategoryNames(tree.data) : [],
     picker: admin.picker,
     banner: {
       photos: admin.productEditor.photos,

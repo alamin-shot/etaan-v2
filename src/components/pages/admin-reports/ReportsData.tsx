@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { ReportControls } from "./ReportControls";
 import { ReportTable } from "./ReportTable";
 import { StockReportNote } from "./StockReportNote";
-import { categoryNames } from "@/lib/admin/content/category-names";
+import { productCategoryNames } from "@/lib/admin/content/product-category-names";
 import { parseListParams } from "@/lib/admin/list/parse-list-params";
 import { pageData } from "@/lib/admin/page-data";
 import { reportPeriod } from "@/lib/admin/reports/report-period";
@@ -50,7 +50,7 @@ export async function ReportsData({ searchParams }: ReportsViewProps) {
       <ReportControls
         {...text}
         kinds={kinds}
-        categories={tree?.ok ? categoryNames(tree.data) : []}
+        categories={tree?.ok ? productCategoryNames(tree.data) : []}
         canExport={permissions.includes("reports.export")}
       />
       {isProfitReport(kind) ? (

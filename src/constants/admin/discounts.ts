@@ -15,7 +15,7 @@ export const DISCOUNT_LIMITS = {
   uses: 1_000_000,
   title: 80,
   items: 200,
-  perCustomer: 20,
+  perCustomer: 10,
   perCustomerDefault: 2,
 } as const;
 
