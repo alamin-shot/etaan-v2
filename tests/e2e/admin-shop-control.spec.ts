@@ -41,10 +41,13 @@ test("an own page: hidden, shown, copied, in the bin", async ({ page }) => {
   await dialog.getByRole("button", { name: "Create" }).click();
   await page.waitForURL(/pages\/eid-offer/);
   const shop = new URL("/eid-offer", page.url()).toString();
+  const open = page.getByRole("link", { name: "Open in the shop" });
   expect((await page.request.get(shop)).status()).toBe(404);
+  await expect(open).toHaveCount(0);
   await tick(page.getByRole("checkbox", { name: "Shown in the shop" }));
   await saveChanges(page);
   await expectSaved(page);
+  await expect(open).toBeVisible();
   const found = await page.request.get(shop);
   expect(found.status()).toBe(200);
   expect(await found.text()).toContain("<h1");

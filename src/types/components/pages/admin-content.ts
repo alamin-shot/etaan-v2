@@ -18,7 +18,8 @@ export type ContentFrameProps = {
   title: string;
   description: string;
   /** The page in the shop. */
-  shopHref: NavPath;
+  // null: the page is hidden, so the shop answers 404.
+  shopHref: NavPath | null;
   children: ReactNode;
 };
 

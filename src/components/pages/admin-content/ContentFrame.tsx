@@ -18,9 +18,11 @@ export async function ContentFrame({
       back={{ href: "/admin/content", label: t.back }}
       skeleton={<EditorSkeleton />}
       actions={
-        <Button href={shopHref} target="_blank" variant="outline" size="sm">
-          {t.openShop}
-        </Button>
+        shopHref ? (
+          <Button href={shopHref} target="_blank" variant="outline" size="sm">
+            {t.openShop}
+          </Button>
+        ) : null
       }
       narrow
     >

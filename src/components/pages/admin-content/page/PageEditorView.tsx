@@ -31,7 +31,7 @@ export async function PageEditorView({ params }: ContentPageParams) {
     <ContentFrame
       title={isContentPage(page) ? t.pages[page] : saved.title}
       description={t.page.subtitle}
-      shopHref={`/${page}`}
+      shopHref={saved.hidden ? null : `/${page}`}
     >
       <PageForm
         saved={saved}
