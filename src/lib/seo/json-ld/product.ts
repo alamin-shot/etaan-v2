@@ -1,5 +1,4 @@
 import { absoluteUrl } from "./absolute-url";
-import { siteConfig } from "@/config/site/site";
 import type { Availability, ProductDetail } from "@/types/api/catalog";
 import type { JsonLdThing } from "@/types/seo/json-ld";
 
@@ -10,6 +9,7 @@ const POISHA_PER_TAKA = 100;
 export function productJsonLd(
   product: ProductDetail,
   availability: Availability,
+  brand: string,
 ): JsonLdThing {
   const buyable = availability.filter((item) => item.stock.status !== "out");
   const prices = (buyable.length > 0 ? buyable : availability).map(
@@ -26,7 +26,7 @@ export function productJsonLd(
       colour.images.map((image) => absoluteUrl(image.src)),
     ),
     color: product.colours.map((colour) => colour.name).join(", "),
-    brand: { "@type": "Brand", name: siteConfig.name },
+    brand: { "@type": "Brand", name: brand },
     ...(prices.length > 0 && {
       offers: {
         "@type": "Offer",

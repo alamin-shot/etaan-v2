@@ -41,6 +41,7 @@
   "codeRemove": "Remove code",
   "codeInvalid": "This code doesn't work. Check the spelling and the dates.",
   "codeMinSpend": "This code works from {amount}.",
+  "codeNoMatch": "This code doesn't work for the items in your bag.",
   "codeTooMany": "Too many tries. Please try again in an hour.",
   "codeEmpty": "Enter a code."
 }

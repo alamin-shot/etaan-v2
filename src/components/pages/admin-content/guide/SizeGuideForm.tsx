@@ -1,8 +1,12 @@
 "use client";
 
 import { SizeTable } from "./SizeTable";
-import { EditorForm, FieldCard } from "@/components/shared/admin/editor";
-import { CheckboxField, TextField } from "@/components/shared/form";
+import {
+  CategoryTicks,
+  EditorForm,
+  FieldCard,
+} from "@/components/shared/admin/editor";
+import { TextField } from "@/components/shared/form";
 import { CONTENT_LIMITS } from "@/constants/admin/content";
 import { useSizeGuideForm } from "@/hooks/admin/content/use-size-guide-form";
 import type { SizeGuideFormProps } from "@/types/components/pages/admin-content";
@@ -25,15 +29,7 @@ export function SizeGuideForm(props: SizeGuideFormProps) {
       </FieldCard>
       {categories.length ? (
         <FieldCard title={own.categories} description={own.categoriesHint}>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map(({ value, label }, index) => (
-              <CheckboxField
-                key={value}
-                name={`categories.${index}.chosen`}
-                label={label}
-              />
-            ))}
-          </div>
+          <CategoryTicks name="categories" categories={categories} />
         </FieldCard>
       ) : null}
       <FieldCard title={t.measurements}>

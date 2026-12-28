@@ -1,4 +1,5 @@
 import { ok, refuse } from "./answer.mjs";
+import { stockRows } from "./stock-adjust.mjs";
 
 const REPORTS = {
   "sales-by-day": [
@@ -63,8 +64,12 @@ const sum = (rows) =>
 
 // Reports (BACKEND-ADMIN §12). Kinds without rows here are empty.
 export const REPORT_CALLS = {
-  "GET /reports/:kind": ({ params, query: { from, to } }) => {
+  "GET /reports/:kind": ({ params, query: { from, to, productId } }) => {
     if (!from || !to) return refuse(422, "VALIDATION_FAILED");
+    if (params.kind === "stock") {
+      const rows = stockRows({ productId });
+      return ok({ from, to, rows, totals: { ...sum(rows), unknownCost: 1 } });
+    }
     const rows = (REPORTS[params.kind] ?? []).map(([key, label, numbers]) => ({
       key,
       label,

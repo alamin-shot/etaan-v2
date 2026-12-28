@@ -7,6 +7,7 @@ import { STAFF_CONTENT_ROUTES } from "@/lib/server-functions/routes/staff-conten
 import { STAFF_CUSTOMER_ROUTES } from "@/lib/server-functions/routes/staff-customer-routes";
 import { STAFF_DELIVERY_ROUTES } from "@/lib/server-functions/routes/staff-delivery-routes";
 import { STAFF_DISCOUNT_ROUTES } from "@/lib/server-functions/routes/staff-discount-routes";
+import { STAFF_PROMO_ROUTES } from "@/lib/server-functions/routes/staff-promo-routes";
 import { STAFF_ITEM_ROUTES } from "@/lib/server-functions/routes/staff-item-routes";
 import { STAFF_LIST_ROUTES } from "@/lib/server-functions/routes/staff-list-routes";
 import { STAFF_ME_ROUTES } from "@/lib/server-functions/routes/staff-me-routes";
@@ -34,6 +35,7 @@ export const STAFF_MODULE_ROUTES: readonly ServerRoute[] = [
   ...STAFF_CONTENT_ROUTES,
   ...STAFF_CUSTOMER_ROUTES,
   ...STAFF_DISCOUNT_ROUTES,
+  ...STAFF_PROMO_ROUTES,
   ...STAFF_RETURN_ROUTES,
   // Plan 25.
   ...STAFF_ORDER_DESK_ROUTES,

@@ -10,6 +10,7 @@ const say = (code: string, meta?: Record<string, unknown>) =>
 
 describe("why a discount code isn't taken (D-310 Q5)", () => {
   it("one text for every code that doesn't work", () => {
+    expect(say("CODE_NO_MATCH")).toBe(labels.codeNoMatch);
     expect(say("CODE_INVALID")).toBe(labels.codeInvalid);
     expect(say("VALIDATION_FAILED")).toBe(labels.codeInvalid);
   });

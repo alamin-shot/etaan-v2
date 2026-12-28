@@ -1,4 +1,4 @@
-import { ImageField } from "@/components/shared/admin/media";
+import { BannerPictures } from "@/components/shared/admin/media";
 import { TextField } from "@/components/shared/form";
 import type { SectionFieldsProps } from "@/types/components/pages/admin-content";
 
@@ -13,20 +13,7 @@ export function BannerFields({ path, t, photos }: SectionFieldsProps) {
         hint={f.hrefHint}
         required
       />
-      <div className="grid items-start gap-5 md:grid-cols-2">
-        <ImageField
-          name={`${path}.desktopImage`}
-          label={f.desktop}
-          hint={f.desktopHint}
-          t={photos}
-        />
-        <ImageField
-          name={`${path}.mobileImage`}
-          label={f.mobile}
-          hint={f.mobileHint}
-          t={photos}
-        />
-      </div>
+      <BannerPictures path={path} t={f} photos={photos} />
     </>
   );
 }

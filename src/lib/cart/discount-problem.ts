@@ -12,6 +12,7 @@ export function discountProblem(
   if (code === "RATE_LIMITED") return t.codeTooMany;
   if (code === "CODE_INVALID" || code === "VALIDATION_FAILED")
     return t.codeInvalid;
+  if (code === "CODE_NO_MATCH") return t.codeNoMatch;
   if (code !== "CODE_MIN_SPEND") return t.failed;
   const parsed = minSpendMetaSchema.safeParse(meta);
   return parsed.success

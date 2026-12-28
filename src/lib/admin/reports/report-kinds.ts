@@ -9,6 +9,10 @@ export const isProfitReport = (kind: ReportKind) =>
 
 // The reports this person can open: profit only for Owner and Admin (D-319 Q7).
 export const reportKinds = (permissions: readonly string[]) =>
-  isModuleOn("purchasing") && permissions.includes("products.cost")
-    ? REPORT_KINDS
-    : REPORT_KINDS.filter((kind) => !isProfitReport(kind));
+  REPORT_KINDS.filter((kind) => {
+    if (kind === "stock") return isModuleOn("stockTools");
+    return (
+      !isProfitReport(kind) ||
+      (isModuleOn("purchasing") && permissions.includes("products.cost"))
+    );
+  });

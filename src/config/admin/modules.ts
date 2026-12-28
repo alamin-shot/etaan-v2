@@ -32,4 +32,11 @@ export const ADMIN_SWITCHES = [
   "messages",
   "privacy",
   "repeating",
+  // Plan 27 (D-336).
+  "promoTools",
+  "brand",
+  "stockTools",
 ] as const;
+
+// Not a part of "all" until the backend has them: the live site says "all" today (D-337).
+export const NOT_IN_ALL = ["promoTools", "brand", "stockTools"] as const;

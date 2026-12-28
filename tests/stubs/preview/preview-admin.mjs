@@ -52,7 +52,7 @@ server.listen(0, "127.0.0.1", () => {
       BACKEND_API_URL: `http://127.0.0.1:${server.address().port}`,
       SHOP_HOST: `localhost:${PORT}`,
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
-      ADMIN_MODULES: "all",
+      ADMIN_MODULES: "all, promoTools, brand, stockTools",
     },
   });
   process.stdout.write(

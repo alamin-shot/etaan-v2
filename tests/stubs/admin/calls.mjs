@@ -32,9 +32,11 @@ import { PRODUCT_CHANGES } from "./product-changes.mjs";
 import { PRODUCT_DETAILS } from "./product-details.mjs";
 import { REPEATING } from "./repeating.mjs";
 import { SEO } from "./seo.mjs";
+import { STOCK_ADJUST } from "./stock-adjust.mjs";
 import { STOCK_TOOLS } from "./stock-tools.mjs";
 import { SUPPLIERS } from "./suppliers.mjs";
 import { UNFINISHED } from "./unfinished.mjs";
+import { UPLOADS } from "./uploads.mjs";
 import { WORKSPACE } from "./workspace.mjs";
 
 // "/products/arrange" before "/products/:id".
@@ -58,6 +60,8 @@ export const CALLS = Object.entries({
   ...DELIVERY,
   ...UNFINISHED,
   ...STOCK_TOOLS,
+  ...STOCK_ADJUST,
+  ...UPLOADS,
   ...SUPPLIERS,
   ...PURCHASES,
   ...ORDER_CREATE,

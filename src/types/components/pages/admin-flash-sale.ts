@@ -6,7 +6,10 @@ import type {
   DiscountsText,
   FlashSaleFormValues,
 } from "@/types/forms/admin-discount";
-import type { EditorProps } from "@/types/components/pages/admin-discount";
+import type {
+  EditorProps,
+  PromoParts,
+} from "@/types/components/pages/admin-discount";
 
 export type FlashSalesTableProps = {
   list: FlashSaleList;
@@ -18,10 +21,17 @@ export type FlashSalesTableProps = {
 export type FlashSaleFormProps = EditorProps & {
   saved: FlashSale | null;
   initial: FlashSaleFormValues;
+  promo: PromoParts | null;
   picker: AdminMessages["picker"];
 };
 
+export type AddCategoryProps = Pick<PromoParts, "categories"> & {
+  t: DiscountsText["sales"]["items"];
+};
+
 export type FlashItemsProps = {
+  /** Empty: whole categories can't be added yet. */
+  categories: PromoParts["categories"];
   /** Products that are in another sale at this time. */
   taken: readonly string[];
   picker: AdminMessages["picker"];

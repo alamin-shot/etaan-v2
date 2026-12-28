@@ -1,0 +1,1 @@
+export { CouponBanner } from "./CouponBanner";

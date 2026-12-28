@@ -3,7 +3,7 @@ import { z } from "zod";
 import { PURCHASE_LIMITS as MAX } from "@/constants/admin/purchasing";
 import type { PurchasingErrors } from "@/types/forms/admin-purchasing";
 
-const whole = (min: number, max: number, message: string) =>
+export const whole = (min: number, max: number, message: string) =>
   z.string().refine((text) => {
     const value = Number(text);
     return /^\d{1,6}$/.test(text) && value >= min && value <= max;
@@ -16,7 +16,7 @@ const money = (message: string) =>
     .refine((value): boolean => value !== null, message);
 
 // One colour and size in a purchase or a count: `qty` as typed.
-const line = (
+export const line = (
   qty: z.ZodString,
   cost: z.ZodType<number | null, number | null>,
 ) =>

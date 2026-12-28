@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { STORE_LIMITS } from "@/constants/admin/settings";
+import { formImageSchema } from "@/validations/admin/form-image-schema";
 import { storeSchema } from "@/validations/api/admin/settings-schemas";
 import type { SettingsErrors } from "@/types/forms/admin-settings";
 
@@ -28,6 +29,8 @@ export function createStoreFormSchema(t: SettingsErrors) {
       youtube: link,
       tiktok: link,
     }),
+    logo: formImageSchema.nullish(),
+    icon: formImageSchema.nullish(),
   });
 }
 

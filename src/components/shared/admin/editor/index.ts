@@ -1,3 +1,4 @@
+export { CategoryTicks } from "./CategoryTicks";
 export { ConfirmAction } from "./ConfirmAction";
 export { DialogForm } from "./DialogForm";
 export { EditorForm } from "./EditorForm";

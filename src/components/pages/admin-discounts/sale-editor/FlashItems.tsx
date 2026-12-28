@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCategory } from "./AddCategory";
 import { FlashItemRow } from "./FlashItemRow";
 import { PercentForAll } from "./PercentForAll";
 import { FieldCard } from "@/components/shared/admin/editor";
@@ -9,12 +10,13 @@ import { useFlashItems } from "@/hooks/admin/discounts/use-flash-items";
 import type { FlashItemsProps } from "@/types/components/pages/admin-flash-sale";
 
 // The products of the sale with their prices.
-export function FlashItems({ taken, picker, t }: FlashItemsProps) {
+export function FlashItems({ taken, categories, picker, t }: FlashItemsProps) {
   const list = useFlashItems();
   const { sections, items: i } = t.sales;
   return (
     <FieldCard title={sections.items} description={i.hint}>
       <ProductPicker chosen={list.chosen} onPick={list.add} t={picker} />
+      {categories.length ? <AddCategory categories={categories} t={i} /> : null}
       {list.error ? <FormAlert tone="error">{list.error}</FormAlert> : null}
       {list.items.length ? (
         <>

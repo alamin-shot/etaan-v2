@@ -41,6 +41,15 @@
     "codMaxAmount": "Highest cash on delivery amount",
     "codHint": "Larger orders can't be paid in cash."
   },
+  "brand": {
+    "title": "Logo and tab icon",
+    "description": "The shop's name above stands in the page titles, and in the header while there is no logo.",
+    "logo": "Logo",
+    "logoHint": "Wide, with a transparent background, for example 600 × 150. It must be easy to see on light and dark pages.",
+    "icon": "Tab icon",
+    "iconHint": "Square, for example 512 × 512. Browsers can take a day to show a new one.",
+    "banners": "Change the banners of the home page"
+  },
   "errors": {
     "name": "Enter a name of up to 60 characters.",
     "phone": "Enter a phone number, or leave it empty.",

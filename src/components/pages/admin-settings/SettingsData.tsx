@@ -1,5 +1,6 @@
 import { DeliveryForm } from "./forms/DeliveryForm";
 import { StoreForm } from "./forms/StoreForm";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { pageData } from "@/lib/admin/page-data";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -24,7 +25,18 @@ export async function SettingsData({ section }: SettingsDataProps) {
     ui: uiText(admin),
   };
   return section === "store" ? (
-    <StoreForm store={store} {...common} />
+    <StoreForm
+      store={store}
+      brand={
+        isModuleOn("brand")
+          ? {
+              photos: admin.productEditor.photos,
+              withBanners: isModuleOn("content"),
+            }
+          : null
+      }
+      {...common}
+    />
   ) : (
     <DeliveryForm delivery={delivery} {...common} />
   );

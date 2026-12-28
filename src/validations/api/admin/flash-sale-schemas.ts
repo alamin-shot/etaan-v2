@@ -5,6 +5,7 @@ import {
   FLASH_STATUSES,
 } from "@/constants/admin/discounts";
 import { emptyIsUnset, listOf } from "@/validations/api/admin/list-query";
+import { saleBannerSchema } from "@/validations/api/admin/promo-extra-schemas";
 import {
   isoDateTimeSchema,
   moneySchema,
@@ -22,6 +23,7 @@ const flashFields = z.object({
   startsAt: isoDateTimeSchema,
   endsAt: isoDateTimeSchema,
   perCustomerLimit: z.int().min(1).max(MAX.perCustomer),
+  banner: saleBannerSchema,
 });
 
 // The normal prices are the backend's: only the sale price is sent (§18.2).

@@ -1,4 +1,5 @@
 import { FlashSaleCountdown } from "./FlashSaleCountdown";
+import { HeroBanner } from "@/components/shared/content-sections/hero-banner";
 import { ProductRail } from "@/components/shared/product-rail";
 import { productCardLabels } from "@/lib/catalog/product-card-labels";
 import { railQuery } from "@/lib/catalog/rail-query";
@@ -24,6 +25,12 @@ export async function FlashSaleStrip() {
   if (!products.ok || products.data.length === 0) return null;
   return (
     <section data-flash-sale="" className="flex flex-col gap-6">
+      {sale.banner ? (
+        <HeroBanner
+          section={{ type: "promoBanner", href: sale.href, ...sale.banner }}
+          priority={false}
+        />
+      ) : null}
       <div className="flex flex-col gap-4 bg-bg-inverse px-gutter py-6 text-fg-inverse md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="text-2xl font-bold caps">{sale.title}</h2>

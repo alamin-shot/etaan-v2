@@ -3,7 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
-import { PHOTO_LIMITS, PHOTO_UPLOAD_TYPE } from "@/constants/admin/media";
+import { PHOTO_LIMITS, UPLOAD_TYPES } from "@/constants/admin/media";
 import { staffHeaders } from "@/lib/admin/staff-headers";
 import { staffMediaWrite } from "@/lib/api-handlers/admin/staff-media";
 import {
@@ -15,7 +15,7 @@ import { requestIdOf } from "@/lib/api-proxy/request-id";
 import { callDataSource } from "@/lib/data-source/call-data-source";
 import { mediaIdSchema } from "@/validations/api/admin/media-schemas";
 
-// PUT /media/{id}/upload (raw WebP bytes): the upload target unless the backend
+// PUT /media/{id}/upload (raw WebP bytes, or the PNG of the tab icon): the upload target unless the backend
 // hands out its own storage address (MEDIA_DIRECT_UPLOAD there, D-288).
 export async function staffMediaUpload(request: NextRequest, id: string) {
   const requestId = requestIdOf(request.headers);
@@ -24,13 +24,11 @@ export async function staffMediaUpload(request: NextRequest, id: string) {
   const invalid = () =>
     jsonErrorOf(422, "VALIDATION_FAILED", "Send one WebP photo.", requestId);
   if (!mediaIdSchema.safeParse(id).success) return invalid();
+  const type = UPLOAD_TYPES.find(
+    (one) => one === request.headers.get("content-type"),
+  );
   const length = Number(request.headers.get("content-length") ?? "0");
-  if (
-    request.headers.get("content-type") !== PHOTO_UPLOAD_TYPE ||
-    length > PHOTO_LIMITS.uploadBytes
-  ) {
-    return invalid();
-  }
+  if (!type || length > PHOTO_LIMITS.uploadBytes) return invalid();
   const bytes = Buffer.from(await request.arrayBuffer());
   if (bytes.length === 0 || bytes.length > PHOTO_LIMITS.uploadBytes) {
     return invalid();
@@ -39,7 +37,7 @@ export async function staffMediaUpload(request: NextRequest, id: string) {
     {
       method: "PUT",
       path: `/admin/media/${id}/upload`,
-      body: { contentType: PHOTO_UPLOAD_TYPE, data: bytes.toString("base64") },
+      body: { contentType: type, data: bytes.toString("base64") },
       headers: staffHeaders(request, requestId, auth.accessToken),
     },
     z.undefined(),

@@ -6,6 +6,7 @@ import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { staffRead } from "@/lib/api-handlers/admin/staff-read";
 import { jsonErrorOf } from "@/lib/api-proxy/json-response";
 import { requestIdOf } from "@/lib/api-proxy/request-id";
+import { fillPattern } from "@/lib/server-functions/routes/fill-pattern";
 import type { ModuleRead } from "@/types/admin/staff-read";
 import type { QueryValue } from "@/types/data-source/request";
 import type { ServerRoute } from "@/types/server-functions/server-call";
@@ -21,13 +22,15 @@ export const moduleRead = <
 }: ModuleRead<Q, R>): ServerRoute => ({
   method: "GET",
   pattern,
-  handler: (request) =>
-    isModuleOn(module)
-      ? staffRead(request, { ...call, path: `/admin${pattern}` })
+  handler: (request, params) => {
+    const path = fillPattern(pattern, params);
+    return isModuleOn(module) && path !== null
+      ? staffRead(request, { ...call, path: `/admin${path}` })
       : jsonErrorOf(
           404,
           "NOT_FOUND",
           "Not found.",
           requestIdOf(request.headers),
-        ),
+        );
+  },
 });

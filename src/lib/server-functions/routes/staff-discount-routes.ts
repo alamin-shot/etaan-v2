@@ -17,7 +17,12 @@ import {
 import type { FlashSale } from "@/types/api/admin/discounts";
 import type { ServerRoute } from "@/types/server-functions/server-call";
 
-const code = { module: "discounts", result: discountSchema } as const;
+const code = {
+  module: "discounts",
+  result: discountSchema,
+  // A code's picture is on the home page (plan 27).
+  tags: () => [cacheTags.home()],
+} as const;
 const sale = {
   module: "discounts",
   result: flashSaleSchema,

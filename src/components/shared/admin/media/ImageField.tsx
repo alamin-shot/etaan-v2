@@ -10,8 +10,18 @@ import { useImageField } from "@/hooks/admin/common/use-image-field";
 import type { ImageFieldProps } from "@/types/components/shared/admin-media";
 
 // One picture with its alt text: a banner, a tile, a category.
-export function ImageField({ name, label, hint, t }: ImageFieldProps) {
-  const { image, uploads, pick, dismiss, remove, error } = useImageField(name);
+export function ImageField({
+  name,
+  label,
+  hint,
+  kind,
+  withoutAlt = false,
+  t,
+}: ImageFieldProps) {
+  const { image, uploads, pick, dismiss, remove, error } = useImageField(
+    name,
+    kind,
+  );
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-3">
       <p className="text-sm font-medium">{label}</p>
@@ -25,12 +35,14 @@ export function ImageField({ name, label, hint, t }: ImageFieldProps) {
             sizes="(min-width: 640px) 320px, 90vw"
             className="h-44 w-full rounded-control bg-bg-subtle object-contain"
           />
-          <TextField
-            name={`${name}.alt`}
-            label={t.alt}
-            hint={t.altHint}
-            required
-          />
+          {withoutAlt ? null : (
+            <TextField
+              name={`${name}.alt`}
+              label={t.alt}
+              hint={t.altHint}
+              required
+            />
+          )}
           <Button
             type="button"
             size="sm"

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandFields } from "./BrandFields";
 import { EditorForm, FieldCard } from "@/components/shared/admin/editor";
 import { TextareaField, TextField } from "@/components/shared/form";
 import { SOCIAL_LINKS, STORE_LIMITS } from "@/constants/admin/settings";
@@ -27,6 +28,9 @@ export function StoreForm(props: StoreFormProps) {
           rows={3}
         />
       </FieldCard>
+      {props.brand ? (
+        <BrandFields brand={props.brand} t={props.t.brand} />
+      ) : null}
       <FieldCard title={t.more} description={t.moreDescription}>
         <TextField name="email" label={t.email} inputMode="email" />
         <TextField

@@ -8,6 +8,11 @@ import {
 } from "@/constants/admin/discounts";
 import { emptyIsUnset, listOf } from "@/validations/api/admin/list-query";
 import {
+  codeBannerSchema,
+  scopeSchema,
+  scopeWriteSchema,
+} from "@/validations/api/admin/promo-extra-schemas";
+import {
   isoDateTimeSchema,
   moneySchema,
 } from "@/validations/api/common-schemas";
@@ -34,10 +39,12 @@ const discountFields = z.object({
   perPhoneLimit: uses,
   excludeSaleItems: z.boolean(),
   active: z.boolean(),
+  banner: codeBannerSchema,
 });
 
 // The value fits its kind: percent 1–90, whole Taka, or 0 for free delivery.
 export const discountWriteSchema = discountFields
+  .extend({ scope: scopeWriteSchema.optional() })
   .refine(
     ({ kind, value }) =>
       kind === "percent"
@@ -59,6 +66,7 @@ export const discountUpdateSchema = discountWriteSchema.and(
 );
 
 export const discountSchema = discountFields.extend({
+  scope: scopeSchema.optional(),
   id: z.string().min(1).max(120),
   version: z.int().positive(),
   status: z.enum(DISCOUNT_STATUSES),

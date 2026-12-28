@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { PHOTO_LIMITS, PHOTO_UPLOAD_TYPE } from "@/constants/admin/media";
+import { PHOTO_LIMITS, UPLOAD_TYPES } from "@/constants/admin/media";
 import { isoDateTimeSchema } from "@/validations/api/common-schemas";
 
 const side = z.int().min(1).max(PHOTO_LIMITS.side);
@@ -9,7 +9,7 @@ export const mediaIdSchema = z.string().regex(/^med_[a-z0-9]{10,40}$/);
 
 // POST /admin/media/upload-url: the shrunk photo the browser is about to send (D-168, D-264).
 export const uploadRequestSchema = z.object({
-  contentType: z.literal(PHOTO_UPLOAD_TYPE),
+  contentType: z.enum(UPLOAD_TYPES),
   bytes: z.int().min(1).max(PHOTO_LIMITS.uploadBytes),
   width: side,
   height: side,
@@ -36,6 +36,6 @@ export const mediaSchema = z.object({
 
 // Mock only: the bytes of one photo as JSON (the mock store keeps JSON values).
 export const mediaFileSchema = z.object({
-  contentType: z.literal(PHOTO_UPLOAD_TYPE),
+  contentType: z.enum(UPLOAD_TYPES),
   data: z.base64(),
 });

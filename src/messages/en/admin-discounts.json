@@ -36,6 +36,8 @@
   "sections": {
     "discount": "What the customer gets",
     "rules": "Rules",
+    "scope": "What it works on",
+    "banner": "Picture on the home page",
     "time": "When it works"
   },
   "fields": {
@@ -65,6 +67,23 @@
     "date": "Choose a date",
     "time": "Time",
     "clear": "Remove the date"
+  },
+  "scope": {
+    "legend": "Works on",
+    "types": {
+      "all": "The whole shop",
+      "products": "Chosen products",
+      "categories": "Chosen categories"
+    },
+    "hint": "Only these items get the discount, and only they count for the smallest order.",
+    "freeDelivery": "Free delivery always works for the whole shop.",
+    "categoriesHint": "With all categories inside, also products added later.",
+    "none": "No products yet. Search for one above.",
+    "remove": "Remove {name}"
+  },
+  "banner": {
+    "codeHint": "Optional. Shown on the home page while the code works. With several, only the newest is shown.",
+    "saleHint": "Optional. Shown above the countdown on the home page. It opens the sale."
   },
   "locked": "This code has been used, so the code, the kind and the value can't change any more.",
   "usage": {
@@ -113,7 +132,13 @@
       "remove": "Remove {name}",
       "taken": "Already in another sale at this time.",
       "percent": "Percent off for all",
-      "apply": "Fill in the prices"
+      "apply": "Fill in the prices",
+      "category": "Add a whole category",
+      "chooseCategory": "Choose a category",
+      "addCategory": "Add its products",
+      "added": "{count} products added.",
+      "tooMany": "This category has {total} products. A sale takes up to 200, so not all were added.",
+      "categoryFailed": "The products didn't load. Try again."
     },
     "ended": "This sale has ended and can't be changed.",
     "end": {
@@ -137,6 +162,10 @@
     "title": "Write a name of up to 80 characters.",
     "perCustomer": "Enter a number from 1 to 20.",
     "items": "Add 1 to 200 products.",
+    "scopeProducts": "Add 1 to 200 products.",
+    "scopeCategories": "Choose at least one category.",
+    "picture": "Add both pictures with a description, or remove both.",
+    "href": "Write an address in the shop, for example /c/men.",
     "salePrice": "Enter whole Taka, less than the normal price."
   },
   "problems": {

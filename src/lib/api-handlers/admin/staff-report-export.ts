@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 
 import { reportCsv } from "@/lib/admin/reports/report-csv";
 import { reportPeriod } from "@/lib/admin/reports/report-period";
+import { reportRequest } from "@/lib/admin/reports/report-request";
 import { staffCsvExport } from "@/lib/api-handlers/admin/staff-csv-export";
 import { todayInDhaka } from "@/lib/date/iso-date";
 import {
@@ -19,14 +20,14 @@ export const staffReportExport = (request: NextRequest) =>
     query: reportQuerySchema,
     result: reportSchema,
     read: (query) => {
-      const { kind, from, to } = reportPeriod(query, todayInDhaka());
-      return {
-        path: `/admin/reports/${kind}`,
-        query: { from, to, export: true },
-      };
+      const { path, query: asked } = reportRequest(
+        reportPeriod(query, todayInDhaka()),
+      );
+      return { path, query: { ...asked, export: true } };
     },
     file: (report, query) => {
-      const { kind, from, to } = reportPeriod(query, todayInDhaka());
-      return { csv: reportCsv(report, kind), name: `${kind}-${from}-${to}` };
+      const period = reportPeriod(query, todayInDhaka());
+      const { kind, from, to } = period;
+      return { csv: reportCsv(report, period), name: `${kind}-${from}-${to}` };
     },
   });

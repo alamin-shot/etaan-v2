@@ -6,6 +6,11 @@ import type {
   DiscountQuery,
 } from "@/types/api/admin/discounts";
 import type { AdminUiText } from "@/types/components/shared/admin-editor";
+import type { FilterOption } from "@/types/components/shared/admin-filters";
+import type {
+  BannerText,
+  PhotosText,
+} from "@/types/components/shared/admin-media";
 import type { CalendarLabels } from "@/types/components/ui/calendar";
 import type { AdminMessages } from "@/types/forms/admin";
 import type {
@@ -46,7 +51,29 @@ export type EditorProps = {
   ui: AdminUiText;
 };
 
+/** Texts and choices of the fields of plan 27. */
+export type PromoParts = {
+  categories: FilterOption[];
+  picker: AdminMessages["picker"];
+  banner: { t: BannerText; photos: PhotosText };
+};
+
+export type DiscountScopeProps = Pick<PromoParts, "categories" | "picker"> & {
+  t: DiscountsText;
+};
+
+export type ScopeProductsProps = Pick<PromoParts, "picker"> & {
+  t: DiscountsText["scope"];
+};
+
+export type PromoBannerCardProps = Pick<PromoParts, "banner"> & {
+  title: string;
+  hint: string;
+  withLink?: boolean;
+};
+
 export type DiscountFormProps = EditorProps & {
+  promo: PromoParts | null;
   saved: Discount | null;
   initial: DiscountFormValues;
 };

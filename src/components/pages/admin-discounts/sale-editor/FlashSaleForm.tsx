@@ -1,6 +1,7 @@
 "use client";
 
 import { FlashItems } from "./FlashItems";
+import { PromoBannerCard } from "@/components/pages/admin-discounts/PromoBannerCard";
 import { EditorForm, FieldCard } from "@/components/shared/admin/editor";
 import { DateTimeField, TextField } from "@/components/shared/form";
 import { DISCOUNT_LIMITS } from "@/constants/admin/discounts";
@@ -9,7 +10,7 @@ import type { FlashSaleFormProps } from "@/types/components/pages/admin-flash-sa
 
 // Name, times, pieces per customer, and the products with their sale prices.
 export function FlashSaleForm(props: FlashSaleFormProps) {
-  const { saved, canSave, calendar, t, ui } = props;
+  const { saved, canSave, calendar, promo, t, ui } = props;
   const { editor, taken } = useFlashSaleForm(props);
   const { sections, fields: f } = t.sales;
   const time = {
@@ -51,7 +52,19 @@ export function FlashSaleForm(props: FlashSaleFormProps) {
           className="max-w-xs"
         />
       </FieldCard>
-      <FlashItems taken={taken} picker={props.picker} t={t} />
+      <FlashItems
+        taken={taken}
+        categories={promo?.categories ?? []}
+        picker={props.picker}
+        t={t}
+      />
+      {promo ? (
+        <PromoBannerCard
+          title={t.sections.banner}
+          hint={t.banner.saleHint}
+          banner={promo.banner}
+        />
+      ) : null}
     </EditorForm>
   );
 }

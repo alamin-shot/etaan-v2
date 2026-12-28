@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 
 import { shopGet } from "../helpers/server-call.ts";
+import { shopPromo, withPicture } from "./admin/shop-promo.mjs";
 import { shopContent } from "./admin/shop-content.mjs";
 import { stubAdmin } from "./admin/stub-admin.mjs";
 
@@ -43,7 +44,7 @@ createServer(async (req, res) => {
     const { status, body } = await stubAdmin(req, url);
     return send(res, status, body);
   }
-  const own = shopContent(pathname);
+  const own = shopContent(pathname) ?? shopPromo(pathname);
   if (own) return send(res, own.status, own.body);
   if (pathname === "/__create") {
     created[searchParams.get("kind")].add(searchParams.get("path"));
@@ -74,5 +75,6 @@ createServer(async (req, res) => {
     return send(res, 200, await read(`${pathname}?${searchParams}`));
   }
   const upstream = await shopGet(source, `${pathname}${search}`);
+  if (pathname === "/promotions/flash-sales/active") withPicture(upstream.body);
   send(res, upstream.status, upstream.body);
 }).listen(Number(port));

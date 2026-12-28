@@ -15,7 +15,22 @@ export const STOCK_REASONS = [
   "count",
   "correction",
   "import",
+  // Plan 27: added or removed by hand, with a reason.
+  "damaged",
+  "lost",
+  "gift",
+  "found",
+  "other",
 ] as const;
+
+export const ADJUST_REASONS = [
+  "damaged",
+  "lost",
+  "gift",
+  "found",
+  "other",
+] as const;
+export const ADJUST_DIRECTIONS = ["remove", "add"] as const;
 
 export const PURCHASE_LIMITS = {
   lines: 200,

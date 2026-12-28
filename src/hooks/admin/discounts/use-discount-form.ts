@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { useAdminEditor } from "@/hooks/admin/common/use-admin-editor";
 import {
+  promoFields,
   toDiscountForm,
   toDiscountWrite,
 } from "@/lib/admin/discounts/discount-form";
@@ -16,6 +17,7 @@ const service = () => import("@/services/admin/discounts");
 // Create or change a code; a new one moves on to its own page.
 export function useDiscountForm({ saved, initial, t, ui }: DiscountFormProps) {
   const router = useRouter();
+  const categories = initial.scope?.categories.map(({ id }) => id) ?? null;
   return useAdminEditor({
     initial,
     version: saved?.version ?? 1,
@@ -28,7 +30,10 @@ export function useDiscountForm({ saved, initial, t, ui }: DiscountFormProps) {
         ? api.updateDiscount(saved.id, { ...body, version })
         : api.createDiscount(body, key);
     },
-    toForm: toDiscountForm,
+    toForm: (code) => ({
+      ...toDiscountForm(code),
+      ...promoFields(code, categories),
+    }),
     problems: t.problems,
     fields: { CODE_TAKEN: "code" },
     onSaved: saved ? undefined : ({ id }) => router.replace(discountHref(id)),

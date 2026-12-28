@@ -2,10 +2,13 @@ import { connection } from "next/server";
 
 import { ReportControls } from "./ReportControls";
 import { ReportTable } from "./ReportTable";
+import { StockReportNote } from "./StockReportNote";
+import { categoryNames } from "@/lib/admin/content/category-names";
 import { parseListParams } from "@/lib/admin/list/parse-list-params";
 import { pageData } from "@/lib/admin/page-data";
 import { reportPeriod } from "@/lib/admin/reports/report-period";
 import { isProfitReport, reportKinds } from "@/lib/admin/reports/report-kinds";
+import { reportRequest } from "@/lib/admin/reports/report-request";
 import { reportsHref } from "@/lib/admin/reports/reports-href";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -15,6 +18,7 @@ import {
   reportQuerySchema,
   reportSchema,
 } from "@/validations/api/admin/report-schemas";
+import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
 import type { ReportQuery } from "@/types/api/admin/reports";
 import type { ReportsViewProps } from "@/types/components/pages/admin-reports";
 
@@ -32,21 +36,21 @@ export async function ReportsData({ searchParams }: ReportsViewProps) {
     ? asked
     : { ...asked, kind: "sales-by-day" };
   const period = reportPeriod(query, todayInDhaka());
-  const { kind, from, to } = period;
-  const [admin, t, result] = await Promise.all([
+  const { kind } = period;
+  const [admin, t, result, tree] = await Promise.all([
     getDictionary("admin"),
     getDictionary("adminReports"),
-    staffData(
-      { method: "GET", path: `/admin/reports/${kind}`, query: { from, to } },
-      reportSchema,
-    ),
+    staffData({ method: "GET", ...reportRequest(period) }, reportSchema),
+    kind === "stock" ? getCategoryTreeCached() : null,
   ]);
   const text = { period, admin, t };
+  const report = pageData(result, "Report");
   return (
     <>
       <ReportControls
         {...text}
         kinds={kinds}
+        categories={tree?.ok ? categoryNames(tree.data) : []}
         canExport={permissions.includes("reports.export")}
       />
       {isProfitReport(kind) ? (
@@ -54,7 +58,10 @@ export async function ReportsData({ searchParams }: ReportsViewProps) {
           {t.undelivered} {t.noCost}
         </p>
       ) : null}
-      <ReportTable {...text} report={pageData(result, "Report")} />
+      {kind === "stock" ? (
+        <StockReportNote report={report} period={period} t={t} />
+      ) : null}
+      <ReportTable {...text} report={report} />
     </>
   );
 }

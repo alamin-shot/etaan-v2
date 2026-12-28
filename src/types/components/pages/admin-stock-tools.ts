@@ -30,6 +30,12 @@ export type StockCountFormProps = {
   ui: AdminUiText;
 };
 
+export type AdjustStockProps = StockCountFormProps;
+
+export type AdjustFieldsProps = {
+  t: Pick<PurchasingText, "adjust" | "history">;
+};
+
 export type CountFieldProps = {
   index: number;
   name: string;

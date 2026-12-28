@@ -47,7 +47,7 @@ describe("JSON-LD builders (D-040, D-106)", () => {
         url: "https://shop.example/p/oxford",
       },
     ]);
-    expect(websiteJsonLd()).toMatchObject({
+    expect(websiteJsonLd("Etaan")).toMatchObject({
       url: "https://shop.example/",
       inLanguage: "en",
       potentialAction: {

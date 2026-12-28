@@ -1,9 +1,17 @@
-import type { PHOTO_ERRORS } from "@/constants/admin/media";
+import type { PHOTO_ERRORS, UPLOAD_TYPES } from "@/constants/admin/media";
 
 export type PhotoError = (typeof PHOTO_ERRORS)[number];
 
 // A photo shrunk in the browser, ready to upload (D-264).
-export type PreparedPhoto = { blob: Blob; width: number; height: number };
+export type PreparedPhoto = {
+  blob: Blob;
+  type: (typeof UPLOAD_TYPES)[number];
+  width: number;
+  height: number;
+};
+
+/** An icon becomes a square PNG, everything else a WebP. */
+export type UploadKind = "photo" | "icon";
 
 export type PreparedResult =
   { ok: true; photo: PreparedPhoto } | { ok: false; error: PhotoError };

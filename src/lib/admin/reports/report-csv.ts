@@ -1,13 +1,17 @@
 import Papa from "papaparse";
 
-import { REPORT_COLUMNS } from "@/constants/admin/reports";
 import { csvSafe } from "@/lib/admin/csv-safe";
 import { isMoneyColumn } from "@/lib/admin/reports/report-cell";
-import type { Report, ReportKind } from "@/types/api/admin/reports";
+import { reportColumns } from "@/lib/admin/reports/report-columns";
+import type { Report, ReportPeriod } from "@/types/api/admin/reports";
 
 // A report → CSV text: plain numbers, money in whole Taka, so a spreadsheet can add them up.
-export function reportCsv({ rows }: Pick<Report, "rows">, kind: ReportKind) {
-  const columns = REPORT_COLUMNS[kind];
+export function reportCsv(
+  report: Pick<Report, "rows" | "totals">,
+  period: Pick<ReportPeriod, "kind" | "product">,
+) {
+  const { rows } = report;
+  const columns = reportColumns(period, report);
   return Papa.unparse({
     fields: [
       "key",

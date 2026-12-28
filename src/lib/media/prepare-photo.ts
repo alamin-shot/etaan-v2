@@ -35,5 +35,5 @@ export async function preparePhoto(file: File): Promise<PreparedResult> {
   if (blob?.type !== PHOTO_UPLOAD_TYPE) return { ok: false, error: "noWebp" };
   if (blob.size > PHOTO_LIMITS.uploadBytes)
     return { ok: false, error: "tooBig" };
-  return { ok: true, photo: { blob, width, height } };
+  return { ok: true, photo: { blob, type: PHOTO_UPLOAD_TYPE, width, height } };
 }

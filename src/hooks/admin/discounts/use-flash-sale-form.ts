@@ -40,7 +40,7 @@ export function useFlashSaleForm({
       setTaken(meta.success ? meta.data.productIds : []);
       return result;
     },
-    toForm: toFlashSaleForm,
+    toForm: (sale) => toFlashSaleForm(sale, Boolean(initial.banner)),
     problems: t.problems,
     onSaved: saved ? undefined : ({ id }) => router.replace(flashSaleHref(id)),
     ui,

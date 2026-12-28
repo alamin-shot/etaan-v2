@@ -5,22 +5,24 @@ import { productBasket } from "@/lib/analytics/product-basket";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { productJsonLd } from "@/lib/seo/json-ld/product";
 import { getProductAvailabilityCached } from "@/services/catalog/get-product-availability-cached";
+import { getBrand } from "@/services/content/get-brand";
 import type { ProductSectionProps } from "@/types/components/pages/product";
 
 // Price and stock, cached on their own for about a minute (D-068), for the buy box and the Product
 // JSON-LD. If they cannot load, the pickers still work and no offer is published.
 export async function PurchaseSection({ product }: ProductSectionProps) {
-  const [result, t, catalog, cart] = await Promise.all([
+  const [result, t, catalog, cart, brand] = await Promise.all([
     getProductAvailabilityCached(product.slug, product.id),
     getDictionary("product"),
     getDictionary("catalog"),
     getDictionary("cart"),
+    getBrand(),
   ]);
   const availability = result.ok ? result.data : [];
   const { colours, sizes, skus } = product;
   return (
     <>
-      <JsonLd data={productJsonLd(product, availability)} />
+      <JsonLd data={productJsonLd(product, availability, brand.name)} />
       <TrackEvent
         event={{
           name: "view_item",

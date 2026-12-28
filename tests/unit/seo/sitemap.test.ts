@@ -58,9 +58,11 @@ describe("sitemap, llms.txt and FAQ builders", () => {
   });
 
   it("llms.txt lists the given pages", () => {
-    const text = buildLlmsTxt("https://shop.example", "Clothes", [
-      { title: "FAQ", url: "https://shop.example/faq", description: "Help" },
-    ]);
+    const text = buildLlmsTxt(
+      { name: "Etaan", url: "https://shop.example" },
+      "Clothes",
+      [{ title: "FAQ", url: "https://shop.example/faq", description: "Help" }],
+    );
     expect(text).toContain("- [FAQ](https://shop.example/faq): Help");
   });
 

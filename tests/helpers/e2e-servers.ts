@@ -68,7 +68,7 @@ export const E2E_SERVERS = [
       MOCK_BACKEND: "false",
       BACKEND_API_URL: STUB_URL,
       // The admin's new parts are on only here, with the stub's answers (D-312).
-      ADMIN_MODULES: "all",
+      ADMIN_MODULES: "all, promoTools, brand, stockTools",
     },
     timeout: START_LIMIT,
   },

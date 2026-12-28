@@ -1,5 +1,7 @@
 // Discount codes and flash sales (BACKEND-ADMIN §§7–8).
 export const DISCOUNT_KINDS = ["percent", "amount", "free_delivery"] as const;
+// What a code works on (plan 27).
+export const DISCOUNT_SCOPES = ["all", "products", "categories"] as const;
 export const DISCOUNT_STATUSES = [
   "active",
   "scheduled",

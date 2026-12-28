@@ -9,18 +9,20 @@ import { AuthStoreProvider } from "@/store/provider/AuthStoreProvider";
 import { CartStoreProvider } from "@/store/provider/CartStoreProvider";
 import { CartArea } from "@/components/features/cart/CartArea";
 import { ThemeScript } from "@/components/shared/theme-script";
-import { siteConfig } from "@/config/site/site";
 import { DEFAULT_THEME } from "@/constants/theme/themes";
+import { brandIcons } from "@/lib/seo/brand-icons";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { getBrand } from "@/services/content/get-brand";
 import { fontVariables } from "@/config/fonts/font-variables";
 
 import "@/styles/globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getDictionary("seo");
+  const [t, brand] = await Promise.all([getDictionary("seo"), getBrand()]);
   return {
     metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
-    title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
+    title: { default: brand.name, template: `%s | ${brand.name}` },
+    icons: brandIcons(brand),
     description: t.siteDescription,
   };
 }

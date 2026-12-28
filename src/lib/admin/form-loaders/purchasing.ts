@@ -13,3 +13,8 @@ export const loadCostFormSchema = async (t: PurchasingErrors) =>
 
 export const loadSupplierFormSchema = async (t: PurchasingErrors) =>
   (await forms()).createSupplierFormSchema(t);
+
+export const loadAdjustFormSchema = async (t: PurchasingErrors) =>
+  (
+    await import("@/validations/admin/stock-adjust-form-schema")
+  ).createAdjustFormSchema(t);

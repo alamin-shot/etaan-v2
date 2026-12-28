@@ -12,4 +12,11 @@ export type ReportQuery = z.output<typeof reportQuerySchema>;
 export type Report = z.infer<typeof reportSchema>;
 export type ReportRow = Report["rows"][number];
 /** Both days are set and inside the limits. */
-export type ReportPeriod = { kind: ReportKind; from: string; to: string };
+export type ReportPeriod = {
+  kind: ReportKind;
+  from: string;
+  to: string;
+  /** Only for the stock report. */
+  category?: string;
+  product?: string;
+};

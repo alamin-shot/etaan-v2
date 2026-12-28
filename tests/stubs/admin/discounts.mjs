@@ -71,6 +71,13 @@ export const DISCOUNTS = {
   "PATCH /discounts/:id": ({ params, body }) =>
     save(at(codes, params), body) ?? read(codes)({ params }),
   "DELETE /discounts/:id": remove(codes, ({ used }) => used, "ALREADY_USED"),
+  "GET /promotions/category-products": () =>
+    ok({
+      items: PRODUCTS.slice(0, 2).map(({ id, name, price }) => ({
+        ...{ productId: id, name, price },
+      })),
+      total: 2,
+    }),
   "GET /flash-sales": () => ok(page(sales.map(shown))),
   "GET /flash-sales/:id": read(sales),
   "POST /flash-sales": ({ body }) => {

@@ -82,6 +82,9 @@
     "activeHint": "Only suppliers in use can be chosen for a purchase."
   },
   "errors": {
+    "adjustReason": "Choose a reason.",
+    "adjustNote": "Write what happened.",
+    "adjustTooMany": "There aren't that many in stock.",
     "supplier": "Choose a supplier.",
     "date": "Choose the day.",
     "lines": "Add at least one item.",
@@ -122,8 +125,28 @@
       "purchase": "Purchase",
       "count": "Stock count",
       "correction": "Correction",
-      "import": "Import"
+      "import": "Import",
+      "damaged": "Damaged",
+      "lost": "Lost",
+      "gift": "Gift",
+      "found": "Found",
+      "other": "Other"
     }
+  },
+  "adjust": {
+    "open": "Add or remove stock",
+    "title": "Add or remove stock",
+    "hint": "The change stays in the stock history and can't be deleted. Correct a mistake with a new change.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Choose a reason",
+    "direction": "What happens",
+    "directions": { "remove": "Remove pieces", "add": "Add pieces" },
+    "pieces": "Pieces",
+    "piecesNamed": "Pieces of {name}",
+    "now": "Now in stock: {count}",
+    "note": "Note",
+    "noteHint": "Needed for the reason \"Other\".",
+    "save": "Save change"
   },
   "count": {
     "heading": "Stock count",

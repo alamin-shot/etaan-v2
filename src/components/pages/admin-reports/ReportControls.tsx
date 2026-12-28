@@ -14,6 +14,7 @@ import type { ReportControlsProps } from "@/types/components/pages/admin-reports
 export function ReportControls({
   period,
   kinds,
+  categories,
   canExport,
   admin,
   t,
@@ -40,6 +41,16 @@ export function ReportControls({
         filters={[
           { ...date, name: "from", label: t.filters.from },
           { ...date, name: "to", label: t.filters.to },
+          ...(categories.length
+            ? [
+                {
+                  kind: "select" as const,
+                  name: "category",
+                  label: t.filters.category,
+                  options: categories,
+                },
+              ]
+            : []),
         ]}
         t={admin.list}
       />

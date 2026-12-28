@@ -1,7 +1,8 @@
 import type { AdminIconName } from "@/types/components/shared/admin-icon";
+import type { ContentText } from "@/types/forms/admin-content";
 import type { ProductEditorText } from "@/types/forms/admin-product";
 import type { FormImage } from "@/types/forms/admin-image";
-import type { PhotoUpload } from "@/types/media/photo-upload";
+import type { PhotoUpload, UploadKind } from "@/types/media/photo-upload";
 
 export type PhotosText = ProductEditorText["photos"];
 
@@ -28,6 +29,10 @@ export type ImageFieldProps = {
   name: string;
   label: string;
   hint?: string;
+  /** "icon": a square PNG. */
+  kind?: UploadKind;
+  /** The logo and the icon are named by the shop's name. */
+  withoutAlt?: boolean;
   t: PhotosText;
 };
 
@@ -38,4 +43,16 @@ export type ImageFieldState = {
   dismiss: (key: string) => void;
   remove: () => void;
   error?: string;
+};
+
+/** Their labels and hints, the same as in the home page editor. */
+export type BannerText = Pick<
+  ContentText["home"]["fields"],
+  "desktop" | "desktopHint" | "mobile" | "mobileHint" | "href" | "hrefHint"
+>;
+
+export type BannerPicturesProps = {
+  path: string;
+  t: BannerText;
+  photos: PhotosText;
 };

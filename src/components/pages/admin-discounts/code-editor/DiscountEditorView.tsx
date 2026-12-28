@@ -7,12 +7,14 @@ import { EditorTitle } from "@/components/shared/admin/EditorTitle";
 import { calendarLabels } from "@/lib/admin/calendar-labels";
 import {
   emptyDiscountForm,
+  promoFields,
   toDiscountForm,
 } from "@/lib/admin/discounts/discount-form";
 import {
   discountHref,
   discountsHref,
 } from "@/lib/admin/discounts/discounts-href";
+import { promoParts } from "@/lib/admin/discounts/promo-parts";
 import { pageData } from "@/lib/admin/page-data";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -25,13 +27,14 @@ import type { DiscountEditorViewProps } from "@/types/components/pages/admin-dis
 export async function DiscountEditorView({ params }: DiscountEditorViewProps) {
   await connection();
   const id = params ? (await params).id : null;
-  const [staff, admin, t, result] = await Promise.all([
+  const [staff, admin, t, promo, result] = await Promise.all([
     requirePermission(
       id ? "promotions.view" : "promotions.create",
       id ? discountHref(id) : "/admin/discounts/new",
     ),
     getDictionary("admin"),
     getDictionary("adminDiscounts"),
+    promoParts(),
     id
       ? staffData(
           { method: "GET", path: `/admin/discounts/${id}` },
@@ -62,11 +65,16 @@ export async function DiscountEditorView({ params }: DiscountEditorViewProps) {
       ) : null}
       <DiscountForm
         saved={saved}
-        initial={
-          saved
+        initial={{
+          ...(saved
             ? toDiscountForm(saved)
-            : emptyDiscountForm(new Date().toISOString())
-        }
+            : emptyDiscountForm(new Date().toISOString())),
+          ...promoFields(
+            saved,
+            promo && promo.categories.map(({ value }) => value),
+          ),
+        }}
+        promo={promo}
         canSave={can(saved ? "edit" : "create")}
         calendar={calendarLabels(admin)}
         t={t}

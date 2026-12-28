@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { STORE_LIMITS } from "@/constants/admin/settings";
+import { imageSchema } from "@/validations/api/common-schemas";
 
 const text = (max: number) => z.string().trim().max(max);
 const link = z
@@ -25,6 +26,9 @@ export const storeSchema = z.object({
     youtube: link,
     tiktok: link,
   }),
+  /** Plan 27; missing until the backend has them. */
+  logo: imageSchema.nullish(),
+  icon: imageSchema.nullish(),
 });
 
 // Both zones, always. At least one day: the shop shows "1–2 days".

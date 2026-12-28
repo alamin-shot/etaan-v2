@@ -17,6 +17,10 @@ import {
   supplierUpdateSchema,
   supplierWriteSchema,
 } from "@/validations/api/admin/supplier-schemas";
+import {
+  stockAdjustResultSchema,
+  stockAdjustSchema,
+} from "@/validations/api/admin/stock-adjust-schemas";
 import type { ServerRoute } from "@/types/server-functions/server-call";
 
 const buy = { module: "purchasing", result: purchaseSchema } as const;
@@ -73,6 +77,15 @@ export const STAFF_PURCHASING_ROUTES: readonly ServerRoute[] = [
     permission: "inventory.edit",
     body: stockCountSchema,
     result: stockCountResultSchema,
+    keyed: true,
+  }),
+  moduleWrite({
+    module: "stockTools",
+    method: "POST",
+    pattern: "/stock/adjust",
+    permission: "inventory.edit",
+    body: stockAdjustSchema,
+    result: stockAdjustResultSchema,
     keyed: true,
   }),
   moduleWrite({

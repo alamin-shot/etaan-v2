@@ -11,6 +11,9 @@ describe("ADMIN_MODULES", () => {
     expect(isModuleOn("returns", "customers, returns")).toBe(true);
     expect(isModuleOn("returns", "customers")).toBe(false);
     expect(isModuleOn("reports", "all")).toBe(true);
+    // Plan 27: only by name until the backend has them.
+    expect(isModuleOn("brand", "all")).toBe(false);
+    expect(isModuleOn("brand", "all, brand")).toBe(true);
   });
 
   it.each([

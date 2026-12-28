@@ -54,9 +54,10 @@ describe("report numbers", () => {
 
   it("the file has plain Taka and no cell that runs as a formula", () => {
     const rows = [{ key: "a", label: "=1+1", items: 2, sales: 150000 }];
-    expect(reportCsv({ rows }, "sales-by-product").split("\r\n")).toEqual([
-      "key,name,items,sales_taka",
-      "a,'=1+1,2,1500",
-    ]);
+    expect(
+      reportCsv({ rows, totals: {} }, { kind: "sales-by-product" }).split(
+        "\r\n",
+      ),
+    ).toEqual(["key,name,items,sales_taka", "a,'=1+1,2,1500"]);
   });
 });

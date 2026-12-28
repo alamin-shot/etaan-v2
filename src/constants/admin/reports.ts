@@ -8,6 +8,7 @@ export const REPORT_KINDS = [
   "couriers",
   "profit-by-day",
   "profit-by-product",
+  "stock",
 ] as const;
 
 // Need the purchasing part and products.cost (plan 25 M).
@@ -38,12 +39,15 @@ export const REPORT_COLUMNS = {
     "returnedCost",
     "profit",
   ],
+  // Colour and size only for one product, the value only for staff who may see costs (plan 27).
+  stock: ["colour", "size", "inStock", "value", "sold", "daysLeft"],
 } as const;
 
 export const REPORT_TEXT_COLUMNS = ["colour", "size"] as const;
 
 export const REPORT_MONEY_COLUMNS = [
   "sales",
+  "value",
   "discount",
   "refunds",
   "due",

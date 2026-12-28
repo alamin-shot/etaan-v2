@@ -10,6 +10,9 @@ export const reportQuerySchema = z.object({
   kind: emptyIsUnset(z.enum(REPORT_KINDS)).default("sales-by-day"),
   from: emptyIsUnset(day),
   to: emptyIsUnset(day),
+  // The stock report: one category or one product (plan 27).
+  category: emptyIsUnset(z.string().min(1).max(120)),
+  product: emptyIsUnset(z.string().min(1).max(120)),
 });
 
 // GET /admin/reports/{kind}: rows with the kind's own numbers (money in poisha), best first.

@@ -1,19 +1,18 @@
-import { siteConfig } from "@/config/site/site";
-import type { LlmsLink } from "@/types/seo/llms";
+import type { LlmsLink, LlmsSite } from "@/types/seo/llms";
 
 // llms.txt (D-045): a short, plain map of the site for AI tools. It never replaces normal SEO.
 export function buildLlmsTxt(
-  siteUrl: string,
+  { name, url }: LlmsSite,
   description: string,
   links: readonly LlmsLink[],
 ) {
   const home = {
     title: "Home",
-    url: `${siteUrl}/`,
+    url: `${url}/`,
     description: "shop home page",
   };
   return [
-    `# ${siteConfig.name}`,
+    `# ${name}`,
     "",
     `> ${description}`,
     "",

@@ -1,3 +1,9 @@
+import {
+  toBannerForm,
+  toCodeBannerWrite,
+  toScopeForm,
+  toScopeWrite,
+} from "@/lib/admin/discounts/promo-extra-form";
 import { fromMoment, toMoment } from "@/lib/date/moment";
 import type { Discount, DiscountWrite } from "@/types/api/admin/discounts";
 import type { DiscountFormValues } from "@/types/forms/admin-discount";
@@ -19,6 +25,18 @@ export const emptyDiscountForm = (now: string): DiscountFormValues => ({
   excludeSaleItems: false,
   active: true,
 });
+
+/** Scope and picture, or nothing without category ids: the backend doesn't have them yet. */
+export const promoFields = (
+  saved: Discount | null,
+  categories: readonly string[] | null,
+): Pick<DiscountFormValues, "scope" | "banner"> =>
+  categories
+    ? {
+        scope: toScopeForm(saved?.scope, categories),
+        banner: toBannerForm(saved?.banner),
+      }
+    : {};
 
 export const toDiscountForm = (d: Discount): DiscountFormValues => ({
   code: d.code,
@@ -52,4 +70,6 @@ export const toDiscountWrite = (v: DiscountFormValues): DiscountWrite => ({
   perPhoneLimit: count(v.perPhoneLimit),
   excludeSaleItems: v.excludeSaleItems,
   active: v.active,
+  scope: toScopeWrite(v),
+  banner: toCodeBannerWrite(v.banner),
 });

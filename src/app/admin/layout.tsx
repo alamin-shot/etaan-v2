@@ -5,20 +5,23 @@ import { fontVariables } from "@/config/fonts/font-variables";
 import { siteConfig } from "@/config/site/site";
 import { DEFAULT_ADMIN_THEME } from "@/constants/admin/theme";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { brandIcons } from "@/lib/seo/brand-icons";
 import { fill } from "@/lib/text/fill";
+import { getBrand } from "@/services/content/get-brand";
 
 import "@/styles/globals.css";
 import "@/styles/admin.css";
 
 // "{page} · {brand} Admin", the brand from site config (D-251). Never indexed (D-147).
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getDictionary("admin");
+  const [t, saved] = await Promise.all([getDictionary("admin"), getBrand()]);
   const brand = siteConfig.name;
   return {
     title: {
       default: fill(t.titleTemplate, { page: t.overviewTitle, brand }),
       template: fill(t.titleTemplate, { page: "%s", brand }),
     },
+    icons: brandIcons(saved),
     robots: { index: false, follow: false },
   };
 }

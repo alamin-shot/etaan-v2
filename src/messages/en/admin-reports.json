@@ -10,7 +10,8 @@
     "sales-by-district": "By district",
     "couriers": "Couriers",
     "profit-by-day": "Profit by day",
-    "profit-by-product": "Profit by product"
+    "profit-by-product": "Profit by product",
+    "stock": "Stock"
   },
   "first": {
     "sales-by-day": "Day",
@@ -20,7 +21,8 @@
     "sales-by-district": "District",
     "couriers": "Courier",
     "profit-by-day": "Day",
-    "profit-by-product": "Product"
+    "profit-by-product": "Product",
+    "stock": "Product"
   },
   "columns": {
     "colour": "Colour",
@@ -41,9 +43,19 @@
     "returnedCost": "Cost of returned goods",
     "fees": "Courier fees",
     "expenses": "Expenses",
-    "profit": "Profit"
+    "profit": "Profit",
+    "inStock": "In stock now",
+    "value": "Stock value",
+    "sold": "Sold in these days",
+    "daysLeft": "Days until sold out"
+  },
+  "stock": {
+    "note": "Stock and value are of now. Days until sold out: if it goes on selling as in these days.",
+    "noCost": "Products without a known cost: {count}. They aren't in the value.",
+    "all": "All products"
   },
   "filters": {
+    "category": "Category",
     "from": "From",
     "to": "To",
     "date": "Choose a date"

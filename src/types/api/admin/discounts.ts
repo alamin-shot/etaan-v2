@@ -7,6 +7,7 @@ import type {
   discountUpdateSchema,
   discountWriteSchema,
 } from "@/validations/api/admin/discount-schemas";
+import type { saleProductsSchema } from "@/validations/api/admin/promo-extra-schemas";
 import type {
   flashSaleListSchema,
   flashSaleSchema,
@@ -23,3 +24,4 @@ export type FlashSale = z.infer<typeof flashSaleSchema>;
 export type FlashSaleList = z.infer<typeof flashSaleListSchema>;
 export type FlashSaleWrite = z.infer<typeof flashSaleWriteSchema>;
 export type FlashSaleUpdate = z.infer<typeof flashSaleUpdateSchema>;
+export type SaleProducts = z.infer<typeof saleProductsSchema>;

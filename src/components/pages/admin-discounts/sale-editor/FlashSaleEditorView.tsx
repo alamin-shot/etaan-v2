@@ -11,6 +11,7 @@ import {
   emptyFlashSaleForm,
   toFlashSaleForm,
 } from "@/lib/admin/discounts/flash-sale-form";
+import { promoParts } from "@/lib/admin/discounts/promo-parts";
 import { pageData } from "@/lib/admin/page-data";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -22,13 +23,14 @@ import type { DiscountEditorViewProps } from "@/types/components/pages/admin-dis
 // A new flash sale, or one that exists (BACKEND-ADMIN §8).
 export async function FlashSaleEditorView({ params }: DiscountEditorViewProps) {
   const id = params ? (await params).id : null;
-  const [staff, admin, t, result] = await Promise.all([
+  const [staff, admin, t, promo, result] = await Promise.all([
     requirePermission(
       id ? "promotions.view" : "promotions.create",
       id ? flashSaleHref(id) : "/admin/discounts/flash-sales/new",
     ),
     getDictionary("admin"),
     getDictionary("adminDiscounts"),
+    promoParts(),
     id
       ? staffData(
           { method: "GET", path: `/admin/flash-sales/${id}` },
@@ -67,7 +69,12 @@ export async function FlashSaleEditorView({ params }: DiscountEditorViewProps) {
       <FlashSaleForm
         key={saved?.status ?? "new"}
         saved={saved}
-        initial={saved ? toFlashSaleForm(saved) : emptyFlashSaleForm()}
+        initial={
+          saved
+            ? toFlashSaleForm(saved, promo !== null)
+            : emptyFlashSaleForm(promo !== null)
+        }
+        promo={promo}
         canSave={!ended && can(saved ? "edit" : "create")}
         calendar={calendarLabels(admin)}
         picker={admin.picker}

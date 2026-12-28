@@ -249,3 +249,5 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `shared/form/ColourField` (C) — a colour picker field.
 - `ui/qr-code/QrCode` — a QR code as SVG, always black on white (`text, label`).
 - `shared/admin/contact/OrderPerson` — address and contact buttons of an order, or that the data was removed (`address, t`).
+- `shared/admin/editor/CategoryTicks` (`name`, `categories`): one tick per category; the form value is a list of `{ id, chosen }`.
+- `shared/admin/media/BannerPictures` (`path`, `t`, `photos`): the computer and phone picture of a banner. `ImageField` also takes `kind="icon"` (square PNG) and `withoutAlt`.
