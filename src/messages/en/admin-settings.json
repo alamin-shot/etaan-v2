@@ -43,7 +43,7 @@
   },
   "brand": {
     "title": "Logo and tab icon",
-    "description": "The shop's name above stands in the page titles, and in the header while there is no logo.",
+    "description": "The shop's name above stands in the page titles. Without a logo or an icon here, the Etaan ones are shown.",
     "logo": "Logo",
     "logoHint": "Wide, with a transparent background, for example 600 × 150. It must be easy to see on light and dark pages.",
     "icon": "Tab icon",

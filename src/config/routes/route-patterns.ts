@@ -31,7 +31,9 @@ export const STOREFRONT_ROUTE_PATTERNS = [
 // Files that must never be treated as unknown pages. robots.txt, the sitemaps and llms.txt are
 // answered before this list is asked (lib/proxy/seo-addresses.ts).
 export const ROOT_PATHS = [
-  "icon.svg",
+  "icon.png",
+  // The logo, black and white (D-338).
+  "brand",
   // Generated placeholder images in public/mock (D-213); goes away with the mocks.
   "mock",
   // BotID client script and challenge, rewritten to Vercel by withBotId (D-215).

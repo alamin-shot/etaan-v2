@@ -9,8 +9,8 @@ export type SiteConfig = {
 /** What customers see of the shop itself. */
 export type Brand = {
   name: string;
-  /** null: the name as text. */
+  /** null: our own, black and white. */
   logo: ShopImage | null;
-  /** null: our own icon.svg. */
+  /** null: our own icon.png. */
   icon: ShopImage | null;
 };

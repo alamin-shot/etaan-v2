@@ -34,7 +34,7 @@ test("a logo and a tab icon, and back", async ({ page }) => {
       .click();
   await saveChanges(page);
   await expect(async () => {
-    expect(await html()).toMatch(/<link rel="icon" href="\/icon.svg"/);
+    expect(await html()).toMatch(/<link rel="icon" href="\/icon.png"/);
   }).toPass({ timeout: 15_000 });
 });
 
