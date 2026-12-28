@@ -23,6 +23,16 @@ const ADDRESSES: readonly ProxyAddress[] = [
         await import("@/lib/api-handlers/admin/staff-refresh-redirect")
       ).staffRefreshRedirect(request),
   },
+  // The same from an open staff page. Not a Server Function: new cookies from one make Next.js load
+  // the page again, and a tab from before an update would then reload while someone types (D-334).
+  {
+    pattern: "/admin/session/renew",
+    method: "POST",
+    answer: async (request) =>
+      (await import("@/lib/api-handlers/admin/staff-refresh")).staffRefresh(
+        request,
+      ),
+  },
   // Google/Facebook sign-in (D-243): a plain link, and where the provider sends the visitor back.
   {
     pattern: "/login/oauth/:provider/start",
@@ -51,9 +61,10 @@ const ADDRESSES: readonly ProxyAddress[] = [
 ];
 
 export async function answerAddress(request: NextRequest) {
-  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const asked = request.method === "HEAD" ? "GET" : request.method;
   try {
-    for (const { pattern, answer } of ADDRESSES) {
+    for (const { pattern, method = "GET", answer } of ADDRESSES) {
+      if (method !== asked) continue;
       const params = matchPath(pattern, request.nextUrl.pathname);
       if (params) return await answer(request, params);
     }

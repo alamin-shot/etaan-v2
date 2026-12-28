@@ -50,7 +50,9 @@ export async function ReportsData({ searchParams }: ReportsViewProps) {
         canExport={permissions.includes("reports.export")}
       />
       {isProfitReport(kind) ? (
-        <p className="text-sm text-fg-muted">{t.noCost}</p>
+        <p className="text-sm text-fg-muted">
+          {t.undelivered} {t.noCost}
+        </p>
       ) : null}
       <ReportTable {...text} report={pageData(result, "Report")} />
     </>

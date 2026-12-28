@@ -12,7 +12,14 @@ const REPORTS = {
     [
       "linen-shirt",
       "Linen shirt",
-      { items: 5, sales: 750000, cost: 450000, profit: 300000 },
+      {
+        items: 5,
+        sales: 750000,
+        refunds: 150000,
+        cost: 450000,
+        returnedCost: 90000,
+        profit: 240000,
+      },
     ],
   ],
   "profit-by-day": [
@@ -22,10 +29,12 @@ const REPORTS = {
       {
         orders: 4,
         sales: 540000,
+        refunds: 100000,
         cost: 360000,
+        returnedCost: 60000,
         fees: 24000,
         expenses: 200000,
-        profit: -44000,
+        profit: -84000,
       },
     ],
   ],

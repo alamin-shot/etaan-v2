@@ -15,8 +15,6 @@ export type AdminOverviewText = AdminMessages["overview"];
 
 export type ShortTimeProps = { time: StaffTime };
 
-export type AdminErrorViewProps = { onRetry: () => void };
-
 export type StatTileProps = {
   label: string;
   value: string;

@@ -38,6 +38,7 @@
     "collected": "Cash collected",
     "settled": "Paid out to us",
     "cost": "Cost of goods",
+    "returnedCost": "Cost of returned goods",
     "fees": "Courier fees",
     "expenses": "Expenses",
     "profit": "Profit"
@@ -54,5 +55,6 @@
   "download": "Download CSV",
   "rate": "{count} ({percent}%)",
   "other": "Other courier",
+  "undelivered": "Sales and profit count an order from the moment it is placed, also before it is delivered and paid.",
   "noCost": "Products without a known cost count as cost 0, so their profit is too high. Set the cost in the product."
 }

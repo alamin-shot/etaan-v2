@@ -6,6 +6,9 @@ import { adminProxy } from "@/lib/proxy/admin-proxy";
 vi.mock("@/lib/api-handlers/admin/staff-refresh-redirect", () => ({
   staffRefreshRedirect: async () => new Response("renewed"),
 }));
+vi.mock("@/lib/api-handlers/admin/staff-refresh", () => ({
+  staffRefresh: async () => new Response(null, { status: 204 }),
+}));
 
 const SITE = "http://localhost";
 const visit = (path: string, cookie = "") =>
@@ -25,6 +28,9 @@ describe("admin proxy: calls, renewal and pages (D-269, D-297)", () => {
   it("session renewal is answered before the sign-in gate, inside the IP allowlist", async () => {
     const res = await adminProxy(visit("/admin/session/renew"));
     expect(await res.text()).toBe("renewed");
+    const url = `${SITE}/admin/session/renew`;
+    const post = new NextRequest(url, { method: "POST" });
+    expect((await adminProxy(post)).status).toBe(204);
     vi.stubEnv("ADMIN_IP_ALLOWLIST", "9.9.9.9");
     expect((await adminProxy(visit("/admin/session/renew"))).status).toBe(404);
     vi.unstubAllEnvs();

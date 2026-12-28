@@ -138,7 +138,7 @@
     "kpiSales": "Sales",
     "kpiOrders": "Orders",
     "kpiAov": "Average order value",
-    "kpiReturnRate": "Return rate",
+    "kpiReturnRate": "Refused parcels",
     "kpiCodDue": "COD to collect",
     "deltaUp": "Up {percent} vs previous period",
     "deltaDown": "Down {percent} vs previous period",

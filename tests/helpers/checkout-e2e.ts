@@ -8,6 +8,8 @@ import { freshPhone } from "./demo-mailbox-e2e";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 export const expectAccessible = async (page: Page) => {
+  // The title of the next page arrives a moment after its content.
+  await expect(page).toHaveTitle(/./);
   const axe = new AxeBuilder({ page }).withTags(WCAG_TAGS);
   expect((await axe.analyze()).violations).toEqual([]);
 };

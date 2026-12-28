@@ -20,8 +20,24 @@ export const REPORT_COLUMNS = {
   "sales-by-variant": ["colour", "size", "items", "sales"],
   "sales-by-district": ["orders", "sales", "failed", "returned"],
   couriers: ["parcels", "delivered", "failed", "due", "collected", "settled"],
-  "profit-by-day": ["orders", "sales", "cost", "fees", "expenses", "profit"],
-  "profit-by-product": ["items", "sales", "cost", "profit"],
+  "profit-by-day": [
+    "orders",
+    "sales",
+    "refunds",
+    "cost",
+    "returnedCost",
+    "fees",
+    "expenses",
+    "profit",
+  ],
+  "profit-by-product": [
+    "items",
+    "sales",
+    "refunds",
+    "cost",
+    "returnedCost",
+    "profit",
+  ],
 } as const;
 
 export const REPORT_TEXT_COLUMNS = ["colour", "size"] as const;
@@ -34,6 +50,7 @@ export const REPORT_MONEY_COLUMNS = [
   "collected",
   "settled",
   "cost",
+  "returnedCost",
   "fees",
   "expenses",
   "profit",

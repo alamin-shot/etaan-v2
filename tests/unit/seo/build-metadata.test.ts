@@ -14,7 +14,7 @@ describe("buildMetadata", () => {
     expect(meta.openGraph).toMatchObject({
       locale: "en_BD",
       url: "/faq",
-      siteName: "Brand",
+      siteName: "Etaan",
     });
     expect(meta.robots).toBeUndefined();
   });

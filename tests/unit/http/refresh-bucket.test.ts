@@ -17,7 +17,7 @@ vi.mock("@/lib/http/refresh/refresh-call", async (original) => {
   const real = await original<typeof RefreshCall>();
   return {
     callRefresh: (http: Parameters<typeof real.callRefresh>[0]) =>
-      real.callRefresh(http, [0, 0, 0]),
+      real.callRefresh(http, undefined, [0, 0, 0]),
   };
 });
 const get = (url: `/${string}`, signal?: AbortSignal) =>

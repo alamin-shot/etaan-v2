@@ -15,6 +15,7 @@
   "onlyLeft": "Only {count} left",
   "qtyLimit": "You can add up to {max} of this item",
   "soldOut": "That size has just sold out",
+  "bagFull": "Your bag is full. Remove an item to add another.",
   "failed": "That didn't work. Try again.",
   "close": "Close",
   "count": "{count} items in your bag",

@@ -6,6 +6,8 @@ import type { RouteParams } from "@/types/server-functions/server-call";
 // null = there is nothing at this address (404).
 export type ProxyAddress = {
   pattern: string;
+  /** Default: GET (and HEAD). */
+  method?: "POST";
   answer: (
     request: NextRequest,
     params: RouteParams,

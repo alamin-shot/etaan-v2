@@ -1,6 +1,8 @@
 import axios, { AxiosError, isCancel } from "axios";
 import type { AxiosAdapter } from "axios";
+import { unstable_isUnrecognizedActionError as isOldVersion } from "next/navigation";
 
+import { SITE_UPDATED_EVENT } from "@/constants/site-updated";
 import { abortable } from "@/lib/http/abortable";
 import { withBotCheck } from "@/lib/security/with-bot-check";
 import { serverCallSchema } from "@/validations/server-functions/server-call-schema";
@@ -28,6 +30,8 @@ export function serverFunctionAdapter(run: ServerFunction): AxiosAdapter {
       return { status, data: body, statusText: "", headers: {}, config };
     } catch (error) {
       if (isCancel(error) || error instanceof AxiosError) throw error;
+      if (isOldVersion(error))
+        window.dispatchEvent(new Event(SITE_UPDATED_EVENT));
       throw new AxiosError("Network Error", "ERR_NETWORK", config);
     }
   };

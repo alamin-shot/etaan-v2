@@ -7,6 +7,11 @@ import type { QuickAddTarget } from "@/types/store/cart";
 
 export type CartLabels = Messages["cart"];
 
+export type AddProblemLabels = Pick<
+  CartLabels,
+  "qtyLimit" | "soldOut" | "bagFull" | "failed"
+>;
+
 export type AddToBagButtonProps = {
   /** The chosen SKU; undefined until a size is chosen. */
   skuId?: string;
@@ -14,10 +19,7 @@ export type AddToBagButtonProps = {
   skuNow: () => string | undefined;
   soldOut: boolean;
   label: string;
-  labels: Pick<
-    CartLabels,
-    "adding" | "chooseSize" | "qtyLimit" | "soldOut" | "failed"
-  >;
+  labels: AddProblemLabels & Pick<CartLabels, "adding" | "chooseSize">;
 };
 
 export type CartBagButtonProps = {

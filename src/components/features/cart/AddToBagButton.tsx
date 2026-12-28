@@ -5,8 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useAddToBag } from "@/hooks/cart/use-add-to-bag";
-import { fill } from "@/lib/text/fill";
-import { formatNumber } from "@/lib/text/format-number";
+import { addProblem } from "@/lib/cart/add-problem";
 import type { AddToBagButtonProps } from "@/types/components/features/cart";
 
 // "Add to bag" on the product page (L5). Without a size it only asks for one (no request). The
@@ -20,17 +19,11 @@ export function AddToBagButton({
 }: AddToBagButtonProps) {
   const { adding, errorCode, limit, add } = useAddToBag();
   const [askSize, setAskSize] = useState(false);
-  const message = !skuId
-    ? askSize
+  const message = skuId
+    ? addProblem(errorCode, limit, labels)
+    : askSize
       ? labels.chooseSize
-      : ""
-    : errorCode === "QTY_LIMIT" && limit !== null
-      ? fill(labels.qtyLimit, { max: formatNumber(limit) })
-      : errorCode === "OUT_OF_STOCK"
-        ? labels.soldOut
-        : errorCode
-          ? labels.failed
-          : "";
+      : "";
   return (
     <div className="flex flex-col gap-2">
       <Button

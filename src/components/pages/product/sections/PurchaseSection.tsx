@@ -44,6 +44,7 @@ export async function PurchaseSection({ product }: ProductSectionProps) {
             chooseSize: cart.chooseSize,
             qtyLimit: cart.qtyLimit,
             soldOut: cart.soldOut,
+            bagFull: cart.bagFull,
             failed: cart.failed,
           },
         }}

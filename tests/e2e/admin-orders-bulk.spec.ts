@@ -31,6 +31,7 @@ test("confirm, pack and ship two orders at once", async ({ page }) => {
   await tickBoth();
   await page.getByRole("button", { name: "Ship orders" }).click();
   const dialog = page.getByRole("dialog", { name: "Ship 2 orders" });
+  await expect(dialog).toBeVisible();
   await expectNoAxe(page);
   await dialog.getByRole("button", { name: "Courier", exact: true }).click();
   await page.getByRole("option", { name: "Pathao" }).click();

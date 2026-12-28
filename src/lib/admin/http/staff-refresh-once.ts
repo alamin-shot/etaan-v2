@@ -1,3 +1,4 @@
+import { ADMIN_RENEW_PATH } from "@/constants/admin/routes";
 import { ADMIN_LOCK_NAME } from "@/constants/admin/session";
 import { staffRefreshHttp } from "@/lib/admin/http/staff-refresh-http";
 import { readStaffStamp } from "@/lib/admin/http/staff-stamp";
@@ -16,7 +17,7 @@ async function run() {
     // Another tab renewed the session while we waited: its new cookies are ours too.
     const now = readStaffStamp();
     if (before !== null && now !== null && now > before) return true;
-    return callRefresh(staffRefreshHttp);
+    return callRefresh(staffRefreshHttp, ADMIN_RENEW_PATH);
   });
 }
 

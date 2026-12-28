@@ -19,7 +19,6 @@ import {
   staffOrders,
   staffOverview,
 } from "@/lib/api-handlers/admin/staff-reads";
-import { staffRefresh } from "@/lib/api-handlers/admin/staff-refresh";
 import { staffVerify } from "@/lib/api-handlers/admin/staff-verify";
 import { STAFF_CATALOG_ROUTES } from "@/lib/server-functions/routes/staff-catalog-routes";
 import { STAFF_MODULE_ROUTES } from "@/lib/server-functions/routes/staff-module-routes";
@@ -32,7 +31,6 @@ export const STAFF_ROUTES: readonly ServerRoute[] = [
   { method: "GET", pattern: "/auth/me", handler: staffMe },
   { method: "POST", pattern: "/auth/login", handler: staffLogin },
   { method: "POST", pattern: "/auth/verify-2fa", handler: staffVerify },
-  { method: "POST", pattern: "/auth/refresh", handler: staffRefresh },
   { method: "POST", pattern: "/auth/logout", handler: staffLogout },
   { method: "PATCH", pattern: "/me/preferences", handler: staffPreferences },
   { method: "GET", pattern: "/overview", handler: staffOverview },

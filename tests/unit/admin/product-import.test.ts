@@ -82,6 +82,10 @@ describe("labels and collections", () => {
       labelList({ id: "polo", stock }, perPiece).labels.map(({ code }) => code);
     expect(codes(false)).toEqual(["polo-white-M", "10000001"]);
     expect(codes(true)).toEqual(["polo-white-M", "polo-white-M"]);
+    const none = [{ colour: "white", size: "M", qty: 1, barcode: "" }];
+    expect(labelList({ id: "polo", stock: none }, false).labels[0]?.code).toBe(
+      "polo-white-M",
+    );
     const full = [{ colour: "white", size: "M", qty: 501 }];
     expect(labelList({ id: "polo", stock: full }, true).cut).toBe(true);
   });

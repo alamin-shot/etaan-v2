@@ -48,10 +48,10 @@ test("status card, then the home page's search title reaches the shop", async ({
     "Clothing for men, women and juniors",
   );
   await title.fill("Everyday clothing, delivered");
-  // The home page's title has no " | Brand" in the shop, so the preview shows none either.
+  // The home page's title has no " | Etaan" in the shop, so the preview shows none either.
   const preview = page.getByRole("figure");
   await expect(preview).toContainText("Everyday clothing, delivered");
-  await expect(preview).not.toContainText("| Brand");
+  await expect(preview).not.toContainText("| Etaan");
   await expect(
     page.getByText("Leave empty to use the page's own title. 28/60"),
   ).toBeVisible();

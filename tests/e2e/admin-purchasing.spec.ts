@@ -79,5 +79,9 @@ test("suppliers, and profit only for the owner", async ({ page }) => {
   await page.goto(
     page.url().replace(/suppliers.*/, "reports?kind=profit-by-day"),
   );
-  await expect(shown(page.getByText("-৳440")).first()).toBeVisible();
+  await expect(shown(page.getByText("-৳840")).first()).toBeVisible();
+  for (const column of ["Refunds", "Cost of returned goods"])
+    await expect(
+      shown(page.getByRole("columnheader", { name: column })),
+    ).toBeVisible();
 });
