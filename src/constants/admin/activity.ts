@@ -12,7 +12,6 @@ export const AUDIT_MODULE_ENTITIES = {
   setting: "settings",
   customer: "customers",
   return: "returns",
-  refund: "returns",
   discount: "discounts",
   flashSale: "discounts",
   content: "content",
@@ -30,6 +29,9 @@ export const AUDIT_MODULE_ENTITIES = {
   role: "roles",
   task: "tasks",
   message: "messages",
+  // A call about an unfinished checkout, and a downloaded report (D-342).
+  checkout: "delivery",
+  report: "reports",
 } as const;
 
 export const ACTIVITY_PAGE_SIZE = 50;

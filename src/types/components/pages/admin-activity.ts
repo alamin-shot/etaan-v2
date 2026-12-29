@@ -5,6 +5,10 @@ import type { RawSearchParams } from "@/types/params/listing";
 
 export type AdminActivityText = Messages["adminActivity"];
 
+/** Names by the backend's word, and by kind first. */
+export type FieldNames = Readonly<Record<string, string>>;
+export type KindFieldNames = Readonly<Record<string, FieldNames>>;
+
 export type ActivityViewProps = { searchParams: Promise<RawSearchParams> };
 
 export type ActivityEntryProps = {
@@ -18,6 +22,13 @@ export type ActivityListProps = Omit<ActivityEntryProps, "entry"> & {
 };
 
 export type ChangeListProps = {
+  /** The changed item's `entity.type`. */
+  kind: string;
   changes: AuditEntry["changes"];
+  t: AdminActivityText;
+};
+
+export type ChangeValuesProps = {
+  change: AuditEntry["changes"][number];
   t: AdminActivityText;
 };

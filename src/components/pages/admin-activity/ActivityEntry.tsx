@@ -34,7 +34,11 @@ export function ActivityEntry({ entry, t, tActivity }: ActivityEntryProps) {
           {roleName(entry.actor, t.roles)} ·{" "}
           <ShortTime time={staffTime(entry.at, t.today)} />
         </p>
-        <ChangeList changes={entry.changes} t={tActivity} />
+        <ChangeList
+          kind={entry.entity.type}
+          changes={entry.changes}
+          t={tActivity}
+        />
       </div>
     </li>
   );

@@ -13,8 +13,7 @@
     "staff": "Staff and sign-ins",
     "setting": "Settings",
     "customer": "Customers",
-    "return": "Returns",
-    "refund": "Refunds",
+    "return": "Returns and refunds",
     "discount": "Discount codes",
     "flashSale": "Flash sales",
     "content": "Content",
@@ -29,7 +28,9 @@
     "courier": "Couriers",
     "role": "Roles",
     "task": "Tasks",
-    "message": "Message templates"
+    "message": "Message templates",
+    "checkout": "Unfinished checkouts",
+    "report": "Reports"
   },
   "fields": {
     "name": "Name",
@@ -48,9 +49,134 @@
     "money": "Cash",
     "order": "Position",
     "title": "Search title",
-    "hidden": "Hidden from the menu"
+    "hidden": "Hidden from the menu",
+    "items": "Items",
+    "total": "Total",
+    "source": "Where it came from",
+    "call": "Call",
+    "tags": "Tags",
+    "note": "Note",
+    "discount": "Discount",
+    "discountReason": "Reason for the discount",
+    "assignee": "Handled by",
+    "kind": "Kind",
+    "method": "Paid by",
+    "amount": "Amount",
+    "reason": "Reason",
+    "restocked": "Back in stock",
+    "exchangeOrder": "Exchange order",
+    "reversed": "Corrected",
+    "expected": "Expected",
+    "received": "Received",
+    "parcels": "Parcels",
+    "explanation": "Explanation",
+    "code": "Code",
+    "value": "Discount",
+    "maxDiscount": "Discount at most",
+    "minSpend": "Smallest order",
+    "startsAt": "Starts",
+    "endsAt": "Ends",
+    "usageLimit": "Uses in total",
+    "perPhoneLimit": "Uses per phone number",
+    "excludeSaleItems": "Doesn't count for items on sale",
+    "active": "Active",
+    "scope": "What it works on",
+    "banner": "Picture on the home page",
+    "perCustomerLimit": "Pieces per customer",
+    "category": "Category",
+    "ageGroup": "Age group",
+    "lowStockThreshold": "Low-stock alert",
+    "photos": "Photos",
+    "details": "Details",
+    "care": "Care",
+    "modelInfo": "Model",
+    "publishAt": "Goes live on",
+    "barcodes": "Barcodes",
+    "cost": "Cost per piece",
+    "collection": "Collection",
+    "path": "Place in the shop",
+    "seoTitle": "Search title",
+    "seoDescription": "Search description",
+    "imageMediaId": "Picture for shared links",
+    "imageAlt": "Alt text",
+    "productsInFront": "Products put in front",
+    "products": "Products",
+    "text": "Text",
+    "sections": "Sections",
+    "messages": "Messages",
+    "href": "Link",
+    "label": "Link text",
+    "top": "First links",
+    "columns": "Columns",
+    "sale": "Sale links",
+    "diagram": "Drawing",
+    "measurements": "What is measured",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "logo": "Logo",
+    "icon": "Tab icon",
+    "bin": "BIN",
+    "vatPercent": "VAT in percent",
+    "freeShippingThreshold": "Free delivery from",
+    "codMaxAmount": "Highest cash on delivery amount",
+    "trackingLink": "Tracking link",
+    "feeInside": "Fee inside Dhaka",
+    "feeOutside": "Fee outside Dhaka",
+    "pieces": "Pieces",
+    "day": "Date",
+    "role": "Role",
+    "twoStep": "Two-step sign-in",
+    "dueAt": "Until",
+    "personId": "Who",
+    "done": "Done",
+    "result": "Result"
+  },
+  "fieldsByKind": {
+    "order": {
+      "tags": "Labels"
+    },
+    "return": {
+      "order": "Order",
+      "kind": "What the customer wants",
+      "method": "Refund sent with"
+    },
+    "discount": {
+      "active": "Switched on"
+    },
+    "flashSale": {
+      "title": "Name",
+      "items": "Products"
+    },
+    "content": {
+      "title": "Title"
+    },
+    "sizeGuide": {
+      "title": "Title"
+    },
+    "setting": {
+      "items": "Entries"
+    },
+    "courier": {
+      "active": "In use"
+    },
+    "supplier": {
+      "active": "In use"
+    },
+    "task": {
+      "text": "What"
+    },
+    "message": {
+      "text": "Message"
+    }
   },
   "nothing": "empty",
+  "changed": "changed",
   "from": "before",
   "to": "after",
   "empty": "No activity matches these filters. Clear them to see everything."
