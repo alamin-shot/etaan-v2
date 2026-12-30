@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { animationsSettled } from "../helpers/animations";
+import { openPage } from "../helpers/open-page";
 import { asksFor, onServerCall } from "../helpers/server-calls-e2e";
 
 // Header search dialog with suggestions and the results page (D-140, D-174, D-217).
@@ -10,7 +11,7 @@ const dialog = (page: Page) => page.locator("dialog[data-search]");
 const cards = "main ul li a[href*='/p/']:visible";
 
 async function openSearch(page: Page, path = "/") {
-  await page.goto(path, { waitUntil: "networkidle" });
+  await openPage(page, path);
   await page.locator("header a[href$='/search']:visible").click();
   await expect(dialog(page)).toBeVisible();
   await animationsSettled(dialog(page));

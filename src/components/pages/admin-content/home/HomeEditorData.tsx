@@ -1,4 +1,5 @@
 import { HomeForm } from "./HomeForm";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { pageData } from "@/lib/admin/page-data";
 import { requirePermission } from "@/lib/admin/require-permission";
 import { staffData } from "@/lib/admin/staff-data";
@@ -7,7 +8,7 @@ import { collectionChoices } from "@/lib/admin/content/collection-choices";
 import { categoryNames } from "@/lib/admin/content/category-names";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getCategoryTreeCached } from "@/services/catalog/get-category-tree-cached";
-import { adminHomeSchema } from "@/validations/api/admin/content-schemas";
+import { adminHomeSchema } from "@/validations/api/admin/home-schemas";
 
 // The saved sections, and the categories a product row can show.
 export async function HomeEditorData() {
@@ -37,6 +38,7 @@ export async function HomeEditorData() {
         { value: "price_desc", label: catalog.sortPriceDesc },
         { value: "name_asc", label: catalog.sortNameAsc },
       ]}
+      videos={isModuleOn("bannerVideo")}
       photos={admin.productEditor.photos}
       t={t}
       ui={uiText(admin)}

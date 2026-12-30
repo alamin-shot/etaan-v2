@@ -34,6 +34,8 @@ export const ROOT_PATHS = [
   "icon.png",
   // The logo, black and white (D-338).
   "brand",
+  // The home hero's video (D-343).
+  "video",
   // Generated placeholder images in public/mock (D-213); goes away with the mocks.
   "mock",
   // BotID client script and challenge, rewritten to Vercel by withBotId (D-215).

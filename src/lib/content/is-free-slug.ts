@@ -8,6 +8,7 @@ const TAKEN = new Set([
   "bn",
   "media",
   "mock",
+  "video",
   "page-not-found",
 ]);
 

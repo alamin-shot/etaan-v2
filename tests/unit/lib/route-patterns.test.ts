@@ -39,6 +39,7 @@ describe("classifyPath", () => {
     ["/fr/c/men", "unknown"],
     ["/icon.png", "root"],
     ["/brand/logo-black.png", "root"],
+    ["/video/home-hero-1-tall.av1.mp4", "root"],
     ["/sitemaps/sitemap/products-9.xml", "unknown"],
     ["/api/cart", "unknown"],
     ["/bff/cart", "unknown"],

@@ -71,7 +71,7 @@ Read this before building anything. Prop types live in `src/types/components/ui/
 | breadcrumbs/Breadcrumbs          | `/`-separated trail, current item bold + `aria-current`                                                         | `label, items`                                                |
 | product-card/ProductCard         | server card: 4:5 image (+ hover image on fine pointers), badges, name, fit, price; whole card one link          | `product, labels, sizes, priority?, imageOnly?`               |
 | product-rail/ProductRail         | heading + Carousel of cards (RailCarousel C) + optional "View all"                                              | `title, products, labels, viewAll?, headingLevel, hideTitle?` |
-| content-sections/ContentSections | maps CMS sections to HeroBanner, TileGrid, TabbedRail, ProductRailSection; first gets priority                  | `sections, heroHeading?`                                      |
+| content-sections/ContentSections | maps CMS sections to HeroBanner, TileGrid, TabbedRail, ProductRailSection; first gets priority                  | `sections, heroHeading?, afterFirst?, fixedVideo?`            |
 | skeleton/ProductCardSkeleton     | 4:5 card placeholder                                                                                            | —                                                             |
 | listing/ListingToolbar           | DensityToggle (C) + FilterDrawer (C: facets, price, in stock, sort) in Suspense                                 | `ListingToolbarProps`                                         |
 | listing/ListingResults           | server dynamic hole: reads `searchParams`, restores pages, grid + LoadMore (C) + PageLinks + JSON-LD            | `ListingResultsProps`                                         |
@@ -250,4 +250,6 @@ No new shared components. `features/auth/CodeStep` gained `showRemember?` (defau
 - `ui/qr-code/QrCode` — a QR code as SVG, always black on white (`text, label`).
 - `shared/admin/contact/OrderPerson` — address and contact buttons of an order, or that the data was removed (`address, t`).
 - `shared/admin/editor/CategoryTicks` (`name`, `categories`): one tick per category; the form value is a list of `{ id, chosen }`.
+- `shared/admin/media/video/VideoField` (C; `name`, `t`): one video with its description: upload in pieces, processing, a preview per screen. `shared/admin/media/UploadProgress` (`label`, `percent?`): a line and a bar.
+- `shared/content-sections/banner-video/BannerVideo` (C; `video`, `labels`): plays over a banner's photo, with a pause button.
 - `shared/admin/media/BannerPictures` (`path`, `t`, `photos`): the computer and phone picture of a banner. `ImageField` also takes `kind="icon"` (square PNG) and `withoutAlt`.

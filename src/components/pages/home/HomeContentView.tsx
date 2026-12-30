@@ -3,6 +3,8 @@ import { FlashSaleStrip } from "./sections/flash-sale";
 import { ContentSections } from "@/components/shared/content-sections";
 import { ErrorView } from "@/components/shared/error-view";
 import { JsonLd } from "@/components/shared/json-ld";
+import { HERO_VIDEO } from "@/constants/content/hero-video";
+import { isModuleOn } from "@/lib/admin/modules/is-module-on";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { websiteJsonLd } from "@/lib/seo/json-ld/website";
 import { getBrand } from "@/services/content/get-brand";
@@ -33,6 +35,7 @@ export async function HomeContentView() {
       <ContentSections
         sections={home.data.sections}
         heroHeading="h1"
+        fixedVideo={isModuleOn("bannerVideo") ? undefined : HERO_VIDEO}
         afterFirst={
           <>
             <FlashSaleStrip />

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { openBagFrom } from "../helpers/browsers-e2e";
 import { fillAddress, payOnDelivery } from "../helpers/checkout-e2e";
 import { track } from "../helpers/orders-e2e";
+import { openPage } from "../helpers/open-page";
 
 // The main way through the shop in Firefox and Safari's engine, on a computer and on phones
 // (plan 22 §4.9). Chrome on a computer runs all the other specs.
@@ -15,7 +16,7 @@ test("find a product, order it and track it", async ({ page, context }) => {
     if (!leftBehind) problems.push(message);
   });
 
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await page.goto("/c/men/shirts", { waitUntil: "networkidle" });
   const card = page.getByRole("main").getByRole("link", { name: /Oxford/ });

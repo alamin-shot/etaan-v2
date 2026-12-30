@@ -5,7 +5,7 @@ import { useWatch } from "react-hook-form";
 
 import { SECTION_TYPES } from "@/constants/admin/content";
 import { useFormList } from "@/hooks/admin/common/use-form-list";
-import { emptySection } from "@/lib/admin/content/home-form";
+import { emptySection } from "@/lib/admin/content/home-empty";
 import type { HomeFormValues } from "@/types/forms/admin-content";
 
 // The home page's sections: order, remove, and add one of the five kinds.

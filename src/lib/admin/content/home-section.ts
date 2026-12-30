@@ -1,6 +1,6 @@
-import { toImage } from "@/lib/admin/content/form-image";
+import { toImage, toImageOrNull } from "@/lib/admin/content/form-image";
 import { toSitePath } from "@/lib/content/to-site-path";
-import type { AdminHomeSection } from "@/types/api/admin/content";
+import type { AdminHomeWriteSection } from "@/types/api/admin/content";
 import type { HomeSectionValues } from "@/types/forms/admin-content";
 
 const toQuery = ({
@@ -16,13 +16,20 @@ const toQuery = ({
 });
 
 // One checked section of the form → the API's shape of its kind.
-export function toHomeSection(s: HomeSectionValues): AdminHomeSection {
+// `videos` off: the backend doesn't know the field yet, so it is not sent.
+export function toHomeSection(
+  s: HomeSectionValues,
+  videos: boolean,
+): AdminHomeWriteSection {
   const head = { id: s.sectionId, hidden: !s.shown };
   const { type, title } = s;
   const banner = () => ({
     href: toSitePath(s.href),
-    desktopImage: toImage(s.desktopImage),
-    mobileImage: toImage(s.mobileImage),
+    desktopImage: toImageOrNull(s.desktopImage),
+    mobileImage: toImageOrNull(s.mobileImage),
+    ...(videos && {
+      video: s.video && { videoId: s.video.videoId, alt: s.video.alt },
+    }),
   });
   switch (type) {
     case "heroBanner":

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 
 import { shopGet } from "../helpers/server-call.ts";
+import { sendVideo, withVideoBanners } from "./shop-video.mjs";
 import { shopPromo, withPicture } from "./admin/shop-promo.mjs";
 import { shopContent } from "./admin/shop-content.mjs";
 import { stubAdmin } from "./admin/stub-admin.mjs";
@@ -37,9 +38,10 @@ async function tree(res, search) {
   send(res, 200, body);
 }
 
-createServer(async (req, res) => {
+async function answer(req, res) {
   const url = new URL(req.url, "http://stub");
   const { pathname, search, searchParams } = url;
+  if (pathname.startsWith("/media/video/")) return sendVideo(req, res);
   if (pathname.startsWith("/admin/")) {
     const { status, body } = await stubAdmin(req, url);
     return send(res, status, body);
@@ -75,6 +77,16 @@ createServer(async (req, res) => {
     return send(res, 200, await read(`${pathname}?${searchParams}`));
   }
   const upstream = await shopGet(source, `${pathname}${search}`);
+  if (pathname === "/content/home") withVideoBanners(upstream.body);
   if (pathname === "/promotions/flash-sales/active") withPicture(upstream.body);
   send(res, upstream.status, upstream.body);
-}).listen(Number(port));
+}
+
+// One failed read answers 502; it must not end the stub for every later test.
+createServer((req, res) =>
+  answer(req, res).catch((error) => {
+    process.stderr.write(`stub: ${req.method} ${req.url} ${error.stack}\n`);
+    if (res.headersSent) res.destroy();
+    else send(res, 502, { error: { status: 502, code: "STUB_READ_FAILED" } });
+  }),
+).listen(Number(port));

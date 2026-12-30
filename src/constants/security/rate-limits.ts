@@ -26,6 +26,8 @@ export const RATE_LIMITS = {
   adminCatalogWrite: { name: "admin-catalog-write", tokens: 60, window: "1 m" },
   // Photo uploads: 3 calls a photo, up to 48 photos on one product (L1, D-264).
   adminMediaUpload: { name: "admin-media-upload", tokens: 200, window: "1 m" },
+  // A banner's video goes in pieces of 3 MB, one after the other (D-344).
+  adminVideoUpload: { name: "admin-video-upload", tokens: 300, window: "1 m" },
   // Cart changes (L5, D-280): per IP and per cart (§14.6).
   cartWriteIp: { name: "cart-write-ip", tokens: 60, window: "1 m" },
   cartWriteCart: { name: "cart-write-cart", tokens: 30, window: "1 m" },

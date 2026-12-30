@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openPage } from "../helpers/open-page";
+
 // The storefront CSP (D-086) breaks nothing: no violation on real pages (Next scripts, the theme
 // script, BotID's client on /login, images), and the theme script still runs before paint.
 async function watchViolations(page: Page) {
@@ -39,8 +41,9 @@ test.describe("content security policy", () => {
       "/size-guide",
       "/login",
     ]) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
+      await openPage(page, path);
+      if (path === "/")
+        await expect(page.locator("main video[data-shown]")).toBeVisible();
     }
     await page.getByLabel("Mobile number").fill("01712345678");
     await page.getByRole("button", { name: "Send code" }).click();

@@ -51,6 +51,11 @@ const ADDRESSES: readonly ProxyAddress[] = [
       ),
   },
   ...CSV_ADDRESSES,
+  {
+    pattern: "/media/video/:id",
+    answer: async (request, { id = "" }) =>
+      (await import("@/lib/api-handlers/media-video")).mediaVideo(request, id),
+  },
   // Photos uploaded by staff, unless the backend has a public photo host (L1).
   {
     pattern: "/media/:id",

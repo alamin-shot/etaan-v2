@@ -4,7 +4,7 @@ import { OrderedList } from "@/components/shared/admin/editor";
 import { ImageField } from "@/components/shared/admin/media";
 import { TextField } from "@/components/shared/form";
 import { CONTENT_LIMITS as MAX } from "@/constants/admin/content";
-import { emptyTab, emptyTile } from "@/lib/admin/content/home-form";
+import { emptyTab, emptyTile } from "@/lib/admin/content/home-empty";
 import type { SectionByTypeProps } from "@/types/components/pages/admin-content";
 
 // The fields of one section, by its kind.

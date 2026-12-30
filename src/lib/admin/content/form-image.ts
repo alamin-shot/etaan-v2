@@ -7,6 +7,10 @@ export const toFormImage = ({ src, ...rest }: ShopImage): FormImage => ({
   ...rest,
 });
 
+/** null: a banner whose video stands in for the picture. */
+export const toImageOrNull = (image: FormImage | null) =>
+  image ? toImage(image) : null;
+
 // The form is checked before: a missing picture never gets here.
 export const toImage = (image: FormImage | null): ShopImage =>
   image

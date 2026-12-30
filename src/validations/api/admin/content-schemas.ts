@@ -4,21 +4,8 @@ import { CONTENT_LIMITS as MAX } from "@/constants/admin/content";
 import { staffSizeGuideSchema } from "@/validations/api/catalog/size-guide-schemas";
 import { pathSchema } from "@/validations/api/common-schemas";
 import { contentPageSchema } from "@/validations/api/content/content-page-schema";
-import { homeSectionSchema } from "@/validations/api/content/home-schema";
 
 const version = z.int().positive();
-
-// The home page as staff see it: every section, hidden ones too, in order (BACKEND-ADMIN §10).
-export const adminHomeSchema = z.object({
-  version,
-  sections: z
-    .array(
-      homeSectionSchema.and(
-        z.object({ id: z.string().min(1).max(120), hidden: z.boolean() }),
-      ),
-    )
-    .max(MAX.sections),
-});
 
 export const adminAnnouncementSchema = z.object({
   version,

@@ -62,6 +62,8 @@ export const ICON_SHAPES = {
       "M12 16v3M6.5 14.5L5 17M17.5 14.5L19 17",
     ],
   },
+  play: { paths: ["M8 5l11 7-11 7Z"] },
+  pause: { paths: ["M9 5v14M15 5v14"] },
   // Listing density (reference §17.1): 2 large columns, the standard grid, images only.
   "view-large": { paths: ["M4 4h7v16H4ZM13 4h7v16h-7Z"] },
   "view-grid": {

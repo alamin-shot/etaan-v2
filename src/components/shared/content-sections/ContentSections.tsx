@@ -13,6 +13,7 @@ export async function ContentSections({
   sections,
   heroHeading,
   afterFirst,
+  fixedVideo,
 }: ContentSectionsProps) {
   const t = await getDictionary("catalog");
   const context = {
@@ -31,6 +32,13 @@ export async function ContentSections({
             section={section}
             priority={index === 0}
             heading={index === 0 ? heroHeading : "h2"}
+            firstScreen={index === 0 && heroHeading === "h1"}
+            fixedVideo={
+              index === 0 && section.type === "heroBanner"
+                ? fixedVideo
+                : undefined
+            }
+            videoLabels={{ pause: t.pauseVideo, play: t.playVideo }}
           />
         );
       case "tileGrid":

@@ -4,6 +4,7 @@ import { parseServerEnv } from "./src/config/env-schema";
 import { adminHeaders } from "./src/config/next/admin-headers";
 import { images } from "./src/config/next/images";
 import {
+  cachedForAYear,
   notIndexed,
   securityHeaders,
 } from "./src/config/next/security-headers";
@@ -37,6 +38,7 @@ const nextConfig: NextConfig = {
       ...(env.SEARCH_INDEXING === "false"
         ? [{ source: "/:path*", headers: [notIndexed] }]
         : []),
+      { source: "/video/:path*", headers: [cachedForAYear] },
       { source: "/admin", headers: admin },
       { source: "/admin/:path*", headers: admin },
     ];

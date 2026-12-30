@@ -37,6 +37,7 @@ import { STOCK_TOOLS } from "./stock-tools.mjs";
 import { SUPPLIERS } from "./suppliers.mjs";
 import { UNFINISHED } from "./unfinished.mjs";
 import { UPLOADS } from "./uploads.mjs";
+import { VIDEOS } from "./videos.mjs";
 import { WORKSPACE } from "./workspace.mjs";
 
 // "/products/arrange" before "/products/:id".
@@ -62,6 +63,7 @@ export const CALLS = Object.entries({
   ...STOCK_TOOLS,
   ...STOCK_ADJUST,
   ...UPLOADS,
+  ...VIDEOS,
   ...SUPPLIERS,
   ...PURCHASES,
   ...ORDER_CREATE,

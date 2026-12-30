@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectAccessible } from "../helpers/checkout-e2e";
+import { openPage } from "../helpers/open-page";
 
 // Nobody has answered yet (every other spec starts with "Reject", playwright.config.ts).
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -53,7 +54,7 @@ test("Reject: Google is never asked again and nothing is queued", async ({
   page,
 }) => {
   const asked = await blockGoogle(page);
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await banner(page).getByRole("button", { name: "Reject" }).click();
   asked.length = 0;
   await page.goto("/p/oxford-shirt", { waitUntil: "networkidle" });

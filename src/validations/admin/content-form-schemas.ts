@@ -4,8 +4,10 @@ import {
   CONTENT_LIMITS as MAX,
   SECTION_TYPES,
 } from "@/constants/admin/content";
+import { VIDEO_LIMITS } from "@/constants/admin/video";
 import { PRODUCT_SORTS } from "@/constants/catalog/product-sorts";
 import { formImageSchema } from "@/validations/admin/form-image-schema";
+import { staffVideoSchema } from "@/validations/api/admin/video-schemas";
 import type { ContentErrors } from "@/types/forms/admin-content";
 
 const isPath = (text: string) => /^\/(?!\/)\S*$/.test(text);
@@ -13,6 +15,8 @@ const isCount = (text: string) =>
   /^\d{1,2}$/.test(text) && Number(text) >= 1 && Number(text) <= MAX.railMax;
 
 const image = formImageSchema.nullable();
+// Its words are checked below; the rest comes from the backend.
+const video = staffVideoSchema.extend({ alt: z.string().trim() }).nullable();
 const query = z.object({
   category: z.string(),
   collection: z.string(),
@@ -33,6 +37,7 @@ const section = (t: ContentErrors) =>
       viewAllHref: z.string().trim(),
       desktopImage: image,
       mobileImage: image,
+      video,
       query,
       tiles: z.array(
         z.object({ title: z.string().trim(), href: z.string().trim(), image }),
@@ -48,8 +53,11 @@ const section = (t: ContentErrors) =>
       const banner = s.type === "heroBanner" || s.type === "promoBanner";
       if (banner) {
         need(isPath(s.href), ["href"], t.href);
-        pic(s.desktopImage, ["desktopImage"]);
-        pic(s.mobileImage, ["mobileImage"]);
+        // Next to a video a picture may be missing: the backend takes one from the video.
+        if (s.desktopImage || !s.video) pic(s.desktopImage, ["desktopImage"]);
+        if (s.mobileImage || !s.video) pic(s.mobileImage, ["mobileImage"]);
+        const words = !s.video || text(s.video.alt, VIDEO_LIMITS.alt);
+        need(words, ["video", "alt"], t.videoAlt);
       }
       if (s.type !== "promoBanner")
         need(text(s.title, MAX.title), ["title"], t.title);

@@ -9,6 +9,8 @@
   "priceNow": "Price",
   "priceWas": "Was",
   "viewAll": "View all",
+  "pauseVideo": "Pause video",
+  "playVideo": "Play video",
   "previous": "Previous",
   "next": "Next",
   "slide": "{n} of {total}",

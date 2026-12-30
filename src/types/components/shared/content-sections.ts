@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { HomeSection } from "@/types/api/content";
+import type { BannerVideoCuts, HomeSection } from "@/types/api/content";
 import type { ProductCardLabels } from "@/types/components/shared/product-card";
 
 type SectionOf<T extends HomeSection["type"]> = Extract<
@@ -28,6 +28,8 @@ export type ContentSectionsProps = {
   heroHeading: "h1" | "h2";
   /** Extra content right after the first section (home: the flash sale strip). */
   afterFirst?: ReactNode;
+  /** Plays in a hero that comes first and has no video of its own. */
+  fixedVideo?: BannerVideoCuts;
 };
 
 export type HeroBannerProps = {
@@ -35,7 +37,16 @@ export type HeroBannerProps = {
   /** Only the first section is the LCP candidate. */
   priority: boolean;
   heading?: "h1" | "h2";
+  /** Fills a phone's first screen when it has a video. */
+  firstScreen?: boolean;
+  fixedVideo?: BannerVideoCuts;
+  /** Needed where a banner can have a video. */
+  videoLabels?: VideoLabels;
 };
+
+export type VideoLabels = { pause: string; play: string };
+
+export type BannerVideoProps = { video: BannerVideoCuts; labels: VideoLabels };
 
 export type BannerImagesProps = Pick<HeroBannerProps, "section" | "priority">;
 

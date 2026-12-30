@@ -1,6 +1,9 @@
+import type { StaffVideo } from "@/types/api/admin/video";
+import type { BannerVideoCut } from "@/types/api/content";
 import type { AdminIconName } from "@/types/components/shared/admin-icon";
 import type { ContentText } from "@/types/forms/admin-content";
 import type { ProductEditorText } from "@/types/forms/admin-product";
+import type { VideoUpload } from "@/types/hooks/admin-video";
 import type { FormImage } from "@/types/forms/admin-image";
 import type { PhotoUpload, UploadKind } from "@/types/media/photo-upload";
 
@@ -56,3 +59,21 @@ export type BannerPicturesProps = {
   t: BannerText;
   photos: PhotosText;
 };
+
+/** percent: leave out when nobody knows how far it is. */
+export type UploadProgressProps = { label: string; percent?: number };
+
+export type VideoText = ContentText["home"]["video"];
+
+/** One video of the surrounding form; the value is a SectionVideo or null. */
+export type VideoFieldProps = { name: string; t: VideoText };
+
+export type VideoUploadTileProps = {
+  upload: VideoUpload;
+  onStop: () => void;
+  t: VideoText;
+};
+
+export type VideoStateProps = { video: StaffVideo; t: VideoText };
+
+export type VideoPreviewProps = { label: string; cut: BannerVideoCut };

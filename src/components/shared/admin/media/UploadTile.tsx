@@ -1,3 +1,4 @@
+import { UploadProgress } from "./UploadProgress";
 import { Button } from "@/components/ui/button";
 import { fill } from "@/lib/text/fill";
 import type { UploadTileProps } from "@/types/components/shared/admin-media";
@@ -28,14 +29,9 @@ export function UploadTile({ upload, onDismiss, t }: UploadTileProps) {
       : fill(p.uploading, { name, percent: String(upload.percent) });
   return (
     <li className="flex flex-col gap-2 rounded-control border border-border p-4 text-sm">
-      <p aria-live="polite" className="truncate">
-        {label}
-      </p>
-      <progress
-        max={100}
-        value={upload.stage === "uploading" ? upload.percent : undefined}
-        aria-label={label}
-        className="h-1.5 w-full accent-primary"
+      <UploadProgress
+        label={label}
+        percent={upload.stage === "uploading" ? upload.percent : undefined}
       />
     </li>
   );

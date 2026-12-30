@@ -2,18 +2,18 @@ import { adminRequest } from "@/lib/admin/http/admin-request";
 import {
   adminAnnouncementSchema,
   adminContentPageSchema,
-  adminHomeSchema,
   adminSizeGuideSchema,
 } from "@/validations/api/admin/content-schemas";
+import { adminHomeSchema } from "@/validations/api/admin/home-schemas";
 import type {
   AdminAnnouncement,
-  AdminHome,
+  AdminHomeWrite,
   AdminSizeGuide,
   ContentPageWrite,
 } from "@/types/api/admin/content";
 
 // Content services (BACKEND-ADMIN §10): /content/* only.
-export const saveHome = (data: AdminHome) =>
+export const saveHome = (data: AdminHomeWrite) =>
   adminRequest({ method: "PUT", url: "/content/home", data }, adminHomeSchema);
 
 export const saveAnnouncement = (data: AdminAnnouncement) =>

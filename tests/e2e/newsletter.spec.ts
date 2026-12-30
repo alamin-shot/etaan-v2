@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { features } from "../../src/config/features";
 
+import { openPage } from "../helpers/open-page";
+
 test("switched off: no form in the footer, and its address is closed", async ({
   request,
 }) => {
@@ -37,7 +39,7 @@ test.describe("newsletter sign-up (D-145, D-213)", () => {
   test("form: success message, read out by screen readers", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await openPage(page, "/");
     const form = page.getByRole("form", { name: "Be the first to know" });
     await form.getByLabel("Email address").fill("reader@example.com");
     await form.getByRole("button", { name: "Sign up" }).click();
@@ -60,7 +62,7 @@ test.describe("newsletter sign-up (D-145, D-213)", () => {
           headers: { ...route.request().headers(), "x-mock-fault": fault },
         }),
       );
-      await page.goto("/", { waitUntil: "networkidle" });
+      await openPage(page, "/");
       const form = page.getByRole("form", { name: "Be the first to know" });
       await form.getByLabel("Email address").fill("reader@example.com");
       await form.getByRole("button", { name: "Sign up" }).click();

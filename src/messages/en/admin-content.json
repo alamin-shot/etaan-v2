@@ -46,6 +46,34 @@
       "productRail": "Product row",
       "tabbedRail": "Product row with tabs"
     },
+    "video": {
+      "label": "Video for computers and phones",
+      "add": "Add a video",
+      "hint": "MP4 or MOV, up to 200 MB and 60 seconds. One video is enough: we make a wide version for computers and an upright one for phones, without sound.",
+      "pictures": "With a video the pictures below are optional. They show until the video plays, and to visitors who switched motion off.",
+      "uploading": "Uploading {name}: {percent}%",
+      "stay": "Stay on this page, and save after the upload has finished.",
+      "stop": "Stop upload",
+      "tryAgain": "Choose another file",
+      "processing": "Preparing the video for computers and phones…",
+      "processingHint": "This can take up to 40 minutes, and longer while another video is being prepared. Save, then you can close this page: the video appears in the shop by itself when it is ready.",
+      "desktop": "On computers",
+      "mobile": "On phones: the middle of the video",
+      "alt": "What the video shows",
+      "altHint": "For people who can't see it, for example: A model walks in a white dress.",
+      "remove": "Remove video",
+      "errors": {
+        "badType": "{name} is not an MP4 or MOV video.",
+        "tooBig": "{name} is bigger than 200 MB.",
+        "uploadFailed": "{name} could not be uploaded. Check your connection and try again.",
+        "unavailable": "Videos can't be uploaded right now. Please try again later."
+      },
+      "problems": {
+        "notVideo": "This file is not a video we can read. Remove it and choose another one.",
+        "tooLong": "This video is longer than 60 seconds. Remove it and choose a shorter one.",
+        "failed": "The video could not be prepared. Remove it and upload it again."
+      }
+    },
     "fields": {
       "title": "Title",
       "cta": "Button text",
@@ -133,6 +161,7 @@
     "label": "Write 1 to 40 characters.",
     "href": "Start with / and use no spaces.",
     "image": "Add a picture and describe it.",
+    "videoAlt": "Describe the video in 1 to 200 characters.",
     "tiles": "Add 1 to 12 tiles.",
     "tabs": "Add 1 to 6 tabs.",
     "count": "Enter a number from 1 to 24.",

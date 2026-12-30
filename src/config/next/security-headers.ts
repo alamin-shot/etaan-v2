@@ -4,6 +4,12 @@ import { contentSecurityPolicy } from "./csp";
 // open on purpose, or crawlers could never read this.
 export const notIndexed = { key: "X-Robots-Tag", value: "noindex, nofollow" };
 
+// Files whose name changes when their content does (public/video, D-343).
+export const cachedForAYear = {
+  key: "Cache-Control",
+  value: "public, max-age=31536000, immutable",
+};
+
 // Storefront headers, Content-Security-Policy included (D-086, option A).
 export const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },

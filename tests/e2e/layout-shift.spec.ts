@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openPage } from "../helpers/open-page";
+
 // D-144: nothing may jump while a page loads, also when the content streams in after the shell.
 const PAGES = [
   "/",
@@ -27,7 +29,9 @@ for (const width of [360, 1280]) {
           document.documentElement.dataset.shifts = shifts.join(" ");
         }).observe({ type: "layout-shift", buffered: true });
       });
-      await page.goto(path, { waitUntil: "networkidle" });
+      await openPage(page, path);
+      if (path === "/")
+        await expect(page.locator("main video[data-shown]")).toBeVisible();
       const shifts = await page.locator("html").getAttribute("data-shifts");
       const total = (shifts ?? "")
         .split(" ")

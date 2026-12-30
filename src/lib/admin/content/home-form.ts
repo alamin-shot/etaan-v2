@@ -1,46 +1,15 @@
 import { toFormImage } from "@/lib/admin/content/form-image";
+import { emptySection } from "@/lib/admin/content/home-empty";
 import { toHomeSection } from "@/lib/admin/content/home-section";
-import type { AdminHome, AdminHomeSection } from "@/types/api/admin/content";
+import type {
+  AdminHome,
+  AdminHomeSection,
+  AdminHomeWrite,
+} from "@/types/api/admin/content";
 import type {
   HomeFormValues,
   HomeSectionValues,
 } from "@/types/forms/admin-content";
-
-export const emptyQuery = (): HomeSectionValues["query"] => ({
-  category: "",
-  collection: "",
-  sort: "newest",
-  pageSize: "8",
-});
-
-export const emptyTile = (): HomeSectionValues["tiles"][number] => ({
-  title: "",
-  href: "",
-  image: null,
-});
-
-export const emptyTab = (): HomeSectionValues["tabs"][number] => ({
-  label: "",
-  query: emptyQuery(),
-});
-
-export const emptySection = (
-  type: HomeSectionValues["type"],
-  sectionId: string,
-): HomeSectionValues => ({
-  sectionId,
-  type,
-  shown: true,
-  title: "",
-  ctaLabel: "",
-  href: "",
-  viewAllHref: "",
-  desktopImage: null,
-  mobileImage: null,
-  query: emptyQuery(),
-  tiles: type === "tileGrid" ? [emptyTile()] : [],
-  tabs: type === "tabbedRail" ? [emptyTab()] : [],
-});
 
 const toQuery = (query: {
   category?: string;
@@ -68,8 +37,9 @@ function toSectionForm(s: AdminHomeSection): HomeSectionValues {
         ...form,
         href: s.href,
         ctaLabel: s.type === "heroBanner" ? s.ctaLabel : "",
-        desktopImage: toFormImage(s.desktopImage),
-        mobileImage: toFormImage(s.mobileImage),
+        desktopImage: s.desktopImage && toFormImage(s.desktopImage),
+        mobileImage: s.mobileImage && toFormImage(s.mobileImage),
+        video: s.video ?? null,
       };
     case "tileGrid":
       return {
@@ -93,7 +63,11 @@ export const toHomeForm = ({ sections }: AdminHome): HomeFormValues => ({
   sections: sections.map(toSectionForm),
 });
 
-export const toHome = (values: HomeFormValues, version: number): AdminHome => ({
+export const toHome = (
+  values: HomeFormValues,
+  version: number,
+  videos: boolean,
+): AdminHomeWrite => ({
   version,
-  sections: values.sections.map(toHomeSection),
+  sections: values.sections.map((one) => toHomeSection(one, videos)),
 });

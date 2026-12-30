@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openPage } from "../helpers/open-page";
+
 // Header hide-on-scroll (teach-back §17.2), no layout shift, skip link, 360 px width.
 // Real pages on the production build: next dev compiles on demand and stalls under parallel load.
 const PAGE = "/c/men/topwear";
@@ -32,7 +34,7 @@ test("header hides on scroll down, returns on scroll up, without layout shift", 
 });
 
 test("skip link is first and moves focus to main", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
@@ -42,7 +44,7 @@ test("skip link is first and moves focus to main", async ({ page }) => {
 
 test("no sideways overflow at 360 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

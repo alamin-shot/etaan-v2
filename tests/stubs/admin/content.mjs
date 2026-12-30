@@ -1,7 +1,8 @@
 import { ok, refuse, save } from "./answer.mjs";
+import { withFullVideo } from "./videos.mjs";
 
 const announcement = { messages: ["Free delivery"], href: null, version: 1 };
-const home = {
+export const home = {
   version: 1,
   sections: ["New in", "Best sellers"].map((title, index) => ({
     id: `section-${index + 1}`,
@@ -66,7 +67,10 @@ const write = (find) => (call) => {
 // Content (BACKEND-ADMIN §10).
 export const CONTENT = {
   "GET /content/home": read(() => home),
-  "PUT /content/home": write(() => home),
+  "PUT /content/home": (call) => {
+    call.body.sections = call.body.sections.map(withFullVideo);
+    return write(() => home)(call);
+  },
   "GET /content/announcement": read(() => announcement),
   "PUT /content/announcement": write(() => announcement),
   "GET /content/pages/:slug": read(pageOf),

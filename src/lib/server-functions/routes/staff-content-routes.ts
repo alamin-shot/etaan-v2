@@ -6,10 +6,13 @@ import { moduleWrite } from "@/lib/server-functions/routes/module-write";
 import {
   adminAnnouncementSchema,
   adminContentPageSchema,
-  adminHomeSchema,
   adminSizeGuideSchema,
   contentPageWriteSchema,
 } from "@/validations/api/admin/content-schemas";
+import {
+  adminHomeSchema,
+  adminHomeWriteSchema,
+} from "@/validations/api/admin/home-schemas";
 import type { ServerRoute } from "@/types/server-functions/server-call";
 
 const common = {
@@ -23,7 +26,7 @@ export const STAFF_CONTENT_ROUTES: readonly ServerRoute[] = [
   moduleWrite({
     ...common,
     pattern: "/content/home",
-    body: adminHomeSchema,
+    body: adminHomeWriteSchema,
     result: adminHomeSchema,
     tags: () => [cacheTags.home()],
   }),

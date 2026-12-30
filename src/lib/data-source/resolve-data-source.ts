@@ -2,16 +2,12 @@ import "server-only";
 
 import { env } from "@/config/env";
 import { phoneCodeOn } from "@/lib/checkout/phone-code-on";
+import { storefrontKey } from "@/lib/data-source/storefront-key";
 import { serverPublicHttp } from "@/lib/http/server-public-http";
 import type { DataSourceFetcher } from "@/types/data-source/request";
 import type { MockStoreConfig } from "@/types/mocks/store";
 
 const MOCK_STORE_DIR = ".mock-store";
-
-// Proves to the backend that a call comes from our server (D-288).
-const keyHeader = env.STOREFRONT_API_KEY && {
-  "x-storefront-key": env.STOREFRONT_API_KEY,
-};
 
 const realBackend: DataSourceFetcher = async (request) => {
   const response = await serverPublicHttp.request({
@@ -19,7 +15,7 @@ const realBackend: DataSourceFetcher = async (request) => {
     url: request.path,
     params: request.query,
     data: request.body,
-    headers: { ...request.headers, ...keyHeader },
+    headers: { ...request.headers, ...storefrontKey },
   });
   return { status: response.status, body: response.data };
 };

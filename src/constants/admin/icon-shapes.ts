@@ -25,6 +25,7 @@ export const ADMIN_ICON_SHAPES = {
     paths: ["M4 5h16v14H4ZM4 16l5-5 4 4 2.5-2.5L20 17"],
     circles: [[15, 9, 1.5]],
   },
+  video: { paths: ["M3.5 6h12v12h-12ZM15.5 11l5-3.5v9l-5-3.5"] },
   // KPI tiles (plan 20 B).
   taka: {
     paths: ["M7 4.5c2 0 3 1 3 3V16a4 4 0 0 0 4 4c2.5 0 4-2 4-4.5M6 11h8.5"],

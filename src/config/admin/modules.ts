@@ -36,7 +36,14 @@ export const ADMIN_SWITCHES = [
   "promoTools",
   "brand",
   "stockTools",
+  // Videos in the home page banners (D-344).
+  "bannerVideo",
 ] as const;
 
 // Not a part of "all" until the backend has them: the live site says "all" today (D-337).
-export const NOT_IN_ALL = ["promoTools", "brand", "stockTools"] as const;
+export const NOT_IN_ALL = [
+  "promoTools",
+  "brand",
+  "stockTools",
+  "bannerVideo",
+] as const;

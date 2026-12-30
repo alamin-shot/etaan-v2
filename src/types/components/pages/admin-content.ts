@@ -33,6 +33,8 @@ export type SectionTexts = {
   /** Empty while collections are off or there are none. */
   collections: FilterOption[];
   sorts: FilterOption[];
+  /** Banners may have a video (the backend part is on, D-344). */
+  videos: boolean;
 };
 
 export type HomeFormProps = EditorProps &

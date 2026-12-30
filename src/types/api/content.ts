@@ -3,6 +3,10 @@ import type { z } from "zod";
 import type { AUDIENCES } from "@/constants/catalog/audiences";
 import type { CONTENT_PAGE_SLUGS } from "@/constants/content/content-pages";
 import type { pathSchema } from "@/validations/api/common-schemas";
+import type {
+  bannerVideoSchema,
+  videoCutSchema,
+} from "@/validations/api/content/banner-video-schema";
 import type { contentPageSchema } from "@/validations/api/content/content-page-schema";
 import type {
   homeContentSchema,
@@ -29,6 +33,9 @@ export type Announcement = Navigation["announcement"];
 // GET /content/home and audience landings (D-135, D-139).
 export type HomeSection = z.infer<typeof homeSectionSchema>;
 export type HomeContent = z.infer<typeof homeContentSchema>;
+
+export type BannerVideoCut = z.infer<typeof videoCutSchema>;
+export type BannerVideoCuts = z.infer<typeof bannerVideoSchema>;
 
 // GET /content/pages/{slug}
 export type OwnPage = z.infer<typeof ownPagesSchema>["items"][number];

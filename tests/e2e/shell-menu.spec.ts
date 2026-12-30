@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+import { openPage } from "../helpers/open-page";
+
 // D-208/D-209: ☰ menu keyboard, Esc, focus return, audience tabs, close on navigation.
 test("menu opens from ☰, Esc closes it and focus returns to ☰", async ({
   page,
 }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   const button = page.getByRole("button", { name: "Open menu" });
   await button.focus();
   await page.keyboard.press("Enter");
@@ -32,7 +34,7 @@ test("menu links are in the server HTML for crawlers", async ({ request }) => {
 });
 
 test("following a menu link closes the menu", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await page.getByRole("button", { name: "Open menu" }).click();
   const dialog = page.getByRole("dialog", { name: "Menu" });
   await dialog.getByRole("link", { name: "FAQ" }).click();
@@ -42,7 +44,7 @@ test("following a menu link closes the menu", async ({ page }) => {
 
 test("phones: full-screen menu with dark theme row", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await page.getByRole("button", { name: "Open menu" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

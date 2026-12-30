@@ -7,10 +7,11 @@ import type { HomeFormProps } from "@/types/components/pages/admin-content";
 
 export function HomeForm(props: HomeFormProps) {
   const editor = useHomeForm(props);
-  const { canSave, ui, t, photos, categories, collections, sorts } = props;
+  const { canSave, ui, t, photos, categories, collections, sorts, videos } =
+    props;
   return (
     <EditorForm editor={editor} canSave={canSave} ui={ui}>
-      <SectionList {...{ t, photos, categories, collections, sorts }} />
+      <SectionList {...{ t, photos, categories, collections, sorts, videos }} />
     </EditorForm>
   );
 }

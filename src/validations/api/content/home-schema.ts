@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { PRODUCT_SORTS } from "@/constants/catalog/product-sorts";
 import { imageSchema, pathSchema } from "@/validations/api/common-schemas";
+import { bannerVideoSchema } from "@/validations/api/content/banner-video-schema";
 
 // Which products a rail shows; the page loads them with the listing service.
 const railQuerySchema = z.object({
@@ -16,16 +17,15 @@ const bannerFields = {
   desktopImage: imageSchema,
   mobileImage: imageSchema,
   href: pathSchema,
+  // Only a video that is ready; missing until the backend has them (D-344).
+  video: bannerVideoSchema.nullish(),
 };
 
-// Fixed home/landing section types (D-139), keyed by `type`.
-export const homeSectionSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("heroBanner"),
-    ...bannerFields,
-    title: z.string(),
-    ctaLabel: z.string(),
-  }),
+/** What the big banner has besides its pictures, video and link. */
+export const heroText = { title: z.string(), ctaLabel: z.string() };
+
+/** The section types without a banner. */
+export const plainSections = [
   z.object({
     type: z.literal("tileGrid"),
     title: z.string(),
@@ -46,7 +46,13 @@ export const homeSectionSchema = z.discriminatedUnion("type", [
     query: railQuerySchema,
     viewAllHref: pathSchema,
   }),
+] as const;
+
+// Fixed home/landing section types (D-139), keyed by `type`.
+export const homeSectionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("heroBanner"), ...bannerFields, ...heroText }),
   z.object({ type: z.literal("promoBanner"), ...bannerFields }),
+  ...plainSections,
 ]);
 
 // GET /content/home

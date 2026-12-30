@@ -56,3 +56,20 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 30rem;
 }
+
+/* Phones: fills the screen under the header (3.25rem + its line) and the offers strip (2.25rem) when
+   there is one. svh: the height with the browser's bars showing, so nothing jumps while scrolling. */
+@utility first-screen {
+  --above: calc(3.25rem + 1px);
+  height: calc(100svh - var(--above));
+  min-height: 20rem;
+
+  body:has(.ui-marquee) & {
+    --above: calc(5.5rem + 1px);
+  }
+
+  @variant md {
+    height: auto;
+    min-height: 0;
+  }
+}

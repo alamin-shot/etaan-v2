@@ -37,6 +37,8 @@ const envFor = (port: number) => ({
   CUSTOMER_SIGN_IN: "true",
   OAUTH_GOOGLE_ENABLED: "true",
   OAUTH_FACEBOOK_ENABLED: "true",
+  // Off, whatever .env.local says; the server with the stub turns them on (D-312).
+  ADMIN_MODULES: "",
 });
 
 // The first server also builds; the others answer within seconds.
@@ -68,7 +70,7 @@ export const E2E_SERVERS = [
       MOCK_BACKEND: "false",
       BACKEND_API_URL: STUB_URL,
       // The admin's new parts are on only here, with the stub's answers (D-312).
-      ADMIN_MODULES: "all, promoTools, brand, stockTools",
+      ADMIN_MODULES: "all, promoTools, brand, stockTools, bannerVideo",
     },
     timeout: START_LIMIT,
   },

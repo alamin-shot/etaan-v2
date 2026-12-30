@@ -26,6 +26,7 @@ import { STAFF_PRODUCT_TOOLS_ROUTES } from "@/lib/server-functions/routes/staff-
 import { STAFF_PURCHASING_ROUTES } from "@/lib/server-functions/routes/staff-purchasing-routes";
 import { STAFF_RETURN_ROUTES } from "@/lib/server-functions/routes/staff-return-routes";
 import { STAFF_SETTINGS_ROUTES } from "@/lib/server-functions/routes/staff-settings-routes";
+import { STAFF_VIDEO_ROUTES } from "@/lib/server-functions/routes/staff-video-routes";
 import type { ServerRoute } from "@/types/server-functions/server-call";
 
 // The parts of plans 24 to 26 that wait for the backend; each row answers 404 while its part is off.
@@ -33,6 +34,7 @@ export const STAFF_MODULE_ROUTES: readonly ServerRoute[] = [
   ...STAFF_SETTINGS_ROUTES,
   ...STAFF_ACCOUNT_ROUTES,
   ...STAFF_CONTENT_ROUTES,
+  ...STAFF_VIDEO_ROUTES,
   ...STAFF_CUSTOMER_ROUTES,
   ...STAFF_DISCOUNT_ROUTES,
   ...STAFF_PROMO_ROUTES,
